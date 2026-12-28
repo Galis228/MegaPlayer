@@ -337,6 +337,7 @@ private fun VideoSheetContent(
                         player = player,
                         host = host,
                         youTube = item?.youTubeVideo,
+                        chapters = watch.page?.chapters.orEmpty(),
                         compact = !showsFull,
                         pictureOnly = !expanded || inPip,
                         controlsAlpha = { ((shown() - 0.8f) / 0.2f).coerceIn(0f, 1f) },
