@@ -100,6 +100,7 @@ import com.megaplayer.android.youtube.YouTubeSponsorBlock
 import com.megaplayer.android.youtube.YouTubeStoryboards
 import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.android.youtube.YouTubeVideo
+import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.android.youtube.within
 import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.playback.PlaybackFailureCategory
@@ -384,7 +385,7 @@ internal fun PlayerScreen(
 
         if (youTube != null && YouTubeStreams.audioOnly) {
             AsyncImage(
-                youTube.thumbnail,
+                YouTubeDownloads.cover(youTube.id) ?: youTube.thumbnail,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize().background(Color.Black),
