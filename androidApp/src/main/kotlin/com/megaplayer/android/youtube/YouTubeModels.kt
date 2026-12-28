@@ -77,7 +77,42 @@ data class YouTubeWatchPage(
     val likes: String = "",
     val commentsToken: String? = null,
     val commentCount: String = "",
+    val description: YouTubeDescription = YouTubeDescription(),
 )
+
+/** The author's text under a video, with the exact numbers that the page itself shortens. */
+data class YouTubeDescription(
+    val text: String = "",
+    val links: List<YouTubeLink> = emptyList(),
+    val views: String = "",
+    val date: String = "",
+)
+
+/** A part of a text that opens [target]. */
+data class YouTubeLink(
+    val start: Int,
+    val end: Int,
+    val target: YouTubeLinkTarget,
+)
+
+sealed interface YouTubeLinkTarget {
+    data class Web(
+        val url: String,
+    ) : YouTubeLinkTarget
+
+    /** A place in the same video. */
+    data class Moment(
+        val positionMs: Long,
+    ) : YouTubeLinkTarget
+
+    data class Video(
+        val id: String,
+    ) : YouTubeLinkTarget
+
+    data class Channel(
+        val id: String,
+    ) : YouTubeLinkTarget
+}
 
 data class YouTubeShortDetails(
     val title: String,

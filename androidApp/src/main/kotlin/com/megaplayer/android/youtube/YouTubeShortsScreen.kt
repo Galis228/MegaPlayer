@@ -68,7 +68,7 @@ import coil3.compose.AsyncImage
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.utils.shareText
-import com.megaplayer.android.video.VideoMiniPlayer
+import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -172,7 +172,7 @@ fun YouTubeShortsScreen(actions: YouTubeActions) {
     val music = LocalPlayerConnection.current
     LaunchedEffect(Unit) {
         music?.pausePlayback()
-        VideoMiniPlayer.close(context)
+        InAppVideo.close(context)
         YouTubeStreams.audioOnly = false
     }
     val start = YouTubeSection.startShort

@@ -243,10 +243,10 @@ import com.megaplayer.android.update.GitHubRelease
 import com.megaplayer.android.utils.isAndroidAutomotive
 import com.megaplayer.android.utils.isAndroidTv
 import com.megaplayer.android.utils.startActivitySafely
+import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.video.VideoLibraryActivity
-import com.megaplayer.android.video.VideoMiniBar
-import com.megaplayer.android.video.VideoMiniPlayer
 import com.megaplayer.android.video.VideoMiniPlayerHeight
+import com.megaplayer.android.video.VideoSheet
 import com.megaplayer.android.viewmodels.LibraryViewModel
 import com.megaplayer.android.viewmodels.PlaybackViewModel
 import com.megaplayer.android.widget.PlaylistWidgetReceiver
@@ -937,7 +937,7 @@ fun MegaPlayerApp(
         val shouldHideMiniPlayerForIme = isCompactHeight && isImeVisible
         // One bar at a time: a collapsed video takes the place of the song, and Shorts need the whole screen.
         var isMusicPlayerOpen by remember { mutableStateOf(false) }
-        val shouldShowVideoBar = VideoMiniPlayer.visible && !isMusicPlayerOpen
+        val shouldShowVideoBar = InAppVideo.visible && !isMusicPlayerOpen
         val shouldShowMiniPlayer = hasMedia && (isMusicPlayerOpen || (!shouldShowVideoBar && section != AppSection.Shorts))
         val immersiveContent = remember { mutableStateOf(false) }
         val shouldRenderMiniPlayer = shouldShowMiniPlayer && !shouldHideMiniPlayerForIme
@@ -1274,8 +1274,12 @@ fun MegaPlayerApp(
                         }
                     }
 
-                    LaunchedEffect(isPlaying) { if (isPlaying && VideoMiniPlayer.visible) VideoMiniPlayer.close(context) }
-                    LaunchedEffect(isPlayerExpandedOrExpanding) { isMusicPlayerOpen = isPlayerExpandedOrExpanding }
+                    LaunchedEffect(isPlaying) { if (isPlaying) InAppVideo.close(context) }
+                    LaunchedEffect(isPlayerExpandedOrExpanding) {
+                        isMusicPlayerOpen = isPlayerExpandedOrExpanding
+                        // The song takes the place of the video as soon as it is opened.
+                        if (isMusicPlayerOpen) InAppVideo.close(context)
+                    }
 
                     val contentObscured by remember(playerBottomSheetState) {
                         derivedStateOf { playerBackgroundOpaque && playerBottomSheetState.isSettledExpanded }
@@ -1336,6 +1340,11 @@ fun MegaPlayerApp(
                             playerConnection.playFromSearch(
                                 voiceSearchRequest(intent.getStringExtra(SearchManager.QUERY).orEmpty(), intent.extras),
                             )
+                            onIncomingIntentConsumed(intent)
+                            return@LaunchedEffect
+                        }
+                        if (intent.action == MainActivity.ACTION_VIDEO) {
+                            InAppVideo.expand()
                             onIncomingIntentConsumed(intent)
                             return@LaunchedEffect
                         }
@@ -1408,10 +1417,6 @@ fun MegaPlayerApp(
 
                             IncomingDestination.LastFm -> {
                                 navigator.navigate(Screen.LastFm)
-                            }
-
-                            is IncomingDestination.YouTubeChannel -> {
-                                navigator.navigate(Screen.YouTubeChannel(destination.id, destination.name))
                             }
 
                             IncomingDestination.Player -> {
@@ -2018,18 +2023,19 @@ fun MegaPlayerApp(
                             }
                         }
 
-                        if (shouldRenderVideoBar) {
-                            VideoMiniBar(
-                                Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
-                                    .offset {
-                                        val hidden = safeBottomPadding
-                                        val shown = miniPlayerInsets.bottomOffset
-                                        IntOffset(0, -(hidden + (shown - hidden) * navigationVisibilityProgress.value).roundToPx())
-                                    },
-                            )
-                        }
+                        VideoSheet(
+                            actions = rememberYouTubeActions(navigator),
+                            collapsedBottom = {
+                                val hidden = safeBottomPadding
+                                if (shouldHideMiniPlayerForIme) {
+                                    // Below the screen, out of the way of the keyboard.
+                                    -VideoMiniPlayerHeight
+                                } else {
+                                    hidden + (miniPlayerInsets.bottomOffset - hidden) * navigationVisibilityProgress.value
+                                }
+                            },
+                            modifier = Modifier.zIndex(50f),
+                        )
 
                         BottomSheet(
                             state = playerBottomSheetState,
@@ -2542,11 +2548,6 @@ sealed class IncomingDestination {
         val roomCode: String,
     ) : IncomingDestination()
 
-    data class YouTubeChannel(
-        val id: String,
-        val name: String,
-    ) : IncomingDestination()
-
     data class PlayVideo(
         val videoId: String,
         val playlistId: String?,
@@ -2637,12 +2638,6 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
         MainActivity.ACTION_LASTFM -> {
             IncomingDestination.LastFm
-        }
-
-        MainActivity.ACTION_YOUTUBE_CHANNEL -> {
-            getStringExtra(MainActivity.EXTRA_CHANNEL_ID)?.let {
-                IncomingDestination.YouTubeChannel(it, getStringExtra(MainActivity.EXTRA_CHANNEL_NAME).orEmpty())
-            }
         }
 
         else -> {

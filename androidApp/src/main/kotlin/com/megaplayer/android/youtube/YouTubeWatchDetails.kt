@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -46,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -83,6 +87,7 @@ internal fun WatchDetails(
     onAudioOnly: () -> Unit,
     onPip: (() -> Unit)?,
     onShare: () -> Unit,
+    onMoment: (positionMs: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val video = viewModel.video ?: return
@@ -91,82 +96,99 @@ internal fun WatchDetails(
     val listState = rememberLazyListState()
     var saving by remember(video.id) { mutableStateOf(false) }
     var commenting by remember(video.id) { mutableStateOf(false) }
+    var describing by remember(video.id) { mutableStateOf(false) }
     LaunchedEffect(video.id) { listState.scrollToItem(0) }
     LoadMoreEffect(listState, viewModel.related)
-    LazyColumn(
-        state = listState,
-        contentPadding =
-            PaddingValues(
-                top = 12.dp,
-                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp,
-            ),
-        modifier = modifier.background(MaterialTheme.colorScheme.surface),
-    ) {
-        item(key = "details") {
-            Column(Modifier.padding(horizontal = 12.dp)) {
-                Text(
-                    page?.title.orEmpty().ifBlank { video.title },
-                    style = MaterialTheme.typography.titleLarge,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    page?.meta.orEmpty().ifBlank { video.meta },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-                ChannelRow(video, page?.channel, actions)
-            }
-        }
-        item(key = "actions") {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-            ) {
-                RatingPill(video.id, page)
-                Pill(MegaPlayerIcons.Outlined.Share, "Поделиться", onClick = onShare)
-                Pill(YouTubeIcons.Bookmark, "Сохранить") { if (YouTubeAccount.requireLogin(context)) saving = true }
-                Pill(
-                    icon = if (audioOnly) MegaPlayerIcons.Outlined.SmartDisplay else MegaPlayerIcons.Outlined.Headphones,
-                    title = if (audioOnly) "Вернуть видео" else "Только звук",
-                    selected = audioOnly,
-                    onClick = onAudioOnly,
-                )
-                if (onPip != null) Pill(MegaPlayerIcons.Filled.PictureInPicture, "В окошке", onClick = onPip)
-            }
-        }
-        if (page?.commentsToken != null) {
-            item(key = "comments") {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier =
+    Box(modifier) {
+        LazyColumn(
+            state = listState,
+            contentPadding =
+                PaddingValues(
+                    top = 4.dp,
+                    bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp,
+                ),
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
+        ) {
+            item(key = "details") {
+                Column(Modifier.padding(horizontal = 12.dp)) {
+                    Column(
                         Modifier
-                            .padding(12.dp)
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .clickable { commenting = true }
-                            .padding(14.dp),
-                ) {
-                    Text("Комментарии", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        page.commentCount,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f).padding(start = 8.dp),
-                    )
-                    Icon(MegaPlayerIcons.Filled.ChevronRight, contentDescription = null)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClickLabel = "Открыть описание") { describing = true }
+                            .padding(top = 8.dp, bottom = 4.dp),
+                    ) {
+                        Text(
+                            page?.title.orEmpty().ifBlank { video.title },
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Row(Modifier.padding(top = 4.dp)) {
+                            Text(
+                                page?.meta.orEmpty().ifBlank { video.meta },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            Text("  …ещё", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                    ChannelRow(video, page?.channel, actions)
                 }
             }
+            item(key = "actions") {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+                ) {
+                    RatingPill(video.id, page)
+                    Pill(MegaPlayerIcons.Outlined.Share, "Поделиться", onClick = onShare)
+                    Pill(YouTubeIcons.Bookmark, "Сохранить") { if (YouTubeAccount.requireLogin(context)) saving = true }
+                    Pill(
+                        icon = if (audioOnly) MegaPlayerIcons.Outlined.SmartDisplay else MegaPlayerIcons.Outlined.Headphones,
+                        title = if (audioOnly) "Вернуть видео" else "Только звук",
+                        selected = audioOnly,
+                        onClick = onAudioOnly,
+                    )
+                    if (onPip != null) Pill(MegaPlayerIcons.Filled.PictureInPicture, "В окошке", onClick = onPip)
+                }
+            }
+            if (page?.commentsToken != null) {
+                item(key = "comments") {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier =
+                            Modifier
+                                .padding(12.dp)
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .clickable { commenting = true }
+                                .padding(14.dp),
+                    ) {
+                        Text("Комментарии", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            page.commentCount,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f).padding(start = 8.dp),
+                        )
+                        Icon(MegaPlayerIcons.Filled.ChevronRight, contentDescription = null)
+                    }
+                }
+            }
+            item(key = "gap") { Spacer(Modifier.height(12.dp)) }
+            feedItems(viewModel.related, actions, largeVideos = true, canHide = true)
         }
-        item(key = "gap") { Spacer(Modifier.height(12.dp)) }
-        feedItems(viewModel.related, actions, largeVideos = true, canHide = true)
-    }
-    if (saving) SaveSheet(video.id) { saving = false }
-    if (commenting) {
-        page?.commentsToken?.let { token ->
-            CommentsSheet(video.id, token, page.commentCount, actions.onChannel, onDismiss = { commenting = false })
+        if (saving) SaveSheet(video.id) { saving = false }
+        WatchPanel(describing, "Описание", onClose = { describing = false }) { DescriptionPanel(video, page, actions, onMoment) }
+        WatchPanel(commenting, commentsTitle(page?.commentCount.orEmpty()), onClose = { commenting = false }) {
+            page?.commentsToken?.let { token ->
+                CommentsList(video.id, token, actions.onChannel, Modifier.fillMaxSize().navigationBarsPadding().imePadding())
+            }
         }
     }
 }

@@ -177,14 +177,12 @@ private class YouTubeCommentsViewModel(
 }
 
 /** The comments under a video with their replies, and a field to write one. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun CommentsSheet(
+internal fun CommentsList(
     videoId: String,
     token: String,
-    count: String,
     onChannel: (id: String, name: String) -> Unit,
-    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
     shorts: Boolean = false,
 ) {
     val viewModel = viewModel(key = "youtube-comments-$videoId") { YouTubeCommentsViewModel(videoId, token, shorts) }
@@ -197,46 +195,64 @@ internal fun CommentsSheet(
             nearEnd && viewModel.main.continuation != null && !viewModel.main.loading && !viewModel.main.failed
         }.collect { if (it) viewModel.loadMore() }
     }
+    Column(modifier.fillMaxWidth()) {
+        LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 12.dp), modifier = Modifier.weight(1f).fillMaxWidth()) {
+            viewModel.main.comments.forEach { comment ->
+                item(key = comment.id) {
+                    CommentRow(comment, viewModel, thread = comment, onChannel = onChannel)
+                    if (comment.repliesToken != null || comment.id in viewModel.replies) RepliesToggle(comment, viewModel)
+                }
+                val replies = viewModel.replies[comment.id] ?: return@forEach
+                items(replies.comments, key = { "${comment.id}/${it.id}" }) { reply ->
+                    CommentRow(reply, viewModel, thread = comment, onChannel = onChannel, modifier = Modifier.padding(start = 48.dp))
+                }
+                item(key = "${comment.id}/state") {
+                    ThreadState(replies, onLoad = { viewModel.moreReplies(comment) }, more = "Ещё ответы")
+                }
+            }
+            item(key = "state") {
+                val main = viewModel.main
+                if (main.comments.isEmpty() && !main.loading && !main.failed && main.continuation == null) {
+                    Text(
+                        "Комментариев пока нет",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(32.dp),
+                    )
+                } else {
+                    ThreadState(main, onLoad = viewModel::loadMore)
+                }
+            }
+        }
+        HorizontalDivider()
+        CommentField(viewModel)
+    }
+}
+
+/** The comments over everything else, for the places that have no page to put them on. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun CommentsSheet(
+    videoId: String,
+    token: String,
+    count: String,
+    onChannel: (id: String, name: String) -> Unit,
+    onDismiss: () -> Unit,
+    shorts: Boolean = false,
+) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.75f).imePadding()) {
             Text(
-                listOf("Комментарии", count).filter(String::isNotBlank).joinToString(" · "),
+                commentsTitle(count),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp),
             )
-            LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 12.dp), modifier = Modifier.weight(1f).fillMaxWidth()) {
-                viewModel.main.comments.forEach { comment ->
-                    item(key = comment.id) {
-                        CommentRow(comment, viewModel, thread = comment, onChannel = onChannel)
-                        if (comment.repliesToken != null || comment.id in viewModel.replies) RepliesToggle(comment, viewModel)
-                    }
-                    val replies = viewModel.replies[comment.id] ?: return@forEach
-                    items(replies.comments, key = { "${comment.id}/${it.id}" }) { reply ->
-                        CommentRow(reply, viewModel, thread = comment, onChannel = onChannel, modifier = Modifier.padding(start = 48.dp))
-                    }
-                    item(key = "${comment.id}/state") {
-                        ThreadState(replies, onLoad = { viewModel.moreReplies(comment) }, more = "Ещё ответы")
-                    }
-                }
-                item(key = "state") {
-                    val main = viewModel.main
-                    if (main.comments.isEmpty() && !main.loading && !main.failed && main.continuation == null) {
-                        Text(
-                            "Комментариев пока нет",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().padding(32.dp),
-                        )
-                    } else {
-                        ThreadState(main, onLoad = viewModel::loadMore)
-                    }
-                }
-            }
-            HorizontalDivider()
-            CommentField(viewModel)
+            CommentsList(videoId, token, onChannel, Modifier.weight(1f), shorts)
         }
     }
 }
+
+internal fun commentsTitle(count: String) = listOf("Комментарии", count).filter(String::isNotBlank).joinToString(" · ")
 
 @Composable
 private fun ThreadState(

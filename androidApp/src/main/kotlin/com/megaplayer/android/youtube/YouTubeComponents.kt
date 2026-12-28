@@ -68,7 +68,7 @@ import androidx.media3.common.util.UnstableApi
 import coil3.compose.AsyncImage
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.utils.shareText
-import com.megaplayer.android.video.VideoPlayerActivity
+import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Navigator
 import com.megaplayer.shared.ui.navigation.Screen
@@ -642,7 +642,7 @@ internal fun LoadMoreEffect(
     }
 }
 
-/** Opens videos in the video player, with the music paused, and pages inside the app. */
+/** Opens videos over the app, with the music paused, and pages inside the app. */
 @OptIn(UnstableApi::class)
 @Composable
 fun rememberYouTubeActions(navigator: Navigator): YouTubeActions {
@@ -655,7 +655,7 @@ fun rememberYouTubeActions(navigator: Navigator): YouTubeActions {
             index: Int,
         ) {
             music?.pausePlayback()
-            VideoPlayerActivity.openYouTube(context, videos, index)
+            InAppVideo.open(context, videos, index)
         }
 
         fun open(section: AppSection) {

@@ -1,0 +1,118 @@
+{
+ "currentVideoEndpoint": {
+  "watchEndpoint": {
+   "videoId": "aircAruvnKk"
+  }
+ },
+ "contents": {
+  "twoColumnWatchNextResults": {
+   "results": {
+    "results": {
+     "contents": [
+      {
+       "videoPrimaryInfoRenderer": {
+        "title": {
+         "runs": [
+          {
+           "text": "Но что такое нейронная сеть? | Глава 1. Глубокое обучение"
+          }
+         ]
+        },
+        "viewCount": {
+         "videoViewCountRenderer": {
+          "viewCount": {
+           "simpleText": "25 924 266 просмотров"
+          },
+          "shortViewCount": {
+           "simpleText": "25 млн просмотров"
+          },
+          "originalViewCount": "0"
+         }
+        },
+        "dateText": {
+         "simpleText": "5 окт. 2017 г."
+        }
+       }
+      },
+      {
+       "videoSecondaryInfoRenderer": {
+        "attributedDescription": {
+         "content": "Что такое нейроны, зачем нужны слои и какая математика лежит в их основе?\nПомогите профинансировать будущие проекты:\n  / 3blue1brown  \nТекстовый/интерактивный формат этой серии:\nhttps://www.3blue1brown.com/topics/ne...\n\nДополнительное финансирование для этого проекта предоставила компания Amplify Partners\n\nИсправление опечатки: На 14:45 вектор смещения заканчивается индексом n, в то время как на самом деле он должен заканчиваться индексом k. Спасибо тем, кто заметил эту неточность!\n\nДля тех, кто хочет узнать больше, настоятельно рекомендую книгу Майкла Нильсена, посвящённую введению в нейронные сети и глубокое обучение:\nhttps://goo.gl/Zmczdy\n\nВ этой книге есть две интересные особенности. Во-первых, она доступна бесплатно, поэтому если вы найдёте её полезной, подумайте о том, чтобы сделать автору пожертвование. А во-вторых, она построена вокруг разбора кода и данных, которые вы сами можете скачать; они покрывают тот же пример, который я рассмотрел в этом видео. Ура активному обучению!\nhttps://github.com/mnielsen/neural-ne...\n\nТакже настоятельно рекомендую блог Криса Олаха:\nhttp://colah.github.io/\n\nЕсли вы хотите посмотреть другие видео, у Welch Labs есть отличные серии по машинному обучению:\n   • Learning To See [Part 1: Introduction]  \n   • Neural Networks Demystified [Part 1: Data ...  \n\nДля тех, кто хочет углубиться ещё дальше, обратите внимание на учебник Deep Learning под авторством Гудфеллоу, Бенжио и Курвиля.\n\nКроме того, есть замечательный ресурс Distill:\nhttps://distill.pub/\n\nФотография льва сделана Кевином Плаком (Kevin Pluck).\n\nСпасибо этим зрителям за их вклад в переводы:\nНемецкий: @fpgro\nИврит: Omer Tuchfeld\nВенгерский: Máté Kaszap\nИтальянский: @teobucci, Teo Bucci\nРусский: Никита Булгару\n\nЗвуковая дорожка на русском языке: Влад Бурмистров.\n\n------------------\nХронология:\n0:00 — Пример во вступлении\n1:07 — Анонс серии\n2:42 — Что такое нейроны?\n3:35 — Знакомимся со слоями\n5:31 — Зачем нужны слои?\n8:38 — Пример с распознаванием контуров\n11:34 — Подсчёт весов и смещений\n12:30 — Что такое обучение?\n13:26 — Нотация и линейная алгебра\n15:17 — Подведение итогов\n16:27 — Заключительные слова\n17:03 — Сравнение ReLU и Sigmoid\n\nИсправление на 14:45: Финальный индекс в векторе смещения должен быть «k».\n\n------------------\nАнимации в основном сделаны с помощью manim — «сырой» open source библиотеки на Python:\nhttps://github.com/3b1b/manim\n\nЕсли вы захотите её попробовать, сразу предупрежу: у неё не самое лучшее документирование и есть прочие особенности, которые обычно встречаются в библиотеках, написанных автором для собственных нужд.\n\nМузыка — авторства Винсента Рубинетти (Vincent Rubinetti).\nСкачать музыку можно на Bandcamp:\nhttps://vincerubinetti.bandcamp.com/a...\n\nСлушать на Spotify:\nhttps://open.spotify.com/album/1dVyjw...\n\nЕсли вы хотите помочь с переводом субтитров или проверить переводы, которые уже сделали другие (но которые ещё ждут одобрения), нажмите на иконку «шестерёнка» в самом видео, выберите «Subtitles/CC» (субтитры) и затем «Add subtitles/CC». Я очень признателен всем, кто это делает, поскольку это помогает сделать уроки доступными для большего числа людей.\n------------------\n\n3Blue1Brown — это канал об анимированной математике, во всех смыслах слова «анимировать». И, как обычно на YouTube, если хотите узнавать о новых видео, подписывайтесь и нажмите на колокольчик, чтобы получать уведомления (если вам это интересно).\n\nЕсли вы впервые на этом канале и хотите посмотреть больше, хорошим началом будет этот плейлист:\nhttp://3b1b.co/recommended\n\nСоцсети:\nСайт: https://www.3blue1brown.com\nTwitter:   / 3blue1brown  \nPatreon:   / 3blue1brown  \nFacebook:   / 3blue1brown  \nReddit:   / 3blue1brown  ",
+         "commandRuns": [
+          {
+           "startIndex": 117,
+           "length": 17,
+           "onTap": {
+            "innertubeCommand": {
+             "urlEndpoint": {
+              "url": "https://www.youtube.com/redirect?event=video_description&redir_token=x&q=https%3A%2F%2Fwww.patreon.com%2F3blue1brown&v=aircAruvnKk"
+             }
+            }
+           }
+          },
+          {
+           "startIndex": 333,
+           "length": 5,
+           "onTap": {
+            "innertubeCommand": {
+             "watchEndpoint": {
+              "videoId": "aircAruvnKk",
+              "startTimeSeconds": 885
+             }
+            }
+           }
+          },
+          {
+           "startIndex": 0,
+           "length": 4,
+           "onTap": {
+            "innertubeCommand": {
+             "watchEndpoint": {
+              "videoId": "bbbbbbbbbbb"
+             }
+            }
+           }
+          },
+          {
+           "startIndex": 5,
+           "length": 3,
+           "onTap": {
+            "innertubeCommand": {
+             "browseEndpoint": {
+              "browseId": "UCabc"
+             }
+            }
+           }
+          },
+          {
+           "startIndex": 9,
+           "length": 3,
+           "onTap": {
+            "innertubeCommand": {
+             "browseEndpoint": {
+              "browseId": "FEhashtag"
+             }
+            }
+           }
+          },
+          {
+           "startIndex": 3672,
+           "length": 9,
+           "onTap": {
+            "innertubeCommand": {
+             "browseEndpoint": {
+              "browseId": "UCabc"
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

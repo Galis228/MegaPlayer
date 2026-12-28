@@ -130,6 +130,26 @@ class YouTubeParserTest {
     }
 
     @Test
+    fun descriptionKeepsItsLinks() {
+        val description = YouTubeParser.watch(sample("watch_description")).description
+
+        assertTrue(description.text.startsWith("Что такое нейроны"))
+        assertEquals(
+            listOf(
+                YouTubeLinkTarget.Web("https://www.patreon.com/3blue1brown"),
+                YouTubeLinkTarget.Moment(885_000),
+                YouTubeLinkTarget.Video("bbbbbbbbbbb"),
+                YouTubeLinkTarget.Channel("UCabc"),
+            ),
+            description.links.map { it.target },
+        )
+        val moment = description.links[1]
+        assertEquals("14:45", description.text.substring(moment.start, moment.end))
+        assertTrue(description.views.endsWith("просмотров"))
+        assertTrue(description.date.contains("2017"))
+    }
+
+    @Test
     fun unknownAnswerGivesAnEmptyPage() {
         val page = YouTubeParser.page(JsonObject(emptyMap()))
 

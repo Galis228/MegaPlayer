@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
+import java.net.URLDecoder
 
 /**
  * Reads the web version of YouTube. Lists are found by the names of their entries instead of full paths,
@@ -88,7 +89,57 @@ internal object YouTubeParser {
                     .firstOrNull { it["panelIdentifier"].string() == "engagement-panel-comments-section" }
                     .first("contextualInfo")
                     .text(),
+            description = description(root, results["results"], primary),
         )
+    }
+
+    private fun description(
+        root: JsonObject,
+        results: JsonElement?,
+        primary: JsonElement?,
+    ): YouTubeDescription {
+        val body = results.first("attributedDescription")
+        val text = body["content"].string().orEmpty()
+        val videoId = root["currentVideoEndpoint"]["watchEndpoint"]["videoId"].string()
+        val links =
+            (body["commandRuns"] as? JsonArray).orEmpty().mapNotNull { run ->
+                val start = (run["startIndex"] as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
+                val length = (run["length"] as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
+                val target = linkTarget(run["onTap"]["innertubeCommand"], videoId) ?: return@mapNotNull null
+                YouTubeLink(start, start + length, target).takeIf { start >= 0 && length > 0 && it.end <= text.length }
+            }
+        return YouTubeDescription(
+            text = text,
+            links = links,
+            views = primary["viewCount"]["videoViewCountRenderer"]["viewCount"].text(),
+            date = primary["dateText"].text(),
+        )
+    }
+
+    private fun linkTarget(
+        command: JsonElement?,
+        videoId: String?,
+    ): YouTubeLinkTarget? {
+        command["urlEndpoint"]["url"].string()?.let { return YouTubeLinkTarget.Web(directUrl(it)) }
+        val watch = command["watchEndpoint"]
+        watch["videoId"].string()?.let { id ->
+            val seconds = (watch["startTimeSeconds"] as? JsonPrimitive)?.intOrNull ?: 0
+            return if (id == videoId) YouTubeLinkTarget.Moment(seconds * 1000L) else YouTubeLinkTarget.Video(id)
+        }
+        val channel = command["browseEndpoint"]["browseId"].string()?.takeIf { it.startsWith("UC") }
+        return channel?.let(YouTubeLinkTarget::Channel)
+    }
+
+    /** YouTube sends links through a page of its own that asks whether to leave; this is where they lead. */
+    private fun directUrl(url: String): String {
+        if ("youtube.com/redirect?" !in url) return url
+        val target =
+            url
+                .substringAfter('?')
+                .split('&')
+                .firstOrNull { it.startsWith("q=") }
+                ?.removePrefix("q=")
+        return target?.let { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() } ?: url
     }
 
     private fun rating(entry: JsonElement?): YouTubeRating =
