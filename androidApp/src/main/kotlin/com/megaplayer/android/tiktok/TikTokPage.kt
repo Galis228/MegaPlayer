@@ -20,13 +20,16 @@ internal object TikTokPage {
             "a[href*=\"onelink.me\"]",
         )
 
+    /** Says that the offer of the app was already shown; the page asks this while it loads. */
+    val prepare = "try { sessionStorage.setItem('webapp_first_open_cta', '1'); } catch (e) {}"
+
     /** Cleans the page; running it again on the same page does nothing. */
     val clean =
         """
         (function () {
           if (window.megaPlayerClean) return;
           window.megaPlayerClean = true;
-          try { sessionStorage.setItem('webapp_first_open_cta', '1'); } catch (e) {}
+          $prepare
           var css = `${hidden.joinToString("\n") { "$it { display: none !important; }" }}`;
           try {
             var sheet = new CSSStyleSheet();
@@ -58,40 +61,70 @@ internal object TikTokPage {
                 getComputedStyle(node).position === 'fixed' && node.offsetWidth >= innerWidth * 0.9 && node.offsetHeight >= innerHeight * 0.7;
             });
           }
-          function closeButton(overlay) {
-            var named = overlay.querySelector('[data-e2e*="close"], [aria-label*="close" i], [aria-label*="закрыть" i], [aria-label*="закрити" i]');
-            if (named) return named.closest('button, [role="button"]') || named;
-            return Array.from(overlay.querySelectorAll('svg')).filter(function (icon) {
+          function closeButtons(overlay) {
+            var named = overlay.querySelectorAll('[data-e2e*="close"], [aria-label*="close" i], [aria-label*="закрыть" i], [aria-label*="закрити" i]');
+            var icons = Array.from(overlay.querySelectorAll('svg, img')).filter(function (icon) {
               var box = icon.getBoundingClientRect();
-              var holder = icon.parentElement;
-              return box.width > 0 && box.width <= 40 && holder.textContent.trim() === '' && box.top < innerHeight / 3 && !icon.closest('a');
-            })[0];
-          }
-          function hide(overlay, grounds) {
-            grounds.concat(overlay).forEach(function (node) { node.style.setProperty('display', 'none', 'important'); });
-            var lock = document.getElementById('tux-screen-lock');
-            if (lock) lock.remove();
-            [document.documentElement, document.body].forEach(function (node) {
-              if (node.style.overflow === 'hidden') node.style.overflow = '';
-              if (node.style.position === 'fixed') node.style.position = '';
+              return box.width > 0 && box.width <= 40 && icon.parentElement.textContent.trim() === '' &&
+                box.top < innerHeight / 3 && !icon.closest('a');
             });
-            var middle = document.elementsFromPoint(innerWidth / 2, innerHeight / 2);
-            var video = middle.filter(function (node) { return node.tagName === 'VIDEO'; })[0];
-            if (video && video.paused && !document.hidden) video.play().catch(function () {});
+            return Array.from(named).concat(icons).slice(0, 3);
+          }
+          // The whole press, since the cross may listen to any part of it.
+          function press(target) {
+            var box = target.getBoundingClientRect();
+            var x = box.left + box.width / 2, y = box.top + box.height / 2;
+            var base = { bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y };
+            var finger = new Touch({ identifier: 77, target: target, clientX: x, clientY: y });
+            function pointer(type) {
+              target.dispatchEvent(new PointerEvent(type, Object.assign({ pointerId: 77, pointerType: 'touch', isPrimary: true }, base)));
+            }
+            function touch(type, touches) {
+              target.dispatchEvent(new TouchEvent(type, Object.assign({ touches: touches, targetTouches: touches, changedTouches: [finger] }, base)));
+            }
+            pointer('pointerdown');
+            touch('touchstart', [finger]);
+            pointer('pointerup');
+            touch('touchend', []);
+            ['mousedown', 'mouseup', 'click'].forEach(function (type) { target.dispatchEvent(new MouseEvent(type, base)); });
+          }
+          var touching = false;
+          var lifted = 0;
+          ['touchstart', 'touchend', 'touchcancel'].forEach(function (type) {
+            window.addEventListener(type, function (event) {
+              if (!event.isTrusted) return;
+              touching = event.touches.length > 0;
+              lifted = Date.now();
+            }, { capture: true, passive: true });
+          });
+          // Closing amid a swipe would leave the feed between two videos.
+          function whenLifted(action) {
+            if (touching || Date.now() - lifted < 350) setTimeout(whenLifted, 100, action); else action();
           }
           function dismissOffer(button) {
             var overlay = overlayOf(button);
             if (!overlay || handled.has(overlay)) return;
             handled.add(overlay);
-            var grounds = groundsOf(overlay);
-            grounds.concat(overlay).forEach(function (node) { node.style.setProperty('opacity', '0', 'important'); });
-            var close = closeButton(overlay);
-            // The page's own cross also lets its video go on; hiding is for when there is none or it does not help.
-            if (close) close.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
-            setTimeout(function () {
-              handled.delete(overlay);
-              if (overlay.isConnected) hide(overlay, grounds);
-            }, 400);
+            if (overlay.offsetHeight < innerHeight / 2 && groundsOf(overlay).length === 0) {
+              overlay.style.setProperty('display', 'none', 'important');
+              return;
+            }
+            var parts = groundsOf(overlay).concat(overlay);
+            parts.forEach(function (node) { node.style.setProperty('opacity', '0', 'important'); });
+            var buttons = closeButtons(overlay);
+            function next() {
+              if (!overlay.isConnected || overlay.offsetWidth === 0) {
+                handled.delete(overlay);
+                window.dispatchEvent(new Event('resize'));
+              } else if (buttons.length > 0) {
+                press(buttons.shift());
+                setTimeout(next, 500);
+              } else {
+                // While the page believes the window is open it holds the feed, so it is given back to be closed by hand.
+                parts.forEach(function (node) { node.style.removeProperty('opacity'); });
+              }
+            }
+            whenLifted(next);
           }
           function findOffers(root) {
             var texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

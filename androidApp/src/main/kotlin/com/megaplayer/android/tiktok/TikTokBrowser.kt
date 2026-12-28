@@ -264,6 +264,7 @@ internal class TikTokBrowser(
             favicon: Bitmap?,
         ) {
             failed = false
+            if (url != null && TikTokLinks.isTikTok(url)) view.evaluateJavascript(TikTokPage.prepare, null)
         }
 
         override fun onPageCommitVisible(
