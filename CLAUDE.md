@@ -9,14 +9,22 @@
 
 ## Что своё
 
-- `androidApp/src/main/kotlin/com/metrolist/android/video/`
+- `androidApp/src/main/kotlin/com/megaplayer/android/video/`
   - `VideoLibraryActivity` — список видео, папки, поиск, «Продолжить просмотр», отдельная иконка «Видео»
   - `VideoPlayerActivity` — плеер на Media3: жесты, дорожки, субтитры, таймер сна, PiP, блокировка
   - `VideoPlaybackService`, `VideoPlayerHolder` — общий ExoPlayer и звук в фоне
   - `VideoStore` — MediaStore, позиции просмотра, настройки
 - `AppUpdateManager.kt` — обновления берутся из релизов `Galis228/MegaPlayer`, файл `MegaPlayer.apk`
-- `applicationId` = `com.galis228.megaplayer`; пакет кода остался `com.metrolist.android`
+- `applicationId` = `com.galis228.megaplayer`; пакет кода `com.megaplayer.android`
 - Тексты видеоплеера написаны прямо в Kotlin по-русски
+
+## Название и связь с Metrolist
+
+- Код, ресурсы и тексты переименованы в MegaPlayer скриптом `scripts/rebrand.py`. Список `PROTECTED` в нём
+  объясняет, что намеренно оставлено: авторские права (GPL), внешние библиотеки, ключи сохранённых данных,
+  протоколы и ссылки «Слушать вместе». Не переименовывать это вручную.
+- Чтобы взять обновление Metrolist: выписать его версию отдельно, прогнать на ней `scripts/rebrand.py`, затем
+  переносить изменения
 
 ## Сборка
 

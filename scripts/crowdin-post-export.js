@@ -4,7 +4,7 @@ function millionForm(name, other) {
     return other.replace('quantity="other"', 'quantity="many"');
 }
 
-// Metrolist Compose resources. Leave other Crowdin files unchanged.
+// MegaPlayer Compose resources. Leave other Crowdin files unchanged.
 if (/(^|\/)strings\.xml$/.test(fileName)) {
     // Drop source-only translator hints, including those for skipped strings.
     content = content.replace(/^[ \t]*<!-- Translators:[\s\S]*?-->[ \t]*\r?\n/gm, "");

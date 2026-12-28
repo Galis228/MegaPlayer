@@ -22,7 +22,7 @@ GTZAN has 999 clips that none of these models saw in training. A beat counts whe
 
 | Model | Parameters | Beats (F-measure) | Downbeats (F-measure) | Tempo within 4% |
 | --- | --- | --- | --- | --- |
-| Metrolist | 1.4 million | 88.6 | 73.0 | 81.3 |
+| MegaPlayer | 1.4 million | 88.6 | 73.0 | 81.3 |
 | Beat This! `small0` | 2.1 million | 88.4 | 77.2 | 81.0 |
 | Beat This! `final0` | 20 million | 88.9 | 78.8 | 81.8 |
 
@@ -32,7 +32,7 @@ A song with a wrong downbeat still blends on the beat, but the bars of the two s
 
 The model learned from human annotations and from the answers of the Beat This! `final0` model on the same songs. The songs come as spectrograms from the [Beat This! dataset](https://zenodo.org/records/13922116), so no audio is involved. The [notices](../shared/src/commonMain/composeResources/files/licenses/beatweave/NOTICE.md) list the sources and licenses.
 
-The scripts and the steps to train it again are in [mix-model](https://github.com/MetrolistGroup/mix-model).
+The scripts and the steps to train it again are in [mix-model](https://github.com/Galis228/mix-model).
 
 ## Replacing the model
 

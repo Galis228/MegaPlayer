@@ -92,9 +92,9 @@ class NightlyWorkflowTest(unittest.TestCase):
                 self.git(root, 'config', 'user.email', 'nightly@example.invalid')
                 self.git(root, 'config', 'user.name', 'Nightly test')
                 self.git(root, 'commit', '-q', '--allow-empty', '-m', 'source')
-                assets = ['Metrolist.apk',
-                          'Metrolist-Desktop-linux-x64.AppImage',
-                          'Metrolist-Desktop-windows.zip']
+                assets = ['MegaPlayer.apk',
+                          'MegaPlayer-Desktop-linux-x64.AppImage',
+                          'MegaPlayer-Desktop-windows.zip']
                 (root / 'nightly-assets').mkdir()
                 for name in assets:
                     (root / 'nightly-assets' / name).write_bytes(b'package')

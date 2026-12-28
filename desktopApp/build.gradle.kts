@@ -57,7 +57,7 @@ val currentOperatingSystem =
         .current()
 val targetArchitecture =
     providers
-        .gradleProperty("metrolist.desktop.arch")
+        .gradleProperty("megaplayer.desktop.arch")
         .orElse(System.getProperty("os.arch"))
         .get()
         .lowercase()
@@ -112,12 +112,20 @@ configurations.matching { it.name.startsWith("jvm") }.configureEach {
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
 }
 
-group = "com.metrolist"
+group = "com.megaplayer"
 val appVersion = providers.gradleProperty("appVersion").get()
 version = appVersion
 
 // Nightly versions carry their commit as build metadata. scripts/desktop-native-image/package.py applies the same rule.
-val linuxAppId = if (Regex("""\+[0-9a-f]{7,}$""").containsMatchIn(appVersion)) "com.metrolist.desktop.nightly" else "com.metrolist.desktop"
+val linuxAppId =
+    if (Regex(
+            """\+[0-9a-f]{7,}$""",
+        ).containsMatchIn(appVersion)
+    ) {
+        "com.megaplayer.desktop.nightly"
+    } else {
+        "com.megaplayer.desktop"
+    }
 extra["linuxAppId"] = linuxAppId
 
 val desktopMemoryJvmArgs =
@@ -234,7 +242,7 @@ tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
                 }
             }
             // Compose unpacks skiko-* JARs for the host; cross-target natives are already loose packaging inputs.
-            val target = if (isSkikoRuntime) File(jar.parentFile, "metrolist-${jar.name}") else jar
+            val target = if (isSkikoRuntime) File(jar.parentFile, "megaplayer-${jar.name}") else jar
             Files.move(stripped.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
             if (target != jar) jar.delete()
         }
@@ -492,8 +500,8 @@ tasks.withType<JavaExec>().configureEach {
             !providers.environmentVariable("WAYLAND_DISPLAY").orNull.isNullOrBlank() ||
                 (!runtimeDir.isNullOrBlank() && File(runtimeDir, "wayland-0").exists())
         val wantsWayland =
-            providers.environmentVariable("METROLIST_USE_WAYLAND").orNull == "1" ||
-                providers.environmentVariable("METROLIST_USE_WAKEFIELD").orNull == "1"
+            providers.environmentVariable("MEGAPLAYER_USE_WAYLAND").orNull == "1" ||
+                providers.environmentVariable("MEGAPLAYER_USE_WAKEFIELD").orNull == "1"
         val gdkBackend =
             providers.environmentVariable("GDK_BACKEND").orNull
                 ?: when {
@@ -615,7 +623,7 @@ tasks.withType<JavaExec>().configureEach {
             }
             detectCursorSize()?.let { size ->
                 environment("XCURSOR_SIZE", size)
-                environment("METROLIST_CURSOR_CONFIGURED", "1")
+                environment("MEGAPLAYER_CURSOR_CONFIGURED", "1")
             }
         }
     }
@@ -646,7 +654,7 @@ val sentryDebugMetaProperties = layout.buildDirectory.file("generated/sentry/sen
 val sentryBundleId =
     run {
         val root = rootDir
-        val identity = "com.metrolist.desktop:$platform:$appVersion"
+        val identity = "com.megaplayer.desktop:$platform:$appVersion"
         val sources =
             fileTree(root) {
                 include("desktopApp/src/jvmMain/kotlin/**")
@@ -702,7 +710,7 @@ tasks.named<ProcessResources>("jvmProcessResources") {
 }
 
 compose.resources {
-    packageOfResClass = "com.metrolist.desktop.generated.resources"
+    packageOfResClass = "com.megaplayer.desktop.generated.resources"
 }
 
 val desktopModuleJvmArgs =
@@ -812,11 +820,11 @@ compose.desktop {
             }
         }
 
-        mainClass = "com.metrolist.desktop.MainKt"
+        mainClass = "com.megaplayer.desktop.MainKt"
         if (!isAndroidOnlyBuild) {
             javaHome =
                 (
-                    providers.gradleProperty("metrolist.desktop.javaHome").orNull?.let { home ->
+                    providers.gradleProperty("megaplayer.desktop.javaHome").orNull?.let { home ->
                         val release = Properties().apply { file("$home/release").inputStream().use(::load) }
                         val architecture = release.getProperty("OS_ARCH").trim('"')
                         val expectedArchitectures = if (isArm64) setOf("aarch64", "arm64") else setOf("x86_64", "amd64")
@@ -840,9 +848,9 @@ compose.desktop {
                 "-Dorg.slf4j.simpleLogger.log.org.freedesktop.dbus=warn",
                 "-XX:ErrorFile=${
                     when (platform) {
-                        "linux" -> "\$METROLIST_JVM_ERROR_FILE"
-                        "win" -> "\$USERPROFILE/.local/state/metrolist/logs/hs_err_pid%p.log"
-                        else -> "\$HOME/.local/state/metrolist/logs/hs_err_pid%p.log"
+                        "linux" -> "\$MEGAPLAYER_JVM_ERROR_FILE"
+                        "win" -> "\$USERPROFILE/.local/state/megaplayer/logs/hs_err_pid%p.log"
+                        else -> "\$HOME/.local/state/megaplayer/logs/hs_err_pid%p.log"
                     }
                 }",
             ) + desktopModuleJvmArgs + desktopMemoryJvmArgs
@@ -853,7 +861,7 @@ compose.desktop {
                 "mac" -> targetFormats(TargetFormat.Dmg)
                 else -> targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
             }
-            packageName = "Metrolist"
+            packageName = "MegaPlayer"
             val versionMatch =
                 Regex("""^(\d+)\.(\d+)\.(\d+)(?:-[A-Za-z0-9][A-Za-z0-9._-]*)?(?:\+[0-9A-Za-z.-]+)?$""")
                     .matchEntire(appVersion)
@@ -878,9 +886,9 @@ compose.desktop {
                 } else {
                     versionComponents.joinToString(".")
                 }
-            description = "Metrolist"
-            copyright = "© 2026 Metrolist"
-            vendor = "MetrolistGroup"
+            description = "MegaPlayer"
+            copyright = "© 2026 MegaPlayer"
+            vendor = "Galis228"
 
             appResourcesRootDir.set(nativeResourcesDir)
 
@@ -906,14 +914,14 @@ compose.desktop {
                 jvmArgs += listOf("-Djava.locale.providers=CLDR,SPI", "-Dwebkit.disable.dmabuf.renderer=1")
             }
             macOS {
-                bundleID = "com.metrolist.desktop"
+                bundleID = "com.megaplayer.desktop"
                 // Bytedeco's FFmpeg dylibs are built for macOS 15; older systems fail to load them at playback.
                 minimumSystemVersion = "15.0"
                 infoPlist {
                     extraKeysRawXml =
                         """
                         <key>NSLocalNetworkUsageDescription</key>
-                        <string>Metrolist uses the local network to find and control casting devices.</string>
+                        <string>MegaPlayer uses the local network to find and control casting devices.</string>
                         <key>NSBonjourServices</key>
                         <array>
                             <string>_fcast._tcp</string>
@@ -925,7 +933,7 @@ compose.desktop {
                         <array>
                             <dict>
                                 <key>CFBundleURLName</key>
-                                <string>Metrolist URL</string>
+                                <string>MegaPlayer URL</string>
                                 <key>CFBundleURLSchemes</key>
                                 <array>
                                     <string>metrolist</string>
@@ -937,7 +945,7 @@ compose.desktop {
                 }
                 iconFile.set(project.file("src/desktopMain/resources/logo.icns"))
                 dmgPackageVersion = packageVersion
-                dockName = "Metrolist"
+                dockName = "MegaPlayer"
             }
         }
     }
@@ -945,9 +953,9 @@ compose.desktop {
 
 val cdsCache =
     when (platform) {
-        "win" -> "\$LOCALAPPDATA/Metrolist/cache"
-        "mac" -> "\$HOME/Library/Caches/com.metrolist.desktop"
-        else -> "\$METROLIST_CDS_CACHE"
+        "win" -> "\$LOCALAPPDATA/MegaPlayer/cache"
+        "mac" -> "\$HOME/Library/Caches/com.megaplayer.desktop"
+        else -> "\$MEGAPLAYER_CDS_CACHE"
     }
 // Compose assigns launcherJvmArgs while registering its tasks after project evaluation.
 afterEvaluate {
@@ -964,7 +972,7 @@ afterEvaluate {
         }
         if (name.startsWith("createReleaseDistributable") || name.startsWith("packageRelease")) {
             launcherJvmArgs.addAll(
-                "-Dmetrolist.cds.cache=$cdsCache",
+                "-Dmegaplayer.cds.cache=$cdsCache",
                 "-Xshare:auto",
                 "-XX:+VerifySharedSpaces",
                 "-XX:+AutoCreateSharedArchive",

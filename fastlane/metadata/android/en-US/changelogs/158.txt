@@ -4,5 +4,5 @@
 • Open Spotify and Apple Music links from search
 • Pick your Home sections and reorder Speed Dial pins
 • Save podcasts and translate lyrics with AI without an account
-• Christmas and Palestine app icons
+• Christmas app icon
 • Playback recovers after network failures; imports finish

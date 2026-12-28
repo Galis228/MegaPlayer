@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+PackageIdentifier: Galis228.MegaPlayer
+PackageVersion: '@VERSION@'
+PackageLocale: en-US
+Publisher: Galis228
+PublisherUrl: https://github.com/Galis228
+PublisherSupportUrl: https://github.com/Galis228/MegaPlayer/issues
+PackageName: MegaPlayer Desktop
+PackageUrl: https://github.com/Galis228/MegaPlayer
+License: GPL-3.0
+LicenseUrl: https://github.com/Galis228/MegaPlayer/blob/v@VERSION@/LICENSE
+ShortDescription: YouTube Music desktop client
+ReleaseNotesUrl: https://github.com/Galis228/MegaPlayer/releases/tag/v@VERSION@
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

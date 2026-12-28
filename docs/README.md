@@ -1,6 +1,6 @@
-# Contributing to Metrolist
+# Contributing to MegaPlayer
 
-To install the app, use the [installation guides](install/README.md): [Android](install/android.md), [iOS](install/ios.md), [Windows](install/windows.md), [macOS](install/macos.md) and [Linux](install/linux.md).
+To install the app, download `MegaPlayer.apk` from the [latest release](https://github.com/Galis228/MegaPlayer/releases/latest).
 
 Start with [development.md](development.md) to build the app and find the code for your change. Then run the relevant [checks](checks.md). The code is the reference for app behavior; these pages cover build setup, platform requirements and constraints that the code does not show. Read [strings.md](strings.md) when adding UI text or changing translations.
 
@@ -14,7 +14,6 @@ Read these when working on the corresponding feature. They are not prerequisites
 | --- | --- |
 | Desktop packaging, login, logs and runtime | [Desktop](desktop.md) |
 | Desktop Native Image builds and metadata | [Native Image](desktop-native-image.md) |
-| Package-manager recipes and distribution automation | [Distribution](distribution.md) |
 | Artwork, animated covers and system colors | [Rendering](rendering.md) |
 | Media menus, action ownership and platform differences | [Media menus](media-menus.md) |
 | YouTube integration, pagination and live tests | [InnerTube](innertube.md) |
@@ -43,5 +42,3 @@ Read these when working on the corresponding feature. They are not prerequisites
 - [Test fixtures](test-fixtures.md) records provenance and regeneration commands.
 - [Romanization and language detection](romanization.md) covers glyphmind, dictionary downloads and local translation decisions.
 - [Translation attribution](translation-attribution.md) records imported translation credits and revisions.
-
-Stable release history is in [changelog.md](changelog.md).

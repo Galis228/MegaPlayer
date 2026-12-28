@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=MegaPlayer
+Comment=YouTube Music desktop client
+Exec=/usr/bin/megaplayer %u
+Icon=megaplayer
+Terminal=false
+StartupWMClass=com.megaplayer.desktop
+Categories=AudioVideo;Player;
+MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
