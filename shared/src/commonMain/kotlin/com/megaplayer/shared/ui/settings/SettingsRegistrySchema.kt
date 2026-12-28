@@ -71,7 +71,6 @@ enum class SettingsPageId {
     DEVTOOLS,
     PLAYBACK_BENCHMARK,
     SUPPORTED_LINKS,
-    DISCORD,
     SCROBBLING,
     DEVICE_CONNECT,
     REMOTE_API,

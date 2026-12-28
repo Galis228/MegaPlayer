@@ -344,41 +344,13 @@
     <string name="credits_leads_section">Trưởng nhóm</string>
     <string name="credits_creator_section">Người tạo</string>
     <string name="devmode_already_active" translatable="true">Chế độ nhà phát triển đã được bật</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Trạng thái hoạt động Discord</string>
-    <string name="discord_listen_to_megaplayer">Nghe MegaPlayer</string>
-    <string name="discord_login_description">Kết nối tài khoản Discord của bạn</string>
-    <string name="discord_rich_presence">Trạng thái hoạt động</string>
-    <string name="discord_state">Trạng thái</string>
-    <string name="discord_button1_text_default">Nghe trên YouTube Music</string>
-    <string name="discord_button2_text_default">Truy cập MegaPlayer</string>
-    <string name="discord_status_authorizing">Đang ủy quyền…</string>
-    <string name="discord_status_not_initialized">Chưa khởi tạo</string>
-    <string name="discord_status_authorized">Đã ủy quyền</string>
-    <string name="discord_activity_sharing_hint">Nếu nhạc bạn đang phát không hiển thị, hãy bật "Chia sẻ hoạt động của tôi" trong cài đặt quyền riêng tư của Discord.</string>
-    <string name="discord_error_denied">Discord đã từ chối ủy quyền.</string>
-    <string name="discord_error_connection_failed">Không thể kết nối với Discord. MegaPlayer sẽ tự động thử lại.</string>
-    <string name="discord_error_no_browser">Không có ứng dụng nào để mở trang ủy quyền Discord.</string>
-    <string name="discord_error_token_exchange_failed">Trao đổi mã thông báo thất bại. Hãy thử lại.</string>
-    <string name="discord_error_token_refresh_failed">Làm mới mã thông báo thất bại. Hãy đăng nhập lại.</string>
-    <string name="discord_error_invalid_scope">Phạm vi không hợp lệ. Hãy đăng nhập lại.</string>
-    <string name="discord_error_timeout">Ủy quyền đã hết thời gian chờ. Hãy thử lại.</string>
-    <string name="discord_error_missing_code">Phản hồi của Discord thiếu mã ủy quyền.</string>
-    <string name="discord_button1_label">Nhãn nút 1</string>
-    <string name="discord_button1_url">URL nút 1</string>
-    <string name="discord_button2_label">Nhãn nút 2</string>
-    <string name="discord_button2_url">URL nút 2</string>
-    <string name="discord_refresh_rpc">Làm mới RPC</string>
-    <string name="discord_refresh_rpc_description">Gửi lại trạng thái hiện tại của bạn đến Discord</string>
-    <string name="discord_refresh_rate_limited">Hãy đợi một lát trước khi làm mới lại</string>
-    <string name="discord_refresh_error">Không thể làm mới trạng thái</string>
+    <string name="status_authorizing">Đang ủy quyền…</string>
     <!-- Integrations Screen -->
     <string name="advanced">Nâng cao</string>
     <string name="integration_on">Bật</string>
     <string name="integration_off">Tắt</string>
     <string name="integration_on_account">Bật · %1$s</string>
     <string name="integration_on_signed_out">Bật · Chưa đăng nhập</string>
-    <string name="discord_integration_description">Hiển thị nhạc bạn phát trên hồ sơ Discord</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Tích hợp</string>
@@ -986,7 +958,6 @@
     <string name="deselect_all">Bỏ chọn tất cả</string>
     <string name="device_connect_discovered">Đã phát hiện</string>
     <string name="device_has_no_microphone">Thiết bị này không có micro.</string>
-    <string name="discord_unknown_album">Album không rõ</string>
     <string name="disliked_song">Bài hát đã không thích</string>
     <string name="dislike_song">Không thích bài hát</string>
     <string name="done">Xong</string>
@@ -1503,16 +1474,6 @@
     <string name="recognition_history">Lịch sử nhận diện</string>
     <string name="recognition_notification_no_match">Không tìm thấy kết quả</string>
     <string name="continue_action">Tiếp tục</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_button_1">Nút 1</string>
-    <string name="discord_button_2">Nút 2</string>
-    <string name="discord_activity_type">Loại hoạt động</string>
-    <string name="discord_activity_playing">Đang chơi</string>
-    <string name="discord_activity_listening">Đang nghe</string>
-    <string name="discord_activity_watching">Đang xem</string>
-    <string name="discord_activity_competing">Đang thi đấu</string>
-    <string name="discord_activity_name">Tên hoạt động</string>
-    <string name="discord_advanced_mode">Chế độ nâng cao</string>
     <string name="speed_dial">Quay số nhanh</string>
     <string name="pin_to_speed_dial">Ghim vào Quay số nhanh</string>
     <string name="unpin_from_speed_dial">Bỏ ghim khỏi Quay số nhanh</string>
@@ -1552,8 +1513,6 @@
     <string name="onboarding_account_picture">Ảnh hồ sơ của %1$s</string>
     <string name="migrated">Đã di chuyển</string>
     <string name="ready_to_migrate">Sẵn sàng để di chuyển</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Đăng xuất</string>
     <!-- Last.fm Activity -->
     <string name="new_episodes">Tập mới</string>
     <string name="episodes_for_later">Tập để nghe sau</string>
@@ -1735,7 +1694,6 @@
     <string name="start_login_process">Bắt đầu đăng nhập</string>
     <string name="complete_sign_in">Hoàn tất đăng nhập</string>
     <string name="youtube_login_webview_unwritable">Không thể bắt đầu đăng nhập YouTube vì thư mục dữ liệu WebView không thể ghi.</string>
-    <string name="discord_login_webview_unwritable">Không thể bắt đầu đăng nhập Discord vì thư mục dữ liệu WebView không thể ghi.</string>
     <string name="confirm_delete_stored_audio">Các tệp âm thanh đã lưu được chọn sẽ bị xóa.</string>
     <string name="clear_collection_confirm">Xóa %1$s?</string>
     <string name="confirm_clear_collection">Tất cả tệp âm thanh đã lưu trong bộ sưu tập này sẽ bị xóa.</string>
@@ -1747,7 +1705,7 @@
     <plurals name="remove_songs_from_device_confirm">
         <item quantity="other">Xóa %1$d bài hát khỏi thiết bị này?</item>
     </plurals>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Nhật ký máy chủ</string>
     <string name="server_logs_desc">Nhật ký gỡ lỗi và kết nối</string>
@@ -1897,9 +1855,6 @@
     <string name="listen_together_how_it_works_body">Nghe nhạc đồng bộ với bạn bè. Chủ phòng điều khiển phát nhạc và khách tự động theo dõi.</string>
     <string name="listen_together_how_it_works_bullets">• Tạo phòng để trở thành chủ phòng\n• Chia sẻ mã phòng với bạn bè\n• Khách có thể tham gia bằng mã phòng\n• Chỉ chủ phòng mới điều khiển được việc phát</string>
     <string name="remove_server">Xóa máy chủ</string>
-    <!-- Desktop: integrations overlay -->
-    <string name="discord_disconnected">Đã ngắt kết nối</string>
-    <string name="discord_logged_in">Đã đăng nhập</string>
     <string name="lastfm_logged_in_as">Đã đăng nhập với tên %1$s</string>
     <string name="lastfm_scrobble_percentage">Phần trăm: %1$d%2$s</string>
     <string name="lastfm_invalid_credentials">Tên người dùng hoặc mật khẩu không hợp lệ. Hãy kiểm tra thông tin đăng nhập Last.fm của bạn.</string>
@@ -1972,12 +1927,6 @@
     <string name="tray_show_miniplayer">Hiện trình phát thu nhỏ</string>
     <string name="tray_settings">Cài đặt</string>
     <string name="tray_quit_megaplayer">Thoát MegaPlayer</string>
-    <!-- Desktop: Discord login -->
-    <string name="sign_in_discord">Đăng nhập Discord</string>
-    <string name="discord_continue_in_browser">Hãy tiếp tục đăng nhập Discord trong trình duyệt của bạn. Quay lại MegaPlayer khi hoàn tất.</string>
-    <string name="discord_open_browser_again">Mở lại</string>
-    <string name="discord_browser_open_failed">Không thể mở trình duyệt. Hãy thử mở lại.</string>
-    <string name="discord_sign_in_unavailable">Đăng nhập Discord không khả dụng</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Đăng nhập YouTube Music</string>
     <string name="webview_cleanup_failed">Không thể xóa hồ sơ đăng nhập WebView.</string>
@@ -2383,10 +2332,6 @@
     <string name="queue_youtube_history_paused_desc">Tiếp tục ghi lịch sử nghe để đưa các lượt phát ngoại tuyến vào hàng đợi đồng bộ</string>
     <string name="search_online_failed">Không thể tìm kiếm trực tuyến. Hãy kiểm tra kết nối rồi thử lại.</string>
     <string name="search_load_more_failed">Không thể tải thêm kết quả.</string>
-    <string name="discord_error_gateway_configuration">Discord đã từ chối cấu hình kết nối. Hãy cập nhật MegaPlayer trước khi thử lại.</string>
-    <string name="discord_preview_buttons_adjusted">Discord rút ngắn nhãn nút dài và bỏ qua các nút có liên kết quá dài. Bản xem trước này hiển thị các nút sẽ được gửi.</string>
-    <string name="discord_presence_status_warning">Trạng thái hoạt động chi tiết gửi trạng thái Trực tuyến tới Discord. Nó có thể ghi đè trạng thái Ẩn hoặc Không làm phiền, kể cả khi dừng phát nhạc.</string>
-    <string name="discord_refresh_queued">Đã đưa yêu cầu làm mới trạng thái vào hàng đợi.</string>
     <string name="metroeq_delete_profile_confirm">Xóa cấu hình đã lưu “%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">Lưu thay đổi trước khi chuyển cấu hình?</string>
     <string name="metroeq_discard_changes">Loại bỏ</string>
@@ -2539,7 +2484,6 @@
     <string name="settings_lyrics_romanization_overview">Lời bằng chữ Latinh, vị trí và nhận diện ngôn ngữ</string>
     <string name="settings_updates_overview">Kiểm tra cập nhật, thông báo và ghi chú phát hành</string>
     <string name="settings_devtools_overview">Ứng dụng khách phát nhạc và nhật ký chẩn đoán</string>
-    <string name="settings_discord_overview">Hoạt động hồ sơ, mẫu và nút liên kết</string>
     <string name="settings_lastfm_overview">Báo cáo lượt nghe, trạng thái phát và thời gian</string>
     <string name="settings_listen_together_overview">Máy chủ, yêu cầu tham gia và đề xuất bài hát</string>
     <string name="settings_device_connect_overview">Thiết bị ở gần, ghép nối và phát từ xa</string>
@@ -2570,9 +2514,6 @@
     <string name="settings_translation_provider_summary">Chọn dịch vụ dịch lời bài hát</string>
     <string name="settings_translation_model_summary">Mô hình dùng để dịch hoặc phiên âm lời bài hát</string>
     <string name="settings_translation_formality_summary">Chọn cách diễn đạt trang trọng hoặc thân mật cho bản dịch DeepL</string>
-    <string name="settings_discord_advanced_summary">Hiện mẫu hoạt động và nút liên kết tùy chỉnh</string>
-    <string name="settings_discord_activity_type_summary">Chọn cách Discord mô tả hoạt động nghe nhạc của bạn</string>
-    <string name="settings_discord_link_button_summary">Hiện nút liên kết trên hồ sơ Discord của bạn</string>
     <string name="settings_quick_add_summary">Danh sách phát cho nút Thêm vào danh sách phát trong Android Auto</string>
     <string name="settings_room_server_summary">Chọn máy chủ kết nối các thành viên trong phòng</string>
     <string name="settings_room_blocks_summary">Những người bạn chặn tham gia phòng của mình</string>

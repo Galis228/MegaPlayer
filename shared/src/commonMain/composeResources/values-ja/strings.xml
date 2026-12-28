@@ -350,35 +350,7 @@
     <string name="credits_leads_section">リード</string>
     <string name="credits_creator_section">クリエイター</string>
     <string name="devmode_already_active" translatable="true">開発者モードはすでに有効です</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Discord リッチプレゼンス</string>
-    <string name="discord_listen_to_megaplayer">MegaPlayerで再生中</string>
-    <string name="discord_login_description">Discordアカウントを接続します</string>
-    <string name="discord_rich_presence">リッチプレゼンス</string>
-    <string name="discord_state">状態</string>
-    <string name="discord_button1_text_default">YouTube Musicで再生中</string>
-    <string name="discord_button2_text_default">MegaPlayerを開く</string>
-    <string name="discord_status_authorizing">認証中…</string>
-    <string name="discord_status_not_initialized">未初期化</string>
-    <string name="discord_status_authorized">認証済み</string>
-    <string name="discord_activity_sharing_hint">他の人に再生中の曲が表示されない場合は、このアカウントのDiscord設定で「アクティビティを共有」を確認してください。</string>
-    <string name="discord_error_denied">認証がDiscordによって拒否されました。</string>
-    <string name="discord_error_connection_failed">Discordに接続できませんでした。MegaPlayerは自動的に再試行します。</string>
-    <string name="discord_error_no_browser">Discordの認証を開けるアプリが見つかりません。</string>
-    <string name="discord_browsing">ブラウズ</string>
-    <string name="discord_error_token_exchange_failed">トークンの交換に失敗しました。もう一度お試しください。</string>
-    <string name="discord_error_token_refresh_failed">トークンの更新に失敗しました。もう一度ログインしてください。</string>
-    <string name="discord_error_invalid_scope">無効なスコープです。もう一度ログインしてください。</string>
-    <string name="discord_error_timeout">認証がタイムアウトしました。もう一度お試しください。</string>
-    <string name="discord_error_missing_code">Discordからの応答に認証コードが含まれていません。</string>
-    <string name="discord_button1_label">ボタン1のラベル</string>
-    <string name="discord_button1_url">ボタン1のURL</string>
-    <string name="discord_button2_label">ボタン2のラベル</string>
-    <string name="discord_button2_url">ボタン2のURL</string>
-    <string name="discord_refresh_rpc">RPCを更新</string>
-    <string name="discord_refresh_rpc_description">現在のプレゼンスをDiscordに再送信します</string>
-    <string name="discord_refresh_rate_limited">再度更新する前にしばらくお待ちください</string>
-    <string name="discord_refresh_error">プレゼンスの更新に失敗しました</string>
+    <string name="status_authorizing">認証中…</string>
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">コンテンツ</string>
@@ -470,7 +442,6 @@
     <string name="ai_deepl_formality_default">標準</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -498,7 +469,6 @@
     <string name="onboarding_settings_hint">右上のメニューから「設定」を開いて、MegaPlayer をカスタマイズできます。</string>
     <string name="onboarding_no_saved_accounts">連携済みのアカウントが見つかりませんでした。</string>
     <string name="onboarding_account_picture">%1$s のプロフィール画像</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">エピソード</string>
     <!-- Shared desktop strings -->
@@ -507,7 +477,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">操作</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -541,7 +511,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -672,10 +641,6 @@
     <string name="queue_youtube_history_paused_desc">再生履歴の記録を再開すると、オフライン時の再生履歴を送信待ちとして保存できます</string>
     <string name="search_online_failed">オンラインで検索できませんでした。接続を確認してから再試行してください。</string>
     <string name="search_load_more_failed">追加の検索結果を読み込めませんでした。</string>
-    <string name="discord_error_gateway_configuration">Discord が接続設定を拒否しました。MegaPlayer を更新してから再試行してください。</string>
-    <string name="discord_preview_buttons_adjusted">Discord は長いボタン名を短縮し、リンクが長すぎるボタンを省略します。このプレビューには送信されるボタンが表示されます。</string>
-    <string name="discord_presence_status_warning">リッチプレゼンスを有効にすると、Discord にオンライン状態が送信され、「オンライン状態を隠す」や「取り込み中」が上書きされることがあります。再生停止時にも影響する場合があります。</string>
-    <string name="discord_refresh_queued">アクティビティ情報の更新を予約しました。</string>
     <string name="metroeq_delete_profile_confirm">保存済みのプロファイル「%1$s」を削除しますか？</string>
     <string name="metroeq_switch_profile_confirm">プロファイルを切り替える前に変更を保存しますか？</string>
     <string name="metroeq_discard_changes">破棄</string>
@@ -730,7 +695,6 @@
     <string name="settings_lyrics_romanization_overview">ラテン文字の歌詞、表示位置、言語の検出</string>
     <string name="settings_updates_overview">更新の確認、通知、リリースノート</string>
     <string name="settings_devtools_overview">再生クライアントと診断ログ</string>
-    <string name="settings_discord_overview">プロフィールのアクティビティ、テンプレート、リンクボタン</string>
     <string name="settings_lastfm_overview">再生履歴の送信、再生状態、送信タイミング</string>
     <string name="settings_listen_together_overview">サーバー、参加リクエスト、曲の提案</string>
     <string name="settings_device_connect_overview">近くのデバイス、ペアリング、リモート再生</string>
@@ -760,9 +724,6 @@
     <string name="settings_translation_provider_summary">歌詞を翻訳するサービスを選択</string>
     <string name="settings_translation_model_summary">歌詞の翻訳や発音表記に使うモデル</string>
     <string name="settings_translation_formality_summary">DeepL の翻訳で使う丁寧な表現またはくだけた表現を選択</string>
-    <string name="settings_discord_advanced_summary">アクティビティのテンプレートと独自のリンクボタンを表示</string>
-    <string name="settings_discord_activity_type_summary">Discord での音楽アクティビティの表示方法を選択</string>
-    <string name="settings_discord_link_button_summary">Discord のプロフィールにリンクボタンを表示</string>
     <string name="settings_quick_add_summary">Android Auto のプレイリストに追加ボタンの追加先</string>
     <string name="settings_room_server_summary">ルームの参加者を接続するサーバーを選択</string>
     <string name="settings_room_blocks_summary">自分のルームへの参加をブロックした人</string>

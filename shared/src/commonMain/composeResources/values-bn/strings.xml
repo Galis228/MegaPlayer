@@ -230,7 +230,6 @@
     <string name="dismiss">বাতিল করুন</string>
     <string name="preview">প্রিভিউ</string>
     <string name="about">অ্যাপ সম্পর্কে</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">কনটেন্ট</string>
@@ -323,7 +322,6 @@
     <string name="ai_deepl_formality_default">ডিফল্ট</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -351,7 +349,6 @@
     <string name="onboarding_settings_hint">MegaPlayer নিজের মতো সাজাতে উপরের ডানদিকের মেনু থেকে সেটিংস খুলুন।</string>
     <string name="onboarding_no_saved_accounts">কোনো সংযুক্ত অ্যাকাউন্ট পাওয়া যায়নি।</string>
     <string name="onboarding_account_picture">%1$s-এর প্রোফাইলের ছবি</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">পর্বগুলি</string>
     <!-- Shared desktop strings -->
@@ -360,7 +357,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">নিয়ন্ত্রণ</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -394,7 +391,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -524,10 +520,6 @@
     <string name="queue_youtube_history_paused_desc">অফলাইনে শোনার তথ্য জমা রাখতে শোনার ইতিহাস আবার চালু করুন</string>
     <string name="search_online_failed">অনলাইনে খোঁজা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="search_load_more_failed">আরও ফলাফল লোড করা যায়নি।</string>
-    <string name="discord_error_gateway_configuration">Discord সংযোগের কনফিগারেশন প্রত্যাখ্যান করেছে। আবার চেষ্টা করার আগে MegaPlayer আপডেট করুন।</string>
-    <string name="discord_preview_buttons_adjusted">Discord লম্বা বোতামের লেখা ছোট করে এবং অতিরিক্ত লম্বা লিংকের বোতাম বাদ দেয়। এই প্রিভিউতে পাঠানো হবে এমন বোতামগুলো দেখানো হচ্ছে।</string>
-    <string name="discord_presence_status_warning">বিস্তারিত কার্যকলাপের স্ট্যাটাস Discord-এ অনলাইন স্ট্যাটাস পাঠায়। এটি অদৃশ্য বা বিরক্ত করবেন না স্ট্যাটাস বদলাতে পারে, এমনকি গান বন্ধ থাকলেও।</string>
-    <string name="discord_refresh_queued">স্ট্যাটাস রিফ্রেশ কিউতে রাখা হয়েছে।</string>
     <string name="metroeq_delete_profile_confirm">সংরক্ষিত প্রোফাইল “%1$s” ডিলিট করবেন?</string>
     <string name="metroeq_switch_profile_confirm">প্রোফাইল বদলানোর আগে পরিবর্তনগুলো সংরক্ষণ করবেন?</string>
     <string name="metroeq_discard_changes">বাতিল করুন</string>

@@ -182,10 +182,6 @@
     <string name="queue_youtube_history_paused_desc">Resume listen history to queue plays while offline</string>
     <string name="search_online_failed">Could not search online. Check your connection and try again.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
-    <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update MegaPlayer before trying again.</string>
-    <string name="discord_preview_buttons_adjusted">Discord shortens long button labels and omits buttons whose links are too long. This preview shows the buttons that will be sent.</string>
-    <string name="discord_presence_status_warning">When enabled, rich presence sends Online status to Discord. It may override Invisible or Do Not Disturb, including when playback stops.</string>
-    <string name="discord_refresh_queued">Presence refresh queued.</string>
     <string name="metroeq_delete_profile_confirm">Delete the saved profile “%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">Save your changes before switching profiles?</string>
     <string name="metroeq_discard_changes">Discard</string>
@@ -276,7 +272,6 @@
     <string name="settings_lyrics_romanization_overview">Latin-letter lyrics, placement and language detection</string>
     <string name="settings_updates_overview">Update checks, notifications and release notes</string>
     <string name="settings_devtools_overview">Playback clients and diagnostic logs</string>
-    <string name="settings_discord_overview">Profile activity, templates and link buttons</string>
     <string name="settings_lastfm_overview">Listening reports, now-playing status and timing</string>
     <string name="settings_listenbrainz_overview">Listening reports and now-playing status</string>
     <string name="settings_listen_together_overview">Server, join requests and song suggestions</string>
@@ -308,10 +303,6 @@
     <string name="settings_translation_provider_summary">Choose the service that translates lyrics</string>
     <string name="settings_translation_model_summary">Model for translating or transcribing lyrics</string>
     <string name="settings_translation_formality_summary">Choose formal or casual language for DeepL translations</string>
-    <string name="settings_discord_advanced_summary">Show activity templates and custom link buttons</string>
-    <string name="settings_discord_activity_type_summary">Choose how Discord labels your music activity</string>
-    <string name="settings_discord_activity_name_summary">Name shown beside the activity type on Discord</string>
-    <string name="settings_discord_link_button_summary">Show a link button on your Discord profile</string>
     <string name="settings_quick_add_summary">Playlist for the Add to playlist button in Android Auto</string>
     <string name="settings_room_server_summary">Choose the server that connects room members</string>
     <string name="settings_room_blocks_summary">People you block from joining your rooms</string>

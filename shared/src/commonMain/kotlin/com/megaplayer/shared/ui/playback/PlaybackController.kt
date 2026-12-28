@@ -4,7 +4,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.megaplayer.shared.api.musicvideo.CounterpartPositionMap
 import com.megaplayer.shared.cast.CastDevice
 import com.megaplayer.shared.cast.CastState
-import com.megaplayer.shared.discord.resolveDiscordPlaylistName
 import com.megaplayer.shared.model.RadioQueueChip
 import com.megaplayer.shared.model.RepeatMode
 import com.megaplayer.shared.model.SongItem
@@ -60,15 +59,6 @@ data class PlaybackUiState(
 ) {
     val currentPlaybackResource: PlaybackResource?
         get() = playbackResource?.takeIf { it.videoId == currentSong?.id }
-
-    /** The name Discord shows for this queue. A Listen Together guest's title comes from the host. */
-    fun discordPlaylistName(isGuest: Boolean): String? =
-        resolveDiscordPlaylistName(
-            playlist = (queue.getOrNull(currentQueueIndex) ?: currentSong)?.queuePlaylist,
-            albumName = currentSong?.album?.name,
-            queueTitle = queueTitle,
-            isRadioQueue = isRadioQueue && !isGuest,
-        )
 
     fun canSkipNext(allowSuggestions: Boolean = true): Boolean =
         currentQueueIndex in queue.indices &&

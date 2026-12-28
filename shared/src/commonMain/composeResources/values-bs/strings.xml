@@ -186,7 +186,6 @@
     <string name="dismiss">Odbaci</string>
     <string name="preview">Pregled</string>
     <string name="about">O MegaPlayer-u</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">Sadržaj</string>
@@ -270,7 +269,6 @@
     <string name="ai_deepl_formality_default">Zadano</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -298,7 +296,6 @@
     <string name="onboarding_settings_hint">Otvorite Podešavanja iz menija u gornjem desnom uglu da biste prilagodili MegaPlayer.</string>
     <string name="onboarding_no_saved_accounts">Nisu pronađeni povezani računi.</string>
     <string name="onboarding_account_picture">Profilna slika korisnika %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Epizode</string>
     <!-- Shared desktop strings -->
@@ -307,7 +304,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Kontrole</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -340,7 +337,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -463,10 +459,6 @@
     <string name="queue_youtube_history_paused_desc">Nastavite bilježiti historiju slušanja da biste reprodukcije bez interneta spremili u red za sinhronizaciju</string>
     <string name="search_online_failed">Nije moguće pretraživati na internetu. Provjerite vezu pa pokušajte ponovo.</string>
     <string name="search_load_more_failed">Nije moguće učitati još rezultata.</string>
-    <string name="discord_error_gateway_configuration">Discord je odbio postavke veze. Ažurirajte MegaPlayer prije ponovnog pokušaja.</string>
-    <string name="discord_preview_buttons_adjusted">Discord skraćuje duge oznake dugmadi i izostavlja dugmad s predugim vezama. Ovaj pregled prikazuje dugmad koja će biti poslana.</string>
-    <string name="discord_presence_status_warning">Detaljni status šalje status Na mreži na Discord. Može zamijeniti Nevidljiv ili Ne ometaj, čak i kada se reprodukcija zaustavi.</string>
-    <string name="discord_refresh_queued">Osvježavanje statusa je stavljeno u red.</string>
     <string name="metroeq_delete_profile_confirm">Obrisati sačuvani profil „%1$s“?</string>
     <string name="metroeq_switch_profile_confirm">Sačuvati promjene prije promjene profila?</string>
     <string name="metroeq_discard_changes">Odbaci</string>

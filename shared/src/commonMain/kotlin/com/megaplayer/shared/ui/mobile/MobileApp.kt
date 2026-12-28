@@ -286,7 +286,6 @@ import com.megaplayer.shared.ui.screens.searchScreenText
 import com.megaplayer.shared.ui.screens.toHomeSection
 import com.megaplayer.shared.ui.settings.DeviceConnectSettingsHost
 import com.megaplayer.shared.ui.settings.DevtoolsEnabledSwitch
-import com.megaplayer.shared.ui.settings.IntegrationPlaybackState
 import com.megaplayer.shared.ui.settings.IosPlayerVisibilityEffect
 import com.megaplayer.shared.ui.settings.LocalSettingsPageBottomPadding
 import com.megaplayer.shared.ui.settings.PlaybackEventLogSection
@@ -318,7 +317,6 @@ import com.megaplayer.shared.utils.CollectionExportFormat
 import com.megaplayer.shared.utils.openUrl
 import com.megaplayer.shared.utils.parseYouTubeUrl
 import com.megaplayer.shared.utils.runCatchingCancellable
-import com.megaplayer.shared.utils.tryOpenUrl
 import com.megaplayer.shared.viewmodels.HomeViewModel
 import com.megaplayer.shared.viewmodels.LibraryViewModel
 import com.megaplayer.shared.viewmodels.PlayerPlatformServices
@@ -329,7 +327,6 @@ import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.innertubex.utils.YouTubeUrlParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -346,7 +343,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 private data class MobileMenuSelection(
@@ -748,7 +744,6 @@ fun MobileApp(
         oauthCallbackUrls.collect { callback ->
             PlaylistCollaboration.offerInvite(callback)
             val link = resolveMobileDeepLink(callback)
-            if (account.handleDiscordCallback(callback)) return@collect
             if (link != null) {
                 when (link) {
                     is MobileDeepLink.Tab -> {
@@ -804,14 +799,6 @@ fun MobileApp(
                     }
                 }
             }
-        }
-    }
-
-    val discordSession = account.pendingSession
-    LaunchedEffect(discordSession) {
-        if (discordSession != null) {
-            delay(120_000L.milliseconds)
-            account.expire(discordSession)
         }
     }
 
@@ -1514,39 +1501,17 @@ fun MobileApp(
                             }
 
                             MobileRoute.Integrations -> {
-                                val integrationPlayback by playbackController.state.collectAsState()
                                 SharedIntegrationsScreen(
                                     host =
                                         SharedIntegrationsHost(
                                             platform = SettingsPlatform.IOS,
                                             onClose = ::back,
                                             bottomContentPadding = padding.calculateBottomPadding(),
-                                            discordLoginInProgress = account.loginInProgress,
-                                            playback =
-                                                integrationPlayback.currentSong?.let { song ->
-                                                    IntegrationPlaybackState(
-                                                        song = song,
-                                                        positionMs = integrationPlayback.positionMs,
-                                                        durationMs = integrationPlayback.durationMs,
-                                                        isPlaying = integrationPlayback.isPlaying,
-                                                        isLoading = integrationPlayback.isLoading,
-                                                        playlistName =
-                                                            integrationPlayback.discordPlaylistName(
-                                                                isGuest = listenTogetherManager.isGuestPlaybackLocked,
-                                                            ),
-                                                    )
-                                                },
                                             onMessage = onSwipeFeedback,
                                             listenTogetherManager = listenTogetherManager,
                                             deviceConnect = deviceConnectSettingsHost,
                                             onCopyText = { _, text -> scope.launch { clipboard.setText(text) } },
                                             onShareText = playerServices::shareText,
-                                            onStartDiscordLogin = { session ->
-                                                account.startDiscordLogin(session)
-                                                tryOpenUrl(session.authorizeUrl) { opened ->
-                                                    if (!opened) account.failDiscordLogin(session)
-                                                }
-                                            },
                                             onOpenUrl = ::openUrl,
                                         ),
                                     modifier = Modifier.fillMaxSize(),
@@ -1606,7 +1571,6 @@ fun MobileApp(
                                                         SettingsPageId.STORAGE,
                                                         SettingsPageId.BACKUP_RESTORE,
                                                         SettingsPageId.ABOUT,
-                                                        SettingsPageId.DISCORD,
                                                         SettingsPageId.SCROBBLING,
                                                     ),
                                                 )

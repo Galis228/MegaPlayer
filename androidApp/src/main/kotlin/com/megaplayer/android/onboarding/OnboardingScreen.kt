@@ -25,7 +25,6 @@ import com.megaplayer.android.locale.rememberAppLanguageChoices
 import com.megaplayer.android.utils.isAndroidCrashReportingAvailable
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.back
-import com.megaplayer.shared.generated.resources.brand_discord
 import com.megaplayer.shared.generated.resources.brand_google
 import com.megaplayer.shared.generated.resources.brand_lastfm
 import com.megaplayer.shared.generated.resources.continue_action
@@ -415,7 +414,6 @@ private fun OnboardingPage.description(): String =
 private fun savedAccounts(): List<OnboardingAccount> {
     val google = stringResource(Res.string.brand_google)
     val lastFm = stringResource(Res.string.brand_lastfm)
-    val discord = stringResource(Res.string.brand_discord)
     return buildList {
         if (
             Settings.shared.accountName.isNotBlank() ||
@@ -440,20 +438,6 @@ private fun savedAccounts(): List<OnboardingAccount> {
                     imageUrl = null,
                     fallbackIcon = MegaPlayerIconsBrand.LastFm,
                     fetchLastFmImage = true,
-                ),
-            )
-        }
-        if (
-            Settings.shared.discordName.isNotBlank() ||
-            Settings.shared.discordUsername.isNotBlank() ||
-            Settings.shared.discordAvatar.isNotBlank()
-        ) {
-            add(
-                OnboardingAccount(
-                    service = discord,
-                    displayName = Settings.shared.discordName.ifBlank { Settings.shared.discordUsername },
-                    imageUrl = Settings.shared.discordAvatar.ifBlank { null },
-                    fallbackIcon = MegaPlayerIconsBrand.Discord,
                 ),
             )
         }

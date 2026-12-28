@@ -50,7 +50,6 @@
     <string name="enable_animated_covers">සජීවිකරණ ආවරණ සබල කරන්න</string>
     <string name="enable_animated_covers_desc">ලබා ගත හැකි විට Spotify සහ Apple Music හි සජීවී කවර පෙන්වන්න. වැඩි ගබඩා ඉඩක් සහ ජංගම දත්ත භාවිත කරයි.</string>
     <string name="hide_from_library_local">මෙම උපාංගයේ සඟවන්න</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <!-- Appearance Settings -->
@@ -114,7 +113,6 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -142,7 +140,6 @@
     <string name="onboarding_settings_hint">MegaPlayer අභිරුචිකරණය කිරීමට ඉහළ දකුණු මෙනුවෙන් සැකසුම් විවෘත කරන්න.</string>
     <string name="onboarding_no_saved_accounts">සම්බන්ධ කළ ගිණුම් හමු නොවීය.</string>
     <string name="onboarding_account_picture">%1$s ගේ පැතිකඩ රූපය</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">කථාංග</string>
     <!-- Shared desktop strings -->
@@ -151,7 +148,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">පාලන</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -183,7 +180,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -312,10 +308,6 @@
     <string name="queue_youtube_history_paused_desc">නොබැඳිව සිටියදී වාදන තොරතුරු පසුව යැවීමට පෙළගැස්වීම සඳහා සවන්දීමේ ඉතිහාසය නැවත සක්‍රිය කරන්න</string>
     <string name="search_online_failed">මාර්ගගතව සෙවිය නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
     <string name="search_load_more_failed">තවත් ප්‍රතිඵල පූරණය කළ නොහැකි විය.</string>
-    <string name="discord_error_gateway_configuration">Discord සම්බන්ධතා සැකසුම ප්‍රතික්ෂේප කළේය. නැවත උත්සාහ කිරීමට පෙර MegaPlayer යාවත්කාලීන කරන්න.</string>
-    <string name="discord_preview_buttons_adjusted">Discord දිගු බොත්තම් පෙළ කෙටි කරන අතර සබැඳි ඉතා දිගු බොත්තම් අත්හරියි. මෙම පෙරදසුනේ යවනු ලබන බොත්තම් පෙන්වයි.</string>
-    <string name="discord_presence_status_warning">විස්තරාත්මක ක්‍රියාකාරකම් තත්ත්වය සක්‍රිය කිරීමෙන් Discord වෙත මාර්ගගත තත්ත්වය යැවෙන අතර නොපෙනෙන හෝ බාධා නොකරන්න තත්ත්ව වෙනස් විය හැක. වාදනය නවත්වන විටත් මෙය සිදු විය හැක.</string>
-    <string name="discord_refresh_queued">ක්‍රියාකාරකම් තත්ත්වය නැවුම් කිරීම පෝලිමට එක් කර ඇත.</string>
     <string name="metroeq_delete_profile_confirm">සුරැකි “%1$s” පැතිකඩ මකන්නද?</string>
     <string name="metroeq_switch_profile_confirm">පැතිකඩ මාරු කිරීමට පෙර වෙනස්කම් සුරකින්නද?</string>
     <string name="metroeq_discard_changes">ඉවත දමන්න</string>

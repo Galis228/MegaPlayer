@@ -379,7 +379,7 @@ def run_session(classpath, java, root):
     probe("pending")
     unlock()
     probe("recovered", "innerTubeCookie=SAPISID=fake-cookie", "visitorData=visitor-while-locked",
-          "lastFmSession=lastfm-while-service-absent", "discordAccessToken=fake-discord")
+          "lastFmSession=lastfm-while-service-absent", "listenBrainzToken=fake-listenbrainz")
 
     empty_path = root / "without-secret-tool"
     empty_path.mkdir()
@@ -393,12 +393,12 @@ def run_session(classpath, java, root):
     lock()
     probe("race")
     probe("recovered", "innerTubeCookie=SAPISID=last-login", "innerTubeAuthUser=2",
-          "visitorData=last-visitor", "lastFmSession=lastfm-while-service-absent", "discordAccessToken=fake-discord")
+          "visitorData=last-visitor", "lastFmSession=lastfm-while-service-absent", "listenBrainzToken=fake-listenbrainz")
     probe("large-write")  # The native writer must store more than secret-tool's 8192-byte stdin limit.
     probe("large-restart")
     probe("interrupted-save")
     probe("recovered", "innerTubeCookie=SAPISID=last-login", "visitorData=visitor-before-halt",
-          "lastFmSession=lastfm-while-service-absent", "discordAccessToken=fake-discord")
+          "lastFmSession=lastfm-while-service-absent", "listenBrainzToken=fake-listenbrainz")
 
     session = connection.call_sync(
         "org.freedesktop.secrets", "/org/freedesktop/secrets", "org.freedesktop.Secret.Service", "OpenSession",
@@ -420,7 +420,7 @@ def run_session(classpath, java, root):
         "schema", "megaplayer-settings", "account", "desktop-secrets", input="#MegaPlayer desktop secrets")
     probe("duplicate-keyrings")
     probe("recovered", "innerTubeCookie=SAPISID=last-login", "lyricsDeepLApiKey=fake-duplicate-keyrings",
-          "lastFmSession=lastfm-while-service-absent", "discordAccessToken=fake-discord")
+          "lastFmSession=lastfm-while-service-absent", "listenBrainzToken=fake-listenbrainz")
     run("secret-tool", "store", "--label=MegaPlayer Desktop Secrets", "service", "com.megaplayer.desktop",
         "schema", "megaplayer-settings", "account", "desktop-secrets", input="innerTubeCookie=SAPISID=stale-duplicate")
     probe("clear-duplicates")

@@ -271,33 +271,7 @@
     <string name="open_github_profile">Buksan ang GitHub profile</string>
     <string name="credits_license_name">Lisensya</string>
     <string name="devmode_already_active" translatable="true">Devmode ay aktibo na</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">I-enable ang Discord Rich Presence</string>
-    <string name="discord_listen_to_megaplayer">Makinig sa MegaPlayer</string>
-    <string name="discord_login_description">Ikonekta ang iyong Discord account</string>
-    <string name="discord_rich_presence">Rich Presence</string>
-    <string name="discord_state">Status</string>
-    <string name="discord_button1_text_default">Makinig sa YouTube Music</string>
-    <string name="discord_button2_text_default">Bisitahin ang MegaPlayer</string>
-    <string name="discord_status_authorizing">Nag-a-authorize…</string>
-    <string name="discord_status_not_initialized">Hindi pa nasisimulan</string>
-    <string name="discord_status_authorized">Awtorisado</string>
-    <string name="discord_error_denied">Tinanggihan ng Discord ang awtorisasyon.</string>
-    <string name="discord_error_connection_failed">Hindi makakonekta sa Discord. Awtomatikong susubukan muli ng MegaPlayer.</string>
-    <string name="discord_error_no_browser">Walang app na maaaring magbukas ng Discord authorization.</string>
-    <string name="discord_error_token_exchange_failed">Nabigo ang pagpapalitan ng token. Pakisubukang muli.</string>
-    <string name="discord_error_token_refresh_failed">Nabigo ang pag-refresh ng token. Pakilog in muli.</string>
-    <string name="discord_error_invalid_scope">Hindi valid ang scope. Pakilog in muli.</string>
-    <string name="discord_error_timeout">Nag-timeout ang awtorisasyon. Pakisubukan muli.</string>
-    <string name="discord_error_missing_code">Walang authorization code sa tugon ng Discord.</string>
-    <string name="discord_button1_label">Label ng button 1</string>
-    <string name="discord_button1_url">URL ng button 1</string>
-    <string name="discord_button2_label">Label ng button 2</string>
-    <string name="discord_button2_url">URL ng button 2</string>
-    <string name="discord_refresh_rpc">I-refresh ang RPC</string>
-    <string name="discord_refresh_rpc_description">Ipadala muli sa Discord ang kasalukuyan mong presence</string>
-    <string name="discord_refresh_rate_limited">Maghintay muna bago mag-refresh muli</string>
-    <string name="discord_refresh_error">Hindi ma-refresh ang presence</string>
+    <string name="status_authorizing">Nag-a-authorize…</string>
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_player_audio_description">Audio, transitions, pila</string>
@@ -648,7 +622,6 @@
     <string name="deselect_all">Alisin sa pagkakapili lahat</string>
     <string name="device_connect_discovered">Natuklasan</string>
     <string name="device_has_no_microphone">Walang mikropono ang device na ito.</string>
-    <string name="discord_unknown_album">Hindi kilalang album</string>
     <string name="disliked_song">Kantang hindi gusto</string>
     <string name="dislike_song">Kantang hindi gusto</string>
     <string name="done">Tapos</string>
@@ -1033,12 +1006,6 @@
     <string name="recognition_history">Kasaysayan ng pagkilala</string>
     <string name="recognition_notification_no_match">Walang nahanap na tugma</string>
     <string name="continue_action">Ituloy</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_activity_type">Uri ng aktibidad</string>
-    <string name="discord_activity_listening">Nakikinig</string>
-    <string name="discord_activity_watching">Nanonood</string>
-    <string name="discord_activity_name">Pangalan ng aktibidad</string>
-    <string name="discord_advanced_mode">Advanced na mode</string>
     <string name="speed_dial">Bilisang pili</string>
     <string name="pin_to_speed_dial">I-pin sa Bilisang pili</string>
     <string name="unpin_from_speed_dial">I-unpin sa Bilisang pili</string>
@@ -1078,8 +1045,6 @@
     <string name="onboarding_account_picture">Larawan sa profile ni %1$s</string>
     <string name="migrated">Nailipat</string>
     <string name="ready_to_migrate">Handa nang ilipat</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Logout</string>
     <!-- Last.fm Activity -->
     <string name="new_episodes">Mga bagong episode</string>
     <string name="episodes_for_later">Mga episode para mamaya</string>
@@ -1228,7 +1193,6 @@
     <string name="start_login_process">Simulan ang pag-login</string>
     <string name="complete_sign_in">Tapusin ang sign-in</string>
     <string name="youtube_login_webview_unwritable">Hindi ma-start ang YouTube login dahil hindi writable ang WebView data directory nito.</string>
-    <string name="discord_login_webview_unwritable">Hindi ma-start ang Discord login dahil hindi writable ang WebView data directory nito.</string>
     <string name="confirm_delete_stored_audio">Mabubura ang mga napiling na-save na audio file.</string>
     <string name="clear_collection_confirm">Burahin ang %1$s?</string>
     <string name="confirm_clear_collection">Ang lahat ng naka-save na audio file sa koleksyong ito ay mabubura.</string>
@@ -1239,7 +1203,7 @@
         <item quantity="one">Burahin ang %1$d kanta sa device na ito?</item>
         <item quantity="other">Burahin ang %1$d na kanta sa device na ito?</item>
     </plurals>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Mga log ng server</string>
     <string name="server_logs_desc">Mga log ng pag-debug at koneksyon</string>
@@ -1374,9 +1338,6 @@
     <string name="listen_together_how_it_works_body">Hinahayaan ka ng Makinig nang Sama-sama na makinig ng musika nang sabay-sabay kasama ang mga kaibigan. Kinokontrol ng host ang playback at awtomatikong sumusunod ang mga guest.</string>
     <string name="listen_together_how_it_works_bullets">• Gumawa ng room para maging host\n• Ibahagi ang room code sa mga kaibigan\n• Maaaring sumali ang mga guest gamit ang room code\n• Host lang ang maaaring kumontrol sa playback</string>
     <string name="remove_server">Tanggalin ang server</string>
-    <!-- Desktop: integrations overlay -->
-    <string name="discord_disconnected">Nadiskonekta</string>
-    <string name="discord_logged_in">Naka-log in</string>
     <string name="lastfm_logged_in_as">Naka-log in bilang %1$s</string>
     <string name="lastfm_scrobble_percentage">Porsyento: %1$d%2$s</string>
     <string name="lastfm_invalid_credentials">Mali ang username o password. Pakisuri ang iyong Last.fm credentials.</string>
@@ -1433,9 +1394,6 @@
     <string name="tray_show_miniplayer">Ipakita ang miniplayer</string>
     <string name="tray_settings">Mga setting</string>
     <string name="tray_quit_megaplayer">I-quit ang MegaPlayer</string>
-    <!-- Desktop: Discord login -->
-    <string name="sign_in_discord">Mag-sign in sa Discord</string>
-    <string name="discord_sign_in_unavailable">Hindi available ang sign-in sa Discord</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Mag-sign in sa YouTube Music</string>
     <string name="webview_cleanup_failed">Hindi maalis ang login profile sa WebView.</string>
@@ -1688,10 +1646,6 @@
     <string name="queue_youtube_history_paused_desc">Ipagpatuloy ang kasaysayan ng pakikinig para maipila ang mga tala ng pagpatugtog habang offline</string>
     <string name="search_online_failed">Hindi makapaghanap online. Suriin ang koneksyon mo at subukan muli.</string>
     <string name="search_load_more_failed">Hindi ma-load ang higit pang resulta.</string>
-    <string name="discord_error_gateway_configuration">Tinanggihan ng Discord ang mga setting ng koneksyon. I-update ang MegaPlayer bago subukan muli.</string>
-    <string name="discord_preview_buttons_adjusted">Pinaiikli ng Discord ang mahahabang label ng button at inaalis ang mga button na masyadong mahaba ang link. Ipinapakita sa preview na ito ang mga button na ipapadala.</string>
-    <string name="discord_presence_status_warning">Kapag in-on ang detalyadong katayuan, ipinapadala sa Discord ang katayuang Online. Maaaring mapalitan ang Hindi nakikita o Huwag istorbohin, kahit huminto ang pag-playback.</string>
-    <string name="discord_refresh_queued">Nakapila na ang pag-refresh ng katayuan.</string>
     <string name="metroeq_delete_profile_confirm">Burahin ang naka-save na profile na “%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">I-save ang mga pagbabago mo bago lumipat ng profile?</string>
     <string name="metroeq_discard_changes">Itapon</string>
@@ -1746,7 +1700,6 @@
     <string name="settings_lyrics_romanization_overview">Liriko sa mga titik na Latin, puwesto, at pagtukoy ng wika</string>
     <string name="settings_updates_overview">Pagsuri ng update, mga notification, at tala ng release</string>
     <string name="settings_devtools_overview">Mga playback client at diagnostic log</string>
-    <string name="settings_discord_overview">Aktibidad sa profile, mga template, at button na may link</string>
     <string name="settings_lastfm_overview">Mga ulat ng pakikinig, status ng playback, at oras</string>
     <string name="settings_listen_together_overview">Server, mga kahilingang sumali, at mungkahing kanta</string>
     <string name="settings_device_connect_overview">Mga kalapit na device, pagpapares, at remote na playback</string>
@@ -1776,9 +1729,6 @@
     <string name="settings_translation_provider_summary">Piliin ang serbisyong nagsasalin ng liriko</string>
     <string name="settings_translation_model_summary">Modelong nagsasalin o nagsusulat ng pagbigkas ng liriko</string>
     <string name="settings_translation_formality_summary">Pumili ng pormal o kaswal na wika para sa mga salin ng DeepL</string>
-    <string name="settings_discord_advanced_summary">Ipakita ang mga template ng aktibidad at sariling button na may link</string>
-    <string name="settings_discord_activity_type_summary">Piliin kung paano inilalarawan ng Discord ang iyong aktibidad sa musika</string>
-    <string name="settings_discord_link_button_summary">Magpakita ng button na may link sa iyong profile sa Discord</string>
     <string name="settings_quick_add_summary">Playlist para sa button na Idagdag sa playlist sa Android Auto</string>
     <string name="settings_room_server_summary">Piliin ang server na nag-uugnay sa mga miyembro ng kuwarto</string>
     <string name="settings_room_blocks_summary">Mga taong hinaharangan mong sumali sa iyong mga kuwarto</string>

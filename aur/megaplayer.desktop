@@ -7,4 +7,4 @@ Icon=megaplayer
 Terminal=false
 StartupWMClass=com.megaplayer.desktop
 Categories=AudioVideo;Player;
-MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
+MimeType=x-scheme-handler/metrolist;

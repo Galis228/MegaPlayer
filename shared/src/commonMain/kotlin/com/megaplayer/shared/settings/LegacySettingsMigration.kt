@@ -56,11 +56,6 @@ private val removedArtworkSettingsKeys =
 private val removedUnusedSettingsKeys =
     setOf(
         "handleAudioFocus",
-        "discordRpcShowIdle",
-        "discordRpcUseDetails",
-        "discordRpcShowButtons",
-        "discordRpcButton1Visible",
-        "discordRpcButton2Visible",
         "topListLength",
         "topSize",
         "shufflePlaylistFirst",
@@ -70,12 +65,6 @@ private val removedUnusedSettingsKeys =
         "androidMiniPlayerVisible",
         "enableGoogleCast",
         "desktopSidebarExpanded",
-        "discordRpcActivityType",
-        "discordRpcAppId",
-        "discordRpcButton1Text",
-        "discordRpcButton1Url",
-        "discordRpcButton2Text",
-        "discordRpcButton2Url",
         "highQualityJapaneseRomanization",
         "japaneseDictionaryStatus",
         "lastLibraryItemsJson",
@@ -84,6 +73,49 @@ private val removedUnusedSettingsKeys =
         "lastFmPhotoCycleInterval",
         "artistLastFmPhotosJson",
     )
+
+/** Secrets of the removed Discord login. The secure stores still need to know them to delete them. */
+internal val retiredDiscordSecretKeys = setOf("discordPendingAuthSession", "discordAccessToken", "discordRefreshToken")
+
+/** Everything the removed Discord integration saved. An update deletes it, and backups ignore it. */
+private val retiredDiscordKeys =
+    retiredDiscordSecretKeys +
+        setOf(
+            "discordActivityName",
+            "discordActivityType",
+            "discordAdvancedMode",
+            "discordAlbumTemplate",
+            "discordAvatar",
+            "discordButton1Enabled",
+            "discordButton1Label",
+            "discordButton1Text",
+            "discordButton1Url",
+            "discordButton2Enabled",
+            "discordButton2Label",
+            "discordButton2Text",
+            "discordButton2Url",
+            "discordClientUuid",
+            "discordDetailsTemplate",
+            "discordDeviceVendorId",
+            "discordExpiresAt",
+            "discordName",
+            "discordRPCEnable",
+            "discordRpcActivityType",
+            "discordRpcAppId",
+            "discordRpcButton1Text",
+            "discordRpcButton1Url",
+            "discordRpcButton1Visible",
+            "discordRpcButton2Text",
+            "discordRpcButton2Url",
+            "discordRpcButton2Visible",
+            "discordRpcShowArtistIcon",
+            "discordRpcShowButtons",
+            "discordRpcShowIdle",
+            "discordRpcUseDetails",
+            "discordStateTemplate",
+            "discordUsername",
+            "enableDiscordIntegration",
+        )
 
 internal val removedLegacyKeys =
     setOf(
@@ -110,7 +142,7 @@ internal val removedLegacyKeys =
         "deviceConnectRequireApproval",
         "deviceConnectLastUsedDeviceId",
         "pureBlack",
-    ) + removedPlayerSettingsKeys + removedArtworkSettingsKeys + removedUnusedSettingsKeys
+    ) + removedPlayerSettingsKeys + removedArtworkSettingsKeys + removedUnusedSettingsKeys + retiredDiscordKeys
 
 internal val legacyAliases =
     linkedMapOf(
@@ -123,9 +155,6 @@ internal val legacyAliases =
         "show_top_playlist" to "showTopPlaylist",
         "show_cached_playlist" to "showCachedPlaylist",
         "show_uploaded_playlist" to "showUploadedPlaylist",
-        "discordRPCEnable" to "enableDiscordIntegration",
-        "discordButton1Label" to "discordButton1Text",
-        "discordButton2Label" to "discordButton2Text",
         "listenTogetherAutoApproval" to "listenTogetherAutoApproveJoinRequests",
         "listenTogetherAutoApproveSuggestions" to "listenTogetherAutoApproveSongSuggestions",
         "listenTogetherSyncVolume" to "listenTogetherSyncHostVolume",
@@ -258,11 +287,6 @@ private val booleanKeys =
         "sentryEnabled",
         "blockScreenshots",
         "keepScreenOn",
-        "enableDiscordIntegration",
-        "discordRpcShowArtistIcon",
-        "discordAdvancedMode",
-        "discordButton1Enabled",
-        "discordButton2Enabled",
         "lastFmEnabled",
         "lastFmUseNowPlaying",
         "lastFmShowFriends",
@@ -305,7 +329,6 @@ private val longKeys =
         "lastUpdateCheckTimestamp",
         "lastUpdateCheckAttemptTimestamp",
         "playerConfigRemoteFetchedAt",
-        "discordExpiresAt",
         "lastLibraryRefreshEpoch",
     )
 
@@ -325,6 +348,7 @@ private val floatKeys =
 internal fun migrateLegacySettings(settings: MultiplatformSettings) {
     // The canvas always plays short clips now; a saved full-video choice would otherwise linger unread.
     settings.remove(RETIRED_YOUTUBE_CANVAS_MODE_KEY)
+    settings.keys.intersect(retiredDiscordKeys).forEach(settings::remove)
     // Earlier migrations could mark the store complete with legacy enum names still present.
     enumTypes.keys.forEach { key ->
         val raw = settings.readStringOrNull(key) ?: return@forEach

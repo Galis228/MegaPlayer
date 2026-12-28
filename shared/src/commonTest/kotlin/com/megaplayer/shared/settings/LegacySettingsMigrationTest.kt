@@ -577,9 +577,6 @@ class LegacySettingsMigrationTest {
                 "show_top_playlist" to false,
                 "show_cached_playlist" to true,
                 "show_uploaded_playlist" to false,
-                "discordRPCEnable" to true,
-                "discordButton1Label" to "Open",
-                "discordButton2Label" to "Visit",
                 "listenTogetherAutoApproval" to true,
                 "listenTogetherAutoApproveSuggestions" to false,
                 "listenTogetherSyncVolume" to false,
@@ -619,9 +616,6 @@ class LegacySettingsMigrationTest {
         assertFalse(settings.showTopPlaylist)
         assertTrue(settings.showCachedPlaylist)
         assertFalse(settings.showUploadedPlaylist)
-        assertTrue(settings.enableDiscordIntegration)
-        assertEquals("Open", settings.discordButton1Text)
-        assertEquals("Visit", settings.discordButton2Text)
         assertTrue(settings.listenTogetherAutoApproveJoinRequests)
         assertFalse(settings.listenTogetherAutoApproveSongSuggestions)
         assertFalse(settings.listenTogetherSyncHostVolume)
@@ -734,16 +728,32 @@ class LegacySettingsMigrationTest {
             MapSettings(
                 "settingsMigrationVersion" to 6,
                 "desktopSidebarExpanded" to false,
-                "discordRpcAppId" to "123",
                 "lastLibraryItemsJson" to "[]",
-                "enableDiscordIntegration" to true,
             )
 
         migrateLegacySettings(backing)
 
         assertEquals(14, backing.getInt("settingsMigrationVersion", 0))
-        assertTrue(listOf("desktopSidebarExpanded", "discordRpcAppId", "lastLibraryItemsJson").none(backing::hasKey))
-        assertTrue(backing.getBoolean("enableDiscordIntegration", false))
+        assertTrue(listOf("desktopSidebarExpanded", "lastLibraryItemsJson").none(backing::hasKey))
+    }
+
+    @Test
+    fun updateDeletesEverythingTheRemovedDiscordIntegrationSaved() {
+        val backing =
+            MapSettings(
+                "settingsMigrationVersion" to 14,
+                "enableDiscordIntegration" to true,
+                "discordAccessToken" to "token",
+                "discordRefreshToken" to "refresh",
+                "discordPendingAuthSession" to "session",
+                "discordExpiresAt" to 123L,
+                "volume" to 0.5f,
+            )
+
+        migrateLegacySettings(backing)
+
+        assertTrue(backing.keys.none { it.contains("discord", ignoreCase = true) })
+        assertEquals(0.5f, backing.getFloat("volume", 1f))
     }
 
     @Test

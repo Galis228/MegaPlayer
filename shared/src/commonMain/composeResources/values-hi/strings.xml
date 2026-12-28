@@ -305,32 +305,7 @@
     <string name="sponsor_developer">डेवलपर को प्रायोजित करें</string>
     <string name="credits_license_name">लाइसेंस</string>
     <string name="devmode_already_active" translatable="true">Devmode पहले से ही सक्रिय है</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Discord Rich Presence सक्षम करें</string>
-    <string name="discord_listen_to_megaplayer">MegaPlayer सुनें</string>
-    <string name="discord_login_description">अपना Discord अकाउंट कनेक्ट करें</string>
-    <string name="discord_state">स्थिति</string>
-    <string name="discord_button1_text_default">YouTube Music पर सुनें</string>
-    <string name="discord_button2_text_default">MegaPlayer पर जाएं</string>
-    <string name="discord_status_authorizing">अनुमति दे रहा है…</string>
-    <string name="discord_status_not_initialized">प्रारंभ नहीं हुआ</string>
-    <string name="discord_status_authorized">अधिकृत</string>
-    <string name="discord_error_denied">Discord द्वारा अनुमति अस्वीकृत की गई।</string>
-    <string name="discord_error_connection_failed">Discord से कनेक्ट नहीं हो पाया। MegaPlayer स्वतः पुनः प्रयास करेगा।</string>
-    <string name="discord_error_no_browser">Discord अनुमति खोलने के लिए कोई ऐप उपलब्ध नहीं है।</string>
-    <string name="discord_error_token_exchange_failed">टोकन विनिमय विफल हो गया। कृपया पुनः प्रयास करें।</string>
-    <string name="discord_error_token_refresh_failed">टोकन रीफ्रेशन विफल हो गया। कृपया पुनः लॉग इन करें।</string>
-    <string name="discord_error_invalid_scope">अमान्य स्कोप। कृपया पुनः लॉग इन करें।</string>
-    <string name="discord_error_timeout">अधिकार समय समाप्त हो गया। कृपया पुनः प्रयास करें।</string>
-    <string name="discord_error_missing_code">Discord प्रतिक्रिया में अधिकार कोड अनुपस्थित है।</string>
-    <string name="discord_button1_label">बटन 1 का लेबल</string>
-    <string name="discord_button1_url">बटन 1 का यूआरएल</string>
-    <string name="discord_button2_label">बटन 2 का लेबल</string>
-    <string name="discord_button2_url">बटन 2 का यूआरएल</string>
-    <string name="discord_refresh_rpc">RPC रिफ्रेश</string>
-    <string name="discord_refresh_rpc_description">Discord को अपनी वर्तमान RPC पुनः भेजें</string>
-    <string name="discord_refresh_rate_limited">फिर से रिफ्रेश करने से पहले थोड़ी देर रुकें</string>
-    <string name="discord_refresh_error">RPC रीफ्रेश करने में विफलता</string>
+    <string name="status_authorizing">अनुमति दे रहा है…</string>
     <!-- Integrations Screen -->
     <string name="integrations">इंटीग्रेशन्स</string>
     <!-- Settings Screen -->
@@ -782,7 +757,6 @@
     <string name="deselect_all">सभी चुनां हटाएं</string>
     <string name="device_connect_discovered">खोजा गया</string>
     <string name="device_has_no_microphone">इस डिवाइस में माइक्रोफ़ोन उपलब्ध नहीं है।</string>
-    <string name="discord_unknown_album">अज्ञात एल्बम</string>
     <string name="disliked_song">पसंद नहीं केए गये गाने</string>
     <string name="dislike_song">गाने को अपसंद करें</string>
     <string name="done">पूर्ण</string>
@@ -911,7 +885,6 @@
     <string name="ai_deepl_formality_default">डिफॉल्ट</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <string name="auto_playlist">स्वचालित प्लेलिस्टस</string>
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
@@ -940,7 +913,6 @@
     <string name="onboarding_settings_hint">MegaPlayer को अपने हिसाब से बदलने के लिए ऊपर दाईं ओर के मेन्यू से सेटिंग्स खोलें।</string>
     <string name="onboarding_no_saved_accounts">कोई जुड़ा हुआ खाता नहीं मिला।</string>
     <string name="onboarding_account_picture">%1$s की प्रोफ़ाइल तस्वीर</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">एपिसोड</string>
     <!-- Shared desktop strings -->
@@ -978,7 +950,7 @@
     <string name="menu_love_song">पसंदीदा गानों में डाले</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sign_in_to_add_playlists">प्लेलिस्ट में डालने के लिए साइन इन करें</string>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -1010,8 +982,6 @@
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works_body">Listen Together से आप दोस्तों के साथ तालमेल में संगीत सुन सकते हैं। होस्ट प्लेबैक नियंत्रित करता है और मेहमान अपने आप साथ सुनते हैं।</string>
     <string name="listen_together_how_it_works_bullets">• होस्ट बनने के लिए रूम बनाएँ\n• अपना रूम कोड दोस्तों के साथ साझा करें\n• मेहमान रूम कोड का उपयोग करके जुड़ सकते हैं\n• केवल होस्ट ही प्लेबैक कंट्रोल कर सकता है</string>
-    <!-- Desktop: integrations overlay -->
-    <string name="discord_disconnected">विच्छेदित</string>
     <string name="lastfm_scrobble_percentage">प्रतिशत: %1$d%2$s</string>
     <string name="listenbrainz_description">ListenBrainz से कनेक्ट करें और scrobble व्यवहार को समायोजित करें</string>
     <!-- Desktop: history screen -->
@@ -1030,7 +1000,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -1184,10 +1153,6 @@
     <string name="queue_youtube_history_paused_desc">ऑफ़लाइन सुने गए गानों का इतिहास कतार में रखने के लिए सुनने का इतिहास फिर से चालू करें</string>
     <string name="search_online_failed">ऑनलाइन खोज नहीं हो सकी। अपना कनेक्शन जाँचें और दोबारा कोशिश करें।</string>
     <string name="search_load_more_failed">और नतीजे लोड नहीं हो सके।</string>
-    <string name="discord_error_gateway_configuration">Discord ने कनेक्शन कॉन्फ़िगरेशन अस्वीकार कर दिया। फिर से कोशिश करने से पहले MegaPlayer अपडेट करें।</string>
-    <string name="discord_preview_buttons_adjusted">Discord बटनों के लंबे लेबल छोटे करता है और बहुत लंबे लिंक वाले बटन हटा देता है। इस पूर्वावलोकन में वे बटन दिखते हैं जो भेजे जाएँगे।</string>
-    <string name="discord_presence_status_warning">विस्तृत उपस्थिति चालू करने पर Discord को ऑनलाइन स्थिति भेजी जाती है, जो अदृश्य या परेशान न करें स्थिति को बदल सकती है, तब भी जब प्लेबैक रुक जाए।</string>
-    <string name="discord_refresh_queued">उपस्थिति रीफ़्रेश करने का अनुरोध कतार में है।</string>
     <string name="metroeq_delete_profile_confirm">सहेजी गई प्रोफ़ाइल “%1$s” मिटाएँ?</string>
     <string name="metroeq_switch_profile_confirm">प्रोफ़ाइल बदलने से पहले अपने बदलाव सहेजें?</string>
     <string name="metroeq_discard_changes">बदलाव छोड़ें</string>
@@ -1242,7 +1207,6 @@
     <string name="settings_lyrics_romanization_overview">लैटिन अक्षरों में बोल, उनकी जगह और भाषा की पहचान</string>
     <string name="settings_updates_overview">अपडेट की जाँच, सूचनाएँ और रिलीज़ के नोट्स</string>
     <string name="settings_devtools_overview">प्लेबैक क्लाइंट और जाँच के लॉग</string>
-    <string name="settings_discord_overview">प्रोफ़ाइल की गतिविधि, टेम्पलेट और लिंक वाले बटन</string>
     <string name="settings_lastfm_overview">सुनने की रिपोर्ट, प्लेबैक की स्थिति और समय की सेटिंग</string>
     <string name="settings_listen_together_overview">सर्वर, शामिल होने के अनुरोध और गानों के सुझाव</string>
     <string name="settings_device_connect_overview">आसपास के डिवाइस, पेयरिंग और रिमोट प्लेबैक</string>
@@ -1272,9 +1236,6 @@
     <string name="settings_translation_provider_summary">गीत के बोलों का अनुवाद करने वाली सेवा चुनें</string>
     <string name="settings_translation_model_summary">बोलों का अनुवाद या उनका उच्चारण लिखने वाला मॉडल</string>
     <string name="settings_translation_formality_summary">DeepL के अनुवादों के लिए औपचारिक या बोलचाल की भाषा चुनें</string>
-    <string name="settings_discord_advanced_summary">गतिविधि के टेम्पलेट और अपने लिंक वाले बटन दिखाएँ</string>
-    <string name="settings_discord_activity_type_summary">चुनें कि Discord आपकी संगीत गतिविधि को कैसे बताएगा</string>
-    <string name="settings_discord_link_button_summary">अपनी Discord प्रोफ़ाइल पर लिंक वाला बटन दिखाएँ</string>
     <string name="settings_quick_add_summary">Android Auto के प्लेलिस्ट में जोड़ें बटन की प्लेलिस्ट</string>
     <string name="settings_room_server_summary">कमरे के सदस्यों को जोड़ने वाला सर्वर चुनें</string>
     <string name="settings_room_blocks_summary">वे लोग जिन्हें आपने अपने कमरों में शामिल होने से रोका है</string>

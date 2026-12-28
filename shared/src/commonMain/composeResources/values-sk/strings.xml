@@ -298,27 +298,7 @@
     <string name="credits_license_name">Licencia</string>
     <string name="credits_collaborators_section">Spolupracovníci</string>
     <string name="devmode_already_active" translatable="true">Režim vývojára je už aktívny</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Zapnúť Discord Rich Presence</string>
-    <string name="discord_listen_to_megaplayer">Vypočujte si MegaPlayer</string>
-    <string name="discord_login_description">Prepojte svoj Discord účet</string>
-    <string name="discord_rich_presence">Rich Presence</string>
-    <string name="discord_state">Stav</string>
-    <string name="discord_button1_text_default">Počúvajte na YouTube Music</string>
-    <string name="discord_button2_text_default">Navštívte MegaPlayer</string>
-    <string name="discord_status_authorizing">Prebieha autorizácia…</string>
-    <string name="discord_status_not_initialized">Neinicializované</string>
-    <string name="discord_status_authorized">Autorizované</string>
-    <string name="discord_error_denied">Discord zamietol autorizáciu.</string>
-    <string name="discord_error_connection_failed">Nepodarilo sa pripojiť k službe Discord. MegaPlayer sa o pripojenie pokúsi znova automaticky.</string>
-    <string name="discord_error_no_browser">Nie je k dispozícii žiadna aplikácia na otvorenie autorizácie na Discord.</string>
-    <string name="discord_error_token_exchange_failed">Výmena tokenu zlyhala. Skúste to znova.</string>
-    <string name="discord_error_token_refresh_failed">Obnovenie tokenu zlyhalo. Prihláste sa znova.</string>
-    <string name="discord_error_invalid_scope">Neplatný rozsah. Prihláste sa znova.</string>
-    <string name="discord_error_timeout">Platnosť autorizácie vypršala. Skúste to znova.</string>
-    <string name="discord_error_missing_code">V odpovedi od Discordu chýba autorizačný kód.</string>
-    <string name="discord_refresh_rpc">Obnoviť RPC</string>
-    <string name="discord_refresh_rate_limited">Pred opätovným obnovením stránky chvíľu počkajte</string>
+    <string name="status_authorizing">Prebieha autorizácia…</string>
     <!-- Integrations Screen -->
     <string name="advanced">Pokročile</string>
     <string name="integrations">Integrácie</string>
@@ -817,10 +797,6 @@
     <!-- Music Recognition -->
     <string name="listening">Počúvam…</string>
     <string name="continue_action">Pokračovat</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_activity_playing">Hraje</string>
-    <string name="discord_activity_listening">Počuva</string>
-    <string name="discord_activity_watching">Pozera</string>
     <!-- Restore confirmation dialog -->
     <string name="restore_confirm_title">Obnoviť zálohu?</string>
     <!-- Upload songs -->
@@ -852,8 +828,6 @@
     <string name="onboarding_no_saved_accounts">Nenašli sa žiadne prepojené účty.</string>
     <string name="onboarding_account_picture">Profilový obrázok používateľa %1$s</string>
     <string name="migrated">Migrované</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Odhlásiť</string>
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Epizódy</string>
     <!-- Shared desktop strings -->
@@ -882,7 +856,7 @@
     <string name="menu_download">Stiahnuť</string>
     <!-- Desktop: player / sleep timer -->
     <string name="error">Chyba</string>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -907,8 +881,6 @@
     <!-- Desktop queue / context menu descriptions -->
     <!-- Desktop: misc additions for i18n -->
     <!-- Desktop: Listen Together settings -->
-    <!-- Desktop: integrations overlay -->
-    <string name="discord_disconnected">Odpojené</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
     <string name="top_tracks">Najobľúbenejšie skladby</string>
@@ -921,7 +893,6 @@
     <string name="tray_unknown">Neznáme</string>
     <string name="tray_pause">Pauza</string>
     <string name="tray_settings">Nastavenia</string>
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -1075,10 +1046,6 @@
     <string name="queue_youtube_history_paused_desc">Obnovte zaznamenávanie histórie počúvania, aby sa prehratia v režime offline ukladali na neskoršie odoslanie</string>
     <string name="search_online_failed">Vyhľadávanie online zlyhalo. Skontrolujte pripojenie a skúste to znova.</string>
     <string name="search_load_more_failed">Ďalšie výsledky sa nepodarilo načítať.</string>
-    <string name="discord_error_gateway_configuration">Discord odmietol konfiguráciu pripojenia. Pred ďalším pokusom aktualizujte MegaPlayer.</string>
-    <string name="discord_preview_buttons_adjusted">Discord skracuje dlhé názvy tlačidiel a vynecháva tlačidlá s príliš dlhými odkazmi. Tento náhľad zobrazuje tlačidlá, ktoré sa odošlú.</string>
-    <string name="discord_presence_status_warning">Rozšírený stav odosiela do služby Discord stav Online. Môže prepísať Neviditeľný alebo Nerušiť, aj keď sa prehrávanie zastaví.</string>
-    <string name="discord_refresh_queued">Obnovenie stavu bolo zaradené do radu.</string>
     <string name="metroeq_delete_profile_confirm">Vymazať uložený profil „%1$s“?</string>
     <string name="metroeq_switch_profile_confirm">Uložiť zmeny pred prepnutím profilu?</string>
     <string name="metroeq_discard_changes">Zahodiť</string>
@@ -1176,7 +1143,6 @@
     <string name="settings_lyrics_romanization_overview">Texty v latinke, umiestnenie a rozpoznanie jazyka</string>
     <string name="settings_updates_overview">Kontrola aktualizácií, upozornenia a poznámky k vydaniu</string>
     <string name="settings_devtools_overview">Klienti prehrávania a diagnostické protokoly</string>
-    <string name="settings_discord_overview">Aktivita profilu, šablóny a tlačidlá s odkazmi</string>
     <string name="settings_lastfm_overview">Odosielanie počúvaní, stav prehrávania a časovanie</string>
     <string name="settings_listen_together_overview">Server, žiadosti o pripojenie a návrhy skladieb</string>
     <string name="settings_device_connect_overview">Zariadenia v okolí, párovanie a vzdialené prehrávanie</string>
@@ -1206,9 +1172,6 @@
     <string name="settings_translation_provider_summary">Vyberte službu, ktorá prekladá texty</string>
     <string name="settings_translation_model_summary">Model na preklad alebo prepis textov</string>
     <string name="settings_translation_formality_summary">Vyberte formálny alebo neformálny jazyk prekladov DeepL</string>
-    <string name="settings_discord_advanced_summary">Zobraziť šablóny aktivity a vlastné tlačidlá s odkazmi</string>
-    <string name="settings_discord_activity_type_summary">Vyberte, ako Discord označuje vašu hudobnú aktivitu</string>
-    <string name="settings_discord_link_button_summary">Zobraziť tlačidlo s odkazom na vašom profile Discord</string>
     <string name="settings_quick_add_summary">Playlist pre tlačidlo Pridať do playlistu v Android Auto</string>
     <string name="settings_room_server_summary">Vyberte server, ktorý prepája členov miestnosti</string>
     <string name="settings_room_blocks_summary">Ľudia, ktorým bránite vstúpiť do svojich miestností</string>

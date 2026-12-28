@@ -2779,7 +2779,7 @@ internal class IosPlaybackController(
         sleepTimerController.cancel()
     }
 
-    // Discord shows a radio queue's title, so another queue's title must never be seen next to the radio flag.
+    // Another queue's title must never be seen next to the radio flag.
     private fun setQueueSource(
         title: String?,
         explicitRadio: Boolean,

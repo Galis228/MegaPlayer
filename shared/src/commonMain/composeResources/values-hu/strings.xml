@@ -183,7 +183,6 @@
     <string name="dismiss">Elrejtés</string>
     <string name="preview">Előnézet</string>
     <string name="about">Névjegy</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">Tartalom</string>
@@ -276,7 +275,6 @@
     <string name="ai_deepl_formality_default">Alapbeállítás</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -304,7 +302,6 @@
     <string name="onboarding_settings_hint">A MegaPlayer testreszabásához nyisd meg a Beállításokat a jobb felső menüből.</string>
     <string name="onboarding_no_saved_accounts">Nem találhatók összekapcsolt fiókok.</string>
     <string name="onboarding_account_picture">%1$s profilképe</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Epizódok</string>
     <!-- Shared desktop strings -->
@@ -313,7 +310,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Vezérlők</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -347,7 +344,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -469,10 +465,6 @@
     <string name="queue_youtube_history_paused_desc">Folytasd a hallgatási előzmények rögzítését, hogy az offline lejátszásokat későbbi szinkronizálásra mentsük</string>
     <string name="search_online_failed">Nem sikerült az online keresés. Ellenőrizd a kapcsolatot, majd próbáld újra.</string>
     <string name="search_load_more_failed">Nem sikerült további találatokat betölteni.</string>
-    <string name="discord_error_gateway_configuration">A Discord elutasította a kapcsolat beállításait. Frissítsd a MegaPlayer alkalmazást, mielőtt újrapróbálkozol.</string>
-    <string name="discord_preview_buttons_adjusted">A Discord lerövidíti a hosszú gombfeliratokat, és kihagyja a túl hosszú hivatkozású gombokat. Ez az előnézet az elküldendő gombokat mutatja.</string>
-    <string name="discord_presence_status_warning">A részletes aktivitásjelzés Elérhető állapotot küld a Discordnak. Felülírhatja a Láthatatlan vagy a Ne zavarjanak állapotot, a lejátszás leállításakor is.</string>
-    <string name="discord_refresh_queued">Az aktivitásjelzés frissítése várólistára került.</string>
     <string name="metroeq_delete_profile_confirm">Törlöd a(z) „%1$s” mentett profilt?</string>
     <string name="metroeq_switch_profile_confirm">Mented a módosításaidat profilváltás előtt?</string>
     <string name="metroeq_discard_changes">Elvetés</string>
@@ -527,7 +519,6 @@
     <string name="settings_lyrics_romanization_overview">Latin betűs dalszövegek, elhelyezés és nyelvfelismerés</string>
     <string name="settings_updates_overview">Frissítéskeresés, értesítések és kiadási megjegyzések</string>
     <string name="settings_devtools_overview">Lejátszási kliensek és diagnosztikai naplók</string>
-    <string name="settings_discord_overview">Profiltevékenység, sablonok és hivatkozásgombok</string>
     <string name="settings_lastfm_overview">Hallgatási jelentések, lejátszási állapot és időzítés</string>
     <string name="settings_listen_together_overview">Kiszolgáló, csatlakozási kérelmek és daljavaslatok</string>
     <string name="settings_device_connect_overview">Közeli eszközök, párosítás és távoli lejátszás</string>
@@ -557,9 +548,6 @@
     <string name="settings_translation_provider_summary">Válaszd ki a dalszövegeket fordító szolgáltatást</string>
     <string name="settings_translation_model_summary">A dalszövegek fordításához vagy átírásához használt modell</string>
     <string name="settings_translation_formality_summary">Válassz formális vagy kötetlen nyelvezetet a DeepL-fordításokhoz</string>
-    <string name="settings_discord_advanced_summary">Jelenjenek meg a tevékenységsablonok és az egyéni hivatkozásgombok</string>
-    <string name="settings_discord_activity_type_summary">Válaszd ki, hogyan nevezze meg a Discord a zenei tevékenységedet</string>
-    <string name="settings_discord_link_button_summary">Jelenjen meg egy hivatkozásgomb a Discord-profilodon</string>
     <string name="settings_quick_add_summary">Lejátszási lista az Android Auto Hozzáadás a listához gombjához</string>
     <string name="settings_room_server_summary">Válaszd ki a szoba tagjait összekötő kiszolgálót</string>
     <string name="settings_room_blocks_summary">Akiknek megtiltod a csatlakozást a szobáidhoz</string>

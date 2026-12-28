@@ -360,42 +360,13 @@
     <string name="credits_leads_section">Projektledare</string>
     <string name="credits_creator_section">Skapare</string>
     <string name="devmode_already_active" translatable="true">Utvecklarläget är redan aktiverat</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Aktivera Discord Rich Presence</string>
-    <string name="discord_listen_to_megaplayer">Lyssna på MegaPlayer</string>
-    <string name="discord_login_description">Anslut ditt Discord-konto</string>
-    <string name="discord_rich_presence">Rich presence</string>
-    <string name="discord_state">Läge</string>
-    <string name="discord_button1_text_default">Lyssna på YouTube Music</string>
-    <string name="discord_button2_text_default">Besök MegaPlayer</string>
-    <string name="discord_status_authorizing">Auktoriserar…</string>
-    <string name="discord_status_not_initialized">Inte initierad</string>
-    <string name="discord_status_authorized">Auktoriserad</string>
-    <string name="discord_activity_sharing_hint">Om andra inte kan se din musik, kontrollera ”Dela min aktivitet” i Discord-inställningarna för det här kontot.</string>
-    <string name="discord_error_denied">Auktorisering nekad av Discord.</string>
-    <string name="discord_error_connection_failed">Det gick inte att ansluta till Discord. MegaPlayer kommer försöka igen automatiskt.</string>
-    <string name="discord_error_no_browser">Det finns ingen app tillgänglig för att öppna Discord-auktoriseringen.</string>
-    <string name="discord_browsing">Bläddring</string>
-    <string name="discord_error_token_exchange_failed">Utbyte av token misslyckades. Försök igen.</string>
-    <string name="discord_error_token_refresh_failed">Uppdatering av token misslyckades. Logga in igen.</string>
-    <string name="discord_error_invalid_scope">Ogiltiga behörigheter. Logga in igen.</string>
-    <string name="discord_error_timeout">Auktoriseringen har gått ut. Försök igen.</string>
-    <string name="discord_error_missing_code">Auktoriseringskod saknas i Discord-svaret.</string>
-    <string name="discord_button1_label">Etikett för knapp 1</string>
-    <string name="discord_button1_url">URL för knapp 1</string>
-    <string name="discord_button2_label">Etikett för knapp 2</string>
-    <string name="discord_button2_url">URL för knapp 2</string>
-    <string name="discord_refresh_rpc">Uppdatera RPC</string>
-    <string name="discord_refresh_rpc_description">Skicka din nuvarande status till Discord igen</string>
-    <string name="discord_refresh_rate_limited">Vänta en stund innan du uppdaterar igen</string>
-    <string name="discord_refresh_error">Det gick inte att uppdatera närvarostatusen</string>
+    <string name="status_authorizing">Auktoriserar…</string>
     <!-- Integrations Screen -->
     <string name="advanced">Avancerad</string>
     <string name="integration_on">På</string>
     <string name="integration_off">Av</string>
     <string name="integration_on_account">På · %1$s</string>
     <string name="integration_on_signed_out">På · Inte inloggad</string>
-    <string name="discord_integration_description">Visa musiken du spelar på din Discord-profil</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integrationer</string>
@@ -906,7 +877,6 @@
     <string name="deselect_all">Avmarkera alla</string>
     <string name="device_connect_discovered">Upptäckta</string>
     <string name="device_has_no_microphone">Denna enhet har ingen mikrofon.</string>
-    <string name="discord_unknown_album">Okänt album</string>
     <string name="disliked_song">Låt jag inte gillar</string>
     <string name="dislike_song">Ogilla låt</string>
     <string name="done">Klar</string>
@@ -1369,16 +1339,6 @@
     <string name="recognition_history">Igenkänningshistorik</string>
     <string name="recognition_notification_no_match">Ingen träff hittades</string>
     <string name="continue_action">Fortsätt</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_button_1">Knapp 1</string>
-    <string name="discord_button_2">Knapp 2</string>
-    <string name="discord_activity_type">Aktivitetstyp</string>
-    <string name="discord_activity_playing">Spelas</string>
-    <string name="discord_activity_listening">Lyssnar</string>
-    <string name="discord_activity_watching">Kollar</string>
-    <string name="discord_activity_competing">Tävlar</string>
-    <string name="discord_activity_name">Aktivitetsnamn</string>
-    <string name="discord_advanced_mode">Avancerat läge</string>
     <string name="speed_dial">Snabbval</string>
     <string name="pin_to_speed_dial">Fäst till Snabbval</string>
     <string name="unpin_from_speed_dial">Ta bort från Snabbval</string>
@@ -1418,8 +1378,6 @@
     <string name="onboarding_account_picture">%1$s profilbild</string>
     <string name="migrated">Flyttad</string>
     <string name="ready_to_migrate">Redo att flyttas</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Logga ut</string>
     <!-- Last.fm Activity -->
     <string name="new_episodes">Nya avsnitt</string>
     <string name="episodes_for_later">Avsnitt för senare</string>
@@ -1563,7 +1521,7 @@
         <item quantity="one">Ta bort %1$d sång från denna enhet?</item>
         <item quantity="other">Ta bort %1$d sånger från denna enhet?</item>
     </plurals>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="username_to_block">Användarnamn att blockera</string>
     <!-- Desktop: storage settings -->
@@ -1650,7 +1608,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -1765,10 +1722,6 @@
     <string name="queue_youtube_history_paused_desc">Återuppta lyssningshistoriken för att spara uppspelningar offline och synkronisera dem senare</string>
     <string name="search_online_failed">Det gick inte att söka online. Kontrollera anslutningen och försök igen.</string>
     <string name="search_load_more_failed">Det gick inte att läsa in fler resultat.</string>
-    <string name="discord_error_gateway_configuration">Discord avvisade anslutningsinställningarna. Uppdatera MegaPlayer innan du försöker igen.</string>
-    <string name="discord_preview_buttons_adjusted">Discord kortar ned långa knapptexter och utelämnar knappar med för långa länkar. Den här förhandsvisningen visar knapparna som kommer att skickas.</string>
-    <string name="discord_presence_status_warning">Rich presence skickar statusen Online till Discord. Den kan åsidosätta Osynlig eller Stör ej, även när uppspelningen stoppas.</string>
-    <string name="discord_refresh_queued">Närvarouppdatering köad.</string>
     <string name="metroeq_delete_profile_confirm">Ta bort den sparade profilen ”%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">Spara ändringarna innan du byter profil?</string>
     <string name="metroeq_discard_changes">Förkasta</string>
@@ -1823,7 +1776,6 @@
     <string name="settings_lyrics_romanization_overview">Låttexter med latinska bokstäver, placering och språkidentifiering</string>
     <string name="settings_updates_overview">Uppdateringskontroller, aviseringar och versionsinformation</string>
     <string name="settings_devtools_overview">Uppspelningsklienter och diagnostikloggar</string>
-    <string name="settings_discord_overview">Profilaktivitet, mallar och länkknappar</string>
     <string name="settings_lastfm_overview">Lyssningsrapporter, uppspelningsstatus och tidsinställningar</string>
     <string name="settings_listen_together_overview">Server, anslutningsförfrågningar och låtförslag</string>
     <string name="settings_device_connect_overview">Enheter i närheten, parkoppling och fjärruppspelning</string>
@@ -1853,9 +1805,6 @@
     <string name="settings_translation_provider_summary">Välj tjänsten som översätter låttexter</string>
     <string name="settings_translation_model_summary">Modell för översättning eller transkription av låttexter</string>
     <string name="settings_translation_formality_summary">Välj formellt eller informellt språk för DeepL-översättningar</string>
-    <string name="settings_discord_advanced_summary">Visa aktivitetsmallar och egna länkknappar</string>
-    <string name="settings_discord_activity_type_summary">Välj hur Discord beskriver din musikaktivitet</string>
-    <string name="settings_discord_link_button_summary">Visa en länkknapp på din Discord-profil</string>
     <string name="settings_quick_add_summary">Spellista för knappen Lägg till i spellista i Android Auto</string>
     <string name="settings_room_server_summary">Välj servern som ansluter rummets medlemmar</string>
     <string name="settings_room_blocks_summary">Personer som du hindrar från att gå med i dina rum</string>

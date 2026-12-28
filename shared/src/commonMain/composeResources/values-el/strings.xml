@@ -192,7 +192,6 @@
     <string name="dismiss">Απόρριψη</string>
     <string name="preview">Προεπισκόπηση</string>
     <string name="about">Σχετικά</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">Περιεχόμενο</string>
@@ -276,7 +275,6 @@
     <string name="ai_deepl_formality_default">Προεπιλογή</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -304,7 +302,6 @@
     <string name="onboarding_settings_hint">Ανοίξτε τις Ρυθμίσεις από το μενού επάνω δεξιά για να προσαρμόσετε το MegaPlayer.</string>
     <string name="onboarding_no_saved_accounts">Δεν βρέθηκαν συνδεδεμένοι λογαριασμοί.</string>
     <string name="onboarding_account_picture">Εικόνα προφίλ του χρήστη %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Επεισόδια</string>
     <!-- Shared desktop strings -->
@@ -313,7 +310,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Χειριστήρια</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -347,7 +344,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -468,10 +464,6 @@
     <string name="queue_youtube_history_paused_desc">Συνεχίστε την καταγραφή του ιστορικού ακρόασης για να αποθηκεύονται οι αναπαραγωγές εκτός σύνδεσης για αποστολή αργότερα</string>
     <string name="search_online_failed">Δεν ήταν δυνατή η αναζήτηση στο διαδίκτυο. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="search_load_more_failed">Δεν ήταν δυνατή η φόρτωση περισσότερων αποτελεσμάτων.</string>
-    <string name="discord_error_gateway_configuration">Το Discord απέρριψε τη διαμόρφωση της σύνδεσης. Ενημερώστε το MegaPlayer πριν δοκιμάσετε ξανά.</string>
-    <string name="discord_preview_buttons_adjusted">Το Discord συντομεύει τις μεγάλες ετικέτες κουμπιών και παραλείπει κουμπιά με υπερβολικά μεγάλους συνδέσμους. Αυτή η προεπισκόπηση δείχνει τα κουμπιά που θα σταλούν.</string>
-    <string name="discord_presence_status_warning">Η εμπλουτισμένη παρουσία στέλνει την κατάσταση «Συνδεδεμένος» στο Discord. Ενδέχεται να παρακάμψει το «Αόρατος» ή το «Μην ενοχλείτε», ακόμη και όταν σταματά η αναπαραγωγή.</string>
-    <string name="discord_refresh_queued">Η ανανέωση παρουσίας προστέθηκε στην ουρά.</string>
     <string name="metroeq_delete_profile_confirm">Να διαγραφεί το αποθηκευμένο προφίλ «%1$s»;</string>
     <string name="metroeq_switch_profile_confirm">Να αποθηκευτούν οι αλλαγές σας πριν από την αλλαγή προφίλ;</string>
     <string name="metroeq_discard_changes">Απόρριψη</string>
@@ -526,7 +518,6 @@
     <string name="settings_lyrics_romanization_overview">Στίχοι με λατινικούς χαρακτήρες, θέση και αναγνώριση γλώσσας</string>
     <string name="settings_updates_overview">Έλεγχοι ενημερώσεων, ειδοποιήσεις και σημειώσεις έκδοσης</string>
     <string name="settings_devtools_overview">Πελάτες αναπαραγωγής και αρχεία διάγνωσης</string>
-    <string name="settings_discord_overview">Δραστηριότητα προφίλ, πρότυπα και κουμπιά συνδέσμων</string>
     <string name="settings_lastfm_overview">Αναφορές ακρόασης, κατάσταση αναπαραγωγής και χρονισμός</string>
     <string name="settings_listen_together_overview">Διακομιστής, αιτήματα συμμετοχής και προτάσεις τραγουδιών</string>
     <string name="settings_device_connect_overview">Κοντινές συσκευές, σύζευξη και απομακρυσμένη αναπαραγωγή</string>
@@ -556,9 +547,6 @@
     <string name="settings_translation_provider_summary">Επιλέξτε την υπηρεσία που μεταφράζει τους στίχους</string>
     <string name="settings_translation_model_summary">Μοντέλο για μετάφραση ή μεταγραφή στίχων</string>
     <string name="settings_translation_formality_summary">Επιλέξτε επίσημο ή ανεπίσημο ύφος για τις μεταφράσεις DeepL</string>
-    <string name="settings_discord_advanced_summary">Εμφάνιση προτύπων δραστηριότητας και προσαρμοσμένων κουμπιών συνδέσμων</string>
-    <string name="settings_discord_activity_type_summary">Επιλέξτε πώς περιγράφει το Discord τη μουσική σας δραστηριότητα</string>
-    <string name="settings_discord_link_button_summary">Εμφάνιση κουμπιού συνδέσμου στο προφίλ σας στο Discord</string>
     <string name="settings_quick_add_summary">Λίστα για το κουμπί Προσθήκη στη λίστα στο Android Auto</string>
     <string name="settings_room_server_summary">Επιλέξτε τον διακομιστή που συνδέει τα μέλη του δωματίου</string>
     <string name="settings_room_blocks_summary">Άτομα που εμποδίζετε να συμμετάσχουν στα δωμάτιά σας</string>

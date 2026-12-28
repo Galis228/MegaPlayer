@@ -28,8 +28,6 @@
     <string name="storage">Depo</string>
     <string name="song_cache_location_internal">Daxili tətbiq deposu</string>
     <string name="song_cache_location_internal_desc">Tətbiq deposunda gizlət</string>
-    <!-- Discord Settings -->
-    <string name="discord_activity_sharing_hint">Əgər başqaları dinlədiyiniz musiqini görə bilmirsə, bu hesabın Discord ayarlarında "Fəaliyyətimi paylaş" seçənəyini yoxlayın.</string>
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_storage_data">Depo və veri</string>
@@ -125,7 +123,6 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -134,14 +131,13 @@
     <string name="onboarding_begin_setup">Qurulumu başlat</string>
     <string name="onboarding_finish_description">Qurulum tamamlandı. Dinləməyə başlayın və ya əvvəlcə hesabınızı və verilərinizi gətirin.</string>
     <string name="onboarding_settings_hint">MegaPlayer-i özəlləşdirmək üçün sağ üstdəki menyudan Ayarları açın.</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <!-- Shared desktop strings -->
     <string name="spotify_session_read_failed">Spotify oturumu oxuna bilmədi.</string>
     <!-- Shared settings UI -->
     <!-- macOS Application Menu Bar strings -->
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -173,7 +169,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <string name="clearing_signin_session">Tamamlanmayan giriş oturumu təmizlənir…</string>
     <string name="signin_cleanup_failed">Giriş oturumunu təmizləmə uğursuz oldu.</string>

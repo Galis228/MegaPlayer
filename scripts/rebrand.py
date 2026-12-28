@@ -39,17 +39,14 @@ PROTECTED = [
     r"(?<=x-scheme-handler/)metrolist(?=;)",
     r"(?<=<string>)metrolist(?=</string>)",
     r'(?<=scheme: String = ")metrolist(?=")',
-    r"(?<=\[')metrolist(?=', 'metrolist-auth'\])",
+    r"(?<=\[')metrolist(?='\])",
     # Attribution shown on the About screen.
     r"(?:based on|основан на) Metrolist",
-    # Redirect registered with the Discord application.
-    r"metrolist-auth",
     # Wire protocol shared with other devices.
     r"metrolist-device-connect-v\d",
     r"_metrolist-connect",
     r"metrolist-(?=\$deviceId)",
     # Keys of data already saved on the phone; a new name would lose that data.
-    r"metrolist_discord_token_key",
     r"metrolist\.settings\.secrets",
     r"metrolist_data_repairs",
     r"metrolist_security_migrations",

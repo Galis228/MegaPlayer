@@ -300,32 +300,7 @@
     <string name="sponsor_developer">Taja pembangun</string>
     <string name="credits_license_name">Lesen</string>
     <string name="devmode_already_active" translatable="true">Mod pembangun sudah aktif</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Aktifkan Discord Rich Presence</string>
-    <string name="discord_listen_to_megaplayer">Dengar MegaPlayer</string>
-    <string name="discord_login_description">Sambungkan akaun Discord anda</string>
-    <string name="discord_state">Keadaan</string>
-    <string name="discord_button1_text_default">Dengar di YouTube Music</string>
-    <string name="discord_button2_text_default">Lawati MegaPlayer</string>
-    <string name="discord_status_authorizing">Memberi kebenaran…</string>
-    <string name="discord_status_not_initialized">Tidak dimulakan</string>
-    <string name="discord_status_authorized">Dibenarkan</string>
-    <string name="discord_error_denied">Kebenaran dinafikan oleh Discord.</string>
-    <string name="discord_error_connection_failed">Tidak dapat bersambung ke Discord. MegaPlayer akan mencuba semula secara automatik.</string>
-    <string name="discord_error_no_browser">Tiada aplikasi tersedia untuk membuka pengesahan Discord.</string>
-    <string name="discord_error_token_exchange_failed">Pertukaran token gagal. Sila cuba lagi.</string>
-    <string name="discord_error_token_refresh_failed">Pembaharuan token gagal. Sila log masuk semula.</string>
-    <string name="discord_error_invalid_scope">Skop tidak sah. Sila log masuk sekali lagi.</string>
-    <string name="discord_error_timeout">Masa pengesahan telah tamat. Sila cuba lagi.</string>
-    <string name="discord_error_missing_code">Kod kebenaran tiada dalam respons Discord.</string>
-    <string name="discord_button1_label">Label butang 1</string>
-    <string name="discord_button1_url">URL butang 1</string>
-    <string name="discord_button2_label">Label butang 2</string>
-    <string name="discord_button2_url">URL butang 2</string>
-    <string name="discord_refresh_rpc">Segarkan semula RPC</string>
-    <string name="discord_refresh_rpc_description">Hantar semula kehadiran semasa anda ke Discord</string>
-    <string name="discord_refresh_rate_limited">Tunggu sebentar sebelum memuatkan semula sekali lagi</string>
-    <string name="discord_refresh_error">Gagal menyegarkan kehadiran</string>
+    <string name="status_authorizing">Memberi kebenaran…</string>
     <!-- Integrations Screen -->
     <string name="integrations">Integrasi</string>
     <!-- Settings Screen -->
@@ -720,7 +695,6 @@
     <string name="deselect_all">Nyahpilih semua</string>
     <string name="device_connect_discovered">Ditemui</string>
     <string name="device_has_no_microphone">Peranti ini tidak menyediakan mikrofon.</string>
-    <string name="discord_unknown_album">Album tidak diketahui</string>
     <string name="disliked_song">Lagu yang tidak disukai</string>
     <string name="dislike_song">Tandakan tidak suka</string>
     <string name="done">Selesai</string>
@@ -972,7 +946,6 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -1000,7 +973,6 @@
     <string name="onboarding_settings_hint">Buka Tetapan daripada menu di bahagian atas sebelah kanan untuk menyesuaikan MegaPlayer.</string>
     <string name="onboarding_no_saved_accounts">Tiada akaun terpaut ditemui.</string>
     <string name="onboarding_account_picture">Gambar profil %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Episod</string>
     <!-- Shared desktop strings -->
@@ -1009,7 +981,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Kawalan</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -1042,7 +1014,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -1161,10 +1132,6 @@
     <string name="queue_youtube_history_paused_desc">Sambung semula sejarah pendengaran untuk menyimpan rekod main balik dalam baris gilir semasa di luar talian</string>
     <string name="search_online_failed">Tidak dapat mencari dalam talian. Semak sambungan anda dan cuba lagi.</string>
     <string name="search_load_more_failed">Tidak dapat memuatkan lebih banyak hasil.</string>
-    <string name="discord_error_gateway_configuration">Discord menolak konfigurasi sambungan. Kemas kini MegaPlayer sebelum mencuba lagi.</string>
-    <string name="discord_preview_buttons_adjusted">Discord memendekkan label butang yang panjang dan mengabaikan butang dengan pautan yang terlalu panjang. Pratonton ini menunjukkan butang yang akan dihantar.</string>
-    <string name="discord_presence_status_warning">Status aktiviti terperinci menghantar status Dalam Talian ke Discord. Status ini mungkin menggantikan Halimunan atau Jangan Ganggu, termasuk apabila main balik berhenti.</string>
-    <string name="discord_refresh_queued">Kemas kini status aktiviti dimasukkan dalam baris gilir.</string>
     <string name="metroeq_delete_profile_confirm">Padam profil tersimpan “%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">Simpan perubahan anda sebelum menukar profil?</string>
     <string name="metroeq_discard_changes">Buang</string>
@@ -1219,7 +1186,6 @@
     <string name="settings_lyrics_romanization_overview">Lirik berhuruf Latin, kedudukan dan pengesanan bahasa</string>
     <string name="settings_updates_overview">Semakan kemas kini, pemberitahuan dan nota keluaran</string>
     <string name="settings_devtools_overview">Klien main balik dan log diagnostik</string>
-    <string name="settings_discord_overview">Aktiviti profil, templat dan butang pautan</string>
     <string name="settings_lastfm_overview">Laporan pendengaran, status main balik dan tetapan masa</string>
     <string name="settings_listen_together_overview">Pelayan, permintaan menyertai dan cadangan lagu</string>
     <string name="settings_device_connect_overview">Peranti berdekatan, pemadanan dan main balik jauh</string>
@@ -1249,9 +1215,6 @@
     <string name="settings_translation_provider_summary">Pilih perkhidmatan yang menterjemahkan lirik</string>
     <string name="settings_translation_model_summary">Model untuk menterjemahkan atau mentranskripsikan lirik</string>
     <string name="settings_translation_formality_summary">Pilih bahasa formal atau santai untuk terjemahan DeepL</string>
-    <string name="settings_discord_advanced_summary">Paparkan templat aktiviti dan butang pautan tersuai</string>
-    <string name="settings_discord_activity_type_summary">Pilih cara Discord menerangkan aktiviti muzik anda</string>
-    <string name="settings_discord_link_button_summary">Paparkan butang pautan pada profil Discord anda</string>
     <string name="settings_quick_add_summary">Senarai main untuk butang Tambah ke senarai main dalam Android Auto</string>
     <string name="settings_room_server_summary">Pilih pelayan yang menghubungkan ahli bilik</string>
     <string name="settings_room_blocks_summary">Orang yang anda halang daripada menyertai bilik anda</string>

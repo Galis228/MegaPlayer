@@ -41,7 +41,6 @@ import com.megaplayer.shared.backup.withLegacyArtistNameAliases
 import com.megaplayer.shared.db.DATABASE_VERSION
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.db.getDatabaseBuilder
-import com.megaplayer.shared.discord.DiscordTokenStore
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.settings.ArtistNameAliases
 import com.megaplayer.shared.settings.PortableSettings
@@ -193,7 +192,6 @@ class BackupRestoreManager(
     private suspend fun backup(writeArchive: (File) -> Unit): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
-                DiscordTokenStore.migrateLegacyCredentials(context)
                 Settings.shared.flush()
                 database.useReaderConnection { }
                 val databasePath = context.getDatabasePath(BACKUP_DATABASE_ENTRY).path
@@ -548,7 +546,6 @@ class BackupRestoreManager(
         fun applyPendingRestore(context: Context) {
             val pending = pendingRestore(context)
             if (!pending.request.exists()) return
-            DiscordTokenStore.migrateLegacyCredentials(context)
             val request = json.decodeFromString<PendingRestoreRequest>(pending.request.readText())
             pending.install(
                 currentDatabase = context.getDatabasePath(BACKUP_DATABASE_ENTRY),

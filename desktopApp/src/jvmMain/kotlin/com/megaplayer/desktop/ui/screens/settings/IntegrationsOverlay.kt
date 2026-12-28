@@ -15,31 +15,20 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.megaplayer.desktop.auth.DesktopDiscordLogin
 import com.megaplayer.desktop.state.app.AppState
 import com.megaplayer.desktop.state.app.UiState
 import com.megaplayer.desktop.state.playback.ListenTogetherState
-import com.megaplayer.desktop.state.playback.PlayerState
-import com.megaplayer.desktop.ui.screens.DiscordLoginDialog
-import com.megaplayer.shared.discord.openDiscordUrl
 import com.megaplayer.shared.ui.components.Dialog
-import com.megaplayer.shared.ui.components.PopupContent
-import com.megaplayer.shared.ui.settings.IntegrationPlaybackState
 import com.megaplayer.shared.ui.settings.SettingsPlatform
 import com.megaplayer.shared.ui.settings.SharedIntegrationsHost
 import com.megaplayer.shared.ui.settings.SharedIntegrationsScreen
+import com.megaplayer.shared.utils.openUrl
 
 @Composable
 fun IntegrationsOverlay(colorScheme: ColorScheme) {
-    val discordLogin = DesktopDiscordLogin.flow
-    val playbackSpeed by PlayerState.player.playbackSpeed.collectAsState()
-    val playbackDuration by PlayerState.playbackDuration.collectAsState()
     val close = {
         UiState.showIntegrationsSettings = false
         UiState.integrationsInitialPage = null
@@ -67,37 +56,12 @@ fun IntegrationsOverlay(colorScheme: ColorScheme) {
                         platform = SettingsPlatform.DESKTOP,
                         onClose = close,
                         initialPage = UiState.integrationsInitialPage,
-                        playbackPosition = PlayerState.playbackPosition,
-                        currentPositionMs = PlayerState::currentMediaPositionMs,
-                        playback =
-                            PlayerState.currentTrack?.let { song ->
-                                IntegrationPlaybackState(
-                                    song = song,
-                                    artworkUrl = PlayerState.currentArtworkUrl,
-                                    artistArtworkUrl = song.artists.firstOrNull()?.thumbnail,
-                                    durationMs = playbackDuration,
-                                    isPlaying = PlayerState.isPlaying,
-                                    playbackSpeed = playbackSpeed,
-                                    isLoading = PlayerState.isPlaybackLoading,
-                                    playlistName = PlayerState.discordPlaylistName(),
-                                )
-                            },
-                        onStartDiscordLogin = discordLogin::start,
-                        discordLoginInProgress = discordLogin.session != null || discordLogin.exchanging,
                         deviceConnect = rememberDeviceConnectSettingsHost(),
                         listenTogetherManager = ListenTogetherState.listenTogetherManager,
-                        onOpenUrl = { openDiscordUrl(it, null) },
+                        onOpenUrl = ::openUrl,
                         onCopyText = { _, text -> AppState.copyToClipboard(text) },
                     ),
             )
         }
-    }
-
-    PopupContent(discordLogin.session) { session ->
-        DiscordLoginDialog(
-            session = session,
-            onDismissRequest = discordLogin::cancel,
-            onComplete = discordLogin::cancel,
-        )
     }
 }

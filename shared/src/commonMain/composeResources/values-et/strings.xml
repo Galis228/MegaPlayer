@@ -316,32 +316,7 @@
     <string name="credits_license_name">Litsents</string>
     <string name="credits_collaborators_section">Kaastöölised</string>
     <string name="devmode_already_active" translatable="true">Arendajarežiim on juba aktiivne</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Luba Discord'i Rich Presence</string>
-    <string name="discord_listen_to_megaplayer">Kuula MegaPlayer'i</string>
-    <string name="discord_login_description">Ühenda oma Discord'i konto</string>
-    <string name="discord_state">Staatus</string>
-    <string name="discord_button1_text_default">Kuula Youtube Music'us</string>
-    <string name="discord_button2_text_default">Külasta MegaPlayer'i</string>
-    <string name="discord_status_authorizing">Autoriseerimine…</string>
-    <string name="discord_status_not_initialized">Pole lähtestatud</string>
-    <string name="discord_status_authorized">Autoriseeritud</string>
-    <string name="discord_error_denied">Discord keeldus autoriseerimisest.</string>
-    <string name="discord_error_connection_failed">Ei saanud luua ühendust Discord'ile. MegaPlayer proovib uuesti automaatselt.</string>
-    <string name="discord_error_no_browser">Ühtegi äppi pole saadaval et avada Discord'i autorisatsioon.</string>
-    <string name="discord_error_token_exchange_failed">Tookeni vahetus nurjus. Palun proovige uuesti.</string>
-    <string name="discord_error_token_refresh_failed">Tookeni taastus nurjus. Palun logi sisse uuesti.</string>
-    <string name="discord_error_invalid_scope">Kehtetu voli. Palun logi sisse jälle.</string>
-    <string name="discord_error_timeout">Autorisatsioon aegus. Palun proovige uuesti.</string>
-    <string name="discord_error_missing_code">Discordi vastuses puudub autoriseerimiskood.</string>
-    <string name="discord_button1_label">Nupu 1 silt</string>
-    <string name="discord_button1_url">Nupu 1 URL</string>
-    <string name="discord_button2_label">Nupu 2 silt</string>
-    <string name="discord_button2_url">Nupu 2 URL</string>
-    <string name="discord_refresh_rpc">Värskenda RPC</string>
-    <string name="discord_refresh_rpc_description">Saada taas oma praegune presence Discord'ile</string>
-    <string name="discord_refresh_rate_limited">Oota enne uuesti värskendamist veidi</string>
-    <string name="discord_refresh_error">Oleku värskendamine nurjus</string>
+    <string name="status_authorizing">Autoriseerimine…</string>
     <!-- Integrations Screen -->
     <string name="integrations">Integratsioon</string>
     <!-- Settings Screen -->
@@ -431,7 +406,6 @@
     <string name="ai_deepl_formality_default">Vaikimisi</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -459,7 +433,6 @@
     <string name="onboarding_settings_hint">MegaPlayeri kohandamiseks ava paremal ülal asuvast menüüst Seadistused.</string>
     <string name="onboarding_no_saved_accounts">Seotud kontosid ei leitud.</string>
     <string name="onboarding_account_picture">Kasutaja %1$s profiilipilt</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Jaod</string>
     <!-- Shared desktop strings -->
@@ -468,7 +441,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Juhtnupud</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -502,7 +475,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -631,10 +603,6 @@
     <string name="queue_youtube_history_paused_desc">Jätka kuulamisajaloo salvestamist, et talletada võrguühenduseta kuulatud lugude esituskorrad hilisemaks saatmiseks</string>
     <string name="search_online_failed">Veebist otsimine ebaõnnestus. Kontrolli ühendust ja proovi uuesti.</string>
     <string name="search_load_more_failed">Rohkem tulemusi ei õnnestunud laadida.</string>
-    <string name="discord_error_gateway_configuration">Discord lükkas ühenduse seadistuse tagasi. Enne uuesti proovimist uuenda rakendust MegaPlayer.</string>
-    <string name="discord_preview_buttons_adjusted">Discord lühendab pikki nupusilte ja jätab liiga pikkade linkidega nupud välja. Eelvaade näitab nuppe, mis saadetakse.</string>
-    <string name="discord_presence_status_warning">Üksikasjalik tegevusolek saadab Discordile oleku „Võrgus“. See võib tühistada „Nähtamatu“ või „Mitte segada“, ka siis, kui taasesitus peatub.</string>
-    <string name="discord_refresh_queued">Tegevusoleku värskendus lisati järjekorda.</string>
     <string name="metroeq_delete_profile_confirm">Kas kustutada salvestatud profiil „%1$s“?</string>
     <string name="metroeq_switch_profile_confirm">Kas salvestada muudatused enne profiili vahetamist?</string>
     <string name="metroeq_discard_changes">Hülga</string>

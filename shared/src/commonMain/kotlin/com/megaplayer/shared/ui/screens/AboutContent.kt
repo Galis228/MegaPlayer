@@ -32,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.about
-import com.megaplayer.shared.generated.resources.brand_discord
 import com.megaplayer.shared.generated.resources.brand_github
 import com.megaplayer.shared.generated.resources.brand_telegram
 import com.megaplayer.shared.generated.resources.credits_android_designer
@@ -51,7 +50,6 @@ import com.megaplayer.shared.generated.resources.credits_macos_developer
 import com.megaplayer.shared.generated.resources.credits_multiplatform_developer
 import com.megaplayer.shared.generated.resources.credits_wearos_designer
 import com.megaplayer.shared.generated.resources.credits_windows_developer
-import com.megaplayer.shared.generated.resources.discord_rpc_title
 import com.megaplayer.shared.generated.resources.open_github_profile
 import com.megaplayer.shared.generated.resources.open_website
 import com.megaplayer.shared.generated.resources.sponsor_developer
@@ -73,7 +71,6 @@ fun rememberAboutScreenText(): AboutScreenText =
         creatorRole = sharedStringResource(Res.string.credits_creator),
         androidLeadRole = sharedStringResource(Res.string.credits_android_lead),
         desktopLeadRole = sharedStringResource(Res.string.credits_desktop_lead),
-        discordRichPresenceRole = sharedStringResource(Res.string.discord_rpc_title),
         androidDevelopmentRole = sharedStringResource(Res.string.credits_android_developer),
         desktopDevelopmentRole = sharedStringResource(Res.string.credits_desktop_developer),
         multiplatformDevelopmentRole = sharedStringResource(Res.string.credits_multiplatform_developer),
@@ -82,7 +79,6 @@ fun rememberAboutScreenText(): AboutScreenText =
         lyricsUiServicesRole = sharedStringResource(Res.string.credits_lyrics_ui_services),
         androidDesignerRole = sharedStringResource(Res.string.credits_android_designer),
         wearOsDesignerRole = sharedStringResource(Res.string.credits_wearos_designer),
-        discord = sharedStringResource(Res.string.brand_discord),
         telegram = sharedStringResource(Res.string.brand_telegram),
         github = sharedStringResource(Res.string.brand_github),
         license = sharedStringResource(Res.string.credits_license_name),
@@ -93,7 +89,6 @@ enum class AboutContributorRole {
     CREATOR,
     ANDROID_LEAD,
     DESKTOP_LEAD,
-    DISCORD_RICH_PRESENCE,
     ANDROID_DEVELOPMENT,
     DESKTOP_DEVELOPMENT,
     MULTIPLATFORM_DEVELOPMENT,
@@ -227,7 +222,6 @@ object AboutContributors {
 }
 
 enum class AboutCommunityLinkKind {
-    DISCORD,
     TELEGRAM,
     REPOSITORY,
     LICENSE,
@@ -254,7 +248,6 @@ data class AboutScreenText(
     val creatorRole: String,
     val androidLeadRole: String,
     val desktopLeadRole: String,
-    val discordRichPresenceRole: String,
     val androidDevelopmentRole: String,
     val desktopDevelopmentRole: String,
     val multiplatformDevelopmentRole: String,
@@ -263,7 +256,6 @@ data class AboutScreenText(
     val lyricsUiServicesRole: String,
     val androidDesignerRole: String,
     val wearOsDesignerRole: String,
-    val discord: String,
     val telegram: String,
     val github: String,
     val license: String,
@@ -274,7 +266,6 @@ data class AboutScreenText(
             AboutContributorRole.CREATOR -> creatorRole
             AboutContributorRole.ANDROID_LEAD -> androidLeadRole
             AboutContributorRole.DESKTOP_LEAD -> desktopLeadRole
-            AboutContributorRole.DISCORD_RICH_PRESENCE -> discordRichPresenceRole
             AboutContributorRole.ANDROID_DEVELOPMENT -> androidDevelopmentRole
             AboutContributorRole.DESKTOP_DEVELOPMENT -> desktopDevelopmentRole
             AboutContributorRole.MULTIPLATFORM_DEVELOPMENT -> multiplatformDevelopmentRole
@@ -287,7 +278,6 @@ data class AboutScreenText(
 
     fun communityLabel(kind: AboutCommunityLinkKind): String =
         when (kind) {
-            AboutCommunityLinkKind.DISCORD -> discord
             AboutCommunityLinkKind.TELEGRAM -> telegram
             AboutCommunityLinkKind.REPOSITORY -> github
             AboutCommunityLinkKind.LICENSE -> license
@@ -305,7 +295,6 @@ internal fun CommunitySection(
                 PlayerMenuAction(
                     icon =
                         when (link.kind) {
-                            AboutCommunityLinkKind.DISCORD -> MegaPlayerIconsBrand.Discord
                             AboutCommunityLinkKind.TELEGRAM -> MegaPlayerIconsBrand.Telegram
                             AboutCommunityLinkKind.REPOSITORY -> MegaPlayerIconsBrand.Github
                             AboutCommunityLinkKind.LICENSE -> MegaPlayerIcons.Outlined.Info
@@ -331,7 +320,6 @@ fun AuthorInfoSheet(
             AboutContributorRole.CREATOR -> sharedStringResource(Res.string.credits_creator)
             AboutContributorRole.ANDROID_LEAD -> sharedStringResource(Res.string.credits_android_lead)
             AboutContributorRole.DESKTOP_LEAD -> sharedStringResource(Res.string.credits_desktop_lead)
-            AboutContributorRole.DISCORD_RICH_PRESENCE -> sharedStringResource(Res.string.discord_rpc_title)
             AboutContributorRole.ANDROID_DEVELOPMENT -> sharedStringResource(Res.string.credits_android_developer)
             AboutContributorRole.DESKTOP_DEVELOPMENT -> sharedStringResource(Res.string.credits_desktop_developer)
             AboutContributorRole.MULTIPLATFORM_DEVELOPMENT -> sharedStringResource(Res.string.credits_multiplatform_developer)

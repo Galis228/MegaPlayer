@@ -125,7 +125,8 @@ class LinuxCredentialRecoveryTest {
                     val service =
                         Service().apply {
                             failure = if (lockedAtStartup) "locked" else null
-                            payload += "discordAccessToken=stored-discord\nspotifySession=stored-spotify\nlyricsDeepLApiKey=stored-deepl\n"
+                            payload +=
+                                "listenBrainzToken=stored-listenbrainz\nspotifySession=stored-spotify\nlyricsDeepLApiKey=stored-deepl\n"
                             failWrites = !truncate
                             if (truncate) storedPayload = { it.lineSequence().first() }
                         }
@@ -142,7 +143,7 @@ class LinuxCredentialRecoveryTest {
                     assertFalse(settings.credentialsPending)
                     assertEquals("SAPISID=stored", settings.innerTubeCookie)
                     assertEquals("stored-lastfm", settings.lastFmSession)
-                    assertEquals("stored-discord", settings.discordAccessToken)
+                    assertEquals("stored-listenbrainz", settings.listenBrainzToken)
                     assertEquals("stored-spotify", settings.spotifySession)
                     assertEquals("stored-deepl", settings.lyricsDeepLApiKey)
                     assertEquals("pending-visitor", settings.visitorData)

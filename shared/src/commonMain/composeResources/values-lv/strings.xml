@@ -49,7 +49,6 @@
     <string name="enable_animated_covers">Iespējot animētus vākus</string>
     <string name="enable_animated_covers_desc">Rādīt animētus vākus no Spotify un Apple Music, ja tie ir pieejami. Izmanto vairāk krātuves un mobilo datu.</string>
     <string name="hide_from_library_local">Paslēpt lokāli</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <!-- Appearance Settings -->
@@ -113,7 +112,6 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -141,7 +139,6 @@
     <string name="onboarding_settings_hint">Lai pielāgotu MegaPlayer, atveriet iestatījumus izvēlnē augšējā labajā stūrī.</string>
     <string name="onboarding_no_saved_accounts">Netika atrasts neviens saistīts konts.</string>
     <string name="onboarding_account_picture">Lietotāja %1$s profila attēls</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Sērijas</string>
     <!-- Shared desktop strings -->
@@ -150,7 +147,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Vadīklas</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -182,7 +179,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -299,10 +295,6 @@
     <string name="queue_youtube_history_paused_desc">Atsāciet klausīšanās vēstures saglabāšanu, lai bezsaistes atskaņošanas reizes ievietotu sinhronizācijas rindā</string>
     <string name="search_online_failed">Neizdevās meklēt tiešsaistē. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
     <string name="search_load_more_failed">Neizdevās ielādēt vairāk rezultātu.</string>
-    <string name="discord_error_gateway_configuration">Discord noraidīja savienojuma konfigurāciju. Pirms mēģināt vēlreiz, atjauniniet MegaPlayer.</string>
-    <string name="discord_preview_buttons_adjusted">Discord saīsina garus pogu nosaukumus un izlaiž pogas ar pārāk garām saitēm. Šajā priekšskatījumā ir redzamas pogas, kas tiks nosūtītas.</string>
-    <string name="discord_presence_status_warning">Paplašinātais statuss nosūta Discord statusu Tiešsaistē. Tas var aizstāt Neredzams vai Netraucēt, arī pēc atskaņošanas apturēšanas.</string>
-    <string name="discord_refresh_queued">Statusa atsvaidzināšana ievietota rindā.</string>
     <string name="metroeq_delete_profile_confirm">Dzēst saglabāto profilu “%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">Saglabāt izmaiņas pirms profila pārslēgšanas?</string>
     <string name="metroeq_discard_changes">Atmest</string>

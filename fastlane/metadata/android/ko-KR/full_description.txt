@@ -2,7 +2,7 @@
 <li>매우 빠르고 끊김 없는 YouTube Music 재생</li>
 <li>YouTube Music 로그인 지원, 로그인하지 않아도 사용 가능</li>
 <li>Material 3 Expressive 디자인</li>
-<li>Discord 리치 프레즌스, Last.fm·ListenBrainz 스크로블</li>
+<li>Last.fm·ListenBrainz 스크로블</li>
 <li>광고 없음</li>
 <li>같이 듣기: 온라인에서 다른 사람과 실시간으로 함께 감상</li>
 <li>Google Cast, F-Cast, SONOS 스피커, DLNA로 전송</li>

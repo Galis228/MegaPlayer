@@ -387,42 +387,13 @@
     <string name="credits_leads_section">Principaux</string>
     <string name="credits_creator_section">Créateur</string>
     <string name="devmode_already_active" translatable="true">Le mode développeur est déjà activé</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Partage d'activité</string>
-    <string name="discord_listen_to_megaplayer">Écoute MegaPlayer</string>
-    <string name="discord_login_description">Connectez-vous à Discord</string>
-    <string name="discord_rich_presence">Partage d'activité</string>
-    <string name="discord_state">État</string>
-    <string name="discord_button1_text_default">Écouter sur YouTube Music</string>
-    <string name="discord_button2_text_default">Accéder à MegaPlayer</string>
-    <string name="discord_status_authorizing">Autorisation en cours…</string>
-    <string name="discord_status_not_initialized">Non connecté</string>
-    <string name="discord_status_authorized">Autorisé</string>
-    <string name="discord_activity_sharing_hint">Si les autres utilisateurs ne peuvent pas voir votre musique, cochez la case « Partager mon activité » dans les paramètres Discord de ce compte.</string>
-    <string name="discord_error_denied">Autorisation refusée par Discord.</string>
-    <string name="discord_error_connection_failed">Impossible de se connecter à Discord. MegaPlayer va réessayer automatiquement.</string>
-    <string name="discord_error_no_browser">Aucune application disponible pour ouvrir la page de connexion à Discord.</string>
-    <string name="discord_browsing">Navigation</string>
-    <string name="discord_error_token_exchange_failed">Échec de l'échange de jeton. Veuillez réessayer.</string>
-    <string name="discord_error_token_refresh_failed">Échec du renouvellement du jeton. Veuillez vous reconnecter.</string>
-    <string name="discord_error_invalid_scope">Périmètre non valide. Veuillez vous reconnecter.</string>
-    <string name="discord_error_timeout">Délai d'autorisation expiré. Veuillez réessayer.</string>
-    <string name="discord_error_missing_code">Code d'autorisation manquant dans la réponse de Discord.</string>
-    <string name="discord_button1_label">Texte du bouton 1</string>
-    <string name="discord_button1_url">Lien du bouton 1</string>
-    <string name="discord_button2_label">Texte du bouton 2</string>
-    <string name="discord_button2_url">Lien du bouton 2</string>
-    <string name="discord_refresh_rpc">Rafraîchir l'activité</string>
-    <string name="discord_refresh_rpc_description">Renvoie votre activité actuelle à Discord</string>
-    <string name="discord_refresh_rate_limited">Patientez un instant avant de rafraîchir à nouveau</string>
-    <string name="discord_refresh_error">Échec du rafraîchissement de l'activité</string>
+    <string name="status_authorizing">Autorisation en cours…</string>
     <!-- Integrations Screen -->
     <string name="advanced">Avancés</string>
     <string name="integration_on">Activé</string>
     <string name="integration_off">Désactivé</string>
     <string name="integration_on_account">Activé · %1$s</string>
     <string name="integration_on_signed_out">Activé · Non connecté</string>
-    <string name="discord_integration_description">Affichez la musique que vous écoutez sur votre profil Discord</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Intégrations</string>
@@ -1094,7 +1065,6 @@
     <string name="deselect_all">Tout désélectionner</string>
     <string name="device_connect_discovered">Trouvé</string>
     <string name="device_has_no_microphone">Cet appareil n'a pas de micro.</string>
-    <string name="discord_unknown_album">Album inconnu</string>
     <string name="disliked_song">Titre masqué</string>
     <string name="dislike_song">Je n'aime pas</string>
     <string name="done">Valider</string>
@@ -1804,16 +1774,6 @@
     <string name="recognition_history">Historique des titres identifiés</string>
     <string name="recognition_notification_no_match">Aucune correspondance</string>
     <string name="continue_action">Continuer</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_button_1">Bouton 1</string>
-    <string name="discord_button_2">Bouton 2</string>
-    <string name="discord_activity_type">Type d'activité</string>
-    <string name="discord_activity_playing">Joue à</string>
-    <string name="discord_activity_listening">Écoute</string>
-    <string name="discord_activity_watching">Regarde</string>
-    <string name="discord_activity_competing">Participe</string>
-    <string name="discord_activity_name">Nom d'activité personnalisé</string>
-    <string name="discord_advanced_mode">Paramètres avancés</string>
     <string name="speed_dial">Accès rapide</string>
     <string name="pin_to_speed_dial">Épingler à l'Accès rapide</string>
     <string name="unpin_from_speed_dial">Retirer de l'Accès rapide</string>
@@ -1855,9 +1815,6 @@
     <string name="onboarding_account_picture">Photo de profil de %1$s</string>
     <string name="migrated">Importé</string>
     <string name="ready_to_migrate">Prêt pour l'importation</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Se déconnecter</string>
-    <string name="discord_logout_message">Vous serez déconnecté de Discord et Rich Presence cessera de se mettre à jour.</string>
     <!-- Last.fm Activity -->
     <string name="new_episodes">Nouveaux épisodes</string>
     <string name="episodes_for_later">Épisodes sauvegardés</string>
@@ -2055,7 +2012,6 @@
     <string name="complete_sign_in">Terminer</string>
     <string name="login_webview_unavailable">La page de connexion n'a pas pu s'ouvrir. Activez ou mettez à jour Android System WebView ou Chrome, puis réessayez.</string>
     <string name="youtube_login_webview_unwritable">La connexion à YouTube n'est pas disponible parce que le profil d'authentification WebView ne peut être édité.</string>
-    <string name="discord_login_webview_unwritable">La connexion à Discord est indisponible parce que son dossier de données WebView ne peut être édité.</string>
     <string name="confirm_delete_stored_audio">Les fichiers audios sélectionnés vont être supprimés.</string>
     <string name="clear_collection_confirm">Effacer %1$s ?</string>
     <string name="confirm_clear_collection">Tous les fichiers audio téléchargés de cette collection seront supprimés.</string>
@@ -2069,7 +2025,7 @@
         <item quantity="many">Supprimer %1$d titres de cet appareil ?</item>
         <item quantity="other">Supprimer %1$d titres de cet appareil ?</item>
     </plurals>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Journaux du serveur</string>
     <string name="server_logs_desc">Journaux de connexion et de débogage</string>
@@ -2229,9 +2185,6 @@
     <string name="listen_together_how_it_works_body">Listen Together permet d'écouter de la musique avec vos ami·e·s en temps réel. L'hôte contrôle la lecture et les invité·e·s suivent automatiquement.</string>
     <string name="listen_together_how_it_works_bullets">• Créez un salon pour être l'hôte,\n• Vos ami·e·s le rejoignent à l'aide du code,\n• Seul l'hôte contrôle la lecture.</string>
     <string name="remove_server">Supprimer le serveur</string>
-    <!-- Desktop: integrations overlay -->
-    <string name="discord_disconnected">Déconnecté</string>
-    <string name="discord_logged_in">Connecté</string>
     <string name="lastfm_logged_in_as">Connecté en tant que %1$s</string>
     <string name="lastfm_scrobble_percentage">%1$d %2$s</string>
     <string name="lastfm_invalid_credentials">Nom d'utilisateur ou mot de passe incorrect. Veuillez vérifier vos identifiants Last.fm.</string>
@@ -2316,12 +2269,6 @@
     <string name="tray_hide_miniplayer">Masquer le mini-lecteur</string>
     <string name="tray_settings">Paramètres</string>
     <string name="tray_quit_megaplayer">Quitter MegaPlayer</string>
-    <!-- Desktop: Discord login -->
-    <string name="sign_in_discord">Se connecter à Discord</string>
-    <string name="discord_continue_in_browser">Poursuivez la connexion à Discord dans votre navigateur puis retournez sur MegaPlayer.</string>
-    <string name="discord_open_browser_again">Rouvrir</string>
-    <string name="discord_browser_open_failed">Impossible d'ouvrir le navigateur. Veuillez réessayer.</string>
-    <string name="discord_sign_in_unavailable">Connexion à Discord indisponible</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Se connecter à YouTube Music</string>
     <string name="webview_cleanup_failed">Le profil d'authentification WebView n'a pas pu être supprimé.</string>
@@ -2808,11 +2755,6 @@
     <string name="youtube_request_failed_http">YouTube Music n'a pas pu traiter la requête (HTTP %1$d). Réessayez plus tard.</string>
     <string name="youtube_request_refused_http">YouTube Music a rejeté la requête (HTTP %1$d). Il se peut que votre connexion réseau soit temporairement limitée. Patientez quelques minutes, puis réessayez.</string>
     <string name="search_load_more_failed">Impossible de charger plus de résultats.</string>
-    <string name="discord_error_activity_rejected">Discord n'a pas pu lire cette activité. Modifiez vos paramètres « Rich Presence », puis actualisez la page.</string>
-    <string name="discord_error_gateway_configuration">Discord a rejeté la connexion. Mettez à jour MegaPlayer puis réessayez.</string>
-    <string name="discord_preview_buttons_adjusted">Discord raccourcit les textes trop longs et n'affiche pas les boutons dont les liens sont trop longs . Cet aperçu montre les boutons tels qu'ils apparaîtront.</string>
-    <string name="discord_presence_status_warning">Le partage d'activité affiche vos écoutes sur Discord à la place du statut En ligne. Les statuts Invisible et Ne pas déranger peuvent être remplacés même quand la lecture est arrêtée.</string>
-    <string name="discord_refresh_queued">Rafraichissement de l'activité en attente.</string>
     <string name="metroeq_delete_profile_confirm">Supprimer le profil enregistré « %1$s » ?</string>
     <string name="metroeq_switch_profile_confirm">Enregistrer vos modifications avant de changer de profil ?</string>
     <string name="metroeq_discard_changes">Abandonner</string>
@@ -2981,7 +2923,6 @@
     <string name="settings_lyrics_romanization_overview">Paroles dans l'alphabet latin, position et détection de langue</string>
     <string name="settings_updates_overview">Recherche de mises à jour, notifications et notes de version</string>
     <string name="settings_devtools_overview">Clients de lecture et journaux de diagnostic</string>
-    <string name="settings_discord_overview">Activité d'écoute, personnalisation et liens</string>
     <string name="settings_lastfm_overview">Scrobble, activité d'écoute et délais</string>
     <string name="settings_listen_together_overview">Serveur, demandes de connexion et suggestions de titres</string>
     <string name="settings_device_connect_overview">Associer des appareils et contrôler la lecture</string>
@@ -3012,9 +2953,6 @@
     <string name="settings_translation_provider_summary">Choisissez le service qui traduit les paroles</string>
     <string name="settings_translation_model_summary">Modèle de traduction ou de transcription des paroles</string>
     <string name="settings_translation_formality_summary">Choisissez un langage formel ou informel pour les traductions DeepL</string>
-    <string name="settings_discord_advanced_summary">Modifiez le type d'activité et personnalisez les liens</string>
-    <string name="settings_discord_activity_type_summary">Choisissez comment Discord décrit votre activité musicale</string>
-    <string name="settings_discord_link_button_summary">Afficher un bouton avec un lien</string>
     <string name="settings_quick_add_summary">Playlist du bouton Ajouter à une playlist dans Android Auto</string>
     <string name="settings_room_server_summary">Choisissez le serveur utilisé pour héberger vos salons Listen Together</string>
     <string name="settings_room_blocks_summary">Les utilisateurs que vous avez bloqués ne peuvent pas rejoindre votre salon</string>
@@ -3081,11 +3019,6 @@
     <string name="ai_setup_key_limits">Vérifier les limites de la clés</string>
     <string name="lyrics_share_square_image">Format carré</string>
     <string name="lyrics_share_story_image">Format vertical</string>
-    <string name="discord_presence_listening_to">Écoute</string>
-    <string name="discord_presence_competing_in">Participant à :</string>
-    <string name="discord_preview_edit_hint">Appuyez sur un texte de l'aperçu pour le modifier</string>
-    <string name="discord_time_left">%1$s restant</string>
-    <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="wrapped">Rétrospective MegaPlayer</string>
     <string name="wrapped_short">Rétrospective</string>

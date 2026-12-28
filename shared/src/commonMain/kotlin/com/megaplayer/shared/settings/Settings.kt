@@ -101,8 +101,6 @@ import com.megaplayer.shared.constants.DevtoolsBenchmarkClientsKey
 import com.megaplayer.shared.constants.DevtoolsPlaybackClientKey
 import com.megaplayer.shared.constants.DevtoolsUnlockedKey
 import com.megaplayer.shared.constants.DisableAnimatedArtworkOnMobileDataKey
-import com.megaplayer.shared.constants.DiscordAlbumTemplateKey
-import com.megaplayer.shared.constants.DiscordPendingAuthSessionKey
 import com.megaplayer.shared.constants.DownloadQueueJsonKey
 import com.megaplayer.shared.constants.DownloadedCollectionSortDirectionKey
 import com.megaplayer.shared.constants.DownloadedCollectionSortKey
@@ -864,29 +862,6 @@ class Settings(
     var sentryEnabled by preference(SentryEnabledKey, false)
     var blockScreenshots by preference(false)
     var keepScreenOnMode by preference(KeepScreenOnMode.NEVER)
-    var enableDiscordIntegration by preference(false)
-    var discordRpcShowArtistIcon by preference(true)
-    var discordAdvancedMode by preference(false)
-    var discordActivityType by preference("2")
-    var discordActivityName by preference("")
-    var discordStateTemplate by preference("{artist.name}")
-    var discordDetailsTemplate by preference("{song.name}")
-    var discordAlbumTemplate by preference(DiscordAlbumTemplateKey, "{album.name}")
-    var discordButton1Enabled by preference(true)
-    var discordButton1Text by preference("Listen on YouTube Music")
-    var discordButton1Url by preference("{song.url}")
-    var discordButton2Enabled by preference(true)
-    var discordButton2Text by preference("Visit MegaPlayer")
-    var discordButton2Url by preference("https://github.com/Galis228/MegaPlayer")
-    var discordUsername by preference("")
-    var discordName by preference("")
-    var discordAvatar by preference("")
-    var discordPendingAuthSession by preference(DiscordPendingAuthSessionKey, "")
-    var discordAccessToken by preference("")
-    var discordRefreshToken by preference("")
-    var discordExpiresAt by preference(0L)
-    var discordDeviceVendorId by preference("")
-    var discordClientUuid by preference("")
 
     var scrobblingEnabled by preference(ScrobblingEnabledKey, true)
     var lastFmUsername by preference("")
@@ -1654,7 +1629,6 @@ class Settings(
                     RemoteApiClientsKey,
                     "spotifySession",
                     LyricsOpenRouterOAuthSessionKey,
-                    DiscordPendingAuthSessionKey,
                 )
         private val nonPortableKeys =
             secureSettingsKeys +

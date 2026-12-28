@@ -11,7 +11,6 @@ import com.megaplayer.shared.deviceconnect.DcLocalPlaybackState
 import com.megaplayer.shared.deviceconnect.DcPlaybackSnapshot
 import com.megaplayer.shared.deviceconnect.DcScrobbleSession
 import com.megaplayer.shared.deviceconnect.DeviceConnectPlaybackPort
-import com.megaplayer.shared.discord.DiscordRpcManager
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.playback_unable_to_play_queued_track
 import com.megaplayer.shared.model.SongItem
@@ -70,7 +69,6 @@ internal class AndroidDeviceConnectPlayback(
     private val isCasting: () -> Boolean,
     private val onSave: () -> Unit,
     private val onQueueCleared: () -> Unit,
-    private val onDiscordUpdate: () -> Unit,
 ) {
     var playbackReleased = false
         private set
@@ -391,7 +389,6 @@ internal class AndroidDeviceConnectPlayback(
                 player.setExternalReportingEnabled(enabled)
                 val song = player.currentSong.value
                 scrobbleManager.setReportingEnabled(enabled, song, player.isPlaying.value, session)
-                if (!enabled) DiscordRpcManager.clear() else onDiscordUpdate()
             }
         }
 

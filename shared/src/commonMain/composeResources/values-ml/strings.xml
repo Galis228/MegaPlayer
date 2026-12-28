@@ -185,7 +185,6 @@
     <string name="dismiss">അടയ്ക്കുക</string>
     <string name="preview">പ്രിവ്യൂ</string>
     <string name="about">കുറിച്ച്</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">കന്റെന്റ്</string>
@@ -269,7 +268,6 @@
     <string name="ai_deepl_formality_default">സ്ഥിരസ്ഥിതി</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -297,7 +295,6 @@
     <string name="onboarding_settings_hint">MegaPlayer ഇഷ്ടാനുസൃതമാക്കാൻ മുകളിൽ വലതുവശത്തെ മെനുവിൽ നിന്ന് ക്രമീകരണങ്ങൾ തുറക്കുക.</string>
     <string name="onboarding_no_saved_accounts">ലിങ്ക് ചെയ്ത അക്കൗണ്ടുകളൊന്നും കണ്ടെത്തിയില്ല.</string>
     <string name="onboarding_account_picture">%1$s-ന്റെ പ്രൊഫൈൽ ചിത്രം</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">എപ്പിസോഡുകൾ</string>
     <!-- Shared desktop strings -->
@@ -306,7 +303,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">നിയന്ത്രണങ്ങൾ</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -340,7 +337,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -465,10 +461,6 @@
     <string name="queue_youtube_history_paused_desc">ഓഫ്‌ലൈനിൽ കേട്ട പാട്ടുകളുടെ വിവരം പിന്നീട് സമന്വയിപ്പിക്കാൻ സൂക്ഷിക്കുന്നതിന് കേട്ടതിന്റെ ചരിത്രം വീണ്ടും പ്രവർത്തനക്ഷമമാക്കുക</string>
     <string name="search_online_failed">ഓൺലൈനിൽ തിരയാനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="search_load_more_failed">കൂടുതൽ ഫലങ്ങൾ ലോഡ് ചെയ്യാനായില്ല.</string>
-    <string name="discord_error_gateway_configuration">കണക്ഷൻ ക്രമീകരണങ്ങൾ Discord നിരസിച്ചു. വീണ്ടും ശ്രമിക്കുന്നതിനുമുമ്പ് MegaPlayer പുതുക്കുക.</string>
-    <string name="discord_preview_buttons_adjusted">Discord നീളമുള്ള ബട്ടൺ ലേബലുകൾ ചുരുക്കുകയും വളരെ നീളമുള്ള ലിങ്കുകളുള്ള ബട്ടണുകൾ ഒഴിവാക്കുകയും ചെയ്യുന്നു. അയയ്ക്കുന്ന ബട്ടണുകളാണ് ഈ പ്രിവ്യൂവിൽ കാണിക്കുന്നത്.</string>
-    <string name="discord_presence_status_warning">വിശദമായ പ്രവർത്തനനില പ്രവർത്തനക്ഷമമാക്കുന്നത് Discord-ലേക്ക് ഓൺലൈൻ നില അയയ്ക്കും. പ്ലേബാക്ക് നിർത്തുമ്പോഴും അദൃശ്യം അല്ലെങ്കിൽ ശല്യപ്പെടുത്തരുത് നിലകളെ ഇത് മാറ്റിയേക്കാം.</string>
-    <string name="discord_refresh_queued">പ്രവർത്തനനില പുതുക്കൽ ക്യൂവിൽ ചേർത്തു.</string>
     <string name="metroeq_delete_profile_confirm">സൂക്ഷിച്ച “%1$s” പ്രൊഫൈൽ ഇല്ലാതാക്കണോ?</string>
     <string name="metroeq_switch_profile_confirm">പ്രൊഫൈൽ മാറ്റുന്നതിനുമുമ്പ് മാറ്റങ്ങൾ സൂക്ഷിക്കണോ?</string>
     <string name="metroeq_discard_changes">ഉപേക്ഷിക്കുക</string>

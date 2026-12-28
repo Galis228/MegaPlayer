@@ -272,33 +272,7 @@
     <string name="open_github_profile">Github ki profile khole</string>
     <string name="sponsor_developer">Developer ki madad kare</string>
     <string name="devmode_already_active" translatable="true">Devmode pehle se hi chaalu hai</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Discord par dikhaye ki kya sun rahe hai</string>
-    <string name="discord_listen_to_megaplayer">MegaPlayer me sune</string>
-    <string name="discord_login_description">Apne discord ki account ko jode</string>
-    <string name="discord_rich_presence">Sunne ki jaankari</string>
-    <string name="discord_state">Sthiti</string>
-    <string name="discord_button1_text_default">YouTube Music me sune</string>
-    <string name="discord_button2_text_default">MegaPlayer ko dekhe</string>
-    <string name="discord_status_authorizing">Anumati di jaa rahi…</string>
-    <string name="discord_status_not_initialized">Shuru nahi hui</string>
-    <string name="discord_status_authorized">Anumati mil gayi</string>
-    <string name="discord_error_denied">Discord dwara anumati kharij ki gyi hai.</string>
-    <string name="discord_error_connection_failed">Discord se connection nahi ho payi. MegaPlayer apne aap dobara koshish karegi.</string>
-    <string name="discord_error_no_browser">Discord se anumati ke liye koi app uplabdh nahi hai.</string>
-    <string name="discord_error_token_exchange_failed">Token badalne me samasya hui. Kripya dubara koshish kare.</string>
-    <string name="discord_error_token_refresh_failed">Token update me samasya hui. Kripya fir se login kare.</string>
-    <string name="discord_error_invalid_scope">Galat anumati. Kripya vapas login kare.</string>
-    <string name="discord_error_timeout">Anumati dene me bohot der ho gayi. Kripya fir se koshish kare.</string>
-    <string name="discord_error_missing_code">Discord ke jawab me anumati code nahi mila.</string>
-    <string name="discord_button1_label">Pehle button ka naam</string>
-    <string name="discord_button1_url">Pehle button ka URL</string>
-    <string name="discord_button2_label">Doosre button ka naam</string>
-    <string name="discord_button2_url">Doosre button ka URL</string>
-    <string name="discord_refresh_rpc">Jaankari fir se dikhaye</string>
-    <string name="discord_refresh_rpc_description">Apni maujuda jaankari Discord ko fir se bheje</string>
-    <string name="discord_refresh_rate_limited">Wapas update karne se pehle thodi der ruke</string>
-    <string name="discord_refresh_error">Jaankari update nahi ho payi</string>
+    <string name="status_authorizing">Anumati di jaa rahi…</string>
     <!-- Integrations Screen -->
     <string name="integrations">Judi sewayein</string>
     <!-- Settings Screen -->
@@ -678,7 +652,6 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -706,7 +679,6 @@
     <string name="onboarding_settings_hint">MegaPlayer ko apne hisaab se badalne ke liye upar daayein menu se Settings kholein.</string>
     <string name="onboarding_no_saved_accounts">Koi juda hua khata nahi mila.</string>
     <string name="onboarding_account_picture">%1$s ki profile tasveer</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Kadiyan</string>
     <!-- Shared desktop strings -->
@@ -715,7 +687,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Niyantran</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -747,7 +719,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -866,10 +837,6 @@
     <string name="queue_youtube_history_paused_desc">Offline sune gaye gaanon ka record kataar mein rakhne ke liye sunne ka itihaas phir chalu karein</string>
     <string name="search_online_failed">Online khoj nahi ho saki. Apna connection jaanchein aur dobara koshish karein.</string>
     <string name="search_load_more_failed">Aur natije load nahi ho sake.</string>
-    <string name="discord_error_gateway_configuration">Discord ne connection ki settings manzoor nahi ki. Dobara koshish karne se pehle MegaPlayer update karein.</string>
-    <string name="discord_preview_buttons_adjusted">Discord lambe button naam chhote kar deta hai aur bahut lambe link wale button hata deta hai. Is preview mein wahi button hain jo bheje jayenge.</string>
-    <string name="discord_presence_status_warning">Sunne ki jaankari chalu karne se Discord ko Online status bheja jata hai. Yeh Adrishya ya Pareshan na karein status ko badal sakta hai, gaana band hone par bhi.</string>
-    <string name="discord_refresh_queued">Sunne ki jaankari refresh karne ka anurodh kataar mein hai.</string>
     <string name="metroeq_delete_profile_confirm">Save ki gayi profile “%1$s” mitayein?</string>
     <string name="metroeq_switch_profile_confirm">Profile badalne se pehle apne badlav save karein?</string>
     <string name="metroeq_discard_changes">Badlav chhod dein</string>
@@ -924,7 +891,6 @@
     <string name="settings_lyrics_romanization_overview">Latin aksharo me lyrics, unki jagah aur bhasha ki pehchan</string>
     <string name="settings_updates_overview">Updates ki jaanch, notifications aur release ki jaankari</string>
     <string name="settings_devtools_overview">Playback clients aur jaanch ke logs</string>
-    <string name="settings_discord_overview">Profile ki activity, templates aur link wale buttons</string>
     <string name="settings_lastfm_overview">Sunne ki reports, playback ki sthiti aur samay ki settings</string>
     <string name="settings_listen_together_overview">Server, judne ki maange aur gaano ke sujhav</string>
     <string name="settings_device_connect_overview">Aas-paas ke devices, pairing aur door se playback</string>
@@ -954,9 +920,6 @@
     <string name="settings_translation_provider_summary">Lyrics ka anuvad karne wali seva chune</string>
     <string name="settings_translation_model_summary">Lyrics ka anuvad ya unka uchcharan likhne wala model</string>
     <string name="settings_translation_formality_summary">DeepL ke anuvad ke liye aupcharik ya bolchal ki bhasha chune</string>
-    <string name="settings_discord_advanced_summary">Activity ke templates aur apne link wale buttons dikhaye</string>
-    <string name="settings_discord_activity_type_summary">Chune ki Discord aapki sangeet activity ko kaise batayega</string>
-    <string name="settings_discord_link_button_summary">Apni Discord profile par link wala button dikhaye</string>
     <string name="settings_quick_add_summary">Android Auto ke playlist me jodne wale button ki playlist</string>
     <string name="settings_room_server_summary">Room ke sadasyo ko jodne wala server chune</string>
     <string name="settings_room_blocks_summary">Jin logo ko aapne apne rooms me judne se roka hai</string>

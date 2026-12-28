@@ -341,40 +341,13 @@
     <string name="credits_leads_section">Desenvolvedores Principiais</string>
     <string name="credits_creator_section">Criador do projeto</string>
     <string name="devmode_already_active" translatable="true">Devmode já está ativado</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Ativar Discord Rich Presence</string>
-    <string name="discord_listen_to_megaplayer">Ouvir MegaPlayer</string>
-    <string name="discord_login_description">Conecta a tua conta do Discord</string>
-    <string name="discord_rich_presence">Rich Presence</string>
-    <string name="discord_state">Estado</string>
-    <string name="discord_button1_text_default">Ouvir no YouTube Music</string>
-    <string name="discord_button2_text_default">Visitar o MegaPlayer</string>
-    <string name="discord_status_authorizing">Autorizando…</string>
-    <string name="discord_status_not_initialized">Não inicializado</string>
-    <string name="discord_status_authorized">Autorizado</string>
-    <string name="discord_error_denied">Autorização negada pelo Discord.</string>
-    <string name="discord_error_connection_failed">Não foi possível ligar ao Discord. O MegaPlayer vai tentar novamente automaticamente.</string>
-    <string name="discord_error_no_browser">Nenhuma aplicação disponível para abrir a autorização do Discord.</string>
-    <string name="discord_error_token_exchange_failed">Troca de tokens falhada. Tenta novamente.</string>
-    <string name="discord_error_token_refresh_failed">Falha na atualização do token. Inicia sessão novamente.</string>
-    <string name="discord_error_invalid_scope">Âmbito inválido. Inicie sessão novamente.</string>
-    <string name="discord_error_timeout">A autorização expirou. Tenta novamente.</string>
-    <string name="discord_error_missing_code">O código de autorização está a faltar na resposta do Discord.</string>
-    <string name="discord_button1_label">Etiqueta do botão 1</string>
-    <string name="discord_button1_url">URL do botão 1</string>
-    <string name="discord_button2_label">Etiqueta do botão 2</string>
-    <string name="discord_button2_url">URL do botão 2</string>
-    <string name="discord_refresh_rpc">Atualizar RPC</string>
-    <string name="discord_refresh_rpc_description">Reenviar a tua presença atual para o Discord</string>
-    <string name="discord_refresh_rate_limited">Espera um momento antes de atualizares novamente</string>
-    <string name="discord_refresh_error">Falha ao atualizar a presença</string>
+    <string name="status_authorizing">Autorizando…</string>
     <!-- Integrations Screen -->
     <string name="advanced">Avançado</string>
     <string name="integration_on">Ligar</string>
     <string name="integration_off">Desligar</string>
     <string name="integration_on_account">%1$s · Ligado</string>
     <string name="integration_on_signed_out">Ligado · Sem sessão iniciada</string>
-    <string name="discord_integration_description">Mostrar a música que reproduzes no teu perfil do Discord</string>
     <string name="integrations">Integrações</string>
     <!-- Settings Screen -->
     <string name="settings_playback">Reprodução</string>
@@ -718,7 +691,6 @@
     <string name="ai_deepl_formality_default">Predefinição</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -746,7 +718,6 @@
     <string name="onboarding_settings_hint">Abre as Definições no menu do canto superior direito para personalizares o MegaPlayer.</string>
     <string name="onboarding_no_saved_accounts">Não foram encontradas contas associadas.</string>
     <string name="onboarding_account_picture">Fotografia de perfil de %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Episódios</string>
     <!-- Shared desktop strings -->
@@ -755,7 +726,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Controlos</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -789,7 +760,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -928,10 +898,6 @@
     <string name="queue_youtube_history_paused_desc">Retoma o histórico de reprodução para guardar as reproduções sem ligação e sincronizá-las mais tarde</string>
     <string name="search_online_failed">Não foi possível pesquisar online. Verifica a tua ligação e tenta novamente.</string>
     <string name="search_load_more_failed">Não foi possível carregar mais resultados.</string>
-    <string name="discord_error_gateway_configuration">O Discord rejeitou a configuração da ligação. Atualiza o MegaPlayer antes de tentares novamente.</string>
-    <string name="discord_preview_buttons_adjusted">O Discord encurta os rótulos longos dos botões e omite os botões cujas ligações são demasiado longas. Esta pré-visualização mostra os botões que serão enviados.</string>
-    <string name="discord_presence_status_warning">O Rich Presence envia o estado Online para o Discord. Pode substituir Invisível ou Não incomodar, mesmo quando a reprodução para.</string>
-    <string name="discord_refresh_queued">Atualização de presença em espera.</string>
     <string name="metroeq_delete_profile_confirm">Eliminar o perfil guardado «%1$s»?</string>
     <string name="metroeq_switch_profile_confirm">Guardar as alterações antes de mudar de perfil?</string>
     <string name="metroeq_discard_changes">Descartar</string>
@@ -985,7 +951,6 @@
     <string name="settings_lyrics_romanization_overview">Letras em alfabeto latino, posição e deteção de idioma</string>
     <string name="settings_updates_overview">Verificações de atualizações, notificações e notas de versão</string>
     <string name="settings_devtools_overview">Clientes de reprodução e registos de diagnóstico</string>
-    <string name="settings_discord_overview">Atividade do perfil, modelos e botões com ligações</string>
     <string name="settings_lastfm_overview">Envio de reproduções, estado de reprodução e tempos</string>
     <string name="settings_listen_together_overview">Servidor, pedidos de entrada e sugestões de músicas</string>
     <string name="settings_device_connect_overview">Dispositivos próximos, emparelhamento e reprodução remota</string>
@@ -1015,9 +980,6 @@
     <string name="settings_translation_provider_summary">Escolha o serviço que traduz as letras</string>
     <string name="settings_translation_model_summary">Modelo para traduzir ou transcrever letras</string>
     <string name="settings_translation_formality_summary">Escolha linguagem formal ou informal para as traduções do DeepL</string>
-    <string name="settings_discord_advanced_summary">Mostre modelos de atividade e botões com ligações personalizadas</string>
-    <string name="settings_discord_activity_type_summary">Escolha como o Discord descreve a sua atividade musical</string>
-    <string name="settings_discord_link_button_summary">Mostre um botão com uma ligação no seu perfil do Discord</string>
     <string name="settings_quick_add_summary">Lista para o botão Adicionar à lista no Android Auto</string>
     <string name="settings_room_server_summary">Escolha o servidor que liga os membros da sala</string>
     <string name="settings_room_blocks_summary">Pessoas que impede de entrar nas suas salas</string>

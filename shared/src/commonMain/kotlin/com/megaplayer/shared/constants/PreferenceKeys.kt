@@ -15,8 +15,6 @@ val DelegatedSessionIdKey = "delegatedSessionId"
 val DelegatedSessionDataSyncIdKey = "delegatedSessionDataSyncId"
 val MusicMembershipKey = "musicMembership"
 
-val DiscordPendingAuthSessionKey = "discordPendingAuthSession"
-val DiscordAlbumTemplateKey = "discordAlbumTemplate"
 val DesktopQueuePaneWidthKey = "desktopQueuePaneWidth"
 val DesktopLyricsPaneWidthKey = "desktopLyricsPaneWidth"
 val DesktopWindowPositionKey = "desktopWindowPosition"

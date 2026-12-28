@@ -37,7 +37,7 @@ object LinuxSecretServiceProbe {
                         PortableSetting("innerTubeAuthUser", SettingType.STRING, "1"),
                         PortableSetting("visitorData", SettingType.STRING, "fake-visitor"),
                         PortableSetting("lastFmSession", SettingType.STRING, "fake-lastfm"),
-                        PortableSetting("discordAccessToken", SettingType.STRING, "fake-discord"),
+                        PortableSetting("listenBrainzToken", SettingType.STRING, "fake-listenbrainz"),
                     ),
                     emptySet(),
                 )
@@ -157,7 +157,7 @@ object LinuxSecretServiceProbe {
                 assertTrue(store.recover())
                 assertFalse(file.exists())
                 assertEquals("lastfm-while-service-absent", store.get("lastFmSession"))
-                assertEquals("fake-discord", store.get("discordAccessToken"))
+                assertEquals("fake-listenbrainz", store.get("listenBrainzToken"))
             }
 
             "duplicate-write" -> {

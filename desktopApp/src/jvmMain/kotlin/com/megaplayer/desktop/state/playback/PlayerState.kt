@@ -43,8 +43,6 @@ import com.megaplayer.shared.deviceconnect.DcRepeatMode
 import com.megaplayer.shared.deviceconnect.DcScrobbleSession
 import com.megaplayer.shared.deviceconnect.DeviceConnectPlaybackPort
 import com.megaplayer.shared.deviceconnect.isDeviceConnectShareable
-import com.megaplayer.shared.discord.DiscordRpcManager
-import com.megaplayer.shared.discord.resolveDiscordPlaylistName
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.error_audio_output_unavailable
 import com.megaplayer.shared.generated.resources.music_video_unavailable
@@ -190,7 +188,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
-import kotlin.math.abs
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -490,7 +487,6 @@ object PlayerState {
     private val failureSkipBudget = PlaybackFailureSkipBudget()
     private val attestationRecovery = DesktopAttestationRecoveryTracker()
     private const val REPORTING_TAG = "DeviceConnectReporting"
-    private const val DISCORD_CLOCK_TOLERANCE_MS = 250L
     private const val TRANSITION_PREPARATION_LEAD_MS = 30_000L
     private const val DIRECT_RENEWAL_SETUP_TIMEOUT_MS = 10_000L
 
@@ -701,19 +697,12 @@ object PlayerState {
                         playback.queue.displayedItems.size == 1
                     if (!deviceRadioBootstrapPending) deviceRadioBootstrapJob?.cancel()
                 }
-                // Compare against the running clock before the new snapshot resets its anchor.
-                val positionChanged =
-                    playback != null && playback.playing && playback.ready &&
-                        abs(playback.positionMs - player.currentPlaybackPositionMs()) >= DISCORD_CLOCK_TOLERANCE_MS * playback.speed
                 controllerPlayback = playback
                 remoteVolume = playback?.volume
                 volumeState.value = volume
                 player.setControllerPlayback(playback)
-                if (playback == null || provisional) {
-                    if (previousControllerPlayback != null) DiscordRpcManager.clear()
-                } else {
+                if (playback != null && !provisional) {
                     val stateChanged = previousControllerPlayback?.copy(positionMs = playback.positionMs) != playback
-                    if (stateChanged || positionChanged) DiscordRpcState.updateDiscordRpc()
                     if (stateChanged || (!playback.playing && previousControllerPlayback?.positionMs != playback.positionMs)) {
                         persistPlaybackState()
                     }
@@ -790,12 +779,7 @@ object PlayerState {
                 player.setExternalReportingEnabled(enabled)
                 val song = player.currentSong.value
                 scrobbleManager.setReportingEnabled(enabled, song, player.isAudible, session)
-                if (!enabled) {
-                    if (reportingChanged) DiscordRpcManager.clear()
-                } else {
-                    if (reportingChanged) resetPlaybackTimeTracking(song)
-                    DiscordRpcState.updateDiscordRpc()
-                }
+                if (enabled && reportingChanged) resetPlaybackTimeTracking(song)
             }
         }
 
@@ -1551,14 +1535,12 @@ object PlayerState {
                 }
         }
         currentTrack = nextTrack
-        if (nextTrack == null) DiscordRpcManager.clear()
         artworkPreview = artworkPreview.forTrack(currentTrack?.id, currentArtworkUrl)
         artwork.updateTrack(currentTrack, startArtworkFetch)
     }
 
     init {
         scope.launch { playbackUiVisible.collect(player::setProgressUiVisible) }
-        scope.launch { playbackUiVisible.collect(DiscordRpcManager::setForeground) }
         scope.launch {
             observeSponsorBlockSkipping(
                 currentSong = player.currentSong,
@@ -1585,16 +1567,6 @@ object PlayerState {
             }
         }
         scope.launch {
-            combine(
-                DiscordRpcManager.accessTokenFlow.map { it != null }.distinctUntilChanged(),
-                DiscordRpcManager.settingsRevision,
-                snapshotFlow { Settings.shared.enableDiscordIntegration to Settings.shared.discordRpcShowArtistIcon },
-            ) { _, _, (enabled, _) -> enabled }.collect { enabled ->
-                DiscordRpcState.onTrackChanged(currentTrack, scope)
-                if (enabled) DiscordRpcState.updateDiscordRpc() else DiscordRpcManager.clear()
-            }
-        }
-        scope.launch {
             snapshotFlow { ComposeTrayManager.windowVisible }.collect(playbackNetworkMonitor::setForegroundActive)
         }
         playbackNetworkMonitor.setPlaybackActive(false)
@@ -1613,7 +1585,6 @@ object PlayerState {
             SongMetadataState.revision.collectLatest {
                 currentTrack?.let {
                     updateTrackMetadata(it, startArtworkFetch = false)
-                    DiscordRpcState.updateDiscordRpc()
                 }
             }
         }
@@ -2204,9 +2175,6 @@ object PlayerState {
             ) { stalled, wanted, cast -> if (cast.first) cast.second else stalled && wanted }
                 .collect { isPlaybackStalled = it }
         }
-        scope.launch {
-            snapshotFlow { isPlaybackLoading }.collect { DiscordRpcState.updateDiscordRpc() }
-        }
 
         scope.launch {
             var wasConnected = false
@@ -2219,9 +2187,6 @@ object PlayerState {
                         (castState.error != null || !Settings.shared.castEnabled) &&
                         castPlayback.shouldResumeAfterDisconnect(castState)
                 if (castState.isConnected && !wasConnected && sleepTimerGain < 1f) applySleepTimerGain(sleepTimerGain)
-                // Presence reads the mirrored isPlaying, so it refreshes only after the write below.
-                val presenceChanged =
-                    castState.isConnected != wasConnected || (castState.isConnected && castState.isPlaying != isPlaying)
                 wasConnected = castState.isConnected
                 if (!castState.isConnected) {
                     handledEndGeneration = null
@@ -2240,7 +2205,6 @@ object PlayerState {
                 } else if (connectionLost) {
                     resumeLocalAfterCast(castState.positionMs, castState.isPlaying)
                 }
-                if (presenceChanged) DiscordRpcState.updateDiscordRpc()
                 val checkpoint = castState.forQueueEntry(queue.state.value)
                 if (checkpoint != null && (!checkpoint.isPlaying || checkpoint.seekGeneration != checkpointSeekGeneration)) {
                     persistPlaybackState(flushPodcast = false)
@@ -2264,17 +2228,6 @@ object PlayerState {
                     playbackPosition.value = position
                     playbackDuration.value = duration
                 }
-            }
-        }
-        scope.launch {
-            // Native state changes include seek requests and completion, including automatic silence skips.
-            // The cast collector refreshes presence for receiver play state changes.
-            combine(
-                player.playbackSpeed,
-                player.duration,
-                player.playbackStateChanges,
-            ) { _, _, _ -> Unit }.collect {
-                DiscordRpcState.updateDiscordRpc()
             }
         }
         scope.launch {
@@ -2305,7 +2258,6 @@ object PlayerState {
                 if (castManager.state.value.isConnected) return@collectLatest
                 isPlaying = it
                 if (it) video.resume() else video.pause()
-                DiscordRpcState.updateDiscordRpc()
                 persistPlaybackState()
                 if (it) rearmPendingExplicitRadioBootstrap()
             }
@@ -2330,7 +2282,6 @@ object PlayerState {
 
                     if (previousTrack?.id != song?.id) refreshCurrentTrackOccurrenceId(song)
                     updateTrackMetadata(song, startArtworkFetch = true)
-                    DiscordRpcState.updateDiscordRpc()
                     if (previousSongId != song?.id) markVideoUnavailable()
                     song?.let {
                         player.currentPlaybackResource.value?.takeIf(PlaybackResource::hasVideo)?.let { resource ->
@@ -2356,7 +2307,6 @@ object PlayerState {
                                         ),
                                         startArtworkFetch = true,
                                     )
-                                    DiscordRpcState.updateDiscordRpc()
                                 }
                             }
                         }
@@ -2380,7 +2330,6 @@ object PlayerState {
                     if (song != null) {
                         maybePrefetchRecommendationsForCurrentQueue(song)
                         if (previousSongId != song.id) finalizeHistory(nextSong = song)
-                        DiscordRpcState.onTrackChanged(song, scope)
                         if (previousSongId != song.id || previousTrack?.id != song.id || LyricsState.currentLyricsSongId != song.id) {
                             if (LyricsState.currentLyricsSongId != song.id) {
                                 LyricsState.clearLyrics()
@@ -2400,7 +2349,6 @@ object PlayerState {
                                     enrichedAlbums[song.id] = album
                                     if (enrichedAlbums.size > 64) enrichedAlbums.remove(enrichedAlbums.keys.first())
                                     updateTrackMetadata(currentTrack?.copy(album = album), startArtworkFetch = true)
-                                    DiscordRpcState.updateDiscordRpc()
                                 }
                             }
                         }
@@ -2409,9 +2357,7 @@ object PlayerState {
                     } else {
                         finalizeHistory()
                         LyricsState.clearLyrics()
-                        DiscordRpcState.onTrackChanged(null, scope)
                     }
-                    DiscordRpcState.updateDiscordRpc()
                     persistPlaybackState()
                 }
             }
@@ -2861,18 +2807,7 @@ object PlayerState {
         invalidatePersistedRestore()
         radio.syncQueue()
         if (persist) persistPlaybackState()
-        // A new queue can keep the current song, and then no track change refreshes the presence.
-        if (currentTrack != null && queue.currentItem()?.id == currentTrack?.id) DiscordRpcState.updateDiscordRpc()
     }
-
-    /** The name Discord shows for the current queue. A Listen Together guest's title comes from the host. */
-    internal fun discordPlaylistName(): String? =
-        resolveDiscordPlaylistName(
-            playlist = queue.currentItem()?.queuePlaylist,
-            albumName = currentTrack?.album?.name,
-            queueTitle = syncSession.title,
-            isRadioQueue = syncSession.explicitRadioQueue && !isListenTogetherGuest(),
-        )
 
     private fun invalidatePersistedRestore() {
         restoration.invalidate()

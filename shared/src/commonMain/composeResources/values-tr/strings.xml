@@ -339,39 +339,13 @@
     <string name="credits_leads_section">Liderler</string>
     <string name="credits_creator_section">Kurucu</string>
     <string name="devmode_already_active" translatable="true">Geliştirici modu zaten etkin</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Discord Rich Presence’ı etkinleştir</string>
-    <string name="discord_listen_to_megaplayer">MegaPlayer dinliyor</string>
-    <string name="discord_login_description">Discord hesabınızı bağlayın</string>
-    <string name="discord_state">Durum</string>
-    <string name="discord_button1_text_default">YouTube Music’te dinle</string>
-    <string name="discord_button2_text_default">MegaPlayer’i ziyaret et</string>
-    <string name="discord_status_authorizing">Yetkilendiriliyor…</string>
-    <string name="discord_status_not_initialized">Başlatılmadı</string>
-    <string name="discord_status_authorized">Yetkilendirildi</string>
-    <string name="discord_error_denied">Yetkilendirme Discord tarafından reddedildi.</string>
-    <string name="discord_error_connection_failed">Discord’a bağlanılamadı. MegaPlayer otomatik olarak yeniden deneyecek.</string>
-    <string name="discord_error_no_browser">Discord yetkilendirmesini açacak bir uygulama bulunamadı.</string>
-    <string name="discord_error_token_exchange_failed">Belirteç değişimi başarısız oldu. Tekrar deneyin.</string>
-    <string name="discord_error_token_refresh_failed">Jeton yenileme başarısız oldu. Yeniden giriş yapın.</string>
-    <string name="discord_error_invalid_scope">Geçersiz kapsam. Yeniden giriş yapın.</string>
-    <string name="discord_error_timeout">Yetkilendirme zaman aşımına uğradı. Tekrar deneyin.</string>
-    <string name="discord_error_missing_code">Discord yanıtında yetkilendirme kodu eksik.</string>
-    <string name="discord_button1_label">Düğme 1 etiketi</string>
-    <string name="discord_button1_url">Düğme 1 URL’si</string>
-    <string name="discord_button2_label">Düğme 2 etiketi</string>
-    <string name="discord_button2_url">Düğme 2 URL’si</string>
-    <string name="discord_refresh_rpc">RPC’yi yenile</string>
-    <string name="discord_refresh_rpc_description">Mevcut durumunuzu Discord’a yeniden gönderin</string>
-    <string name="discord_refresh_rate_limited">Yeniden yenilemeden önce biraz bekleyin</string>
-    <string name="discord_refresh_error">Durum yenilenemedi</string>
+    <string name="status_authorizing">Yetkilendiriliyor…</string>
     <!-- Integrations Screen -->
     <string name="advanced">Gelişmiş</string>
     <string name="integration_on">Açık</string>
     <string name="integration_off">Kapalı</string>
     <string name="integration_on_account">Açık · %1$s</string>
     <string name="integration_on_signed_out">Açık · Giriş yapılmadı</string>
-    <string name="discord_integration_description">Çaldığınız müziği Discord profilinizde gösterin</string>
     <string name="integrations">Entegrasyonlar</string>
     <!-- Settings Screen -->
     <string name="settings_interface">Arayüz</string>
@@ -891,7 +865,6 @@
     <string name="deselect_all">Tüm seçimleri kaldır</string>
     <string name="device_connect_discovered">Bulundu</string>
     <string name="device_has_no_microphone">Bu cihazda mikrofon bulunmuyor.</string>
-    <string name="discord_unknown_album">Bilinmeyen albüm</string>
     <string name="disliked_song">Beğenilmeyen şarkı</string>
     <string name="dislike_song">Şarkıyı beğenme</string>
     <string name="done">Tamamlandı</string>
@@ -1412,16 +1385,6 @@
     <string name="recognition_history">Tanıma geçmişi</string>
     <string name="recognition_notification_no_match">Eşleşme bulunamadı</string>
     <string name="continue_action">Devam</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_button_1">Düğme 1</string>
-    <string name="discord_button_2">Düğme 2</string>
-    <string name="discord_activity_type">Etkinlik türü</string>
-    <string name="discord_activity_playing">Oynuyor</string>
-    <string name="discord_activity_listening">Dinliyor</string>
-    <string name="discord_activity_watching">İzliyor</string>
-    <string name="discord_activity_competing">Yarışıyor</string>
-    <string name="discord_activity_name">Etkinlik adı</string>
-    <string name="discord_advanced_mode">Gelişmiş mod</string>
     <string name="speed_dial">Hızlı Arama</string>
     <string name="pin_to_speed_dial">Hızlı Aramaya Sabitle</string>
     <string name="unpin_from_speed_dial">Hızlı Aramadan Kaldır</string>
@@ -1461,8 +1424,6 @@
     <string name="onboarding_account_picture">%1$s profil resmi</string>
     <string name="migrated">Taşındı</string>
     <string name="ready_to_migrate">Taşınmaya hazır</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Oturumu kapat</string>
     <!-- Last.fm Activity -->
     <string name="new_episodes">Yeni bölümler</string>
     <string name="episodes_for_later">Daha sonra dinlenecek bölümler</string>
@@ -1646,7 +1607,6 @@
     <string name="start_login_process">Giriş işlemini başlat</string>
     <string name="complete_sign_in">Girişi tamamla</string>
     <string name="youtube_login_webview_unwritable">WebView veri dizini yazılabilir olmadığı için YouTube girişi başlatılamıyor.</string>
-    <string name="discord_login_webview_unwritable">WebView veri dizini yazılabilir olmadığı için Discord girişi başlatılamıyor.</string>
     <string name="confirm_delete_stored_audio">Seçilen kayıtlı ses dosyaları silinecektir.</string>
     <string name="clear_collection_confirm">%1$s temizlensin mi?</string>
     <string name="confirm_clear_collection">Bu koleksiyondaki tüm kayıtlı ses dosyaları silinecektir.</string>
@@ -1659,7 +1619,7 @@
         <item quantity="one">%1$d şarkı bu cihazdan kaldırılsın mı?</item>
         <item quantity="other">%1$d şarkı bu cihazdan kaldırılsın mı?</item>
     </plurals>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Sunucu günlükleri</string>
     <string name="server_logs_desc">Hata ayıklama ve bağlantı günlükleri</string>
@@ -1811,9 +1771,6 @@
     <string name="listen_together_how_it_works_body">Arkadaşlarınızla senkronize müzik dinleyin. Ev sahibi oynatmayı kontrol eder ve konuklar otomatik olarak takip eder.</string>
     <string name="listen_together_how_it_works_bullets">• Oda sahibi olmak için bir oda oluşturun\n• Oda kodunuzu arkadaşlarınızla paylaşın\n• Konuklar oda kodunu kullanarak katılabilir\n• Yalnızca oda sahibi oynatmayı kontrol edebilir</string>
     <string name="remove_server">Sunucuyu kaldır</string>
-    <!-- Desktop: integrations overlay -->
-    <string name="discord_disconnected">Bağlantı kesildi</string>
-    <string name="discord_logged_in">Giriş yapıldı</string>
     <string name="lastfm_logged_in_as">%1$s olarak giriş yapıldı</string>
     <string name="lastfm_scrobble_percentage">Yüzde: %2$s%1$d</string>
     <string name="lastfm_invalid_credentials">Geçersiz kullanıcı adı veya şifre. Last.fm kimlik bilgilerinizi kontrol edin.</string>
@@ -1889,12 +1846,6 @@
     <string name="tray_show_miniplayer">Mini oynatıcıyı göster</string>
     <string name="tray_settings">Ayarlar</string>
     <string name="tray_quit_megaplayer">MegaPlayer’ten çık</string>
-    <!-- Desktop: Discord login -->
-    <string name="sign_in_discord">Discord ile giriş yap</string>
-    <string name="discord_continue_in_browser">Tarayıcınızda Discord oturum açma işlemine devam edin. İşlem tamamlandığında MegaPlayer'e geri dönün.</string>
-    <string name="discord_open_browser_again">Tekrar aç</string>
-    <string name="discord_browser_open_failed">Tarayıcı açılamadı. Tekrar açmayı deneyin.</string>
-    <string name="discord_sign_in_unavailable">Discord girişi kullanılamıyor</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">YouTube Music ile giriş yap</string>
     <string name="webview_cleanup_failed">WebView giriş profili kaldırılamadı.</string>
@@ -2299,10 +2250,6 @@
     <string name="queue_youtube_history_paused_desc">Çevrimdışıyken dinleme kayıtlarını sıraya almak için dinleme geçmişini sürdürün</string>
     <string name="search_online_failed">Çevrimiçi arama yapılamadı. Bağlantınızı kontrol edip yeniden deneyin.</string>
     <string name="search_load_more_failed">Daha fazla sonuç yüklenemedi.</string>
-    <string name="discord_error_gateway_configuration">Discord bağlantı yapılandırmasını reddetti. Yeniden denemeden önce MegaPlayer'i güncelleyin.</string>
-    <string name="discord_preview_buttons_adjusted">Discord uzun düğme etiketlerini kısaltır ve bağlantıları çok uzun olan düğmeleri çıkarır. Bu önizleme, gönderilecek düğmeleri gösterir.</string>
-    <string name="discord_presence_status_warning">Zengin durum bilgisi Discord'a Çevrimiçi durumunu gönderir. Oynatma durduğunda da Görünmez veya Rahatsız Etmeyin durumlarını geçersiz kılabilir.</string>
-    <string name="discord_refresh_queued">Durum yenileme sıraya alındı.</string>
     <string name="metroeq_delete_profile_confirm">Kaydedilen “%1$s” profili silinsin mi?</string>
     <string name="metroeq_switch_profile_confirm">Profil değiştirmeden önce değişiklikleriniz kaydedilsin mi?</string>
     <string name="metroeq_discard_changes">Değişiklikleri at</string>
@@ -2456,7 +2403,6 @@
     <string name="settings_lyrics_romanization_overview">Latin harfli şarkı sözleri, yerleşim ve dil algılama</string>
     <string name="settings_updates_overview">Güncelleme denetimleri, bildirimler ve sürüm notları</string>
     <string name="settings_devtools_overview">Oynatma istemcileri ve tanılama günlükleri</string>
-    <string name="settings_discord_overview">Profil etkinliği, şablonlar ve bağlantı düğmeleri</string>
     <string name="settings_lastfm_overview">Dinleme raporları, oynatma durumu ve zamanlama</string>
     <string name="settings_listen_together_overview">Sunucu, katılma istekleri ve şarkı önerileri</string>
     <string name="settings_device_connect_overview">Yakındaki cihazlar, eşleştirme ve uzaktan oynatma</string>
@@ -2487,9 +2433,6 @@
     <string name="settings_translation_provider_summary">Şarkı sözlerini çeviren hizmeti seçin</string>
     <string name="settings_translation_model_summary">Şarkı sözlerini çevirmek veya telaffuzlarını yazıya aktarmak için model</string>
     <string name="settings_translation_formality_summary">DeepL çevirileri için resmî veya günlük dil seçin</string>
-    <string name="settings_discord_advanced_summary">Etkinlik şablonlarını ve özel bağlantı düğmelerini gösterin</string>
-    <string name="settings_discord_activity_type_summary">Discord'un müzik etkinliğinizi nasıl adlandıracağını seçin</string>
-    <string name="settings_discord_link_button_summary">Discord profilinizde bir bağlantı düğmesi gösterin</string>
     <string name="settings_quick_add_summary">Android Auto'daki Çalma listesine ekle düğmesinin hedef listesi</string>
     <string name="settings_room_server_summary">Oda üyelerini birbirine bağlayan sunucuyu seçin</string>
     <string name="settings_room_blocks_summary">Odalarınıza katılmasını engellediğiniz kişiler</string>

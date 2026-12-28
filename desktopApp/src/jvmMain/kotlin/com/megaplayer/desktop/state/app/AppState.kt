@@ -19,7 +19,6 @@ import com.megaplayer.desktop.utils.AppLogger
 import com.megaplayer.desktop.utils.WaylandScale
 import com.megaplayer.shared.api.artwork.AnimatedArtworkService
 import com.megaplayer.shared.api.artwork.DirectCanvasProvider
-import com.megaplayer.shared.discord.DiscordRpcManager
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.copied
 import com.megaplayer.shared.generated.resources.could_not_download_update_manager
@@ -249,8 +248,6 @@ object AppState {
             val _ = runCatching { animatedArtworkService.dispose() }
         }
         scope.coroutineContext[Job]?.cancelAndJoin()
-        DiscordRpcManager
-            .destroy()
         val _ = runCatching { GlobalYouTube.close() }
     }
 }

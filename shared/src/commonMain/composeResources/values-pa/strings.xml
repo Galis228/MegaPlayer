@@ -170,7 +170,6 @@
     <string name="backup_create_failed">ਬੈਕਅੱਪ ਨਹੀਂ ਬਣਾਇਆ ਜਾ ਸਕਿਆ</string>
     <string name="restore_failed">ਬੈਕਅੱਪ ਰੀਸਟੋਰ ਕਰਨਾ ਅਸਫਲ ਰਿਹਾ</string>
     <string name="about">ਐਪ ਦੇ ਬਾਰੇ</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">ਸਮੱਗਰੀ</string>
@@ -250,7 +249,6 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -278,7 +276,6 @@
     <string name="onboarding_settings_hint">MegaPlayer ਨੂੰ ਆਪਣੇ ਮੁਤਾਬਕ ਬਣਾਉਣ ਲਈ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ ਮੀਨੂ ਤੋਂ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ।</string>
     <string name="onboarding_no_saved_accounts">ਕੋਈ ਜੁੜੇ ਹੋਏ ਖਾਤੇ ਨਹੀਂ ਮਿਲੇ।</string>
     <string name="onboarding_account_picture">%1$s ਦੀ ਪ੍ਰੋਫ਼ਾਈਲ ਤਸਵੀਰ</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">ਐਪੀਸੋਡ</string>
     <!-- Shared desktop strings -->
@@ -287,7 +284,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">ਕੰਟਰੋਲ</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -321,7 +318,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -447,10 +443,6 @@
     <string name="queue_youtube_history_paused_desc">ਆਫ਼ਲਾਈਨ ਸੁਣੇ ਗੀਤਾਂ ਦਾ ਰਿਕਾਰਡ ਕਤਾਰ ਵਿੱਚ ਰੱਖਣ ਲਈ ਸੁਣਨ ਦਾ ਅਤੀਤ ਮੁੜ ਚਾਲੂ ਕਰੋ</string>
     <string name="search_online_failed">ਆਨਲਾਈਨ ਖੋਜ ਨਹੀਂ ਹੋ ਸਕੀ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="search_load_more_failed">ਹੋਰ ਨਤੀਜੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ।</string>
-    <string name="discord_error_gateway_configuration">Discord ਨੇ ਕਨੈਕਸ਼ਨ ਦੀ ਸੰਰਚਨਾ ਰੱਦ ਕਰ ਦਿੱਤੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ MegaPlayer ਅੱਪਡੇਟ ਕਰੋ।</string>
-    <string name="discord_preview_buttons_adjusted">Discord ਬਟਨਾਂ ਦੇ ਲੰਬੇ ਲੇਬਲ ਛੋਟੇ ਕਰਦਾ ਹੈ ਅਤੇ ਬਹੁਤ ਲੰਬੇ ਲਿੰਕ ਵਾਲੇ ਬਟਨ ਛੱਡ ਦਿੰਦਾ ਹੈ। ਇਹ ਝਲਕ ਭੇਜੇ ਜਾਣ ਵਾਲੇ ਬਟਨ ਦਿਖਾਉਂਦੀ ਹੈ।</string>
-    <string name="discord_presence_status_warning">ਵਿਸਤ੍ਰਿਤ ਸਰਗਰਮੀ ਦੀ ਜਾਣਕਾਰੀ ਚਾਲੂ ਕਰਨ ਨਾਲ Discord ਨੂੰ ਆਨਲਾਈਨ ਹਾਲਤ ਭੇਜੀ ਜਾਂਦੀ ਹੈ। ਇਹ ਅਦਿੱਖ ਜਾਂ ਪਰੇਸ਼ਾਨ ਨਾ ਕਰੋ ਹਾਲਤ ਨੂੰ ਬਦਲ ਸਕਦੀ ਹੈ, ਭਾਵੇਂ ਪਲੇਬੈਕ ਰੁਕ ਗਿਆ ਹੋਵੇ।</string>
-    <string name="discord_refresh_queued">ਮੌਜੂਦਗੀ ਦੀ ਜਾਣਕਾਰੀ ਤਾਜ਼ਾ ਕਰਨ ਦੀ ਬੇਨਤੀ ਕਤਾਰ ਵਿੱਚ ਹੈ।</string>
     <string name="metroeq_delete_profile_confirm">ਸੰਭਾਲੀ ਪ੍ਰੋਫ਼ਾਈਲ “%1$s” ਮਿਟਾਉਣੀ ਹੈ?</string>
     <string name="metroeq_switch_profile_confirm">ਪ੍ਰੋਫ਼ਾਈਲ ਬਦਲਣ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੇ ਬਦਲਾਅ ਸੰਭਾਲਣੇ ਹਨ?</string>
     <string name="metroeq_discard_changes">ਬਦਲਾਅ ਛੱਡੋ</string>

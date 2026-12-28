@@ -50,7 +50,6 @@
     <string name="enable_animated_covers">Įgalinti animuotus viršelius</string>
     <string name="enable_animated_covers_desc">Rodyti animuotus viršelius iš „Spotify“ ir „Apple Music“, kai jie pasiekiami. Naudojama daugiau saugyklos vietos ir mobiliųjų duomenų.</string>
     <string name="hide_from_library_local">Slėpti vietoje</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <!-- Appearance Settings -->
@@ -116,7 +115,6 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -144,7 +142,6 @@
     <string name="onboarding_settings_hint">Norėdami pritaikyti „MegaPlayer“, viršuje dešinėje esančiame meniu atverkite nustatymus.</string>
     <string name="onboarding_no_saved_accounts">Susietų paskyrų nerasta.</string>
     <string name="onboarding_account_picture">%1$s profilio nuotrauka</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Epizodai</string>
     <!-- Shared desktop strings -->
@@ -153,7 +150,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Valdikliai</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -185,7 +182,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -306,10 +302,6 @@
     <string name="queue_youtube_history_paused_desc">Atnaujinkite klausymosi istorijos įrašymą, kad klausant be interneto perklausos būtų įtraukiamos į eilę</string>
     <string name="search_online_failed">Nepavyko ieškoti internete. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="search_load_more_failed">Nepavyko įkelti daugiau rezultatų.</string>
-    <string name="discord_error_gateway_configuration">„Discord“ atmetė ryšio konfigūraciją. Prieš bandydami dar kartą atnaujinkite „MegaPlayer“.</string>
-    <string name="discord_preview_buttons_adjusted">„Discord“ trumpina ilgus mygtukų užrašus ir praleidžia mygtukus su per ilgomis nuorodomis. Šioje peržiūroje rodomi mygtukai, kurie bus išsiųsti.</string>
-    <string name="discord_presence_status_warning">Įjungus išsamią veiklos būseną, „Discord“ siunčiama būsena „Prisijungęs“. Ji gali pakeisti būsenas „Nematomas“ ar „Netrukdyti“, net sustabdžius atkūrimą.</string>
-    <string name="discord_refresh_queued">Būsenos atnaujinimas įtrauktas į eilę.</string>
     <string name="metroeq_delete_profile_confirm">Ištrinti išsaugotą profilį „%1$s“?</string>
     <string name="metroeq_switch_profile_confirm">Išsaugoti pakeitimus prieš perjungiant profilį?</string>
     <string name="metroeq_discard_changes">Atmesti</string>

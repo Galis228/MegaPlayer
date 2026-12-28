@@ -178,7 +178,6 @@
     <string name="dismiss">Avvis</string>
     <string name="preview">Førehandsvisning</string>
     <string name="about">Om</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">Innhald</string>
@@ -256,7 +255,6 @@
     <string name="ai_deepl_formality_default">Vanleg</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -284,7 +282,6 @@
     <string name="onboarding_settings_hint">Opne Innstillingar frå menyen øvst til høgre for å tilpasse MegaPlayer.</string>
     <string name="onboarding_no_saved_accounts">Fann ingen tilknytte kontoar.</string>
     <string name="onboarding_account_picture">Profilbiletet til %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Episodar</string>
     <!-- Shared desktop strings -->
@@ -293,7 +290,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Kontrollar</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -326,7 +323,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -447,10 +443,6 @@
     <string name="queue_youtube_history_paused_desc">Slå på lyttehistorikken att for å lagre avspelingar i kø når du er fråkopla</string>
     <string name="search_online_failed">Klarte ikkje å søkje på nettet. Sjekk sambandet og prøv på nytt.</string>
     <string name="search_load_more_failed">Klarte ikkje å laste inn fleire resultat.</string>
-    <string name="discord_error_gateway_configuration">Discord avviste tilkoplingsoppsettet. Oppdater MegaPlayer før du prøver på nytt.</string>
-    <string name="discord_preview_buttons_adjusted">Discord kortar ned lange knappetekstar og utelèt knappar med for lange lenkjer. Denne førehandsvisinga syner knappane som vert sende.</string>
-    <string name="discord_presence_status_warning">Utvida status sender Pålogga-status til Discord og kan overstyre Usynleg eller Ikkje forstyrr, òg når avspelinga stoppar</string>
-    <string name="discord_refresh_queued">Statusoppdateringa er sett i kø.</string>
     <string name="metroeq_delete_profile_confirm">Ta bort den lagra profilen «%1$s»?</string>
     <string name="metroeq_switch_profile_confirm">Lagre endringane før du byter profil?</string>
     <string name="metroeq_discard_changes">Forkast</string>

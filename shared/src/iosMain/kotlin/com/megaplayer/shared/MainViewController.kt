@@ -54,7 +54,6 @@ import com.megaplayer.shared.deviceconnect.AccountIdentity
 import com.megaplayer.shared.deviceconnect.DeviceConnectDeviceType
 import com.megaplayer.shared.deviceconnect.DeviceConnectManager
 import com.megaplayer.shared.deviceconnect.buildLocalDeviceInfo
-import com.megaplayer.shared.discord.IosDiscordPresenceEffect
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.back
 import com.megaplayer.shared.generated.resources.backup_filename_prefix
@@ -257,9 +256,6 @@ private fun MegaPlayerIOSContent() {
                 musicVideoResolver = koin.get(),
             )
         }
-    IosDiscordPresenceEffect(playbackController.state, player.playbackSpeed, playbackController.externalReportingEnabled) {
-        playbackController.guestLocked
-    }
     DisposableEffect(playbackController, player, database, appScope) {
         IosWidgets.bind(playbackController, player, database, appScope)
         onDispose { IosWidgets.unbind() }

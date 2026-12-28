@@ -347,32 +347,7 @@
     <string name="sponsor_developer">Sponsor ontwikkelaar</string>
     <string name="credits_license_name">Licentie</string>
     <string name="devmode_already_active" translatable="true">Devmode is al actief</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Zet Discord Rich Presence aan</string>
-    <string name="discord_listen_to_megaplayer">Luister naar MegaPlayer</string>
-    <string name="discord_login_description">Connecteer je Discord account</string>
-    <string name="discord_state">Status</string>
-    <string name="discord_button1_text_default">Luister op Youtube Music</string>
-    <string name="discord_button2_text_default">Bezoek MegaPlayer</string>
-    <string name="discord_status_authorizing">Goedkeuren…</string>
-    <string name="discord_status_not_initialized">Niet geïnitialiseerd</string>
-    <string name="discord_status_authorized">Goedgekeurd</string>
-    <string name="discord_error_denied">Autorisatie geweigerd bij Discord.</string>
-    <string name="discord_error_connection_failed">Kon geen connectie maken met Discord. MegaPlayer probeert automatisch opnieuw.</string>
-    <string name="discord_error_no_browser">Geen app beschikbaar om de Discord autorisatie te openen.</string>
-    <string name="discord_error_token_exchange_failed">Tokenuitwisseling mislukt. Probeer het opnieuw.</string>
-    <string name="discord_error_token_refresh_failed">Tokenvernieuwing mislukt. Meld je opnieuw aan.</string>
-    <string name="discord_error_invalid_scope">Ongeldige machtigingen. Meld je opnieuw aan.</string>
-    <string name="discord_error_timeout">Autorisatie duurde te lang. Probeer alsjeblieft opnieuw.</string>
-    <string name="discord_error_missing_code">Missende authorisatiecode in Discord antwoord.</string>
-    <string name="discord_button1_label">Label van knop 1</string>
-    <string name="discord_button1_url">URL van knop 1</string>
-    <string name="discord_button2_label">Label van knop 2</string>
-    <string name="discord_button2_url">URL van knop 2</string>
-    <string name="discord_refresh_rpc">Hernieuw RPC</string>
-    <string name="discord_refresh_rpc_description">Stuur je huidige status opnieuw naar Discord</string>
-    <string name="discord_refresh_rate_limited">Wacht een moment voor het hernieuwen</string>
-    <string name="discord_refresh_error">Status bijwerken mislukt</string>
+    <string name="status_authorizing">Goedkeuren…</string>
     <!-- Integrations Screen -->
     <string name="integrations">Integraties</string>
     <!-- Settings Screen -->
@@ -588,7 +563,6 @@
     <string name="deselect_all">Deselecteer alles</string>
     <string name="device_connect_discovered">Gevonden</string>
     <string name="device_has_no_microphone">Dit apparaat heeft geen microfoon.</string>
-    <string name="discord_unknown_album">Onbekend album</string>
     <string name="disliked_song">Nummer dat je niet leuk vond</string>
     <string name="dislike_song">Vind dit nummer niet leuk</string>
     <string name="done">Klaar</string>
@@ -1033,16 +1007,6 @@
     <string name="recognition_history">Herkennings geschiedenis</string>
     <string name="recognition_notification_no_match">Geen resultaat gevonden</string>
     <string name="continue_action">Doorgaan</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_button_1">Knop 1</string>
-    <string name="discord_button_2">Knop 2</string>
-    <string name="discord_activity_type">Activiteits type</string>
-    <string name="discord_activity_playing">Aan het afspelen</string>
-    <string name="discord_activity_listening">Aan het luisteren</string>
-    <string name="discord_activity_watching">Aan het kijken</string>
-    <string name="discord_activity_competing">Strijden</string>
-    <string name="discord_activity_name">Activiteits naam</string>
-    <string name="discord_advanced_mode">Geavanceerde modus</string>
     <string name="speed_dial">Snelkiezer</string>
     <string name="pin_to_speed_dial">Aan Snelkiezer vastmaken</string>
     <string name="unpin_from_speed_dial">Van Snelkiezer losmaken</string>
@@ -1082,8 +1046,6 @@
     <string name="onboarding_account_picture">%1$s profiel foto</string>
     <string name="migrated">Overgezet</string>
     <string name="ready_to_migrate">Klaar om over te zetten</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Uitloggen</string>
     <!-- Last.fm Activity -->
     <string name="new_episodes">Nieuwe aflevering</string>
     <string name="episodes_for_later">Afleveringen voor later</string>
@@ -1154,7 +1116,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Bediening</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -1190,7 +1152,6 @@
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
     <string name="tray_settings">Instellingen</string>
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -1323,10 +1284,6 @@
     <string name="queue_youtube_history_paused_desc">Hervat de luistergeschiedenis om offline luisterbeurten in de wachtrij te zetten</string>
     <string name="search_online_failed">Online zoeken is mislukt. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="search_load_more_failed">Meer resultaten laden is mislukt.</string>
-    <string name="discord_error_gateway_configuration">Discord heeft de verbindingsconfiguratie geweigerd. Werk MegaPlayer bij voordat je het opnieuw probeert.</string>
-    <string name="discord_preview_buttons_adjusted">Discord kort lange knopteksten in en laat knoppen met te lange links weg. Dit voorbeeld toont de knoppen die worden verstuurd.</string>
-    <string name="discord_presence_status_warning">Als je uitgebreide activiteitsinformatie inschakelt, wordt de status Online naar Discord gestuurd. Dit kan Onzichtbaar of Niet storen overschrijven, ook wanneer het afspelen stopt.</string>
-    <string name="discord_refresh_queued">Vernieuwen van activiteitsinformatie staat in de wachtrij.</string>
     <string name="metroeq_delete_profile_confirm">Het opgeslagen profiel “%1$s” verwijderen?</string>
     <string name="metroeq_switch_profile_confirm">Je wijzigingen opslaan voordat je van profiel wisselt?</string>
     <string name="metroeq_discard_changes">Verwerpen</string>
@@ -1380,7 +1337,6 @@
     <string name="settings_lyrics_romanization_overview">Songteksten in Latijns schrift, plaatsing en taaldetectie</string>
     <string name="settings_updates_overview">Updatecontroles, meldingen en versieopmerkingen</string>
     <string name="settings_devtools_overview">Afspeelclients en diagnostische logboeken</string>
-    <string name="settings_discord_overview">Profielactiviteit, sjablonen en linkknoppen</string>
     <string name="settings_lastfm_overview">Luisterrapporten, afspeelstatus en tijdsinstellingen</string>
     <string name="settings_listen_together_overview">Server, deelnameverzoeken en nummervoorstellen</string>
     <string name="settings_device_connect_overview">Apparaten in de buurt, koppeling en afspelen op afstand</string>
@@ -1410,9 +1366,6 @@
     <string name="settings_translation_provider_summary">Kies de dienst die songteksten vertaalt</string>
     <string name="settings_translation_model_summary">Model voor het vertalen of transcriberen van songteksten</string>
     <string name="settings_translation_formality_summary">Kies formele of informele taal voor DeepL-vertalingen</string>
-    <string name="settings_discord_advanced_summary">Toon activiteitssjablonen en eigen linkknoppen</string>
-    <string name="settings_discord_activity_type_summary">Kies hoe Discord je muziekactiviteit benoemt</string>
-    <string name="settings_discord_link_button_summary">Toon een linkknop op je Discord-profiel</string>
     <string name="settings_quick_add_summary">Playlist voor de knop Toevoegen aan playlist in Android Auto</string>
     <string name="settings_room_server_summary">Kies de server die de kamerleden verbindt</string>
     <string name="settings_room_blocks_summary">Personen die niet aan je kamers mogen deelnemen</string>

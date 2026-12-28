@@ -236,7 +236,6 @@
     <string name="dismiss">Закрити</string>
     <string name="preview">Попередній перегляд</string>
     <string name="about">Про програму</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">Контент</string>
@@ -331,7 +330,6 @@
     <string name="ai_deepl_formality_default">Стандартний</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -359,7 +357,6 @@
     <string name="onboarding_settings_hint">Відкрийте Параметри в меню праворуч угорі, щоб налаштувати MegaPlayer.</string>
     <string name="onboarding_no_saved_accounts">Пов'язаних облікових записів не знайдено.</string>
     <string name="onboarding_account_picture">Зображення профілю користувача %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Епізоди</string>
     <!-- Shared desktop strings -->
@@ -368,7 +365,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Елементи керування</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -402,7 +399,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -540,10 +536,6 @@
     <string name="queue_youtube_history_paused_desc">Увімкніть історію прослуховувань, щоб зберігати записи про відтворення офлайн для подальшого надсилання</string>
     <string name="search_online_failed">Не вдалося виконати пошук у мережі. Перевірте з'єднання й повторіть спробу.</string>
     <string name="search_load_more_failed">Не вдалося завантажити більше результатів.</string>
-    <string name="discord_error_gateway_configuration">Discord відхилив налаштування з'єднання. Оновіть MegaPlayer, перш ніж повторити спробу.</string>
-    <string name="discord_preview_buttons_adjusted">Discord скорочує довгі написи на кнопках і пропускає кнопки із задовгими посиланнями. Цей попередній перегляд показує кнопки, які буде надіслано.</string>
-    <string name="discord_presence_status_warning">Розширений статус надсилає до Discord статус У мережі. Може замінити Невидимий або Не турбувати, навіть коли відтворення зупинено.</string>
-    <string name="discord_refresh_queued">Оновлення статусу додано до черги.</string>
     <string name="metroeq_delete_profile_confirm">Видалити збережений профіль «%1$s»?</string>
     <string name="metroeq_switch_profile_confirm">Зберегти зміни перед перемиканням профілю?</string>
     <string name="metroeq_discard_changes">Відкинути</string>
@@ -598,7 +590,6 @@
     <string name="settings_lyrics_romanization_overview">Тексти латиницею, розташування й визначення мови</string>
     <string name="settings_updates_overview">Перевірка оновлень, сповіщення й відомості про версії</string>
     <string name="settings_devtools_overview">Клієнти відтворення й журнали діагностики</string>
-    <string name="settings_discord_overview">Активність профілю, шаблони й кнопки з посиланнями</string>
     <string name="settings_lastfm_overview">Звіти про прослуховування, стан відтворення й інтервали</string>
     <string name="settings_listen_together_overview">Сервер, запити на вхід і пропозиції пісень</string>
     <string name="settings_device_connect_overview">Пристрої поблизу, сполучення й віддалене відтворення</string>
@@ -628,9 +619,6 @@
     <string name="settings_translation_provider_summary">Виберіть сервіс для перекладу текстів</string>
     <string name="settings_translation_model_summary">Модель для перекладу або транскрипції текстів</string>
     <string name="settings_translation_formality_summary">Виберіть формальний або неформальний стиль перекладу DeepL</string>
-    <string name="settings_discord_advanced_summary">Показувати шаблони активності й власні кнопки з посиланнями</string>
-    <string name="settings_discord_activity_type_summary">Виберіть, як Discord позначає вашу музичну активність</string>
-    <string name="settings_discord_link_button_summary">Показувати кнопку з посиланням у профілі Discord</string>
     <string name="settings_quick_add_summary">Список для кнопки додавання до списку в Android Auto</string>
     <string name="settings_room_server_summary">Виберіть сервер, який з'єднує учасників кімнати</string>
     <string name="settings_room_blocks_summary">Люди, яким ви забороняєте входити до своїх кімнат</string>

@@ -65,7 +65,6 @@ import androidx.compose.ui.unit.sp
 import com.megaplayer.desktop.state.content.ArtistState
 import com.megaplayer.desktop.state.content.LibraryState
 import com.megaplayer.desktop.state.content.PlaylistAlbumState
-import com.megaplayer.desktop.state.playback.DiscordRpcState
 import com.megaplayer.desktop.state.playback.PlayerState
 import com.megaplayer.desktop.storage.DownloadState
 import com.megaplayer.shared.constants.ListItemHeight
@@ -300,7 +299,7 @@ fun YTListItem(
     val thumbnail =
         if (item is ArtistItem) {
             val cacheKey = item.id
-            val cached = DiscordRpcState.artistIconCache[cacheKey]
+            val cached = ArtistState.artistIconCache[cacheKey]
             cached ?: item.thumbnail
         } else {
             item.thumbnail
@@ -315,7 +314,7 @@ fun YTListItem(
 
     if (item is ArtistItem && ArtistState.artistIconSource != ArtistSource.YOUTUBE) {
         LaunchedEffect(item.id, ArtistState.artistIconSource) {
-            if (DiscordRpcState.artistIconCache[item.id] == null) {
+            if (ArtistState.artistIconCache[item.id] == null) {
                 ArtistState.fetchArtistIconOnDemand(item.id, item.title, ArtistState.artistIconSource)
             }
         }

@@ -156,7 +156,7 @@ def package(image, target, destination, version, graal=None):
         # AppStream validation requires the desktop file and metainfo to be named after the component ID.
         applications = app / 'usr/share/applications'
         applications.mkdir(parents=True)
-        (applications / f'{app_id}.desktop').write_text(f'[Desktop Entry]\nType=Application\nName={app_name}\nExec=MegaPlayer %u\nIcon=MegaPlayer\nStartupWMClass={app_id}\nComment=MegaPlayer music client\nCategories=AudioVideo;Player;\nTerminal=false\nMimeType=x-scheme-handler/megaplayer;x-scheme-handler/metrolist-auth;\n')
+        (applications / f'{app_id}.desktop').write_text(f'[Desktop Entry]\nType=Application\nName={app_name}\nExec=MegaPlayer %u\nIcon=MegaPlayer\nStartupWMClass={app_id}\nComment=MegaPlayer music client\nCategories=AudioVideo;Player;\nTerminal=false\nMimeType=x-scheme-handler/megaplayer;\n')
         (app / f'{app_id}.desktop').symlink_to(f'usr/share/applications/{app_id}.desktop')
         metainfo = (ROOT / 'flatpak/com.megaplayer.desktop.metainfo.xml').read_text()
         metainfo = metainfo.replace('com.megaplayer.desktop', app_id).replace('<name>MegaPlayer</name>', f'<name>{app_name}</name>')
@@ -208,7 +208,7 @@ def package(image, target, destination, version, graal=None):
                 'CFBundleIconFile': 'logo.icns',
                 'NSHighResolutionCapable': True,
                 'LSMinimumSystemVersion': macos_minimum_version(binaries),
-                'CFBundleURLTypes': [{'CFBundleURLName': 'MegaPlayer URL', 'CFBundleURLSchemes': ['metrolist', 'metrolist-auth']}],
+                'CFBundleURLTypes': [{'CFBundleURLName': 'MegaPlayer URL', 'CFBundleURLSchemes': ['metrolist']}],
                 'NSLocalNetworkUsageDescription': 'MegaPlayer uses the local network to find and control casting devices.',
                 'NSBonjourServices': ['_fcast._tcp', '_googlecast._tcp', '_sendspin._tcp', '_sendspin-server._tcp'],
             }, stream)

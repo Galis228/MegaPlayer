@@ -2848,14 +2848,6 @@ fun getEntryProvider(
             )
         }
 
-        entry<Screen.Discord>(metadata = navTabMetadata) {
-            SettingsIntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-                initialPage = SettingsPageId.DISCORD,
-            )
-        }
-
         entry<Screen.Playlist>(metadata = navTabMetadata + detailViewModelMetadata) { playlist ->
             val builtin = BuiltinPlaylist.fromId(playlist.id)
             val collectionType = builtin?.collectionType

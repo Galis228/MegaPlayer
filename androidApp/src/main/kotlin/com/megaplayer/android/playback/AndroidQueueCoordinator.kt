@@ -394,7 +394,6 @@ internal class AndroidQueueCoordinator(
         queueSessionId = sessionId ?: (queueSessionId + 1)
         recommendationRequestGeneration++
         recommendationSeedSongId = seedSongId
-        // Discord shows a radio queue's title, so clear the flag before another queue's title replaces it.
         explicitRadioQueueState.value = false
         queueTitleState.value = queueTitle
         queueChipsState.value = emptyList()

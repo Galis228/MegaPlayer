@@ -57,11 +57,6 @@ import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.deviceconnect.DcPlaybackAction
 import com.megaplayer.shared.deviceconnect.DcPlaybackCommand
 import com.megaplayer.shared.deviceconnect.DcSyncError
-import com.megaplayer.shared.discord.DiscordActivityBuilder
-import com.megaplayer.shared.discord.DiscordDefaults
-import com.megaplayer.shared.discord.DiscordRpcManager
-import com.megaplayer.shared.discord.PresenceStatus
-import com.megaplayer.shared.discord.resolveDiscordButtonLabel
 import com.megaplayer.shared.model.RadioQueueChip
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.canSwitchToMusicVideo

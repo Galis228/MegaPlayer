@@ -185,7 +185,6 @@
     <string name="dismiss">ปิด</string>
     <string name="preview">ตัวอย่าง</string>
     <string name="about">เกี่ยวกับ</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">เนื้อหา</string>
@@ -277,7 +276,6 @@
     <string name="ai_deepl_formality_default">ค่าเริ่มต้น</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -305,7 +303,6 @@
     <string name="onboarding_settings_hint">เปิดการตั้งค่าจากเมนูมุมขวาบนเพื่อปรับแต่ง MegaPlayer</string>
     <string name="onboarding_no_saved_accounts">ไม่พบบัญชีที่เชื่อมโยง</string>
     <string name="onboarding_account_picture">รูปโปรไฟล์ของ %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">ตอน</string>
     <!-- Shared desktop strings -->
@@ -314,7 +311,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">การควบคุม</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -348,7 +345,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -477,10 +473,6 @@
     <string name="queue_youtube_history_paused_desc">เปิดประวัติการฟังอีกครั้งเพื่อเก็บข้อมูลการเล่นไว้ในคิวขณะออฟไลน์</string>
     <string name="search_online_failed">ค้นหาออนไลน์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="search_load_more_failed">โหลดผลลัพธ์เพิ่มเติมไม่ได้</string>
-    <string name="discord_error_gateway_configuration">Discord ปฏิเสธการตั้งค่าการเชื่อมต่อ อัปเดต MegaPlayer ก่อนลองอีกครั้ง</string>
-    <string name="discord_preview_buttons_adjusted">Discord ย่อข้อความบนปุ่มที่ยาวและละเว้นปุ่มที่มีลิงก์ยาวเกินไป ตัวอย่างนี้แสดงปุ่มที่จะส่ง</string>
-    <string name="discord_presence_status_warning">สถานะกิจกรรมแบบละเอียดส่งสถานะออนไลน์ไปยัง Discord และอาจเปลี่ยนสถานะซ่อนตัวหรือห้ามรบกวน แม้หยุดเล่นแล้ว</string>
-    <string name="discord_refresh_queued">เพิ่มคำขอรีเฟรชสถานะกิจกรรมในคิวแล้ว</string>
     <string name="metroeq_delete_profile_confirm">ลบโปรไฟล์ “%1$s” ที่บันทึกไว้ไหม</string>
     <string name="metroeq_switch_profile_confirm">บันทึกการเปลี่ยนแปลงก่อนสลับโปรไฟล์ไหม</string>
     <string name="metroeq_discard_changes">ทิ้งการเปลี่ยนแปลง</string>
@@ -535,7 +527,6 @@
     <string name="settings_lyrics_romanization_overview">เนื้อเพลงอักษรละติน ตำแหน่ง และการตรวจจับภาษา</string>
     <string name="settings_updates_overview">การตรวจสอบอัปเดต การแจ้งเตือน และบันทึกประจำรุ่น</string>
     <string name="settings_devtools_overview">ไคลเอนต์การเล่นและบันทึกการวินิจฉัย</string>
-    <string name="settings_discord_overview">กิจกรรมบนโปรไฟล์ แม่แบบ และปุ่มลิงก์</string>
     <string name="settings_lastfm_overview">รายงานการฟัง สถานะการเล่น และการตั้งค่าเวลา</string>
     <string name="settings_listen_together_overview">เซิร์ฟเวอร์ คำขอเข้าร่วม และเพลงที่แนะนำ</string>
     <string name="settings_device_connect_overview">อุปกรณ์ใกล้เคียง การจับคู่ และการเล่นจากระยะไกล</string>
@@ -565,9 +556,6 @@
     <string name="settings_translation_provider_summary">เลือกบริการที่ใช้แปลเนื้อเพลง</string>
     <string name="settings_translation_model_summary">โมเดลสำหรับแปลหรือถอดเสียงเนื้อเพลง</string>
     <string name="settings_translation_formality_summary">เลือกภาษาทางการหรือไม่เป็นทางการสำหรับคำแปล DeepL</string>
-    <string name="settings_discord_advanced_summary">แสดงแม่แบบกิจกรรมและปุ่มลิงก์ที่กำหนดเอง</string>
-    <string name="settings_discord_activity_type_summary">เลือกวิธีที่ Discord ระบุกิจกรรมฟังเพลงของคุณ</string>
-    <string name="settings_discord_link_button_summary">แสดงปุ่มลิงก์บนโปรไฟล์ Discord ของคุณ</string>
     <string name="settings_quick_add_summary">เพลย์ลิสต์สำหรับปุ่มเพิ่มลงในเพลย์ลิสต์ของ Android Auto</string>
     <string name="settings_room_server_summary">เลือกเซิร์ฟเวอร์ที่เชื่อมต่อสมาชิกในห้อง</string>
     <string name="settings_room_blocks_summary">บุคคลที่คุณบล็อกไม่ให้เข้าร่วมห้องของคุณ</string>

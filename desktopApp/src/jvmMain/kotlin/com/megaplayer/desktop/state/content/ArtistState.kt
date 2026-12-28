@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.megaplayer.desktop.state.app.AppState
 import com.megaplayer.desktop.state.app.DesktopNavigation
-import com.megaplayer.desktop.state.playback.DiscordRpcState
 import com.megaplayer.desktop.state.playback.PlayerState
 import com.megaplayer.shared.api.artwork.ArtistArtworkFetchResult
 import com.megaplayer.shared.api.lastfm.LastFM
@@ -59,6 +58,10 @@ import org.jetbrains.compose.resources.getString
 import org.koin.core.context.GlobalContext
 
 object ArtistState {
+    val artistIconCache =
+        object : LinkedHashMap<String, String>(16, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>): Boolean = size > 30
+        }
     private val database: MusicDatabase by lazy { GlobalContext.get().get() }
     private var artistLoadJob: Job? = null
     private var artistTracksJob: Job? = null
@@ -382,7 +385,7 @@ object ArtistState {
                                     ArtistSource.CUSTOM -> getCustomArtistBanner(artistId)
                                     else -> null
                                 }
-                            iconUrl?.let { DiscordRpcState.artistIconCache[artistId] = it }
+                            iconUrl?.let { artistIconCache[artistId] = it }
                         }
                         if (artistId != null) {
                             val bannerUrl =
@@ -510,7 +513,7 @@ object ArtistState {
                     }
                 if (photoUrl != null) {
                     withContext(Dispatchers.Main) {
-                        DiscordRpcState.artistIconCache[artistId] = photoUrl
+                        artistIconCache[artistId] = photoUrl
                     }
                 }
             } catch (e: Exception) {

@@ -337,7 +337,7 @@ class PipelineTest(unittest.TestCase):
                 info = plistlib.loads(archive.read('MegaPlayer.app/Contents/Info.plist'))
                 self.assertTrue(info['NSHighResolutionCapable'])
                 self.assertEqual(info['LSMinimumSystemVersion'], '14.0')
-                self.assertEqual(info['CFBundleURLTypes'][0]['CFBundleURLSchemes'], ['metrolist', 'metrolist-auth'])
+                self.assertEqual(info['CFBundleURLTypes'][0]['CFBundleURLSchemes'], ['metrolist'])
                 self.assertEqual(archive.read('MegaPlayer.app/Contents/Resources/config.txt'), b'resource')
                 self.assertEqual(archive.read('MegaPlayer.app/Contents/Resources/fontconfig.properties'),
                                  (graal/'lib/fontconfig.properties.src').read_bytes())

@@ -5,8 +5,6 @@
 
 package com.megaplayer.desktop.utils
 
-import com.megaplayer.desktop.auth.DesktopDiscordLogin
-import com.megaplayer.desktop.auth.parseDiscordLoginCallback
 import com.megaplayer.desktop.state.app.DesktopNavigation
 import com.megaplayer.desktop.state.app.UiState
 import com.megaplayer.desktop.state.content.ArtistState
@@ -63,7 +61,6 @@ object DesktopUrlHandler {
     fun canHandle(rawInput: String?): Boolean {
         if (rawInput.isNullOrBlank()) return false
         val normalized = normalizeUrl(rawInput) ?: return false
-        if (parseDiscordLoginCallback(normalized) != null) return true
         if (isListenTogetherUrl(normalized)) return true
         return parseYouTubePodcastId(normalized) != null || parseYouTubeUrl(normalized) != null ||
             parseExternalMusicLink(normalized) != null
@@ -121,7 +118,6 @@ object DesktopUrlHandler {
     private fun executeOpenUrl(url: String) {
         ComposeTrayManager.showWindow()
         PlaylistCollaboration.offerInvite(url)
-        if (parseDiscordLoginCallback(url) != null && DesktopDiscordLogin.flow.handleCallback(url)) return
 
         val roomCode = extractListenTogetherRoomCode(url)
         if (roomCode != null) {

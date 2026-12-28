@@ -15,13 +15,11 @@ import com.megaplayer.android.BuildConfig
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.playback.resolveIncomingPlaybackSong
-import com.megaplayer.shared.discord.openDiscordUrl
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.app_name
 import com.megaplayer.shared.generated.resources.logo
 import com.megaplayer.shared.generated.resources.youtube_music
 import com.megaplayer.shared.state.GlobalYouTubeRepository
-import com.megaplayer.shared.ui.screens.AboutCommunityLinkKind
 import com.megaplayer.shared.ui.screens.AboutScreen
 import com.megaplayer.shared.ui.settings.LocalSettingsPageHasTopBar
 import kotlinx.coroutines.launch
@@ -49,11 +47,7 @@ fun AndroidAboutScreen(
         bottomInset = miniPlayerInset,
         onNavigateBack = onNavigateBack.takeUnless { LocalSettingsPageHasTopBar.current },
         onOpenCommunityLink = { link ->
-            if (link.kind == AboutCommunityLinkKind.DISCORD) {
-                val _ = runCatching { context.openDiscordUrl(link.url) }
-            } else {
-                val _ = runCatching { uriHandler.openUri(link.url) }
-            }
+            val _ = runCatching { uriHandler.openUri(link.url) }
         },
         onDevtoolsUnlocked = onDevtoolsUnlocked,
         onPlayFavoriteSong =

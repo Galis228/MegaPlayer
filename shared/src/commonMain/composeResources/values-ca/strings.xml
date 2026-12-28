@@ -348,39 +348,13 @@
     <string name="credits_leads_section">Responsables</string>
     <string name="credits_creator_section">Creador</string>
     <string name="devmode_already_active" translatable="true">El mode de desenvolupament ja està activat</string>
-    <!-- Discord Settings -->
-    <string name="discord_listen_to_megaplayer">Escolta MegaPlayer</string>
-    <string name="discord_login_description">Connecta el teu compte de Discord</string>
-    <string name="discord_rich_presence">Rich Presence</string>
-    <string name="discord_state">Estat</string>
-    <string name="discord_button1_text_default">Escolta a YouTube Music</string>
-    <string name="discord_button2_text_default">Visita MegaPlayer</string>
-    <string name="discord_status_authorizing">Autoritzant…</string>
-    <string name="discord_status_not_initialized">No inicialitzat</string>
-    <string name="discord_status_authorized">Autoritzat</string>
-    <string name="discord_error_denied">Autorització denegada per Discord.</string>
-    <string name="discord_error_connection_failed">No s’ha pogut connectar a Discord. MegaPlayer ho tornarà a intentar automàticament.</string>
-    <string name="discord_error_no_browser">No hi ha cap aplicació disponible per obrir l’autorització de Discord.</string>
-    <string name="discord_error_token_exchange_failed">El canvi de token ha fallat. Torna-ho a intentar.</string>
-    <string name="discord_error_token_refresh_failed">No s’ha pogut renovar el testimoni d’accés. Torna a iniciar la sessió.</string>
-    <string name="discord_error_invalid_scope">Permisos no vàlids. Torna a iniciar la sessió.</string>
-    <string name="discord_error_timeout">S’ha esgotat el temps d’autorització. Torna-ho a intentar.</string>
-    <string name="discord_error_missing_code">Falta el codi d’autorització a la resposta de Discord.</string>
-    <string name="discord_button1_label">Etiqueta del botó 1</string>
-    <string name="discord_button1_url">URL del botó 1</string>
-    <string name="discord_button2_label">Etiqueta del botó 2</string>
-    <string name="discord_button2_url">URL del botó 2</string>
-    <string name="discord_refresh_rpc">Actualitza RPC</string>
-    <string name="discord_refresh_rpc_description">Torna a enviar la teva presència actual a Discord</string>
-    <string name="discord_refresh_rate_limited">Espera un moment abans de tornar a actualitzar</string>
-    <string name="discord_refresh_error">No s’ha pogut actualitzar l’estat</string>
+    <string name="status_authorizing">Autoritzant…</string>
     <!-- Integrations Screen -->
     <string name="advanced">Avançat</string>
     <string name="integration_on">Activat</string>
     <string name="integration_off">Desactivat</string>
     <string name="integration_on_account">Activat · %1$s</string>
     <string name="integration_on_signed_out">Activat · Sessió no iniciada</string>
-    <string name="discord_integration_description">Mostra al teu perfil de Discord la música que escoltes</string>
     <string name="integrations">Integracions</string>
     <!-- Settings Screen -->
     <string name="settings_interface">Interfície</string>
@@ -882,7 +856,6 @@
     <string name="deselect_all">Deselecciona tot</string>
     <string name="device_connect_discovered">Descobert</string>
     <string name="device_has_no_microphone">Aquest dispositiu no proporciona un micròfon.</string>
-    <string name="discord_unknown_album">Àlbum desconegut</string>
     <string name="disliked_song">Cançó marcada amb «No m’agrada»</string>
     <string name="dislike_song">Marca la cançó amb «No m’agrada»</string>
     <string name="done">Fet</string>
@@ -1399,16 +1372,6 @@
     <string name="recognition_history">Historial de reconeixement</string>
     <string name="recognition_notification_no_match">No s’ha trobat cap coincidència</string>
     <string name="continue_action">Continuar</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_button_1">Botó 1</string>
-    <string name="discord_button_2">Botó 2</string>
-    <string name="discord_activity_type">Tipus d’activitat</string>
-    <string name="discord_activity_playing">Reproduint</string>
-    <string name="discord_activity_listening">Escoltant</string>
-    <string name="discord_activity_watching">Vegent</string>
-    <string name="discord_activity_competing">Competint</string>
-    <string name="discord_activity_name">Nom de l’activitat</string>
-    <string name="discord_advanced_mode">Mode avançat</string>
     <string name="speed_dial">Accessos ràpids</string>
     <string name="pin_to_speed_dial">Fixa als accessos ràpids</string>
     <string name="unpin_from_speed_dial">Desfixa dels accessos ràpids</string>
@@ -1448,8 +1411,6 @@
     <string name="onboarding_account_picture">%1$s imatge de perfil</string>
     <string name="migrated">Migrat</string>
     <string name="ready_to_migrate">Llest per migrar</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Tanca sessió</string>
     <!-- Last.fm Activity -->
     <string name="new_episodes">Nous episodis</string>
     <string name="episodes_for_later">Episodis per després</string>
@@ -1631,7 +1592,6 @@
     <string name="start_login_process">Inicia el procés d’inici de sessió</string>
     <string name="complete_sign_in">Completa l’inici de sessió</string>
     <string name="youtube_login_webview_unwritable">No es pot iniciar la sessió a YouTube perquè no es pot escriure al directori de dades del WebView.</string>
-    <string name="discord_login_webview_unwritable">No es pot iniciar la sessió al Discord perquè no es pot escriure al directori de dades del WebView.</string>
     <string name="confirm_delete_stored_audio">S’esborraran els fitxers d’àudio emmagatzemats seleccionats.</string>
     <string name="clear_collection_confirm">Esborrar %1$s?</string>
     <string name="confirm_clear_collection">Tots els fitxers d’àudio emmagatzemats d’aquesta col·lecció seran esborrats.</string>
@@ -1644,7 +1604,7 @@
         <item quantity="many">Suprimir %1$d cançons d’aquest dispositiu?</item>
         <item quantity="other">Suprimir %1$d cançons d’aquest dispositiu?</item>
     </plurals>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Registres del servidor</string>
     <string name="server_logs_desc">Registres de depuració i connexió</string>
@@ -1798,9 +1758,6 @@
     <string name="listen_together_how_it_works_body">Escolta música de manera sincronitzada amb els amics. L’amfitrió controla la reproducció i els convidats la segueixen automàticament.</string>
     <string name="listen_together_how_it_works_bullets">• Crea una sala per ser l’amfitrió\n• Comparteix el codi de la sala amb els amics\n• Els convidats poden unir-se amb el codi de la sala\n• Només l’amfitrió pot controlar la reproducció</string>
     <string name="remove_server">Elimina el servidor</string>
-    <!-- Desktop: integrations overlay -->
-    <string name="discord_disconnected">Desconnectat</string>
-    <string name="discord_logged_in">S’ha iniciat la sessió</string>
     <string name="lastfm_logged_in_as">Connectat com a %1$s</string>
     <string name="lastfm_scrobble_percentage">Percentatge: %1$d%2$s</string>
     <string name="lastfm_invalid_credentials">Nom d’usuari o contrasenya incorrectes. Verifica les teves credencials de Last.fm.</string>
@@ -1872,12 +1829,6 @@
     <string name="tray_show_miniplayer">Mostra el minireproductor</string>
     <string name="tray_settings">Paràmetres</string>
     <string name="tray_quit_megaplayer">Tanca MegaPlayer</string>
-    <!-- Desktop: Discord login -->
-    <string name="sign_in_discord">Inicia sessió - Discord</string>
-    <string name="discord_continue_in_browser">Continua iniciant la sessió al Discord des del navegador. Torna al MegaPlayer quan hagis acabat.</string>
-    <string name="discord_open_browser_again">Torna a obrir</string>
-    <string name="discord_browser_open_failed">No s’ha pogut obrir el navegador. Torna-ho a provar.</string>
-    <string name="discord_sign_in_unavailable">Inici de sessió de Discord no disponible</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Inicia sessió - YouTube Music</string>
     <string name="webview_cleanup_failed">No s’ha pogut eliminar el perfil d’inici de sessió de WebView.</string>
@@ -2279,10 +2230,6 @@
     <string name="queue_youtube_history_paused_desc">Reprèn l’historial de reproducció per desar les escoltes sense connexió i sincronitzar-les més endavant</string>
     <string name="search_online_failed">No s’ha pogut cercar en línia. Comprova la connexió i torna-ho a intentar.</string>
     <string name="search_load_more_failed">No s’han pogut carregar més resultats.</string>
-    <string name="discord_error_gateway_configuration">Discord ha rebutjat la configuració de connexió. Actualitza MegaPlayer abans de tornar-ho a intentar.</string>
-    <string name="discord_preview_buttons_adjusted">Discord escurça les etiquetes llargues dels botons i omet els botons amb enllaços massa llargs. Aquesta previsualització mostra els botons que s’enviaran.</string>
-    <string name="discord_presence_status_warning">Quan està activat, Rich Presence envia l’estat «En línia» al Discord. Pot substituir els estats «Invisible» o «No molestis», fins i tot quan s’atura la reproducció.</string>
-    <string name="discord_refresh_queued">S’ha posat l’actualització de presència a la cua.</string>
     <string name="metroeq_delete_profile_confirm">Vols eliminar el perfil desat «%1$s»?</string>
     <string name="metroeq_switch_profile_confirm">Vols desar els canvis abans de canviar de perfil?</string>
     <string name="metroeq_discard_changes">Descarta</string>
@@ -2435,7 +2382,6 @@
     <string name="settings_lyrics_romanization_overview">Lletra en alfabet llatí, posició i detecció d’idioma</string>
     <string name="settings_updates_overview">Comprovació d’actualitzacions, notificacions i notes de versió</string>
     <string name="settings_devtools_overview">Clients de reproducció i registres de diagnòstic</string>
-    <string name="settings_discord_overview">Activitat del perfil, plantilles i botons amb enllaços</string>
     <string name="settings_lastfm_overview">Enviament d’escoltes, estat de reproducció i temps</string>
     <string name="settings_listen_together_overview">Servidor, sol·licituds d’accés i suggeriments de cançons</string>
     <string name="settings_device_connect_overview">Dispositius propers, vinculació i reproducció remota</string>
@@ -2466,9 +2412,6 @@
     <string name="settings_translation_provider_summary">Tria el servei que tradueix la lletra</string>
     <string name="settings_translation_model_summary">Model per traduir o transcriure la lletra</string>
     <string name="settings_translation_formality_summary">Tria un llenguatge formal o informal per a les traduccions de DeepL</string>
-    <string name="settings_discord_advanced_summary">Mostra plantilles d’activitat i botons amb enllaços personalitzats</string>
-    <string name="settings_discord_activity_type_summary">Tria com Discord descriu la teva activitat musical</string>
-    <string name="settings_discord_link_button_summary">Mostra un botó amb un enllaç al teu perfil de Discord</string>
     <string name="settings_quick_add_summary">Llista per al botó Afegeix a la llista d’Android Auto</string>
     <string name="settings_room_server_summary">Tria el servidor que connecta els membres de la sala</string>
     <string name="settings_room_blocks_summary">Persones a qui impedeixes accedir a les teves sales</string>

@@ -1,8 +1,8 @@
 ---
 name: changelog
 description: >
-  Write MegaPlayer release notes: the docs/changelog.md entry used for GitHub,
-  Discord and Telegram, and the fastlane changelog used by F-Droid and
+  Write MegaPlayer release notes: the docs/changelog.md entry used for GitHub
+  and Telegram, and the fastlane changelog used by F-Droid and
   IzzyOnDroid. Use when preparing a release or asked for a changelog.
 ---
 
@@ -12,7 +12,7 @@ A release needs two texts:
 
 | Text | File | Limit |
 | --- | --- | --- |
-| GitHub, Discord and Telegram | `docs/changelog.md`, a `---vX.Y.Z` entry at the top | under 2000 characters, excluding the `---vX.Y.Z` line |
+| GitHub and Telegram | `docs/changelog.md`, a `---vX.Y.Z` entry at the top | under 2000 characters, excluding the `---vX.Y.Z` line |
 | F-Droid and IzzyOnDroid | `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` | 500 characters at most, the F-Droid and fastlane limit |
 
 `<versionCode>` is the release's code: the value in `androidApp/build.gradle.kts`, plus one if the release commit has not bumped it yet. Never change `appVersion` or `versionCode` yourself. `docs/releasing.md` explains how CI reads both files.

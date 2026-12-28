@@ -49,7 +49,6 @@
     <string name="enable_animated_covers">متحرک کور کو فعال کریں۔</string>
     <string name="enable_animated_covers_desc">دستیاب ہونے پر Spotify اور Apple Music کے متحرک کور دکھائیں۔ یہ زیادہ اسٹوریج اور موبائل ڈیٹا استعمال کرتا ہے۔</string>
     <string name="hide_from_library_local">اس آلے پر چھپائیں</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <!-- Appearance Settings -->
@@ -113,7 +112,6 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -141,7 +139,6 @@
     <string name="onboarding_settings_hint">MegaPlayer کو اپنی مرضی کے مطابق بنانے کے لیے اوپر دائیں جانب مینو سے ترتیبات کھولیں۔</string>
     <string name="onboarding_no_saved_accounts">کوئی منسلک اکاؤنٹ نہیں ملا۔</string>
     <string name="onboarding_account_picture">%1$s کی پروفائل تصویر</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">اقساط</string>
     <!-- Shared desktop strings -->
@@ -150,7 +147,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">کنٹرولز</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -182,7 +179,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -306,10 +302,6 @@
     <string name="queue_youtube_history_paused_desc">آف لائن سنے گئے گانوں کا ریکارڈ قطار میں رکھنے کے لیے سننے کی سرگزشت دوبارہ فعال کریں۔</string>
     <string name="search_online_failed">آن لائن تلاش نہیں ہو سکی۔ اپنا کنکشن جانچیں اور دوبارہ کوشش کریں۔</string>
     <string name="search_load_more_failed">مزید نتائج لوڈ نہیں ہو سکے۔</string>
-    <string name="discord_error_gateway_configuration">Discord نے کنکشن کی ترتیب مسترد کر دی۔ دوبارہ کوشش کرنے سے پہلے MegaPlayer اپ ڈیٹ کریں۔</string>
-    <string name="discord_preview_buttons_adjusted">Discord بٹنوں کے طویل لیبل مختصر کرتا ہے اور بہت طویل روابط والے بٹن ہٹا دیتا ہے۔ اس پیش منظر میں وہ بٹن دکھائے گئے ہیں جو بھیجے جائیں گے۔</string>
-    <string name="discord_presence_status_warning">تفصیلی سرگرمی کی نمائش فعال کرنے سے Discord کو آن لائن حالت بھیجی جاتی ہے۔ یہ پوشیدہ یا تنگ نہ کریں کی حالت کو بدل سکتی ہے، یہاں تک کہ پلے بیک رکنے پر بھی۔</string>
-    <string name="discord_refresh_queued">موجودگی کی معلومات تازہ کرنے کی درخواست قطار میں ہے۔</string>
     <string name="metroeq_delete_profile_confirm">محفوظ کردہ پروفائل ”%1$s“ حذف کریں؟</string>
     <string name="metroeq_switch_profile_confirm">پروفائل بدلنے سے پہلے اپنی تبدیلیاں محفوظ کریں؟</string>
     <string name="metroeq_discard_changes">تبدیلیاں چھوڑ دیں</string>
@@ -364,7 +356,6 @@
     <string name="settings_lyrics_romanization_overview">لاطینی حروف میں بول، جگہ اور زبان کی شناخت</string>
     <string name="settings_updates_overview">اپ ڈیٹس کی جانچ، اطلاعات اور ریلیز کی تفصیلات</string>
     <string name="settings_devtools_overview">پلے بیک کلائنٹس اور تشخیصی لاگز</string>
-    <string name="settings_discord_overview">پروفائل کی سرگرمی، سانچے اور لنک والے بٹن</string>
     <string name="settings_lastfm_overview">سننے کی رپورٹس، پلے بیک کی حالت اور وقت کی ترتیبات</string>
     <string name="settings_listen_together_overview">سرور، شمولیت کی درخواستیں اور گانوں کی تجاویز</string>
     <string name="settings_device_connect_overview">قریبی آلات، جوڑا بنانا اور دور سے پلے بیک</string>
@@ -394,9 +385,6 @@
     <string name="settings_translation_provider_summary">بول کا ترجمہ کرنے والی سروس منتخب کریں</string>
     <string name="settings_translation_model_summary">بول کا ترجمہ کرنے یا تلفظ لکھنے والا ماڈل</string>
     <string name="settings_translation_formality_summary">DeepL کے تراجم کے لیے رسمی یا عام بول چال کی زبان منتخب کریں</string>
-    <string name="settings_discord_advanced_summary">سرگرمی کے سانچے اور اپنے لنک والے بٹن دکھائیں</string>
-    <string name="settings_discord_activity_type_summary">منتخب کریں کہ Discord آپ کی موسیقی کی سرگرمی کیسے بیان کرے</string>
-    <string name="settings_discord_link_button_summary">اپنی Discord پروفائل پر لنک والا بٹن دکھائیں</string>
     <string name="settings_quick_add_summary">Android Auto کے پلے لسٹ میں شامل کریں بٹن کی پلے لسٹ</string>
     <string name="settings_room_server_summary">کمرے کے ارکان کو ملانے والا سرور منتخب کریں</string>
     <string name="settings_room_blocks_summary">وہ لوگ جنہیں آپ اپنے کمروں میں شامل ہونے سے روکتے ہیں</string>

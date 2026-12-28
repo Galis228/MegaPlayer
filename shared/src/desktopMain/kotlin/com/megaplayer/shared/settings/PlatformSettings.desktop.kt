@@ -7,7 +7,6 @@ package com.megaplayer.shared.settings
 
 import com.megaplayer.shared.constants.DelegatedSessionDataSyncIdKey
 import com.megaplayer.shared.constants.DelegatedSessionIdKey
-import com.megaplayer.shared.constants.DiscordPendingAuthSessionKey
 import com.megaplayer.shared.constants.LyricsOpenRouterOAuthKey
 import com.megaplayer.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.megaplayer.shared.constants.RemoteApiClientsKey
@@ -71,7 +70,6 @@ internal actual fun isDesktopMac(): Boolean = OsUtil.isMac
 
 private val secretKeys =
     setOf(
-        DiscordPendingAuthSessionKey,
         "innerTubeCookie",
         "visitorData",
         "dataSyncId",
@@ -92,15 +90,13 @@ private val secretKeys =
         "accountEmail",
         "accountChannelHandle",
         "accountThumbnail",
-        "discordAccessToken",
-        "discordRefreshToken",
         "listenTogetherDesktopSession",
         "deviceConnectPairedDevices",
         SendspinCredentialsKey,
         RemoteApiClientsKey,
         "listenTogetherPairedRoomCode",
         "listenTogetherAutoJoinPairedRoom",
-    )
+    ) + retiredDiscordSecretKeys
 
 private val settingsWriter =
     Executors.newSingleThreadScheduledExecutor { task ->

@@ -61,7 +61,7 @@ def environment(profile):
     config.parent.mkdir(exist_ok=True)
     if not config.exists():
         config.write_text("desktopOnboardingComplete=true\ndesktopOnboardingInitialized=true\n"
-                          "sentryEnabled=false\nenableLogging=true\nenableDiscordIntegration=false\n")
+                          "sentryEnabled=false\nenableLogging=true\n")
     # Match the shipped Linux launcher; only the renderer differs because the private display is headless.
     env.update(HOME=str(profile), DBUS_SESSION_BUS_ADDRESS="unix:path=/nonexistent-r6-bus",
                MALLOC_ARENA_MAX="2", MALLOC_MMAP_THRESHOLD_="131072",

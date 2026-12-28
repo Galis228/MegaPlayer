@@ -26,7 +26,7 @@ class AppRunTest(unittest.TestCase):
         (self.app / 'com.megaplayer.desktop.desktop').write_text(
             '[Desktop Entry]\nType=Application\nName=MegaPlayer\nExec=MegaPlayer %u\n'
             'Icon=MegaPlayer\nStartupWMClass=com.megaplayer.desktop\nTerminal=false\n'
-            'MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;\n'
+            'MimeType=x-scheme-handler/metrolist;\n'
         )
         (self.app / 'MegaPlayer.png').write_bytes(b'icon')
         self.data = self.root / 'user data'

@@ -27,8 +27,6 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.room3.useReaderConnection
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -71,9 +69,6 @@ import com.megaplayer.shared.api.lastfm.LastFmGalleryBrowser
 import com.megaplayer.shared.auth.AuthManager
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.db.checkAndroidDatabaseVersion
-import com.megaplayer.shared.discord.DiscordRpcManager
-import com.megaplayer.shared.discord.DiscordTokenStore
-import com.megaplayer.shared.discord.observeDiscordInitialization
 import com.megaplayer.shared.equalizer.EqualizerProfiles
 import com.megaplayer.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.megaplayer.shared.network.cancelCallsInOfflineMode
@@ -82,7 +77,6 @@ import com.megaplayer.shared.scrobble.ScrobbleSessions
 import com.megaplayer.shared.settings.BlockedContent
 import com.megaplayer.shared.settings.ResumeOnOpenMode
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.state.SongLikeState
 import com.megaplayer.shared.state.SongMetadataState
 import com.megaplayer.shared.state.coreModule
@@ -403,23 +397,6 @@ class App :
             playerConnection = { get<PlayerConnection>() },
             imageLoader = { get<ImageLoader>() },
         )
-
-        get<CoroutineScope>().launch(Dispatchers.Main.immediate) {
-            ProcessLifecycleOwner
-                .get()
-                .lifecycle.currentStateFlow
-                .map { it.isAtLeast(Lifecycle.State.STARTED) }
-                .distinctUntilChanged()
-                .collect(DiscordRpcManager::setForeground)
-        }
-        get<CoroutineScope>().launch(Dispatchers.Main.immediate) {
-            // Session restore creates GlobalYouTube and its HTTP client on IO.
-            startup.await()
-            observeDiscordInitialization {
-                DiscordTokenStore.init(this@App)
-                DiscordRpcManager.init(GlobalYouTube.client)
-            }
-        }
 
         get<CoroutineScope>().launch {
             IconUtils.syncWithPreference(this@App)

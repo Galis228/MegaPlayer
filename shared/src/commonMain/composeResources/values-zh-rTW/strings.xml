@@ -351,42 +351,13 @@
     <string name="credits_leads_section">領頭開發人員</string>
     <string name="credits_creator_section">創作者</string>
     <string name="devmode_already_active" translatable="true">開發模式已啟用</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">啟用 Discord Rich Presence</string>
-    <string name="discord_listen_to_megaplayer">用 MegaPlayer 收聽</string>
-    <string name="discord_login_description">連結您的 Discord 帳戶</string>
-    <string name="discord_rich_presence">Rich Presence</string>
-    <string name="discord_state">狀態</string>
-    <string name="discord_button1_text_default">在YouTube Music上收聽</string>
-    <string name="discord_button2_text_default">造訪 MegaPlayer</string>
-    <string name="discord_status_authorizing">授權中…</string>
-    <string name="discord_status_not_initialized">未啟動</string>
-    <string name="discord_status_authorized">已授權</string>
-    <string name="discord_activity_sharing_hint">若別人看不見你的音樂，請在 Discord 帳戶設定中檢查 「分享我的活動」的項目。</string>
-    <string name="discord_error_denied">Discord拒絕授權。</string>
-    <string name="discord_error_connection_failed">無法連結Discord。MegaPlayer即將自動重試。</string>
-    <string name="discord_error_no_browser">沒有可用應用程式來開啟 Discord 授權。</string>
-    <string name="discord_browsing">瀏覽</string>
-    <string name="discord_error_token_exchange_failed">Token 交換失敗。請再試一次。</string>
-    <string name="discord_error_token_refresh_failed">Token 更新失敗。請重新登入。</string>
-    <string name="discord_error_invalid_scope">無效的範圍。請重新登入。</string>
-    <string name="discord_error_timeout">授權已逾時。請再試一次。</string>
-    <string name="discord_error_missing_code">Discord 回應中缺少授權碼。</string>
-    <string name="discord_button1_label">按鈕 1 的文字</string>
-    <string name="discord_button1_url">按鈕 1 的網址</string>
-    <string name="discord_button2_label">按鈕 2 的文字</string>
-    <string name="discord_button2_url">按鈕 2 的網址</string>
-    <string name="discord_refresh_rpc">更新 RPC</string>
-    <string name="discord_refresh_rpc_description">往 Discord 重新發送您目前的聆聽狀態</string>
-    <string name="discord_refresh_rate_limited">請稍等後再更新</string>
-    <string name="discord_refresh_error">狀態更新失敗</string>
+    <string name="status_authorizing">授權中…</string>
     <!-- Integrations Screen -->
     <string name="advanced">進階</string>
     <string name="integration_on">啟用</string>
     <string name="integration_off">停用</string>
     <string name="integration_on_account">啟用 · %1$s</string>
     <string name="integration_on_signed_out">啟用 · 未登入</string>
-    <string name="discord_integration_description">在 Discord 個人資料上顯示您播放的音樂</string>
     <string name="integrations">整合</string>
     <!-- Settings Screen -->
     <string name="settings_interface">介面</string>
@@ -804,7 +775,6 @@
     <string name="ai_deepl_formality_default">預設</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <string name="speed_dial">快速存取</string>
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
@@ -833,7 +803,6 @@
     <string name="onboarding_settings_hint">從右上角選單開啟設定，即可自訂 MegaPlayer。</string>
     <string name="onboarding_no_saved_accounts">找不到已連結的帳戶。</string>
     <string name="onboarding_account_picture">%1$s 的個人資料圖片</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">單集</string>
     <!-- Shared desktop strings -->
@@ -843,7 +812,7 @@
     <string name="menu_controls">控制項</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sleep_timer_end_of_song">歌曲結尾</string>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -877,7 +846,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -1005,10 +973,6 @@
     <string name="queue_youtube_history_paused_desc">請恢復聆聽記錄，以便在離線時暫存播放記錄</string>
     <string name="search_online_failed">無法線上搜尋。請檢查連線後重試。</string>
     <string name="search_load_more_failed">無法載入更多結果。</string>
-    <string name="discord_error_gateway_configuration">Discord 拒絕了連線設定。請更新 MegaPlayer 後再試。</string>
-    <string name="discord_preview_buttons_adjusted">Discord 會縮短過長的按鈕文字，並省略連結過長的按鈕。這個預覽顯示即將被傳送的按鈕。</string>
-    <string name="discord_presence_status_warning">詳細活動狀態會向 Discord 傳送「線上」狀態。它可能覆蓋「隱形」或「請勿打擾」，即使播放停止也一樣。</string>
-    <string name="discord_refresh_queued">活動狀態更新已加入佇列。</string>
     <string name="metroeq_delete_profile_confirm">要刪除已儲存的設定檔「%1$s」嗎？</string>
     <string name="metroeq_switch_profile_confirm">要在切換設定檔前儲存變更嗎？</string>
     <string name="metroeq_discard_changes">捨棄</string>
@@ -1065,7 +1029,6 @@
     <string name="settings_lyrics_romanization_overview">拉丁字母歌詞、顯示位置與語言偵測</string>
     <string name="settings_updates_overview">更新檢查、通知與版本說明</string>
     <string name="settings_devtools_overview">播放用戶端與診斷紀錄</string>
-    <string name="settings_discord_overview">個人檔案活動、範本與連結按鈕</string>
     <string name="settings_lastfm_overview">聆聽回報、播放狀態與時間設定</string>
     <string name="settings_listen_together_overview">伺服器、加入請求與歌曲建議</string>
     <string name="settings_device_connect_overview">附近裝置、配對與遠端播放</string>
@@ -1095,9 +1058,6 @@
     <string name="settings_translation_provider_summary">選擇翻譯歌詞的服務</string>
     <string name="settings_translation_model_summary">用於翻譯或轉寫歌詞的模型</string>
     <string name="settings_translation_formality_summary">選擇 DeepL 翻譯使用正式或非正式用語</string>
-    <string name="settings_discord_advanced_summary">顯示活動範本與自訂連結按鈕</string>
-    <string name="settings_discord_activity_type_summary">選擇 Discord 描述音樂活動的方式</string>
-    <string name="settings_discord_link_button_summary">在 Discord 個人檔案中顯示連結按鈕</string>
     <string name="settings_quick_add_summary">Android Auto 中加入播放清單按鈕的目標清單</string>
     <string name="settings_room_server_summary">選擇連接房間成員的伺服器</string>
     <string name="settings_room_blocks_summary">被你禁止加入房間的人</string>

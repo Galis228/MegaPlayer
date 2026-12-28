@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalClipboard
 import com.megaplayer.shared.BuildConfig
-import com.megaplayer.shared.discord.DiscordTokenStore
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.diagnostics_disabled
 import com.megaplayer.shared.generated.resources.diagnostics_enabled
@@ -43,14 +42,6 @@ internal fun rememberCopyAppDiagnostics(isSignedIn: Boolean): () -> Unit {
         scope.launch {
             val settings = Settings.shared
             val account = getString(if (isSignedIn) Res.string.diagnostics_logged_in else Res.string.diagnostics_logged_out)
-            val discord =
-                getString(
-                    if (DiscordTokenStore.retrieve().isNullOrBlank()) {
-                        Res.string.diagnostics_not_set_up
-                    } else {
-                        Res.string.diagnostics_signed_in
-                    },
-                )
             val lastFm =
                 getString(
                     when {
@@ -75,7 +66,6 @@ internal fun rememberCopyAppDiagnostics(isSignedIn: Boolean): () -> Unit {
                     device.version,
                     device.device,
                     account,
-                    discord,
                     lastFm,
                     device.crashes?.toString() ?: getString(Res.string.diagnostics_unavailable),
                     devtools,

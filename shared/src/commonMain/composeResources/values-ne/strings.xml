@@ -324,40 +324,13 @@
     <string name="credits_leads_section">प्रमुखहरू</string>
     <string name="credits_creator_section">निर्माता</string>
     <string name="devmode_already_active" translatable="true">डेभलपर मोड पहिले नै सक्रिय छ</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">डिस्कर्ड रिच प्रेजेन्स</string>
-    <string name="discord_listen_to_megaplayer">MegaPlayer सुन्नुहोस</string>
-    <string name="discord_login_description">आफ्नो Discord खाता जोड्नुहोस्</string>
-    <string name="discord_rich_presence">रिच प्रेजेन्स</string>
-    <string name="discord_state">स्थिति</string>
-    <string name="discord_button1_text_default">YouTube Music मा सुन्नुहोस्</string>
-    <string name="discord_button2_text_default">MegaPlayer हेर्नुहोस्</string>
-    <string name="discord_status_authorizing">अनुमति दिँदै…</string>
-    <string name="discord_status_not_initialized">प्रारम्भ नभएको</string>
-    <string name="discord_status_authorized">अनुमति दिइएको</string>
-    <string name="discord_error_denied">डिस्कोर्ड द्वारा अनुमति अस्वीकृत गरियो।</string>
-    <string name="discord_error_connection_failed">डिसकर्डसँग कनेक्ट गर्न सकिएन। MegaPlayerले स्वतः पुनः प्रयास गर्नेछ।</string>
-    <string name="discord_error_no_browser">डिस्कर्ड अनुमति खोल्न कुनै एप उपलब्ध छैन।</string>
-    <string name="discord_error_token_exchange_failed">टोकन विनिमय विफल भयो। फेरि प्रयास गर्नुहोस्।</string>
-    <string name="discord_error_token_refresh_failed">टोकन रिफ्रेश असफल भयो। फेरि लग इन गर्नुहोस्।</string>
-    <string name="discord_error_invalid_scope">अवैध अनुमति। पुनः लग इन गर्नुहोस्।</string>
-    <string name="discord_error_timeout">अनुमति प्रक्रिया समय सीमा सकिएको छ। पुनः प्रयास गर्नुहोस्।</string>
-    <string name="discord_error_missing_code">Discord प्रतिक्रियामा अनुमति कोड उपलब्ध छैन।</string>
-    <string name="discord_button1_label">बटन १ को लेबल</string>
-    <string name="discord_button1_url">बटन १ को URL</string>
-    <string name="discord_button2_label">बटन २ को लेबल</string>
-    <string name="discord_button2_url">बटन २ को URL</string>
-    <string name="discord_refresh_rpc">RPC ताजा गर्नुहोस्</string>
-    <string name="discord_refresh_rpc_description">Discord मा आफ्नो हालको उपस्थिति पुनः पठाउनुहोस्</string>
-    <string name="discord_refresh_rate_limited">फेरि रिफ्रेस गर्नु अघि केही समय प्रतीक्षा गर्नुहोस्</string>
-    <string name="discord_refresh_error">उपस्थिति तज्जन गर्न असफल भयो</string>
+    <string name="status_authorizing">अनुमति दिँदै…</string>
     <!-- Integrations Screen -->
     <string name="advanced">उन्नत</string>
     <string name="integration_on">चालु</string>
     <string name="integration_off">बन्द</string>
     <string name="integration_on_account">चालु · %1$s</string>
     <string name="integration_on_signed_out">चालु · लगइन गरिएको छैन</string>
-    <string name="discord_integration_description">तपाईंको Discord प्रोफाइलमा तपाईंले बजाउने संगीत देखाउनुहोस्</string>
     <string name="integrations">इन्टिग्रेसन</string>
     <!-- Settings Screen -->
     <string name="settings_interface">इन्टरफेस</string>
@@ -812,7 +785,6 @@
     <string name="deselect_all">सबै अचिन्हित गर्नुहोस्</string>
     <string name="device_connect_discovered">भेटिएका</string>
     <string name="device_has_no_microphone">यो उपकरणमा माइक्रोफोन छैन।</string>
-    <string name="discord_unknown_album">अज्ञात एल्बम</string>
     <string name="disliked_song">अप्रिय गीत</string>
     <string name="dislike_song">गीत अप्रिय बनाउनुहोस्</string>
     <string name="done">सम्पन्न</string>
@@ -961,9 +933,6 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
-    <string name="discord_activity_name">गतिविधिको नाम</string>
-    <string name="discord_advanced_mode">उन्नत मोड</string>
     <string name="speed_dial">स्पिड डायल</string>
     <string name="view_podcast">पडकस्ट हेर्नुहोस्</string>
     <string name="auto_playlist">स्वचालित प्लेलिस्ट</string>
@@ -996,7 +965,6 @@
     <string name="onboarding_settings_hint">MegaPlayer लाई आफूअनुकूल बनाउन माथिल्लो दायाँपट्टिको मेनुबाट सेटिङ्स खोल्नुहोस्।</string>
     <string name="onboarding_no_saved_accounts">कुनै जोडिएका खाताहरू भेटिएनन्।</string>
     <string name="onboarding_account_picture">%1$s को प्रोफाइल तस्बिर</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">एपिसोडहरू</string>
     <!-- Shared desktop strings -->
@@ -1009,7 +977,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">नियन्त्रणहरू</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">सर्भर लगहरू</string>
     <!-- Desktop: storage settings -->
@@ -1070,7 +1038,6 @@
     <string name="tray_next_track">अर्को गीत</string>
     <string name="tray_previous_track">अघिल्लो गीत</string>
     <string name="tray_hide_window">विन्डो लुकाउनुहोस्</string>
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -1208,10 +1175,6 @@
     <string name="queue_youtube_history_paused_desc">अफलाइन हुँदा सुनेका गीतहरूको विवरण क्युमा राख्न सुन्ने इतिहास फेरि सक्रिय गर्नुहोस्</string>
     <string name="search_online_failed">अनलाइन खोज्न सकिएन। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="search_load_more_failed">थप नतिजाहरू लोड गर्न सकिएन।</string>
-    <string name="discord_error_gateway_configuration">Discord ले जडानको कन्फिगरेसन अस्वीकार गर्‍यो। फेरि प्रयास गर्नुअघि MegaPlayer अपडेट गर्नुहोस्।</string>
-    <string name="discord_preview_buttons_adjusted">Discord ले बटनका लामा नामहरू छोट्याउँछ र धेरै लामा लिङ्क भएका बटनहरू हटाउँछ। यो पूर्वावलोकनमा पठाइने बटनहरू देखाइएका छन्।</string>
-    <string name="discord_presence_status_warning">रिच प्रेजेन्सले Discord मा अनलाइन स्थिति पठाउँछ। यसले अदृश्य वा बाधा नदिनुहोस् स्थिति बदल्न सक्छ, गीत बज्न रोकिएपछि पनि।</string>
-    <string name="discord_refresh_queued">उपस्थिति रिफ्रेस गर्ने अनुरोध क्युमा राखियो।</string>
     <string name="metroeq_delete_profile_confirm">सुरक्षित गरिएको प्रोफाइल “%1$s” मेटाउने हो?</string>
     <string name="metroeq_switch_profile_confirm">प्रोफाइल बदल्नुअघि परिवर्तनहरू सुरक्षित गर्ने हो?</string>
     <string name="metroeq_discard_changes">परिवर्तनहरू त्याग्नुहोस्</string>

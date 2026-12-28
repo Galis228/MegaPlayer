@@ -330,38 +330,13 @@
     <string name="credits_leads_section">Pemimpin</string>
     <string name="credits_creator_section">Kreator</string>
     <string name="devmode_already_active" translatable="true">Mode pengembang sudah aktif</string>
-    <!-- Discord Settings -->
-    <string name="discord_listen_to_megaplayer">Dengarkan MegaPlayer</string>
-    <string name="discord_login_description">Hubungkan akun Discord Anda</string>
-    <string name="discord_state">Status</string>
-    <string name="discord_button1_text_default">Dengarkan di YouTube Music</string>
-    <string name="discord_button2_text_default">Kunjungi MegaPlayer</string>
-    <string name="discord_status_authorizing">Mengotorisasi…</string>
-    <string name="discord_status_not_initialized">Tidak terinisialisasi</string>
-    <string name="discord_status_authorized">Terotorisasi</string>
-    <string name="discord_error_denied">Otorisasi ditolak oleh Discord.</string>
-    <string name="discord_error_connection_failed">Tidak dapat terhubung ke Discord. MegaPlayer akan mencoba lagi secara otomatis.</string>
-    <string name="discord_error_no_browser">Tidak ada aplikasi tersedia untuk membuka otorisasi Discord.</string>
-    <string name="discord_error_token_exchange_failed">Pertukaran token gagal. Coba lagi.</string>
-    <string name="discord_error_token_refresh_failed">Pembaruan token gagal. Masuk ulang.</string>
-    <string name="discord_error_invalid_scope">Scope tidak valid. Masuk ulang.</string>
-    <string name="discord_error_timeout">Waktu otorisasi habis. Coba lagi.</string>
-    <string name="discord_error_missing_code">Kode otorisasi tidak ditemukan dalam respons Discord.</string>
-    <string name="discord_button1_label">Label tombol 1</string>
-    <string name="discord_button1_url">URL tombol 1</string>
-    <string name="discord_button2_label">Label tombol 2</string>
-    <string name="discord_button2_url">URL tombol 2</string>
-    <string name="discord_refresh_rpc">Muat ulang RPC</string>
-    <string name="discord_refresh_rpc_description">Kirim ulang statusmu saat ini ke Discord</string>
-    <string name="discord_refresh_rate_limited">Tunggu beberapa saat sebelum memuat ulang kembali</string>
-    <string name="discord_refresh_error">Gagal untuk memuat ulang status</string>
+    <string name="status_authorizing">Mengotorisasi…</string>
     <!-- Integrations Screen -->
     <string name="advanced">Lanjutan</string>
     <string name="integration_on">Aktif</string>
     <string name="integration_off">Nonaktif</string>
     <string name="integration_on_account">Aktif · %1$s</string>
     <string name="integration_on_signed_out">Aktif · Belum login</string>
-    <string name="discord_integration_description">Tampilkan musik yang Anda mainkan di profil Discord</string>
     <string name="integrations">Integrasi</string>
     <!-- Settings Screen -->
     <string name="settings_interface">Antarmuka</string>
@@ -842,7 +817,6 @@
     <string name="deselect_all">Batalkan semua pilihan</string>
     <string name="device_connect_discovered">Ditemukan</string>
     <string name="device_has_no_microphone">Perangkat ini tidak memiliki mikrofon.</string>
-    <string name="discord_unknown_album">Album tidak dikenal</string>
     <string name="disliked_song">Lagu yang tidak disukai</string>
     <string name="dislike_song">Tidak sukai lagu</string>
     <string name="done">Selesai</string>
@@ -1310,16 +1284,6 @@
     <string name="recognition_history">Riwayat pengenalan</string>
     <string name="recognition_notification_no_match">Tidak ada kecocokan</string>
     <string name="continue_action">Lanjutkan</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_button_1">Tombol 1</string>
-    <string name="discord_button_2">Tombol 2</string>
-    <string name="discord_activity_type">Jenis aktivitas</string>
-    <string name="discord_activity_playing">Sedang diputar</string>
-    <string name="discord_activity_listening">Mendengarkan</string>
-    <string name="discord_activity_watching">Menonton</string>
-    <string name="discord_activity_competing">Berkompetisi</string>
-    <string name="discord_activity_name">Nama aktivitas</string>
-    <string name="discord_advanced_mode">Mode lanjutan</string>
     <string name="pin_to_speed_dial">Pin ke Speed dial</string>
     <string name="unpin_from_speed_dial">Batal pin ke Speed dial</string>
     <string name="view_podcast">Lihat podcast</string>
@@ -1358,8 +1322,6 @@
     <string name="onboarding_account_picture">Foto profil %1$s</string>
     <string name="migrated">Termigrasi</string>
     <string name="ready_to_migrate">Siap untuk dimigrasi</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Keluar</string>
     <!-- Last.fm Activity -->
     <string name="new_episodes">Episode baru</string>
     <string name="episodes_for_later">Episode untuk nanti</string>
@@ -1537,7 +1499,6 @@
     <string name="start_login_process">Mulai proses login</string>
     <string name="complete_sign_in">Selesaikan login</string>
     <string name="youtube_login_webview_unwritable">Tidak dapat memulai login YouTube karena direktori data WebView-nya tidak dapat ditulis.</string>
-    <string name="discord_login_webview_unwritable">Tidak dapat memulai login Discord karena direktori data WebView-nya tidak dapat ditulis.</string>
     <string name="confirm_delete_stored_audio">File Audio tersimpan yang dipilih akan dihapus.</string>
     <string name="clear_collection_confirm">Hapus %1$s?</string>
     <string name="confirm_clear_collection">Semua audio yang disimpan di koleksi ini akan dihapus.</string>
@@ -1549,7 +1510,7 @@
     <plurals name="remove_songs_from_device_confirm">
         <item quantity="other">Hapus %1$d lagu dari perangkat ini?</item>
     </plurals>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Log server</string>
     <string name="server_logs_desc">Debug dan log koneksi</string>
@@ -1697,9 +1658,6 @@
     <string name="listen_together_how_it_works_body">Dengarkan musik secara sinkron dengan teman. Host mengendalikan pemutaran dan tamu mengikuti secara otomatis.</string>
     <string name="listen_together_how_it_works_bullets">• Buat ruangan untuk menjadi host\n• Bagikan kode ruangan Anda ke teman-teman\n• Tamu dapat masuk menggunakan kode ruangan\n• Hanya host yang dapat mengontrol pemutaran</string>
     <string name="remove_server">Hapus server</string>
-    <!-- Desktop: integrations overlay -->
-    <string name="discord_disconnected">Terputus</string>
-    <string name="discord_logged_in">Sudah masuk</string>
     <string name="lastfm_logged_in_as">Masuk sebagai %1$s</string>
     <string name="lastfm_scrobble_percentage">Persentase: %1$d%2$s</string>
     <string name="lastfm_invalid_credentials">Username atau password tidak valid. Cek kredensial Last.fm Anda.</string>
@@ -1770,12 +1728,6 @@
     <string name="tray_show_miniplayer">Tampilkan pemutar mini</string>
     <string name="tray_settings">Pengaturan</string>
     <string name="tray_quit_megaplayer">Keluar MegaPlayer</string>
-    <!-- Desktop: Discord login -->
-    <string name="sign_in_discord">Masuk ke Discord</string>
-    <string name="discord_continue_in_browser">Lanjutkan login ke Discord di browser Anda. Kembali ke MegaPlayer jika Anda selesai.</string>
-    <string name="discord_open_browser_again">Buka lagi</string>
-    <string name="discord_browser_open_failed">Browser tidak dapat dibuka. Coba buka ulang.</string>
-    <string name="discord_sign_in_unavailable">Masuk ke Discord tidak tersedia</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Masuk ke YouTube Music</string>
     <string name="webview_cleanup_failed">Profil login WebView tidak dapat dihapus.</string>
@@ -2160,10 +2112,6 @@
     <string name="queue_youtube_history_paused_desc">Lanjutkan pencatatan riwayat mendengarkan untuk mengantrekan catatan pemutaran saat offline</string>
     <string name="search_online_failed">Tidak dapat mencari secara online. Periksa koneksi Anda dan coba lagi.</string>
     <string name="search_load_more_failed">Tidak dapat memuat hasil lainnya.</string>
-    <string name="discord_error_gateway_configuration">Discord menolak konfigurasi koneksi. Perbarui MegaPlayer sebelum mencoba lagi.</string>
-    <string name="discord_preview_buttons_adjusted">Discord mempersingkat label tombol yang panjang dan menghilangkan tombol dengan tautan yang terlalu panjang. Pratinjau ini menampilkan tombol yang akan dikirim.</string>
-    <string name="discord_presence_status_warning">Fitur rich presence mengirim status Online ke Discord. Status ini dapat menimpa Tak Terlihat atau Jangan Ganggu, bahkan saat pemutaran berhenti.</string>
-    <string name="discord_refresh_queued">Pembaruan status aktivitas diantrekan.</string>
     <string name="metroeq_delete_profile_confirm">Hapus profil tersimpan “%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">Simpan perubahan sebelum beralih profil?</string>
     <string name="metroeq_discard_changes">Buang</string>
@@ -2315,7 +2263,6 @@
     <string name="settings_lyrics_romanization_overview">Lirik berhuruf Latin, penempatan, dan deteksi bahasa</string>
     <string name="settings_updates_overview">Pemeriksaan pembaruan, notifikasi, dan catatan rilis</string>
     <string name="settings_devtools_overview">Klien pemutaran dan log diagnostik</string>
-    <string name="settings_discord_overview">Aktivitas profil, templat, dan tombol tautan</string>
     <string name="settings_lastfm_overview">Laporan dengar, status pemutaran, dan pengaturan waktu</string>
     <string name="settings_listen_together_overview">Server, permintaan bergabung, dan saran lagu</string>
     <string name="settings_device_connect_overview">Perangkat terdekat, penyandingan, dan pemutaran jarak jauh</string>
@@ -2346,9 +2293,6 @@
     <string name="settings_translation_provider_summary">Pilih layanan yang menerjemahkan lirik</string>
     <string name="settings_translation_model_summary">Model untuk menerjemahkan atau menyalin pelafalan lirik</string>
     <string name="settings_translation_formality_summary">Pilih bahasa formal atau santai untuk terjemahan DeepL</string>
-    <string name="settings_discord_advanced_summary">Tampilkan templat aktivitas dan tombol tautan khusus</string>
-    <string name="settings_discord_activity_type_summary">Pilih cara Discord menyebut aktivitas musik Anda</string>
-    <string name="settings_discord_link_button_summary">Tampilkan tombol tautan di profil Discord Anda</string>
     <string name="settings_quick_add_summary">Playlist untuk tombol Tambahkan ke playlist di Android Auto</string>
     <string name="settings_room_server_summary">Pilih server yang menghubungkan anggota ruangan</string>
     <string name="settings_room_blocks_summary">Orang yang Anda cegah bergabung ke ruangan Anda</string>

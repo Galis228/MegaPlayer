@@ -64,7 +64,6 @@ import com.megaplayer.android.playback.resolveIncomingPlaybackSong
 import com.megaplayer.android.playback.toAndroidContentHints
 import com.megaplayer.android.ui.IncomingDestination
 import com.megaplayer.android.ui.MegaPlayerApp
-import com.megaplayer.android.ui.screens.settings.DiscordLoginFlow
 import com.megaplayer.android.ui.theme.MegaPlayerTheme
 import com.megaplayer.android.ui.toIncomingDestination
 import com.megaplayer.android.utils.CrashHandler
@@ -243,7 +242,6 @@ class MainActivity : ComponentActivity() {
                     recreate()
                     return@run
                 }
-                consumeDiscordCallback(intent)
                 app.restoreDeviceConnectIfEnabled()
                 // Applied before setContent; MegaPlayerApp only follows later changes.
                 GlobalYouTube.applyContentRegion(
@@ -407,10 +405,6 @@ class MainActivity : ComponentActivity() {
         incomingPlaybackSong = null
         setIntent(intent)
         incomingIntentState.value = intent
-        lifecycleScope.launch {
-            if (!awaitStartup()) return@launch
-            (application as App).recovery.run { consumeDiscordCallback(intent) }
-        }
     }
 
     private suspend fun awaitStartup(): Boolean {
@@ -422,13 +416,6 @@ class MainActivity : ComponentActivity() {
         } catch (error: Throwable) {
             if (error !is CancellationException) app.recovery.capture(error)
             false
-        }
-    }
-
-    private fun consumeDiscordCallback(callback: Intent) {
-        if (DiscordLoginFlow.handleCallback(callback) && intent === callback) {
-            incomingIntentState.value = null
-            setIntent(Intent(this, MainActivity::class.java))
         }
     }
 }

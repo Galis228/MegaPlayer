@@ -88,7 +88,7 @@ internal fun OpenRouterAuthSetting() {
                     Text(
                         stringResource(
                             when {
-                                controller.busy -> Res.string.discord_status_authorizing
+                                controller.busy -> Res.string.status_authorizing
                                 connected -> Res.string.openrouter_signed_in_description
                                 else -> Res.string.openrouter_sign_in_description
                             },

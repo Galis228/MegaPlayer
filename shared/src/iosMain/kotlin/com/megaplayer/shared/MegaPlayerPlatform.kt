@@ -7,7 +7,6 @@ import com.megaplayer.shared.backup.IosBackupRestoreManager
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.db.daos.DatabaseDao
 import com.megaplayer.shared.db.getDatabaseBuilder
-import com.megaplayer.shared.discord.DiscordRpcManager
 import com.megaplayer.shared.playback.MusicPlayer
 import com.megaplayer.shared.repository.LyricsRepository
 import com.megaplayer.shared.scrobble.ScrobbleSessions
@@ -109,7 +108,6 @@ object MegaPlayerPlatform {
     }
 
     suspend fun refreshRestoredSettings() {
-        DiscordRpcManager.reloadAfterRestore(GlobalYouTube.client)
         AuthManager().restorePersistedSession()
         ScrobbleSessions.restorePersistedAccounts()
         SongLikeState.refreshFromSettings()

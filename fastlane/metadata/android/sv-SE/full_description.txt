@@ -2,7 +2,7 @@
 <li>Extremt snabb och avbrottsfri YouTube Music uppspelning</li>
 <li>Stöd för inloggning i YouTube Music; även användare som inte är inloggade kan använda appen</li>
 <li>Material 3 Uttrycksfull design</li>
-<li>Discord Rich Presence, scrobbling via Last.fm och Listenbrainz</li>
+<li>Scrobbling via Last.fm och Listenbrainz</li>
 <li>Inga annonser</li>
 <li>Lyssna tillsammans med andra människor online i realtid</li>
 <li>Strömning till Google Cast, F-Cast, SONOS-högtalare och via DLNA</li>

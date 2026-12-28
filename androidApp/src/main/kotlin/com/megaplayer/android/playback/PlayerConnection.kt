@@ -326,9 +326,6 @@ class PlayerConnection(
     private val _queueTitle = MutableStateFlow<String?>(null)
     override val queueTitle: StateFlow<String?> = _queueTitle.asStateFlow()
 
-    private val _discordPlaylistName = MutableStateFlow<String?>(null)
-    val discordPlaylistName: StateFlow<String?> = _discordPlaylistName.asStateFlow()
-
     private val _queueChips = MutableStateFlow<List<RadioQueueChip>>(emptyList())
     override val queueChips: StateFlow<List<RadioQueueChip>> = _queueChips.asStateFlow()
 
@@ -750,9 +747,6 @@ class PlayerConnection(
         }
         scope.launch {
             service.queueTitle.collect { _queueTitle.value = it }
-        }
-        scope.launch {
-            service.discordPlaylistName.collect { _discordPlaylistName.value = it }
         }
         scope.launch {
             service.queueChips.collect { _queueChips.value = it }

@@ -303,24 +303,7 @@
     <string name="sponsor_developer">Sponzoriraj razvijalca</string>
     <string name="credits_license_name">Licenca</string>
     <string name="devmode_already_active" translatable="true">Način za razvijalce je že aktiven</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Omogoči Discord Rich Presence</string>
-    <string name="discord_listen_to_megaplayer">Poslušajte MegaPlayer</string>
-    <string name="discord_login_description">Povežite svoj Discord račun</string>
-    <string name="discord_state">Stanje</string>
-    <string name="discord_button1_text_default">Poslušajte na YouTube Music</string>
-    <string name="discord_button2_text_default">Obiščite MegaPlayer</string>
-    <string name="discord_status_authorizing">Povezovanje…</string>
-    <string name="discord_status_not_initialized">Ni inicializirano</string>
-    <string name="discord_status_authorized">Povezano</string>
-    <string name="discord_error_denied">Discord je zavrnil povezovanje.</string>
-    <string name="discord_error_connection_failed">Povezovanje z Discordom je bilo neuspešno. MegaPlayer bo samodejno poskusil znova.</string>
-    <string name="discord_error_no_browser">Na voljo ni nobene aplikacije za odprtje povezave z Discordom.</string>
-    <string name="discord_error_token_exchange_failed">Izmenjava žetona ni uspela. Poskusite znova.</string>
-    <string name="discord_error_token_refresh_failed">Osvežitev žetona ni uspela. Prijavite se znova.</string>
-    <string name="discord_error_invalid_scope">Neveljaven obseg. Prijavite se znova.</string>
-    <string name="discord_error_timeout">Čas za avtorizacijo je potekel. Poskusite znova.</string>
-    <string name="discord_error_missing_code">V odgovoru storitve Discord manjka koda za povezavo.</string>
+    <string name="status_authorizing">Povezovanje…</string>
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <!-- Appearance Settings -->
@@ -389,7 +372,6 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -417,7 +399,6 @@
     <string name="onboarding_settings_hint">Za prilagoditev aplikacije MegaPlayer odprite Nastavitve v meniju zgoraj desno.</string>
     <string name="onboarding_no_saved_accounts">Najden ni bil noben povezan račun.</string>
     <string name="onboarding_account_picture">Profilna slika uporabnika %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Epizode</string>
     <!-- Shared desktop strings -->
@@ -426,7 +407,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Kontrolniki</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -459,7 +440,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -580,10 +560,6 @@
     <string name="queue_youtube_history_paused_desc">Nadaljujte beleženje zgodovine poslušanja, da se predvajanja brez povezave dodajajo v čakalno vrsto</string>
     <string name="search_online_failed">Spletno iskanje ni uspelo. Preverite povezavo in poskusite znova.</string>
     <string name="search_load_more_failed">Več rezultatov ni bilo mogoče naložiti.</string>
-    <string name="discord_error_gateway_configuration">Discord je zavrnil nastavitve povezave. Pred ponovnim poskusom posodobite MegaPlayer.</string>
-    <string name="discord_preview_buttons_adjusted">Discord skrajša dolge napise gumbov in izpusti gumbe s predolgimi povezavami. Ta predogled prikazuje gumbe, ki bodo poslani.</string>
-    <string name="discord_presence_status_warning">Obogatena prisotnost pošlje Discordu stanje »Na spletu«. Lahko preglasi »Neviden« ali »Ne moti«, tudi ko se predvajanje ustavi.</string>
-    <string name="discord_refresh_queued">Osvežitev prisotnosti je v čakalni vrsti.</string>
     <string name="metroeq_delete_profile_confirm">Izbrišem shranjeni profil »%1$s«?</string>
     <string name="metroeq_switch_profile_confirm">Shranim spremembe pred zamenjavo profila?</string>
     <string name="metroeq_discard_changes">Zavrzi</string>

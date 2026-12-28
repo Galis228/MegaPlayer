@@ -370,42 +370,13 @@
     <string name="credits_leads_section">Coordonatori</string>
     <string name="credits_creator_section">Creator</string>
     <string name="devmode_already_active" translatable="true">Modul dezvoltator este deja activat</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_megaplayer">Ascultă pe MegaPlayer</string>
-    <string name="discord_login_description">Conectează-ți contul de Discord</string>
-    <string name="discord_rich_presence">Rich presence</string>
-    <string name="discord_state">Stare</string>
-    <string name="discord_button1_text_default">Ascultă pe YouTube Music</string>
-    <string name="discord_button2_text_default">Vizitează MegaPlayer</string>
-    <string name="discord_status_authorizing">Se autorizează…</string>
-    <string name="discord_status_not_initialized">Neinițializat</string>
-    <string name="discord_status_authorized">Autorizat</string>
-    <string name="discord_activity_sharing_hint">Dacă ceilalți nu-ți pot vedea muzica, verifică opțiunea „Partajează-mi activitatea” din setările acestui cont de Discord.</string>
-    <string name="discord_error_denied">Autorizare refuzată de Discord.</string>
-    <string name="discord_error_connection_failed">Nu s-a putut realiza conexiunea la Discord. MegaPlayer va reîncerca automat.</string>
-    <string name="discord_error_no_browser">Nicio aplicație disponibilă pentru a deschide autorizarea pentru Discord.</string>
-    <string name="discord_browsing">Navighează</string>
-    <string name="discord_error_token_exchange_failed">Schimbul de token a eșuat. Încearcă din nou.</string>
-    <string name="discord_error_token_refresh_failed">Reîmprospătarea tokenului a eșuat. Autentifică-te din nou.</string>
-    <string name="discord_error_invalid_scope">Scop nevalid. Autentifică-te din nou.</string>
-    <string name="discord_error_timeout">Autorizarea a expirat. Încearcă din nou.</string>
-    <string name="discord_error_missing_code">Lipsește codul de autorizare în răspunsul de la Discord.</string>
-    <string name="discord_button1_label">Eticheta butonului 1</string>
-    <string name="discord_button1_url">URL-ul butonului 1</string>
-    <string name="discord_button2_label">Eticheta butonului 2</string>
-    <string name="discord_button2_url">URL-ul butonului 2</string>
-    <string name="discord_refresh_rpc">Reîmprospătează RPC</string>
-    <string name="discord_refresh_rpc_description">Retrimite statusul actual către Discord</string>
-    <string name="discord_refresh_rate_limited">Așteaptă un moment înainte de a reîmprospăta din nou</string>
-    <string name="discord_refresh_error">Reîmprospătarea presence-ului a eșuat</string>
+    <string name="status_authorizing">Se autorizează…</string>
     <!-- Integrations Screen -->
     <string name="advanced">Avansat</string>
     <string name="integration_on">Pornită</string>
     <string name="integration_off">Oprită</string>
     <string name="integration_on_account">Pornită · %1$s</string>
     <string name="integration_on_signed_out">Pornită · Neautentificat</string>
-    <string name="discord_integration_description">Afișează muzica pe care o redai pe profilul tău de Discord</string>
     <string name="integrations">Integrări</string>
     <!-- Settings Screen -->
     <string name="settings_interface">Interfață</string>
@@ -1078,7 +1049,6 @@
     <string name="deselect_all">Deselectează tot</string>
     <string name="device_connect_discovered">Descoperite</string>
     <string name="device_has_no_microphone">Acest dispozitiv nu are un microfon.</string>
-    <string name="discord_unknown_album">Album necunoscut</string>
     <string name="disliked_song">Melodie neapreciată</string>
     <string name="dislike_song">Nu îmi place melodia</string>
     <string name="done">Gata</string>
@@ -1682,16 +1652,6 @@
     <string name="recognition_history">Istoric recunoaștere</string>
     <string name="recognition_notification_no_match">Nu s-a găsit nicio potrivire</string>
     <string name="continue_action">Continuă</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_button_1">Buton 1</string>
-    <string name="discord_button_2">Buton 2</string>
-    <string name="discord_activity_type">Tip de activitate</string>
-    <string name="discord_activity_playing">Se joacă</string>
-    <string name="discord_activity_listening">Ascultă</string>
-    <string name="discord_activity_watching">Vizionează</string>
-    <string name="discord_activity_competing">Concurează</string>
-    <string name="discord_activity_name">Nume activitate</string>
-    <string name="discord_advanced_mode">Mod avansat</string>
     <string name="speed_dial">Acces rapid</string>
     <string name="pin_to_speed_dial">Fixează la Acces rapid</string>
     <string name="unpin_from_speed_dial">Anulează fixarea la Acces rapid</string>
@@ -1733,9 +1693,6 @@
     <string name="onboarding_account_picture">Fotografia de profil de pe %1$s</string>
     <string name="migrated">Migrat(ă)</string>
     <string name="ready_to_migrate">Gata de migrare</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Deconectează-te</string>
-    <string name="discord_logout_message">Vei fi deconectat de la Discord și Rich Presence-ul nu va mai fi actualizat.</string>
     <!-- Last.fm Activity -->
     <string name="new_episodes">Episoade noi</string>
     <string name="episodes_for_later">Episoade pe mai târziu</string>
@@ -1931,7 +1888,6 @@
     <string name="complete_sign_in">Finalizează autentificarea</string>
     <string name="login_webview_unavailable">Pagina de autentificare nu s-a putut deschide. Activează sau actualizează Android System WebView sau Chrome, apoi încearcă din nou.</string>
     <string name="youtube_login_webview_unwritable">Autentificarea la YouTube nu a putut începe, deoarece dosarul pentru datele WebView-ului nu poate fi scris.</string>
-    <string name="discord_login_webview_unwritable">Autentificarea la Discord nu a putut începe, deoarece dosarul pentru datele WebView-ului nu poate fi scris.</string>
     <string name="confirm_delete_stored_audio">Fișierele audio stocate selectate vor fi șterse.</string>
     <string name="clear_collection_confirm">Elimini %1$s?</string>
     <string name="confirm_clear_collection">Toate fișierele audio stocate din această colecție vor fi șterse.</string>
@@ -1945,7 +1901,7 @@
         <item quantity="few">Elimini %1$d melodii de pe acest dispozitiv?</item>
         <item quantity="other">Elimini %1$d de melodii de pe acest dispozitiv?</item>
     </plurals>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Jurnale server</string>
     <string name="server_logs_desc">Jurnale pentru depanare și conexiune</string>
@@ -2105,9 +2061,6 @@
     <string name="listen_together_how_it_works_body">Ascultă muzică în sincron cu prietenii. Gazda controlează redarea și invitații o urmăresc automat.</string>
     <string name="listen_together_how_it_works_bullets">• Creează o cameră pentru a deveni gazda\n• Distribuie codul camerei prietenilor\n• Invitații se pot alătura folosind codul camerei\n• Doar gazda poate controla redarea</string>
     <string name="remove_server">Elimină serverul</string>
-    <!-- Desktop: integrations overlay -->
-    <string name="discord_disconnected">Deconectat</string>
-    <string name="discord_logged_in">Autentificat</string>
     <string name="lastfm_logged_in_as">Autentificat ca %1$s</string>
     <string name="lastfm_scrobble_percentage">Procent: %1$d%2$s</string>
     <string name="lastfm_invalid_credentials">Nume de utilizator sau parolă nevalide. Verifică-ți datele de autentificare Last.fm.</string>
@@ -2192,12 +2145,6 @@
     <string name="tray_hide_miniplayer">Ascunde miniplayerul</string>
     <string name="tray_settings">Setări</string>
     <string name="tray_quit_megaplayer">Închide MegaPlayer</string>
-    <!-- Desktop: Discord login -->
-    <string name="sign_in_discord">Autentifică-te la Discord</string>
-    <string name="discord_continue_in_browser">Continuă autentificarea la Discord în browserul tău. Întoarce-te la MegaPlayer după ce ai terminat.</string>
-    <string name="discord_open_browser_again">Deschide din nou</string>
-    <string name="discord_browser_open_failed">Browserul nu a putut fi deschis. Încearcă să-l deschizi din nou.</string>
-    <string name="discord_sign_in_unavailable">Autentificarea la Discord nu este disponibilă</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Autentifică-te la YouTube Music</string>
     <string name="webview_cleanup_failed">Profilul de autentificare WebView nu a putut fi eliminat.</string>
@@ -2668,11 +2615,6 @@
     <string name="youtube_request_failed">Nu s-a putut încărca conținutul de la YouTube Music. Încearcă din nou.</string>
     <string name="youtube_request_failed_http">YouTube Music nu a putut finaliza cererea (HTTP %1$d). Încearcă din nou mai târziu.</string>
     <string name="search_load_more_failed">Nu s-au putut încărca mai multe rezultate.</string>
-    <string name="discord_error_activity_rejected">Discord nu a putut citi această activitate. Modifică setările pentru Rich Presence, apoi reîmprospătează pagina.</string>
-    <string name="discord_error_gateway_configuration">Discord a respins configurația conexiunii. Actualizează MegaPlayer înainte de a încerca din nou.</string>
-    <string name="discord_preview_buttons_adjusted">Discord scurtează etichetele lungi ale butoanelor și omite butoanele cu linkuri prea lungi. Această previzualizare arată butoanele care vor fi trimise.</string>
-    <string name="discord_presence_status_warning">Atunci când această opțiune este activată, Rich Presence va trimite statusul Online către Discord. Poate înlocui Invizibil sau Nu deranja, inclusiv când redarea se oprește.</string>
-    <string name="discord_refresh_queued">Actualizarea prezenței a fost pusă în coadă.</string>
     <string name="metroeq_delete_profile_confirm">Ștergi profilul salvat „%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">Salvezi modificările înainte de a schimba profilul?</string>
     <string name="metroeq_discard_changes">Renunță</string>
@@ -2834,7 +2776,6 @@
     <string name="settings_lyrics_romanization_overview">Versuri în alfabet latin, poziție și detectarea limbii</string>
     <string name="settings_updates_overview">Verificarea actualizărilor, notificări și note de lansare</string>
     <string name="settings_devtools_overview">Clienți de redare și jurnale de diagnosticare</string>
-    <string name="settings_discord_overview">Activitatea profilului, șabloane și butoane cu linkuri</string>
     <string name="settings_lastfm_overview">Rapoarte de ascultare, starea redării și sincronizare</string>
     <string name="settings_listen_together_overview">Server, cereri de alăturare și sugestii de melodii</string>
     <string name="settings_device_connect_overview">Dispozitive din apropiere, asociere și redare la distanță</string>
@@ -2865,9 +2806,6 @@
     <string name="settings_translation_provider_summary">Alege serviciul care traduce versurile</string>
     <string name="settings_translation_model_summary">Model pentru traducerea sau transcrierea versurilor</string>
     <string name="settings_translation_formality_summary">Alege un limbaj formal sau informal pentru traducerile DeepL</string>
-    <string name="settings_discord_advanced_summary">Afișează șabloanele de activitate și butoanele cu linkuri personalizate</string>
-    <string name="settings_discord_activity_type_summary">Alege cum descrie Discord activitatea ta muzicală</string>
-    <string name="settings_discord_link_button_summary">Afișează un buton cu un link pe profilul tău de Discord</string>
     <string name="settings_quick_add_summary">Playlist pentru butonul Adaugă în playlist din Android Auto</string>
     <string name="settings_room_server_summary">Alege serverul care conectează membrii camerei</string>
     <string name="settings_room_blocks_summary">Persoane cărora le interzici accesul în camerele tale</string>
@@ -2934,11 +2872,6 @@
     <string name="ai_setup_key_limits">Reexaminează limitele cheii</string>
     <string name="lyrics_share_square_image">Imagine pătrată</string>
     <string name="lyrics_share_story_image">Imagine pentru poveste</string>
-    <string name="discord_presence_listening_to">Ascultă</string>
-    <string name="discord_presence_competing_in">Concurează în</string>
-    <string name="discord_preview_edit_hint">Atinge o linie din previzualizare pentru a o edita</string>
-    <string name="discord_time_left">%1$s rămas(e)</string>
-    <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="wrapped">Retrospectiva MegaPlayer</string>
     <string name="wrapped_short">Retrospectivă</string>

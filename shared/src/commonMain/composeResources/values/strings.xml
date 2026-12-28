@@ -785,8 +785,6 @@
     <string name="credits_desktop_lead">Lead Desktop developer</string>
     <!-- Translators: Label for credits creator in the About screen. -->
     <string name="credits_creator">Creator of the original project</string>
-    <!-- Translators: Heading for Rich Presence in the Discord integration. -->
-    <string name="discord_rpc_title" translatable="false">Discord Rich Presence</string>
     <!-- Translators: Label for credits android developer in the About screen. -->
     <string name="credits_android_developer">Android developer</string>
     <!-- Translators: Label for credits desktop developer in the About screen. -->
@@ -810,8 +808,6 @@
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Sponsor developer</string>
     <!-- Translators: Label for credits collaborator; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Label for discord in the multiple app screens. -->
-    <string name="brand_discord" translatable="false">Discord</string>
     <!-- Translators: Label for telegram in the About screen. -->
     <string name="brand_telegram" translatable="false">Telegram</string>
     <!-- Translators: Brand name for the source repository host in the About screen. -->
@@ -836,63 +832,8 @@
     <!-- Translators: Label for about tab team in the About screen. -->
     <!-- Translators: Label for about tab info in the About screen. -->
 
-    <!-- Discord Settings -->
-    <!-- Translators: Imperative action label for enable rich presence in the Discord integration. -->
-    <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <!-- Translators: Label for listen to megaplayer in the Discord integration. -->
-    <string name="discord_listen_to_megaplayer">Listen to MegaPlayer</string>
-    <!-- Translators: Supporting text beneath the login option in the Discord integration. -->
-    <string name="discord_login_description">Connect your Discord account</string>
-    <!-- Translators: Label for rich presence in the Discord integration. -->
-    <string name="discord_rich_presence">Rich presence</string>
-    <!-- Translators: Label for state in the Discord integration. -->
-    <string name="discord_state">State</string>
-    <!-- Translators: Label for button1 text default; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="discord_button1_text_default">Listen on YouTube Music</string>
-    <!-- Translators: Label for button2 text default; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="discord_button2_text_default">Visit MegaPlayer</string>
-    <!-- Translators: Progress or status message for authorizing in the Discord integration. -->
-    <string name="discord_status_authorizing">Authorizing…</string>
-    <!-- Translators: Label for not initialized in the Discord integration. -->
-    <string name="discord_status_not_initialized">Not initialized</string>
-    <!-- Translators: Label for authorized in the Discord integration. -->
-    <string name="discord_status_authorized">Authorized</string>
-    <string name="discord_activity_sharing_hint">If others can't see your music, check "Share my activity" in this account's Discord settings.</string>
-    <!-- Translators: Error message about denied in the Discord integration. -->
-    <string name="discord_error_denied">Authorization denied by Discord.</string>
-    <!-- Translators: Error message about connection in the Discord integration. -->
-    <string name="discord_error_connection_failed">Could not connect to Discord. MegaPlayer will retry automatically.</string>
-    <!-- Translators: Error message about no browser in the Discord integration. -->
-    <string name="discord_error_no_browser">No app available to open Discord authorization.</string>
-    <string name="discord_browsing">Browsing</string>
-    <string name="discord_paused_track" translatable="false">⏸︎ %1$s</string>
-    <!-- Translators: Error message about token exchange in the Discord integration. -->
-    <string name="discord_error_token_exchange_failed">Token exchange failed. Try again.</string>
-    <!-- Translators: Error message about token refresh in the Discord integration. -->
-    <string name="discord_error_token_refresh_failed">Token refresh failed. Log in again.</string>
-    <!-- Translators: Error message about invalid scope in the Discord integration. -->
-    <string name="discord_error_invalid_scope">Invalid scope. Log in again.</string>
-    <!-- Translators: Error message about timeout in the Discord integration. -->
-    <string name="discord_error_timeout">Authorization timed out. Try again.</string>
-    <!-- Translators: Error message about missing code in the Discord integration. -->
-    <string name="discord_error_missing_code">Missing authorization code in Discord response.</string>
-    <!-- Translators: Field or option label for button1 in the Discord integration. -->
-    <string name="discord_button1_label">Button 1 label</string>
-    <!-- Translators: Label for button1 URL in the Discord integration. -->
-    <string name="discord_button1_url">Button 1 URL</string>
-    <!-- Translators: Field or option label for button2 in the Discord integration. -->
-    <string name="discord_button2_label">Button 2 label</string>
-    <!-- Translators: Label for button2 URL in the Discord integration. -->
-    <string name="discord_button2_url">Button 2 URL</string>
-    <!-- Translators: Imperative action label for refresh Rich Presence in the Discord integration. -->
-    <string name="discord_refresh_rpc">Refresh RPC</string>
-    <!-- Translators: Supporting text beneath the refresh Rich Presence option in the Discord integration. -->
-    <string name="discord_refresh_rpc_description">Send your current presence to Discord again</string>
-    <!-- Translators: Confirmation message about refresh in the Discord integration. -->
-    <!-- Translators: Label for refresh rate limited in the Discord integration. -->
-    <string name="discord_refresh_rate_limited">Wait a moment before refreshing again</string>
-    <!-- Translators: Error message about refresh in the Discord integration. -->
-    <string name="discord_refresh_error">Failed to refresh presence</string>
+    <!-- Translators: Progress or status message for authorizing in the OpenRouter sign-in. -->
+    <string name="status_authorizing">Authorizing…</string>
 
     <!-- Integrations Screen -->
     <!-- Translators: Option or section label for integrations in the integration settings and account menu. -->
@@ -901,7 +842,6 @@
     <string name="integration_off">Off</string>
     <string name="integration_on_account">On · %1$s</string>
     <string name="integration_on_signed_out">On · Not logged in</string>
-    <string name="discord_integration_description">Show the music you play on your Discord profile</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integrations</string>
@@ -2349,8 +2289,6 @@
     <!-- Translators: Label for peer in the Device Connect. %1$s is the peer host; %2$d is the peer port; %3$s is the connection status. -->
     <!-- Translators: Message explaining device has no microphone in the music recognition. -->
     <string name="device_has_no_microphone">This device has no microphone.</string>
-    <!-- Translators: Label for unknown album in the Discord integration. -->
-    <string name="discord_unknown_album">Unknown album</string>
     <!-- Translators: Label for disliked song in the player menu and song menu. -->
     <string name="disliked_song">Disliked song</string>
     <!-- Translators: Label for dislike song in the player menu and media item menus. -->
@@ -3805,25 +3743,6 @@
     <!-- Translators: Imperative action label for continue in the multiple app screens. -->
     <string name="continue_action">Continue</string>
 
-    <!-- Discord Integration Redesign -->
-    <!-- Translators: Label for button 1 in the Discord integration. -->
-    <string name="discord_button_1">Button 1</string>
-    <!-- Translators: Label for button 2 in the Discord integration. -->
-    <string name="discord_button_2">Button 2</string>
-    <!-- Translators: Label for activity type in the Discord integration. -->
-    <string name="discord_activity_type">Activity type</string>
-    <!-- Translators: Label for activity playing in the Discord integration. -->
-    <string name="discord_activity_playing">Playing</string>
-    <!-- Translators: Label for activity listening in the Discord integration. -->
-    <string name="discord_activity_listening">Listening</string>
-    <!-- Translators: Label for activity watching in the Discord integration. -->
-    <string name="discord_activity_watching">Watching</string>
-    <!-- Translators: Label for activity competing in the Discord integration. -->
-    <string name="discord_activity_competing">Competing</string>
-    <!-- Translators: Label for activity name in the Discord integration. -->
-    <string name="discord_activity_name">Activity name</string>
-    <!-- Translators: Label for advanced mode in the Discord integration. -->
-    <string name="discord_advanced_mode">Advanced mode</string>
     <!-- Translators: Label for speed dial in the Home and browse screens. -->
     <string name="speed_dial">Speed dial</string>
     <!-- Translators: Imperative action label for pin to speed dial in the multiple app screens. -->
@@ -3915,12 +3834,6 @@
     <!-- Translators: Label for ready to migrate in the onboarding. -->
     <string name="ready_to_migrate">Ready to migrate</string>
 
-    <!-- Discord Rich Presence (Gateway) -->
-    <!-- Translators: Label for logout in the Discord integration. -->
-    <string name="discord_logout">Log out</string>
-    <!-- Translators: Confirmation message shown when logging out of Discord in the Discord integration settings. -->
-    <string name="discord_logout_message">You will be signed out of Discord and Rich Presence will stop updating.</string>
-
     <!-- Last.fm Activity -->
     <!-- Translators: Option or section label for profile; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for on; retained for translation compatibility but not currently referenced by app code. -->
@@ -3930,8 +3843,6 @@
     <!-- Translators: Imperative action label for hide from others in the Last.fm activity settings. -->
     <!-- Translators: Supporting text beneath the hide from others option in the Last.fm activity settings. -->
     <!-- Translators: Option or section label for manage on Last.fm in the Last.fm activity settings. -->
-    <!-- Translators: Option or section label for discord integration in the Last.fm activity settings. -->
-    <!-- Translators: Supporting text beneath the discord integration option in the Last.fm activity settings. -->
     <!-- Translators: Heading for activity in the Last.fm friend activity. %1$s is the friend's username. -->
     <!-- Translators: Label for go to profile in the Last.fm friend activity. -->
     <!-- Translators: Label for you follow in the Last.fm friend activity. %1$s is the friend's username. -->
@@ -3980,7 +3891,7 @@
     <string name="account_menu_title" translatable="false">MegaPlayer (%1$s)</string>
     <!-- Translators: Label for not signed in in the account menu. -->
     <!-- Translators: Progress or status message for logging out; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Discord, Last.fm, and ListenBrainz). -->
+    <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Last.fm and ListenBrainz). -->
     <string name="account_logout_confirm">Log out?</string>
     <!-- Translators: Confirmation message shown when logging out of YouTube Music in the account menu. -->
     <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
@@ -4366,8 +4277,6 @@
     <string name="login_webview_unavailable">The sign-in page could not open. Enable or update Android System WebView or Chrome, then try again.</string>
     <!-- Translators: Message explaining YouTube login WebView unwritable in the sign-in flow. -->
     <string name="youtube_login_webview_unwritable">YouTube login cannot start because its WebView data directory is not writable.</string>
-    <!-- Translators: Message explaining login WebView unwritable in the Discord integration. -->
-    <string name="discord_login_webview_unwritable">Discord login cannot start because its WebView data directory is not writable.</string>
     <!-- Translators: Message explaining confirm delete stored audio in the downloaded and cached songs. -->
     <string name="confirm_delete_stored_audio">The selected stored audio files will be deleted.</string>
     <!-- Translators: Confirmation prompt for clear collection in the downloaded and cached songs. %1$s is the collection name. -->
@@ -4375,7 +4284,6 @@
     <!-- Translators: Message explaining confirm clear collection in the downloaded and cached songs. -->
     <string name="confirm_clear_collection">All stored audio files in this collection will be deleted.</string>
     <!-- Translators: Imperative action label for enable rich presence; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Imperative action label for share music discord; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for app ID; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for application ID; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Input hint for app ID; retained for translation compatibility but not currently referenced by app code. -->
@@ -4418,7 +4326,7 @@
     </plurals>
     <!-- Translators: Pluralized count or status for delete history items; retained for translation compatibility but not currently referenced by app code. %1$d is the item count. -->
 
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Translators: Imperative action label for show artist icons; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the show artist icons option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the submit option; retained for translation compatibility but not currently referenced by app code. -->
@@ -4818,13 +4726,9 @@
     <!-- Translators: Heading for rich presence; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for connected; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Progress or status message for authorizing; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Label for disconnected in the Discord integration. -->
-    <string name="discord_disconnected">Disconnected</string>
     <!-- Translators: Label for not logged in; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Label for logged in in the Discord integration. -->
-    <string name="discord_logged_in">Logged in</string>
     <!-- Translators: Message explaining app ID help; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Label for account section in the Discord integration. -->
+    <!-- Translators: Label for account section in the integration settings. -->
     <!-- Translators: Option or section label for basic settings in the integration settings. -->
     <!-- Translators: Supporting text beneath the Last.fm option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for logged in as in the Last.fm settings. %1$s is the Last.fm username. -->
@@ -5042,15 +4946,6 @@
     <string name="tray_settings">Settings</string>
     <!-- Translators: Label for quit megaplayer in the desktop system tray. -->
     <string name="tray_quit_megaplayer">Quit MegaPlayer</string>
-
-    <!-- Desktop: Discord login -->
-    <!-- Translators: Imperative action label for sign in discord in the sign-in flow. -->
-    <string name="sign_in_discord">Sign in to Discord</string>
-    <string name="discord_continue_in_browser">Continue signing in to Discord in your browser. Return to MegaPlayer when you are done.</string>
-    <string name="discord_open_browser_again">Open again</string>
-    <string name="discord_browser_open_failed">The browser could not be opened. Try opening it again.</string>
-    <!-- Translators: Error message about sign in unavailable in the Discord integration. -->
-    <string name="discord_sign_in_unavailable">Discord sign-in unavailable</string>
 
     <!-- Desktop: YouTube login -->
     <!-- Translators: Imperative action label for sign in YouTube music in the sign-in flow. -->
@@ -5810,11 +5705,6 @@
     <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="youtube_request_refused_http">YouTube Music refused the request (HTTP %1$d). It may be limiting your network for a while. Wait a few minutes, then try again.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
-    <string name="discord_error_activity_rejected">Discord could not read this activity. Change your Rich Presence settings, then refresh.</string>
-    <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update MegaPlayer before trying again.</string>
-    <string name="discord_preview_buttons_adjusted">Discord shortens long button labels and omits buttons whose links are too long. This preview shows the buttons that will be sent.</string>
-    <string name="discord_presence_status_warning">When enabled, rich presence sends Online status to Discord. It may override Invisible or Do Not Disturb, including when playback stops.</string>
-    <string name="discord_refresh_queued">Presence refresh queued.</string>
     <string name="metroeq_delete_profile_confirm">Delete the saved profile “%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">Save your changes before switching profiles?</string>
     <string name="metroeq_discard_changes">Discard</string>
@@ -6063,7 +5953,6 @@
     <string name="settings_lyrics_romanization_overview">Latin-letter lyrics, placement and language detection</string>
     <string name="settings_updates_overview">Update checks, notifications and release notes</string>
     <string name="settings_devtools_overview">Playback clients and diagnostic logs</string>
-    <string name="settings_discord_overview">Profile activity, templates and link buttons</string>
     <string name="settings_lastfm_overview">Listening reports, now-playing status and timing</string>
     <string name="settings_listen_together_overview">Server, join requests and song suggestions</string>
     <string name="settings_device_connect_overview">Nearby devices, pairing and remote playback</string>
@@ -6094,9 +5983,6 @@
     <string name="settings_translation_provider_summary">Choose the service that translates lyrics</string>
     <string name="settings_translation_model_summary">Model for translating or transcribing lyrics</string>
     <string name="settings_translation_formality_summary">Choose formal or casual language for DeepL translations</string>
-    <string name="settings_discord_advanced_summary">Show activity templates and custom link buttons</string>
-    <string name="settings_discord_activity_type_summary">Choose how Discord labels your music activity</string>
-    <string name="settings_discord_link_button_summary">Show a link button on your Discord profile</string>
     <string name="settings_quick_add_summary">Playlist for the Add to playlist button in Android Auto</string>
     <string name="settings_room_server_summary">Choose the server that connects room members</string>
     <string name="settings_room_blocks_summary">People you block from joining your rooms</string>
@@ -6168,24 +6054,6 @@
     <string name="ai_setup_key_limits">Review key limits</string>
     <string name="lyrics_share_square_image">Square image</string>
     <string name="lyrics_share_story_image">Story image</string>
-    <string name="discord_presence_listening_to">Listening to</string>
-    <string name="discord_presence_competing_in">Competing in</string>
-    <string name="discord_preview_edit_hint">Tap a line on the preview to edit it</string>
-    <string name="discord_time_left">%1$s left</string>
-    <string name="discord_position_duration">%1$s / %2$s</string>
-    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
-    <string name="discord_token_song_name" translatable="false">{song.name}</string>
-    <string name="discord_token_artist_name" translatable="false">{artist.name}</string>
-    <string name="discord_token_album_name" translatable="false">{album.name}</string>
-    <string name="discord_token_playlist_name" translatable="false">{playlist.name}</string>
-    <string name="discord_token_video_id" translatable="false">{video.id}</string>
-    <string name="discord_token_song_url" translatable="false">{song.url}</string>
-    <string name="discord_token_artist_url" translatable="false">{artist.url}</string>
-    <string name="discord_token_album_url" translatable="false">{album.url}</string>
-    <string name="discord_example_song_title" translatable="false">Never Gonna Give You Up</string>
-    <string name="discord_example_artist_name" translatable="false">Rick Astley</string>
-    <string name="discord_example_album_name" translatable="false">Whenever You Need Somebody</string>
-    <string name="discord_example_playlist_name">Road trip</string>
     <string name="wrapped">MegaPlayer Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">You pressed play.</string>
@@ -6264,7 +6132,7 @@
     <string name="car_lights_send_now">Send colors now</string>
     <string name="car_lights_send_now_description">Send the current theme colors again</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="diagnostics_report" translatable="false">MegaPlayer: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Discord [%6$s], Last.fm [%7$s]\nCrashes: %8$s\nDevtools: %9$s, %10$s</string>
+    <string name="diagnostics_report" translatable="false">MegaPlayer: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Last.fm [%6$s]\nCrashes: %7$s\nDevtools: %8$s, %9$s</string>
     <string name="diagnostics_logged_in" translatable="false">Logged in</string>
     <string name="diagnostics_logged_out" translatable="false">Logged out</string>
     <string name="diagnostics_signed_in" translatable="false">signed in</string>

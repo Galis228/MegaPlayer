@@ -380,42 +380,13 @@
     <string name="credits_leads_section">Hlavní vývojáři</string>
     <string name="credits_creator_section">Autor</string>
     <string name="devmode_already_active" translatable="true">Vývojářský režim je již aktivní</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_megaplayer">Poslouchej MegaPlayer</string>
-    <string name="discord_login_description">Připojte svůj Discord účet</string>
-    <string name="discord_rich_presence">Rich presence</string>
-    <string name="discord_state">Stav</string>
-    <string name="discord_button1_text_default">Poslouchejte na YouTube Music</string>
-    <string name="discord_button2_text_default">Navštivte MegaPlayer</string>
-    <string name="discord_status_authorizing">Probíhá autorizace…</string>
-    <string name="discord_status_not_initialized">Neinicializováno</string>
-    <string name="discord_status_authorized">Autorizováno</string>
-    <string name="discord_activity_sharing_hint">Pokud ostatní nevidí, co posloucháte, zapněte v nastavení tohoto účtu na Discordu možnost „Sdílet moji aktivitu“.</string>
-    <string name="discord_error_denied">Discord zamítl autorizaci.</string>
-    <string name="discord_error_connection_failed">Nepodařilo se připojit k Discordu. MegaPlayer to zkusí znovu automaticky.</string>
-    <string name="discord_error_no_browser">Žádná dostupná aplikace pro otevření autorizace Discordu.</string>
-    <string name="discord_browsing">Prohlíží si</string>
-    <string name="discord_error_token_exchange_failed">Výměna tokenu selhala. Zkuste to znovu.</string>
-    <string name="discord_error_token_refresh_failed">Obnovení tokenu selhalo. Přihlaste se znovu.</string>
-    <string name="discord_error_invalid_scope">Neplatný rozsah oprávnění. Přihlaste se znovu.</string>
-    <string name="discord_error_timeout">Autorizace vypršela. Zkuste to znovu.</string>
-    <string name="discord_error_missing_code">Chybí autorizační kód v odpovědi z Discordu.</string>
-    <string name="discord_button1_label">Tlačítko 1 název</string>
-    <string name="discord_button1_url">Tlačítko 1 URL</string>
-    <string name="discord_button2_label">Tlačítko 2 název</string>
-    <string name="discord_button2_url">Tlačítko 2 URL</string>
-    <string name="discord_refresh_rpc">Obnovit Rich Presence (RPC)</string>
-    <string name="discord_refresh_rpc_description">Znovu poslat současný Rich Presence na Discord</string>
-    <string name="discord_refresh_rate_limited">Počkejte chvíli před obnovením</string>
-    <string name="discord_refresh_error">Obnovení Rich Presence selhalo</string>
+    <string name="status_authorizing">Probíhá autorizace…</string>
     <!-- Integrations Screen -->
     <string name="advanced">Pokročilé</string>
     <string name="integration_on">Zapnuto</string>
     <string name="integration_off">Vypnuto</string>
     <string name="integration_on_account">Zapnuto · %1$s</string>
     <string name="integration_on_signed_out">Zapnuto · Nepřihlášeno</string>
-    <string name="discord_integration_description">Zobrazujte hudbu, kterou posloucháte, na svém profilu na Discordu</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integrace</string>
@@ -1099,7 +1070,6 @@
     <string name="deselect_all">Zrušit výběr</string>
     <string name="device_connect_discovered">Objeveno</string>
     <string name="device_has_no_microphone">Toto zařízení nemá mikrofon.</string>
-    <string name="discord_unknown_album">Neznámé album</string>
     <string name="disliked_song">Skladba, která se vám nelíbí</string>
     <string name="dislike_song">Nelíbí se mi</string>
     <string name="done">Hotovo</string>
@@ -1727,16 +1697,6 @@
     <string name="recognition_history">Historie rozpoznávání</string>
     <string name="recognition_notification_no_match">Nenalezena žádná shoda</string>
     <string name="continue_action">Pokračovat</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_button_1">Tlačítko 1</string>
-    <string name="discord_button_2">Tlačítko 2</string>
-    <string name="discord_activity_type">Typ aktivity</string>
-    <string name="discord_activity_playing">Přehrává</string>
-    <string name="discord_activity_listening">Poslouchá</string>
-    <string name="discord_activity_watching">Sleduje</string>
-    <string name="discord_activity_competing">Soutěží</string>
-    <string name="discord_activity_name">Název aktivity</string>
-    <string name="discord_advanced_mode">Pokročilý režim</string>
     <string name="speed_dial">Rychlý výběr</string>
     <string name="pin_to_speed_dial">Připnout k Rychlému výběru</string>
     <string name="unpin_from_speed_dial">Odepnout z Rychlého výběru</string>
@@ -1778,9 +1738,6 @@
     <string name="onboarding_account_picture">Profilový obrázek %1$s</string>
     <string name="migrated">Přeneseno</string>
     <string name="ready_to_migrate">Připraveno k přenosu</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Odhlásit se</string>
-    <string name="discord_logout_message">Budete odhlášeni z Discordu a stav Rich Presence se přestane aktualizovat.</string>
     <!-- Last.fm Activity -->
     <string name="new_episodes">Nové epizody</string>
     <string name="episodes_for_later">Epizody na později</string>
@@ -1979,7 +1936,6 @@
     <string name="complete_sign_in">Dokončit přihlášení</string>
     <string name="login_webview_unavailable">Přihlašovací stránku se nepodařilo otevřít. Povolte nebo aktualizujte Android System WebView nebo Chrome a zkuste to znovu.</string>
     <string name="youtube_login_webview_unwritable">Přihlášení k YouTube nelze spustit, protože do adresáře dat prohlížeče WebView nelze zapisovat.</string>
-    <string name="discord_login_webview_unwritable">Přihlášení k Discordu nelze spustit, protože do adresáře dat prohlížeče WebView nelze zapisovat.</string>
     <string name="confirm_delete_stored_audio">Označené uložené audio soubory budou smazány.</string>
     <string name="clear_collection_confirm">Vymazat %1$s?</string>
     <string name="confirm_clear_collection">Všechny uložené audio soubory v této kolekci budou smazány.</string>
@@ -1994,7 +1950,7 @@
         <item quantity="many">Odstranit %1$d skladeb z tohoto zařízení?</item>
         <item quantity="other">Odstranit %1$d skladeb z tohoto zařízení?</item>
     </plurals>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Záznamy serveru</string>
     <string name="server_logs_desc">Záznamy o ladění a připojení</string>
@@ -2156,9 +2112,6 @@
     <string name="listen_together_how_it_works_body">Poslouchat Společně umožňuje poslouchat synchronizovaně hudbu s přáteli. Hostitel ovládá přehrávání a hosté následují automaticky.</string>
     <string name="listen_together_how_it_works_bullets">• Vytvořte místnost a staňte se hostitelem\n• Sdílejte kód místnosti s přáteli\n• Hosté se mohou připojit pomocí kódu\n• Pouze hostitel může ovládat přehrávání</string>
     <string name="remove_server">Odstranit server</string>
-    <!-- Desktop: integrations overlay -->
-    <string name="discord_disconnected">Odpojeno</string>
-    <string name="discord_logged_in">Jste přihlášeni</string>
     <string name="lastfm_logged_in_as">Přihlášen jako %1$s</string>
     <string name="lastfm_scrobble_percentage">Procento: %1$d %2$s</string>
     <string name="lastfm_invalid_credentials">Neplatné uživatelské jméno nebo heslo. Zkontrolujte své přihlašovací údaje Last.fm.</string>
@@ -2245,12 +2198,6 @@
     <string name="tray_hide_miniplayer">Skrýt mini přehrávač</string>
     <string name="tray_settings">Nastavení</string>
     <string name="tray_quit_megaplayer">Ukončit MegaPlayer</string>
-    <!-- Desktop: Discord login -->
-    <string name="sign_in_discord">Přihlásit se k Discordu</string>
-    <string name="discord_continue_in_browser">Pokračujte v přihlašování k Discordu v prohlížeči. Po dokončení se vraťte do MegaPlayeru.</string>
-    <string name="discord_open_browser_again">Otevřít znovu</string>
-    <string name="discord_browser_open_failed">Prohlížeč se nepodařilo otevřít. Zkuste jej otevřít znovu.</string>
-    <string name="discord_sign_in_unavailable">Přihlášení přes Discord není dostupné</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Přihlásit se k YouTube Music</string>
     <string name="webview_cleanup_failed">Přihlašovací data prohlížeče WebView se nepodařilo odebrat.</string>
@@ -2737,11 +2684,6 @@
     <string name="youtube_request_failed">Obsah z YouTube Music se nepodařilo načíst. Zkuste to znovu.</string>
     <string name="youtube_request_failed_http">Chyba při zpracování požadavku YouTube Music (HTTP %1$d). Zkuste to znovu později.</string>
     <string name="search_load_more_failed">Nepodařilo se načíst další výsledky.</string>
-    <string name="discord_error_activity_rejected">Discord nemohl tuto aktivitu přečíst. Změňte nastavení Rich Presence a obnovte.</string>
-    <string name="discord_error_gateway_configuration">Discord odmítl nastavení připojení. Před dalším pokusem aktualizujte MegaPlayer.</string>
-    <string name="discord_preview_buttons_adjusted">Discord zkracuje dlouhé popisky tlačítek a vynechává tlačítka s příliš dlouhými odkazy. Tento náhled ukazuje tlačítka, která budou odeslána.</string>
-    <string name="discord_presence_status_warning">Rich Presence odešle do služby Discord stav Online. Může přepsat stav Neviditelný nebo Nerušit, i po zastavení přehrávání.</string>
-    <string name="discord_refresh_queued">Aktualizace stavu aktivity byla zařazena do fronty.</string>
     <string name="metroeq_delete_profile_confirm">Smazat uložený profil „%1$s“?</string>
     <string name="metroeq_switch_profile_confirm">Uložit změny před přepnutím profilu?</string>
     <string name="metroeq_discard_changes">Zahodit</string>
@@ -2910,7 +2852,6 @@
     <string name="settings_lyrics_romanization_overview">Texty v latince, umístění a rozpoznání jazyka</string>
     <string name="settings_updates_overview">Kontrola aktualizací, oznámení a poznámky k vydání</string>
     <string name="settings_devtools_overview">Klienti přehrávání a diagnostické záznamy</string>
-    <string name="settings_discord_overview">Aktivita profilu, šablony a tlačítka s odkazy</string>
     <string name="settings_lastfm_overview">Záznamy poslechů, stav přehrávání a časování</string>
     <string name="settings_listen_together_overview">Server, žádosti o připojení a návrhy skladeb</string>
     <string name="settings_device_connect_overview">Zařízení v okolí, párování a vzdálené přehrávání</string>
@@ -2941,9 +2882,6 @@
     <string name="settings_translation_provider_summary">Vyberte službu pro překlad textů skladeb</string>
     <string name="settings_translation_model_summary">Model pro překlad nebo přepis textů</string>
     <string name="settings_translation_formality_summary">Vyberte formální nebo neformální jazyk překladů DeepL</string>
-    <string name="settings_discord_advanced_summary">Zobrazit šablony aktivity a vlastní tlačítka s odkazy</string>
-    <string name="settings_discord_activity_type_summary">Vyberte, jak Discord označuje vaši hudební aktivitu</string>
-    <string name="settings_discord_link_button_summary">Zobrazit tlačítko s odkazem na vašem profilu Discord</string>
     <string name="settings_quick_add_summary">Playlist pro tlačítko „Přidat do playlistu“ v Android Auto</string>
     <string name="settings_room_server_summary">Vyberte server, který propojuje členy místnosti</string>
     <string name="settings_room_blocks_summary">Lidé, kterým bráníte vstoupit do svých místností</string>
@@ -3010,11 +2948,6 @@
     <string name="ai_setup_key_limits">Zkontrolovat limity klíče</string>
     <string name="lyrics_share_square_image">Čtvercový obrázek</string>
     <string name="lyrics_share_story_image">Obrázek příběhu</string>
-    <string name="discord_presence_listening_to">Poslouchá</string>
-    <string name="discord_presence_competing_in">Soutěží v</string>
-    <string name="discord_preview_edit_hint">Klepnutím na řádek v náhledu jej upravíte</string>
-    <string name="discord_time_left">%1$s zbývá</string>
-    <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="wrapped">MegaPlayer Wrapped</string>
     <string name="wrapped_short">Wrapped</string>

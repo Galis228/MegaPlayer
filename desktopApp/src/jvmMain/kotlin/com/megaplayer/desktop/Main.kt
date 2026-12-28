@@ -191,8 +191,6 @@ import com.megaplayer.shared.auth.YouTubeSessionState
 import com.megaplayer.shared.crash.redactCrashReport
 import com.megaplayer.shared.db.DatabaseDowngradeException
 import com.megaplayer.shared.db.MusicDatabase
-import com.megaplayer.shared.discord.DiscordRpcManager
-import com.megaplayer.shared.discord.observeDiscordInitialization
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.action_login
 import com.megaplayer.shared.generated.resources.action_not_now
@@ -841,7 +839,6 @@ private fun shutdownApp(onComplete: () -> Unit) {
     }
     shutdownScope.launch {
         try {
-            val _ = runCatching { DiscordRpcManager.destroy() }
             // Bounded: after a fatal error the composition may never dispose, and cleanup must still run.
             withTimeoutOrNull(UI_DISPOSE_TIMEOUT_MS) {
                 withContext(Dispatchers.Main) { uiVisible = false }
@@ -908,9 +905,6 @@ internal fun runBoundedShutdown(
 }
 
 private fun installGracefulShutdownSignals() {
-    Runtime.getRuntime().addShutdownHook(
-        Thread({ runBlocking { DiscordRpcManager.destroy() } }, "DiscordPresenceShutdown"),
-    )
     val handler =
         SignalHandler { signal ->
             AppLogger.info("Main", "Received ${signal.name} signal, shutting down")
@@ -1355,10 +1349,6 @@ private fun runDesktopApp(args: Array<String>) {
                             withContext(Dispatchers.Main) {
                                 refreshRecoveredDesktopCredentials()
                                 ScrobbleSessions.restorePersistedAccounts()
-                                if (settings.enableDiscordIntegration) {
-                                    DiscordRpcManager.init(GlobalYouTube.client)
-                                }
-                                settings.discordAccessToken.takeIf { it.isNotBlank() }?.let(DiscordRpcManager::reconnectWithToken)
                                 GlobalYouTube.applyContentRegion(
                                     contentCountry = settings.contentCountry,
                                     contentLanguage = settings.contentLanguage,
@@ -1409,9 +1399,6 @@ private fun runDesktopApp(args: Array<String>) {
         applicationScope.launch(Dispatchers.IO) {
             if (settings.desktopOnboardingComplete) SentryManager.initialize()
             SentryManager.reportPlaybackClientStats()
-        }
-        applicationScope.launch {
-            observeDiscordInitialization { DiscordRpcManager.init(GlobalYouTube.client) }
         }
         SkiaCacheCleaner.initialize()
         NativeMemoryTrimmer.initialize()

@@ -392,42 +392,13 @@
     <string name="credits_leads_section">القادة</string>
     <string name="credits_creator_section">المُنشئ</string>
     <string name="devmode_already_active" translatable="true">وضع المطوّر مفعّل بالفعل</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">حضور Discord الغنيّ</string>
-    <string name="discord_listen_to_megaplayer">استمع إلى MegaPlayer</string>
-    <string name="discord_login_description">اربط حسابك في Discord</string>
-    <string name="discord_rich_presence">الحضور الغنيّ</string>
-    <string name="discord_state">الحالة</string>
-    <string name="discord_button1_text_default">استمع على YouTube Music</string>
-    <string name="discord_button2_text_default">زيارة MegaPlayer</string>
-    <string name="discord_status_authorizing">جارٍ التصريح…</string>
-    <string name="discord_status_not_initialized">غير مهيّأ</string>
-    <string name="discord_status_authorized">مصرّح به</string>
-    <string name="discord_activity_sharing_hint">إن لم يتمكّن الآخرون من رؤية موسيقاك، فتحقّق من «مشاركة نشاطي» في إعدادات Discord لهذا الحساب.</string>
-    <string name="discord_error_denied">رُفض التصريح من Discord.</string>
-    <string name="discord_error_connection_failed">تعذّر الاتصال بـ Discord. سيعيد MegaPlayer المحاولة تلقائيًا.</string>
-    <string name="discord_error_no_browser">لا يوجد تطبيق متاح لفتح تصريح Discord.</string>
-    <string name="discord_browsing">يتصفّح</string>
-    <string name="discord_error_token_exchange_failed">فشل تبادل الرمز. حاول مرة أخرى.</string>
-    <string name="discord_error_token_refresh_failed">فشل تحديث الرمز. سجّل الدخول مجددًا.</string>
-    <string name="discord_error_invalid_scope">نطاق غير صالح. سجّل الدخول مجددًا.</string>
-    <string name="discord_error_timeout">انتهت مهلة التصريح. حاول مرة أخرى.</string>
-    <string name="discord_error_missing_code">رمز التصريح مفقود في استجابة Discord.</string>
-    <string name="discord_button1_label">تسمية الزر 1</string>
-    <string name="discord_button1_url">رابط الزر 1</string>
-    <string name="discord_button2_label">تسمية الزر 2</string>
-    <string name="discord_button2_url">رابط الزر 2</string>
-    <string name="discord_refresh_rpc">تحديث RPC</string>
-    <string name="discord_refresh_rpc_description">أرسل حضورك الحالي إلى Discord مرة أخرى</string>
-    <string name="discord_refresh_rate_limited">انتظر لحظة قبل التحديث مرة أخرى</string>
-    <string name="discord_refresh_error">تعذّر تحديث الحضور</string>
+    <string name="status_authorizing">جارٍ التصريح…</string>
     <!-- Integrations Screen -->
     <string name="advanced">متقدّم</string>
     <string name="integration_on">مفعّل</string>
     <string name="integration_off">متوقف</string>
     <string name="integration_on_account">مفعّل · %1$s</string>
     <string name="integration_on_signed_out">مفعّل · لم تسجّل الدخول</string>
-    <string name="discord_integration_description">اعرض الموسيقى التي تشغّلها في ملفك على Discord</string>
     <string name="device_connect_peer_details">%1$s
 %2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
@@ -621,7 +592,6 @@
     <string name="ai_deepl_formality_default">الافتراضي</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -649,8 +619,6 @@
     <string name="onboarding_settings_hint">افتح الإعدادات من القائمة في أعلى اليمين لتخصيص MegaPlayer.</string>
     <string name="onboarding_no_saved_accounts">لم يُعثر على حسابات مرتبطة.</string>
     <string name="onboarding_account_picture">صورة الملف الشخصي لـ %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout_message">سيتم تسجيل خروجك من Discord وسيتوقف تحديث الحضور الغني.</string>
     <!-- Last.fm Activity -->
     <string name="filter_episodes">الحلقات</string>
     <!-- Shared desktop strings -->
@@ -662,7 +630,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">عناصر التحكم</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -700,7 +668,6 @@
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
     <string name="tray_hide_miniplayer">إخفاء المشغّل المصغّر</string>
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -852,10 +819,6 @@
     <string name="queue_youtube_history_paused_desc">استأنف تسجيل سجل الاستماع لحفظ مرات التشغيل أثناء عدم الاتصال ومزامنتها لاحقًا</string>
     <string name="search_online_failed">تعذر البحث عبر الإنترنت. تحقّق من اتصالك وحاول مجددًا.</string>
     <string name="search_load_more_failed">تعذر تحميل المزيد من النتائج.</string>
-    <string name="discord_error_gateway_configuration">رفض Discord إعدادات الاتصال. حدّث MegaPlayer قبل المحاولة مجددًا.</string>
-    <string name="discord_preview_buttons_adjusted">يختصر Discord تسميات الأزرار الطويلة ويستبعد الأزرار ذات الروابط الطويلة جدًا. تعرض هذه المعاينة الأزرار التي ستُرسل.</string>
-    <string name="discord_presence_status_warning">ترسل حالة النشاط المفصّلة حالة «متصل» إلى Discord. قد تتجاوز حالتي «مخفي» أو «عدم الإزعاج»، حتى عند توقف التشغيل.</string>
-    <string name="discord_refresh_queued">تمت إضافة تحديث حالة النشاط إلى قائمة الانتظار.</string>
     <string name="metroeq_delete_profile_confirm">هل تريد حذف ملف الإعدادات المحفوظ «%1$s»؟</string>
     <string name="metroeq_switch_profile_confirm">هل تريد حفظ تغييراتك قبل تبديل ملفات الإعدادات؟</string>
     <string name="metroeq_discard_changes">تجاهل</string>
@@ -910,7 +873,6 @@
     <string name="settings_lyrics_romanization_overview">الكلمات بالأحرف اللاتينية وموضعها واكتشاف اللغة</string>
     <string name="settings_updates_overview">البحث عن التحديثات والإشعارات وملاحظات الإصدار</string>
     <string name="settings_devtools_overview">عملاء التشغيل وسجلات التشخيص</string>
-    <string name="settings_discord_overview">نشاط الملف الشخصي والقوالب وأزرار الروابط</string>
     <string name="settings_lastfm_overview">تقارير الاستماع وحالة التشغيل وإعدادات التوقيت</string>
     <string name="settings_listen_together_overview">الخادم وطلبات الانضمام واقتراحات الأغاني</string>
     <string name="settings_device_connect_overview">الأجهزة القريبة والاقتران والتشغيل عن بُعد</string>
@@ -940,9 +902,6 @@
     <string name="settings_translation_provider_summary">اختر الخدمة التي تترجم كلمات الأغاني</string>
     <string name="settings_translation_model_summary">النموذج المستخدم لترجمة كلمات الأغاني أو كتابة نطقها</string>
     <string name="settings_translation_formality_summary">اختر أسلوبًا رسميًا أو غير رسمي لترجمات DeepL</string>
-    <string name="settings_discord_advanced_summary">أظهر قوالب النشاط وأزرار الروابط المخصصة</string>
-    <string name="settings_discord_activity_type_summary">اختر طريقة وصف Discord لنشاطك الموسيقي</string>
-    <string name="settings_discord_link_button_summary">أظهر زر رابط في ملفك الشخصي على Discord</string>
     <string name="settings_quick_add_summary">قائمة التشغيل لزر الإضافة إلى قائمة تشغيل في Android Auto</string>
     <string name="settings_room_server_summary">اختر الخادم الذي يربط أعضاء الغرفة</string>
     <string name="settings_room_blocks_summary">الأشخاص الذين تمنعهم من الانضمام إلى غرفك</string>
@@ -962,10 +921,6 @@
     <string name="settings_filter_q_summary">تتحكم Q في عرض المرشح المحدد أو رنينه</string>
     <string name="lyrics_share_square_image">صورة مربعة</string>
     <string name="lyrics_share_story_image">صورة ستوري</string>
-    <string name="discord_presence_listening_to">يستمع إلى</string>
-    <string name="discord_presence_competing_in">يتنافس في</string>
-    <string name="discord_preview_edit_hint">اضغط على سطر في المعاينة لتعديله</string>
-    <string name="discord_time_left">متبقي %1$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="wrapped">MegaPlayer Wrapped</string>
     <string name="wrapped_short">Wrapped</string>

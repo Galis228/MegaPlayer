@@ -2,7 +2,6 @@ package com.megaplayer.shared.settings
 
 import com.megaplayer.shared.constants.DelegatedSessionDataSyncIdKey
 import com.megaplayer.shared.constants.DelegatedSessionIdKey
-import com.megaplayer.shared.constants.DiscordPendingAuthSessionKey
 import com.megaplayer.shared.constants.LyricsOpenRouterOAuthKey
 import com.megaplayer.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.megaplayer.shared.constants.RemoteApiClientsKey
@@ -12,7 +11,6 @@ import com.megaplayer.shared.constants.TealAppPasswordKey
 
 internal val secureSettingsKeys =
     setOf(
-        DiscordPendingAuthSessionKey,
         "innerTubeCookie",
         "visitorData",
         "dataSyncId",
@@ -32,8 +30,6 @@ internal val secureSettingsKeys =
         "accountEmail",
         "accountChannelHandle",
         "accountThumbnail",
-        "discordAccessToken",
-        "discordRefreshToken",
         "listenTogetherDesktopSession",
         "listenTogetherServerUrl",
         "listenTogetherCustomServers",
@@ -43,4 +39,4 @@ internal val secureSettingsKeys =
         "listenTogetherPairedRoomCode",
         "spotifySession",
         SendspinCredentialsKey,
-    )
+    ) + retiredDiscordSecretKeys

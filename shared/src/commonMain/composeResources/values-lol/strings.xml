@@ -360,42 +360,13 @@
     <string name="credits_leads_section">Leadz</string>
     <string name="credits_creator_section">Creator</string>
     <string name="devmode_already_active" translatable="true">Dev moed iz already on</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_megaplayer">Lissen to MegaPlayer</string>
-    <string name="discord_login_description">Connekt ur Discord akkount</string>
-    <string name="discord_rich_presence">Rich presence</string>
-    <string name="discord_state">State</string>
-    <string name="discord_button1_text_default">Lissen on YouTube Music</string>
-    <string name="discord_button2_text_default">Visit MegaPlayer</string>
-    <string name="discord_status_authorizing">Authorizin…</string>
-    <string name="discord_status_not_initialized">Not set up yet</string>
-    <string name="discord_status_authorized">Authorized</string>
-    <string name="discord_activity_sharing_hint">If othrz cant see ur moosic, check "Share my activity" in dis akkount's Discord settingz.</string>
-    <string name="discord_error_denied">Discord denied authorization.</string>
-    <string name="discord_error_connection_failed">Cant connekt to Discord. MegaPlayer will try agin on its own.</string>
-    <string name="discord_error_no_browser">No app can opun Discord authorization.</string>
-    <string name="discord_browsing">Browsin</string>
-    <string name="discord_error_token_exchange_failed">Token exchange faild. Try agin.</string>
-    <string name="discord_error_token_refresh_failed">Token refresh faild. Log in agin.</string>
-    <string name="discord_error_invalid_scope">Invalid scope. Log in agin.</string>
-    <string name="discord_error_timeout">Authorization took too long. Try agin.</string>
-    <string name="discord_error_missing_code">Discord reply haz no authorization code.</string>
-    <string name="discord_button1_label">Button 1 label</string>
-    <string name="discord_button1_url">Button 1 URL</string>
-    <string name="discord_button2_label">Button 2 label</string>
-    <string name="discord_button2_url">Button 2 URL</string>
-    <string name="discord_refresh_rpc">Refresh RPC</string>
-    <string name="discord_refresh_rpc_description">Send ur current presence to Discord agin</string>
-    <string name="discord_refresh_rate_limited">Wait a bit before refreshin agin</string>
-    <string name="discord_refresh_error">Cant refresh presence</string>
+    <string name="status_authorizing">Authorizin…</string>
     <!-- Integrations Screen -->
     <string name="advanced">Advanced stuff</string>
     <string name="integration_on">On</string>
     <string name="integration_off">Off</string>
     <string name="integration_on_account">On · %1$s</string>
     <string name="integration_on_signed_out">On · not logged in</string>
-    <string name="discord_integration_description">Show teh moosic u play on ur Discord profile</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integrationz</string>
@@ -1056,7 +1027,6 @@
     <string name="deselect_all">Unpick all</string>
     <string name="device_connect_discovered">Discovered</string>
     <string name="device_has_no_microphone">Dis device haz no mic.</string>
-    <string name="discord_unknown_album">Unknown album</string>
     <string name="disliked_song">Disliekd song</string>
     <string name="dislike_song">Disliek song</string>
     <string name="done">Dun</string>
@@ -1629,16 +1599,6 @@
     <string name="recognition_history">Recognishun histry</string>
     <string name="recognition_notification_no_match">No match found</string>
     <string name="continue_action">Keep goin</string>
-    <!-- Discord Integration Redesign -->
-    <string name="discord_button_1">Button 1</string>
-    <string name="discord_button_2">Button 2</string>
-    <string name="discord_activity_type">Activitee type</string>
-    <string name="discord_activity_playing">Playin</string>
-    <string name="discord_activity_listening">Lissenin</string>
-    <string name="discord_activity_watching">Watchin</string>
-    <string name="discord_activity_competing">Competin</string>
-    <string name="discord_activity_name">Activitee naem</string>
-    <string name="discord_advanced_mode">Advanced moed</string>
     <string name="speed_dial">Speed dial</string>
     <string name="pin_to_speed_dial">Pin to Speed dial</string>
     <string name="unpin_from_speed_dial">Unpin frum Speed dial</string>
@@ -1678,9 +1638,6 @@
     <string name="onboarding_account_picture">%1$s profile pic</string>
     <string name="migrated">Migrated</string>
     <string name="ready_to_migrate">Ready to migrate</string>
-    <!-- Discord Rich Presence (Gateway) -->
-    <string name="discord_logout">Log out</string>
-    <string name="discord_logout_message">U will be signed outta Discord an Rich Presence will stahp updaetin.</string>
     <!-- Last.fm Activity -->
     <string name="new_episodes">Noo episodez</string>
     <string name="episodes_for_later">Episodez fer later</string>
@@ -1870,7 +1827,6 @@
     <string name="start_login_process">Start loggin in</string>
     <string name="complete_sign_in">Finish sign-in</string>
     <string name="youtube_login_webview_unwritable">YouTube login cant start cuz its WebView data folder aint writable.</string>
-    <string name="discord_login_webview_unwritable">Discord login cant start cuz its WebView data folder aint writable.</string>
     <string name="confirm_delete_stored_audio">Teh stored audio filez u picked will be deleeted.</string>
     <string name="clear_collection_confirm">Cleer %1$s?</string>
     <string name="confirm_clear_collection">All stored audio filez in dis collekshun will be deleeted.</string>
@@ -1883,7 +1839,7 @@
         <item quantity="one">Remoov %1$d song frum dis device?</item>
         <item quantity="other">Remoov %1$d songz frum dis device?</item>
     </plurals>
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Servr logz</string>
     <string name="server_logs_desc">Debug an connection logz</string>
@@ -2040,9 +1996,6 @@
     <string name="listen_together_how_it_works_body">Lissen to moosic in sync wif frenz. Teh host controlz playback an guestz follow automagically.</string>
     <string name="listen_together_how_it_works_bullets">• Maek a room to be teh host\n• Shair ur room code wif frenz\n• Guestz can join wif teh room code\n• Only teh host can control playback</string>
     <string name="remove_server">Remoov servr</string>
-    <!-- Desktop: integrations overlay -->
-    <string name="discord_disconnected">Disconnekted</string>
-    <string name="discord_logged_in">Logged in</string>
     <string name="lastfm_logged_in_as">Logged in as %1$s</string>
     <string name="lastfm_scrobble_percentage">Purrcentage: %1$d%2$s</string>
     <string name="lastfm_invalid_credentials">Invalid usernaem or passwurd. Check ur Last.fm credentialz.</string>
@@ -2125,12 +2078,6 @@
     <string name="tray_hide_miniplayer">Hide mini playr</string>
     <string name="tray_settings">Settingz</string>
     <string name="tray_quit_megaplayer">Quit MegaPlayer</string>
-    <!-- Desktop: Discord login -->
-    <string name="sign_in_discord">Sign in to Discord</string>
-    <string name="discord_continue_in_browser">Finish signin in to Discord in ur browser. Come bak to MegaPlayer when u iz dun.</string>
-    <string name="discord_open_browser_again">Opun agin</string>
-    <string name="discord_browser_open_failed">Cant opun teh browser. Try openin it agin.</string>
-    <string name="discord_sign_in_unavailable">Discord sign-in aint available</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Sign in to YouTube Music</string>
     <string name="webview_cleanup_failed">Cant remoov teh WebView login profile.</string>
@@ -2596,10 +2543,6 @@
     <string name="youtube_request_failed">Cant load content frum YouTube Music. Try agin.</string>
     <string name="youtube_request_failed_http">YouTube Music couldnt finish teh request (HTTP %1$d). Try agin later.</string>
     <string name="search_load_more_failed">Cant load moar resultz.</string>
-    <string name="discord_error_gateway_configuration">Discord rejected teh connection configuration. Updaet MegaPlayer before tryin agin.</string>
-    <string name="discord_preview_buttons_adjusted">Discord shortenz long button labelz an leavez out buttonz wif linkz dat iz too long. Dis preview showz teh buttonz dat will be sent.</string>
-    <string name="discord_presence_status_warning">When on, Rich Presence sendz Online status to Discord. It may override Invisible or Do Not Disturb, even when playback stopz.</string>
-    <string name="discord_refresh_queued">Presence refresh kyood.</string>
     <string name="metroeq_delete_profile_confirm">Deleet teh saevd profile “%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">Saev ur changez before switchin profilez?</string>
     <string name="metroeq_discard_changes">Discard</string>
@@ -2761,7 +2704,6 @@
     <string name="settings_lyrics_romanization_overview">Latin-letter lyricz, placement an langwidge detection</string>
     <string name="settings_updates_overview">Updaet checkz, notificationz an release notez</string>
     <string name="settings_devtools_overview">Playback clientz an diagnostic logz</string>
-    <string name="settings_discord_overview">Profile activitee, templatez an link buttonz</string>
     <string name="settings_lastfm_overview">Lissenin reportz, playin nao status an timin</string>
     <string name="settings_listen_together_overview">Servr, join requestz an song suggeshunz</string>
     <string name="settings_device_connect_overview">Nearby devicez, pairin an remote playback</string>
@@ -2792,9 +2734,6 @@
     <string name="settings_translation_provider_summary">Pick teh service dat translatez lyricz</string>
     <string name="settings_translation_model_summary">Model fer translatin or transcribin lyricz</string>
     <string name="settings_translation_formality_summary">Pick formal or casual langwidge fer DeepL translationz</string>
-    <string name="settings_discord_advanced_summary">Show activitee templatez an custom link buttonz</string>
-    <string name="settings_discord_activity_type_summary">Pick how Discord labelz ur moosic activitee</string>
-    <string name="settings_discord_link_button_summary">Show a link button on ur Discord profile</string>
     <string name="settings_quick_add_summary">Playlist fer teh Add to playlist button in Android Auto</string>
     <string name="settings_room_server_summary">Pick teh servr dat connektz room memberz</string>
     <string name="settings_room_blocks_summary">Peeps u blok frum joinin ur roomz</string>
@@ -2834,11 +2773,6 @@
     <string name="ai_setup_key_limits">Review key limitz</string>
     <string name="lyrics_share_square_image">Square pic</string>
     <string name="lyrics_share_story_image">Story pic</string>
-    <string name="discord_presence_listening_to">Lissenin to</string>
-    <string name="discord_presence_competing_in">Competin in</string>
-    <string name="discord_preview_edit_hint">Boop a line on teh preview to edit it</string>
-    <string name="discord_time_left">%1$s left</string>
-    <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="wrapped">MegaPlayer Wrapped</string>
     <string name="wrapped_short">Wrapped</string>

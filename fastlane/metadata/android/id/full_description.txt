@@ -2,7 +2,7 @@
 <li>Pemutaran YouTube Music yang sangat cepat dan tanpa gangguan</li>
 <li>Dukungan login YouTube Music, pengguna yang tidak login pun tetap dapat menikmati aplikasi ini</li>
 <li>Desain ekspresif Material 3</li>
-<li>Discord Rich Presence, Scrobbling melalui Last.fm dan Listenbrainz</li>
+<li>Scrobbling melalui Last.fm dan Listenbrainz</li>
 <li>Tanpa Iklan</li>
 <li>Dengar Bersama dengan orang lain secara online dan real-time</li>
 <li>Casting ke Google Cast, F-Cast, speaker SONOS, serta melalui DLNA</li>

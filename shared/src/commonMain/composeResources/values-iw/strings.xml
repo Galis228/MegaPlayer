@@ -193,7 +193,6 @@
     <string name="dismiss">התעלמות</string>
     <string name="preview">תצוגה מקדימה</string>
     <string name="about">אודות</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">תוכן</string>
@@ -287,7 +286,6 @@
     <string name="ai_deepl_formality_default">ברירת מחדל</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
@@ -315,7 +313,6 @@
     <string name="onboarding_settings_hint">כדי להתאים את MegaPlayer, יש לפתוח את ההגדרות מהתפריט בפינה הימנית העליונה.</string>
     <string name="onboarding_no_saved_accounts">לא נמצאו חשבונות מקושרים.</string>
     <string name="onboarding_account_picture">תמונת הפרופיל של %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">פרקים</string>
     <!-- Shared desktop strings -->
@@ -324,7 +321,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">פקדים</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -358,7 +355,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -489,10 +485,6 @@
     <string name="queue_youtube_history_paused_desc">חדש את רישום היסטוריית ההאזנה כדי לשמור השמעות בתור כשאין חיבור לאינטרנט</string>
     <string name="search_online_failed">לא ניתן לחפש באינטרנט. בדוק את החיבור ונסה שוב.</string>
     <string name="search_load_more_failed">לא ניתן לטעון תוצאות נוספות.</string>
-    <string name="discord_error_gateway_configuration">Discord דחה את תצורת החיבור. עדכן את MegaPlayer לפני שתנסה שוב.</string>
-    <string name="discord_preview_buttons_adjusted">Discord מקצר תוויות ארוכות של כפתורים ומשמיט כפתורים שהקישורים שלהם ארוכים מדי. התצוגה המקדימה הזו מציגה את הכפתורים שיישלחו.</string>
-    <string name="discord_presence_status_warning">נוכחות עשירה שולחת ל-Discord את המצב ״מחובר״. היא עשויה לעקוף את ״בלתי נראה״ או ״נא לא להפריע״, גם כשהניגון נעצר.</string>
-    <string name="discord_refresh_queued">רענון הנוכחות נוסף לתור.</string>
     <string name="metroeq_delete_profile_confirm">למחוק את הפרופיל השמור ״%1$s״?</string>
     <string name="metroeq_switch_profile_confirm">לשמור את השינויים לפני מעבר לפרופיל אחר?</string>
     <string name="metroeq_discard_changes">בטל שינויים</string>
@@ -547,7 +539,6 @@
     <string name="settings_lyrics_romanization_overview">מילות שירים באותיות לטיניות, מיקום וזיהוי שפה</string>
     <string name="settings_updates_overview">בדיקת עדכונים, התראות והערות גרסה</string>
     <string name="settings_devtools_overview">לקוחות נגינה ויומני אבחון</string>
-    <string name="settings_discord_overview">פעילות בפרופיל, תבניות וכפתורי קישור</string>
     <string name="settings_lastfm_overview">דיווחי האזנה, מצב הנגינה ותזמון</string>
     <string name="settings_listen_together_overview">שרת, בקשות הצטרפות והצעות לשירים</string>
     <string name="settings_device_connect_overview">מכשירים בקרבת מקום, צימוד ונגינה מרחוק</string>
@@ -577,9 +568,6 @@
     <string name="settings_translation_provider_summary">בחירת השירות שמתרגם את מילות השירים</string>
     <string name="settings_translation_model_summary">המודל לתרגום או לתעתוק מילות השירים</string>
     <string name="settings_translation_formality_summary">בחירת שפה רשמית או יומיומית לתרגומי DeepL</string>
-    <string name="settings_discord_advanced_summary">הצגת תבניות פעילות וכפתורי קישור מותאמים אישית</string>
-    <string name="settings_discord_activity_type_summary">בחירת האופן שבו Discord מתאר את הפעילות המוזיקלית שלך</string>
-    <string name="settings_discord_link_button_summary">הצגת כפתור קישור בפרופיל Discord שלך</string>
     <string name="settings_quick_add_summary">רשימת ההשמעה של כפתור ההוספה לרשימה ב-Android Auto</string>
     <string name="settings_room_server_summary">בחירת השרת שמחבר בין חברי החדר</string>
     <string name="settings_room_blocks_summary">אנשים שחסמת מהצטרפות לחדרים שלך</string>

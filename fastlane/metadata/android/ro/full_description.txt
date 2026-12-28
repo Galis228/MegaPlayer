@@ -2,7 +2,7 @@
 <li>Redare a conținutului de pe YouTube Music incredibilă de rapidă și fără întreruperi</li>
 <li>Suport pentru autentificarea la YouTube Music, utilizatorii neautentificați putând să se bucure, de asemenea, de aplicație</li>
 <li>Design Material 3 Expressive</li>
-<li>Discord Rich Presence, scrobbling prin Last.fm și Listenbrainz</li>
+<li>Scrobbling prin Last.fm și Listenbrainz</li>
 <li>Fără reclame</li>
 <li>Ascultă împreună cu alte persoane online în timp real</li>
 <li>Difuzează pe Google Cast, F-Cast, difuzoare SONOS și prin DLNA</li>
