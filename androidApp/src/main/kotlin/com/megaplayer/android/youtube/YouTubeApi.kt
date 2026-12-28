@@ -1,15 +1,20 @@
 package com.megaplayer.android.youtube
 
 import com.megaplayer.shared.state.GlobalYouTube
+import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.innertubex.models.YouTubeClient
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 import java.io.IOException
 
 enum class YouTubeSearchFilter(
@@ -21,9 +26,13 @@ enum class YouTubeSearchFilter(
     Playlists("Плейлисты", "EgIQAw=="),
 }
 
-/** Ordinary YouTube through its web version. Nothing here uses the signed-in account. */
+/** YouTube wants the account to sign in again. */
+class YouTubeSignedOutException : IOException("YouTube: signed out")
+
+/** Ordinary YouTube through its web version. Pages come for the signed-in account when there is one; searches do not. */
 object YouTubeApi {
     private const val CHANNEL_VIDEOS = "EgZ2aWRlb3PyBgQKAjoA"
+    private const val CHANNEL_SHORTS = "EgZzaG9ydHPyBgUKA5oBAA=="
     private const val CHANNEL_PLAYLISTS = "EglwbGF5bGlzdHPyBgoKCEIGCgIQaCIA"
 
     private val innerTube get() = GlobalYouTube.innerTube
@@ -71,13 +80,99 @@ object YouTubeApi {
             innerTube.browse(YouTubeClient.WEB, continuation = token)
         }
 
+    /** The recommendations and the topics offered above them. */
+    suspend fun home(): Pair<YouTubePage, List<YouTubeTopic>> =
+        load({ YouTubeParser.page(it) to YouTubeParser.topics(it) }, account = true) { browse("FEwhat_to_watch") }
+
+    suspend fun subscriptionVideos(): YouTubePage = load(YouTubeParser::page, account = true) { browse("FEsubscriptions") }
+
+    suspend fun subscriptions(): List<YouTubeChannel> =
+        load(YouTubeParser::subscriptions, account = true) { YouTubeRequests.post("guide") {} }.ifEmpty {
+            val page = load(YouTubeParser::page, account = true) { browse("FEchannels") }
+            page.items.filterIsInstance<YouTubeChannel>().map { it.copy(subscribed = true) }
+        }
+
+    suspend fun history(): YouTubePage = load(YouTubeParser::page, account = true) { browse("FEhistory") }
+
+    suspend fun playlists(): YouTubePage =
+        load(YouTubeParser::page, account = true) { browse("FEplaylist_aggregation") }
+            .let { page -> page.copy(items = page.items.filterIsInstance<YouTubePlaylist>()) }
+
+    suspend fun channelShorts(channelId: String): YouTubePage =
+        load({ root -> YouTubeParser.page(root["contents"]) }) {
+            innerTube.browse(YouTubeClient.WEB, browseId = channelId, params = CHANNEL_SHORTS)
+        }.shortsOnly()
+
+    suspend fun moreShortsOfChannel(token: String): YouTubePage = moreBrowse(token).shortsOnly()
+
+    suspend fun shorts(continuation: String?): YouTubeShortsPage =
+        load(YouTubeParser::shorts) {
+            if (continuation == null) {
+                YouTubeRequests.short(null)
+            } else {
+                YouTubeRequests.post("reel/reel_watch_sequence") { put("sequenceParams", continuation) }
+            }
+        }
+
+    suspend fun shortDetails(videoId: String): YouTubeShortDetails = load(YouTubeParser::shortDetails) { YouTubeRequests.short(videoId) }
+
+    /**
+     * [token] comes from the watch page, the previous page or a comment with replies.
+     * Comments of [shorts] are served from another address.
+     */
+    suspend fun comments(
+        token: String,
+        shorts: Boolean = false,
+    ): YouTubeCommentsPage =
+        load(YouTubeParser::comments) {
+            if (shorts) {
+                innerTube.browse(YouTubeClient.WEB, continuation = token)
+            } else {
+                innerTube.next(YouTubeClient.WEB, continuation = token)
+            }
+        }
+
+    suspend fun notifications(): List<YouTubeNotification> =
+        load(YouTubeParser::notifications, account = true) {
+            YouTubeRequests.post("notification/get_notification_menu") {
+                put("notificationsMenuRequestType", "NOTIFICATIONS_MENU_REQUEST_TYPE_INBOX")
+            }
+        }
+
+    suspend fun unseenNotifications(): Int =
+        load(YouTubeParser::unseenNotifications, account = true) { YouTubeRequests.post("notification/get_unseen_count") {} }
+
+    suspend fun saveTargets(videoId: String): List<YouTubeSaveTarget> =
+        load(YouTubeParser::saveTargets, account = true) { YouTubeRequests.saveTargets(videoId) }
+
+    private fun YouTubePage.shortsOnly() = copy(items = shorts, shorts = emptyList())
+
+    private suspend fun browse(id: String) = innerTube.browse(YouTubeClient.WEB, browseId = id, setLogin = true)
+
+    /** The saved login is read in the background when the app starts, a moment after the first screen asks for its list. */
+    private suspend fun awaitSession() {
+        if (!YouTubeAccount.isSignedIn) return
+        withTimeoutOrNull(5_000) { while (!innerTube.hasSapCookieAuth()) delay(50) }
+    }
+
     private suspend fun <T> load(
         parse: (JsonObject) -> T,
+        account: Boolean = false,
         request: suspend () -> HttpResponse,
     ): T =
         withContext(Dispatchers.IO) {
-            val response = request()
+            awaitSession()
+            val response =
+                try {
+                    request()
+                } catch (error: InnerTubeHttpException) {
+                    if (account && error.status == HttpStatusCode.Unauthorized) throw YouTubeSignedOutException()
+                    throw error
+                }
+            if (account && response.status == HttpStatusCode.Unauthorized) throw YouTubeSignedOutException()
             if (!response.status.isSuccess()) throw IOException("YouTube: HTTP ${response.status.value}")
-            parse(Json.parseToJsonElement(response.bodyAsText()).jsonObject)
+            val root = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+            if (account && YouTubeParser.isSignedOut(root)) throw YouTubeSignedOutException()
+            parse(root)
         }
 }

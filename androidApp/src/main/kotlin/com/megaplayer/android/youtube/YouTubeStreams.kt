@@ -212,8 +212,11 @@ internal class YouTubeMediaSourceFactory(
 internal class YouTubePlaybackListener(
     private val context: Context,
     private val player: ExoPlayer,
+    /** Short videos stay out of the history on the phone and have no marked parts. */
+    private val shorts: Boolean = false,
 ) : Player.Listener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val reporter = YouTubeWatchReporter(scope)
     private var ticker: Job? = null
     private var retries = emptyList<Long>()
 
@@ -225,12 +228,17 @@ internal class YouTubePlaybackListener(
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
         ticker?.cancel()
-        if (!isPlaying) return
+        if (!isPlaying) {
+            reporter.flush()
+            return
+        }
         ticker =
             scope.launch {
                 while (isActive && player.isPlaying) {
                     val id = videoId ?: break
                     YouTubeStreams.updatePosition(id, player.currentPosition)
+                    reporter.playing(id, player.currentPosition)
+                    if (!shorts) YouTubeSponsorBlock.skip(context, player, id)
                     delay(500)
                 }
             }
@@ -248,7 +256,12 @@ internal class YouTubePlaybackListener(
         mediaItem: MediaItem?,
         reason: Int,
     ) {
-        mediaItem?.youTubeVideo?.let { YouTubeHistory.add(context, it) }
+        if (!shorts) {
+            mediaItem?.youTubeVideo?.let {
+                YouTubeHistory.add(context, it)
+                YouTubeSponsorBlock.load(context, it.id, scope)
+            }
+        }
         if (videoId != null && player.isPlaying) onIsPlayingChanged(true)
         closeOtherStreams()
     }

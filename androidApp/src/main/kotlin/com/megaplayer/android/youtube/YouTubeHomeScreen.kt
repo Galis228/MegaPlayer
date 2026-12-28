@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
@@ -20,9 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,13 +36,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.LocalStartupPresentation
-import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.android.video.ResumeState
+import com.megaplayer.shared.ui.navigation.Screen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -56,10 +55,47 @@ class YouTubeHomeViewModel(
         private set
 
     val similar = YouTubeFeed(viewModelScope)
+
+    /** Recommendations of the signed-in account. */
+    val recommended = YouTubeFeed(viewModelScope)
+    var topics by mutableStateOf<List<YouTubeTopic>>(emptyList())
+        private set
+    var topic by mutableIntStateOf(0)
+        private set
+    private var account: String? = null
+
+    fun chooseTopic(index: Int) {
+        topic = index
+        val token = topics.getOrNull(index - 1)?.token
+        if (token == null) loadRecommended() else recommended.load(more = YouTubeApi::moreBrowse) { YouTubeApi.moreBrowse(token) }
+    }
+
+    private fun loadRecommended() {
+        topic = 0
+        recommended.load(more = YouTubeApi::moreBrowse) {
+            val (page, topics) = YouTubeApi.home()
+            this@YouTubeHomeViewModel.topics = topics
+            page
+        }
+    }
+
+    /** Recommendations stay as they are until pulled down or until the account changes. */
+    private fun updateAccount(force: Boolean): Boolean {
+        val key = YouTubeAccount.key
+        val changed = key != account
+        account = key
+        if (key == null) return false
+        if (changed) topics = emptyList()
+        if (changed || force) loadRecommended()
+        YouTubeAccount.refreshNotifications()
+        return true
+    }
+
     private var basedOn: List<String> = emptyList()
 
     /** The list of similar videos changes only after something new was watched, so it stays put when coming back. */
     fun update(force: Boolean = false) {
+        if (updateAccount(force)) return
         viewModelScope.launch {
             val (watched, stopped) =
                 withContext(Dispatchers.IO) { YouTubeHistory.watched(app) to YouTubeHistory.unfinished(app).take(3) }
@@ -91,13 +127,9 @@ internal fun interleave(lists: List<List<YouTubeItem>>): List<YouTubeItem> =
         .flatMap { index -> lists.mapNotNull { it.getOrNull(index) } }
         .distinctBy { it.id }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun YouTubeHomeScreen(
     actions: YouTubeActions,
-    onSearch: () -> Unit,
-    onSelectMusic: () -> Unit,
-    scrollToTopEvents: Flow<Long> = emptyFlow(),
     viewModel: YouTubeHomeViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -107,42 +139,32 @@ fun YouTubeHomeScreen(
         startup?.homeCacheReady = true
         startup?.homeLaidOut = true
     }
-    LifecycleResumeEffect(viewModel) {
+    LifecycleResumeEffect(viewModel, YouTubeAccount.key) {
         viewModel.update()
         onPauseOrDispose { }
     }
     val listState = rememberLazyListState()
-    var lastScroll by rememberSaveable { mutableLongStateOf(-1L) }
-    LaunchedEffect(scrollToTopEvents) {
-        scrollToTopEvents.collect {
-            if (it != lastScroll) {
-                lastScroll = it
-                listState.scrollToItem(0)
-            }
-        }
+    LaunchedEffect(listState) {
+        YouTubeSection.scrollToTop.collect { if (it == Screen.Home) listState.animateScrollToItem(0) }
     }
-    val top = tabContentTopPadding()
-    val pull = rememberPullToRefreshState()
-    PullToRefreshBox(
-        // The list shows its own progress, so the indicator hides as soon as the finger is lifted.
-        isRefreshing = false,
-        onRefresh = { viewModel.update(force = true) },
-        state = pull,
-        indicator = {
-            PullToRefreshDefaults.Indicator(
-                state = pull,
-                isRefreshing = false,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = top),
-            )
-        },
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        LazyColumn(
-            state = listState,
-            contentPadding = PaddingValues(top = top, bottom = LocalMiniPlayerBottomInset.current + 16.dp),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            item(key = "switch") { SectionSwitch(youTube = true, onSelect = { if (!it) onSelectMusic() }) }
+    val signedIn = YouTubeAccount.isSignedIn
+    LoadMoreEffect(listState, viewModel.recommended)
+    Column(Modifier.fillMaxSize()) {
+        YouTubeTopBar(AppSection.YouTube, actions)
+        if (signedIn && viewModel.topics.isNotEmpty()) {
+            PillChips(listOf("Все") + viewModel.topics.map { it.title }, viewModel.topic, viewModel::chooseTopic)
+        }
+        RefreshableList(listState, onRefresh = { viewModel.update(force = true) }) {
+            if (signedIn) {
+                feedItems(
+                    viewModel.recommended,
+                    actions,
+                    largeVideos = true,
+                    emptyText = "Рекомендаций пока нет. Посмотрите что-нибудь, и они появятся.",
+                    canHide = true,
+                )
+                return@RefreshableList
+            }
             if (viewModel.unfinished.isNotEmpty()) {
                 item(key = "continue") { SectionTitle("Продолжить просмотр") }
                 items(viewModel.unfinished, key = { "continue:${it.first.id}" }) { (video, resume) ->
@@ -161,11 +183,11 @@ fun YouTubeHomeScreen(
             when (viewModel.hasHistory) {
                 true -> {
                     item(key = "similar") { SectionTitle("Похоже на то, что вы смотрели") }
-                    feedItems(viewModel.similar, actions, largeVideos = true)
+                    feedItems(viewModel.similar, actions, largeVideos = true, canHide = true)
                 }
 
                 false -> {
-                    item(key = "empty") { EmptyHome(onSearch) }
+                    item(key = "empty") { EmptyHome(actions.onSearch) }
                 }
 
                 null -> {
@@ -173,6 +195,34 @@ fun YouTubeHomeScreen(
                 }
             }
         }
+    }
+}
+
+/** A list that loads again when pulled down. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun RefreshableList(
+    state: LazyListState,
+    onRefresh: () -> Unit,
+    content: LazyListScope.() -> Unit,
+) {
+    val pull = rememberPullToRefreshState()
+    PullToRefreshBox(
+        // The list shows its own progress, so the indicator hides as soon as the finger is lifted.
+        isRefreshing = false,
+        onRefresh = onRefresh,
+        state = pull,
+        indicator = {
+            PullToRefreshDefaults.Indicator(state = pull, isRefreshing = false, modifier = Modifier.align(Alignment.TopCenter))
+        },
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        LazyColumn(
+            state = state,
+            contentPadding = PaddingValues(bottom = LocalMiniPlayerBottomInset.current + 16.dp),
+            modifier = Modifier.fillMaxSize(),
+            content = content,
+        )
     }
 }
 

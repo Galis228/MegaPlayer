@@ -1,0 +1,124 @@
+{
+ "guide": {
+  "items": [
+   { "guideSectionRenderer": { "items": [
+    { "guideEntryRenderer": { "navigationEndpoint": { "browseEndpoint": { "browseId": "FEwhat_to_watch" } }, "formattedTitle": { "simpleText": "Главная" } } }
+   ] } },
+   { "guideSubscriptionsSectionRenderer": { "items": [
+    { "guideEntryRenderer": {
+     "navigationEndpoint": { "browseEndpoint": { "browseId": "UC1111111111111111111111" } },
+     "thumbnail": { "thumbnails": [{ "url": "https://yt3.ggpht.com/one=s88" }] },
+     "formattedTitle": { "simpleText": "Первый канал" },
+     "presentationStyle": "GUIDE_ENTRY_PRESENTATION_STYLE_NEW_CONTENT"
+    } },
+    { "guideCollapsibleEntryRenderer": { "expandableItems": [
+     { "guideEntryRenderer": {
+      "navigationEndpoint": { "browseEndpoint": { "browseId": "UC2222222222222222222222" } },
+      "formattedTitle": { "simpleText": "Второй канал" },
+      "presentationStyle": "GUIDE_ENTRY_PRESENTATION_STYLE_NONE"
+     } },
+     { "guideEntryRenderer": { "navigationEndpoint": { "browseEndpoint": { "browseId": "FEchannels" } }, "formattedTitle": { "simpleText": "Все подписки" } } }
+    ] } }
+   ] } }
+  ]
+ },
+ "home": {
+  "contents": { "twoColumnBrowseResultsRenderer": { "tabs": [{ "tabRenderer": { "content": { "richGridRenderer": {
+   "contents": [
+    { "richItemRenderer": { "content": { "videoRenderer": {
+     "videoId": "aaaaaaaaaaa",
+     "title": { "runs": [{ "text": "Недосмотренное" }] },
+     "ownerText": { "runs": [{ "text": "Канал", "navigationEndpoint": { "browseEndpoint": { "browseId": "UC1111111111111111111111" } } }] },
+     "publishedTimeText": { "simpleText": "3 часа назад" },
+     "lengthText": { "simpleText": "10:00" },
+     "thumbnailOverlays": [{ "thumbnailOverlayResumePlaybackRenderer": { "percentDurationWatched": 42 } }],
+     "menu": { "menuRenderer": { "items": [
+      { "menuServiceItemRenderer": { "icon": { "iconType": "WATCH_LATER" }, "serviceEndpoint": { "feedbackEndpoint": { "feedbackToken": "wrong" } } } },
+      { "menuServiceItemRenderer": { "icon": { "iconType": "NOT_INTERESTED" }, "serviceEndpoint": { "feedbackEndpoint": { "feedbackToken": "old-token" } } } }
+     ] } }
+    } } } },
+    { "richSectionRenderer": { "content": { "richShelfRenderer": { "contents": [
+     { "richItemRenderer": { "content": { "shortsLockupViewModel": {
+      "entityId": "shorts-shelf-item-sssssssssss",
+      "onTap": { "innertubeCommand": { "reelWatchEndpoint": { "videoId": "sssssssssss" } } },
+      "overlayMetadata": { "primaryText": { "content": "Короткое" }, "secondaryText": { "content": "12 тыс. просмотров" } }
+     } } } }
+    ] } } } },
+    { "richItemRenderer": { "content": { "lockupViewModel": {
+     "contentId": "bbbbbbbbbbb",
+     "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+     "contentImage": { "thumbnailViewModel": { "overlays": [
+      { "thumbnailBottomOverlayViewModel": { "progressBar": { "thumbnailOverlayProgressBarViewModel": { "startPercent": 100 } } } }
+     ] } },
+     "metadata": { "lockupMetadataViewModel": {
+      "title": { "content": "Новая карточка" },
+      "image": { "decoratedAvatarViewModel": {} },
+      "menuButton": { "buttonViewModel": { "onTap": { "innertubeCommand": { "showSheetCommand": { "panelLoadingStrategy": { "inlineContent": { "sheetViewModel": { "content": { "listViewModel": { "listItems": [
+       { "listItemViewModel": { "title": { "content": "Не интересует" },
+        "leadingImage": { "sources": [{ "clientResource": { "imageName": "NOT_INTERESTED" } }] },
+        "rendererContext": { "commandContext": { "onTap": { "innertubeCommand": { "feedbackEndpoint": { "feedbackToken": "new-token" } } } } } } }
+      ] } } } } } } } } } }
+     } }
+    } } } },
+    { "continuationItemRenderer": { "continuationEndpoint": { "continuationCommand": { "token": "home-next" } } } }
+   ],
+   "header": { "feedFilterChipBarRenderer": { "contents": [
+    { "chipCloudChipRenderer": { "text": { "runs": [{ "text": "Все" }] }, "isSelected": true, "navigationEndpoint": { "continuationCommand": { "token": "all" } } } },
+    { "chipCloudChipRenderer": { "text": { "runs": [{ "text": "Музыка" }] }, "navigationEndpoint": { "continuationCommand": { "token": "music" } } } }
+   ] } }
+  } } } }] } }
+ },
+ "new_chips": {
+  "contents": { "chipBarViewModel": { "chips": [
+   { "chipViewModel": { "text": "Все", "selected": true, "tapCommand": { "innertubeCommand": { "continuationCommand": { "token": "all" } } } } },
+   { "chipViewModel": { "text": "Игры", "tapCommand": { "innertubeCommand": { "continuationCommand": { "token": "games" } } } } }
+  ] } }
+ },
+ "notifications": {
+  "actions": [{ "openPopupAction": { "popup": { "multiPageMenuRenderer": { "sections": [{ "multiPageMenuNotificationSectionRenderer": { "items": [
+   { "notificationRenderer": {
+    "notificationId": "1",
+    "thumbnail": { "thumbnails": [{ "url": "https://yt3.ggpht.com/one" }] },
+    "videoThumbnail": { "thumbnails": [{ "url": "https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg" }] },
+    "shortMessage": { "simpleText": "Новое видео: Первое" },
+    "sentTimeText": { "simpleText": "2 часа назад" },
+    "navigationEndpoint": { "watchEndpoint": { "videoId": "aaaaaaaaaaa" } },
+    "read": false
+   } },
+   { "notificationRenderer": {
+    "notificationId": "2",
+    "shortMessage": { "simpleText": "Вам ответили" },
+    "sentTimeText": { "simpleText": "1 день назад" },
+    "navigationEndpoint": { "getCommentsFromInboxCommand": {} },
+    "read": true
+   } }
+  ] } }] } } } }]
+ },
+ "unseen": { "actions": [{ "updateNotificationsUnseenCountAction": { "unseenCount": 7 } }] },
+ "save": {
+  "contents": [{ "addToPlaylistRenderer": { "playlists": [
+   { "playlistAddToOptionRenderer": { "playlistId": "WL", "title": { "simpleText": "Посмотреть позже" }, "containsSelectedVideos": "NONE" } },
+   { "playlistAddToOptionRenderer": { "playlistId": "PL1", "title": { "simpleText": "Избранное" }, "containsSelectedVideos": "ALL" } }
+  ] } }]
+ },
+ "player": {
+  "playbackTracking": {
+   "videostatsPlaybackUrl": { "baseUrl": "https://s.youtube.com/api/stats/playback?docid=aaaaaaaaaaa" },
+   "videostatsWatchtimeUrl": { "baseUrl": "https://s.youtube.com/api/stats/watchtime?docid=aaaaaaaaaaa" }
+  }
+ },
+ "comments": {
+  "onResponseReceivedEndpoints": [{ "appendContinuationItemsAction": { "continuationItems": [
+   { "commentViewModel": { "commentId": "c1", "toolbarStateKey": "state1", "toolbarSurfaceKey": "surface1" } }
+  ] } }],
+  "frameworkUpdates": { "entityBatchUpdate": { "mutations": [
+   { "payload": { "commentEntityPayload": { "properties": { "commentId": "c1", "content": { "content": "Ответ" }, "publishedTime": "1 день назад" }, "author": { "displayName": "@me", "channelId": "UC1" }, "toolbar": { "likeCountNotliked": " ", "replyCount": "" } } } },
+   { "payload": { "engagementToolbarStateEntityPayload": { "key": "state1", "likeState": "TOOLBAR_LIKE_STATE_LIKED" } } },
+   { "payload": { "engagementToolbarSurfaceEntityPayload": { "key": "surface1",
+    "likeCommand": { "innertubeCommand": { "performCommentActionEndpoint": { "action": "like-action" } } },
+    "unlikeCommand": { "innertubeCommand": { "performCommentActionEndpoint": { "action": "unlike-action" } } },
+    "replyCommand": { "innertubeCommand": { "createCommentReplyDialogEndpoint": { "dialog": { "commentReplyDialogRenderer": { "replyButton": { "buttonRenderer": { "serviceEndpoint": { "createCommentReplyEndpoint": { "createReplyParams": "reply-params" } } } } } } } } }
+   } } }
+  ] } }
+ }
+}

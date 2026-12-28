@@ -8,13 +8,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -24,9 +27,14 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -44,9 +52,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -64,50 +73,73 @@ import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Navigator
 import com.megaplayer.shared.ui.navigation.Screen
 
-/** The "Музыка | YouTube" switch on top of the Home screen. */
+/** The "Музыка | YouTube | Shorts" switch on top. */
 @Composable
 fun SectionSwitch(
-    youTube: Boolean,
-    onSelect: (Boolean) -> Unit,
+    selected: AppSection,
+    onSelect: (AppSection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = MaterialTheme.colorScheme
     Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier =
             modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
-                .padding(4.dp)
+                .background(colors.surfaceContainerHigh, CircleShape)
+                .padding(3.dp)
                 .selectableGroup(),
     ) {
-        SwitchHalf("Музыка", MegaPlayerIcons.Outlined.MusicNote, !youTube, Modifier.weight(1f)) { onSelect(false) }
-        SwitchHalf("YouTube", MegaPlayerIcons.Rounded.PlayArrow, youTube, Modifier.weight(1f)) { onSelect(true) }
+        AppSection.entries.forEach { section ->
+            val current = section == selected
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .height(42.dp)
+                        .clip(CircleShape)
+                        .background(if (current) colors.primary else Color.Transparent)
+                        .selectable(selected = current, role = Role.Tab) { onSelect(section) },
+            ) {
+                Text(
+                    section.title,
+                    color = if (current) colors.onPrimary else colors.onSurface,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+        }
     }
 }
 
+/** The switch with the bell and the search, on top of every page of the YouTube part. */
 @Composable
-private fun SwitchHalf(
-    title: String,
-    icon: ImageVector,
-    selected: Boolean,
-    modifier: Modifier,
-    onClick: () -> Unit,
+internal fun YouTubeTopBar(
+    selected: AppSection,
+    actions: YouTubeActions,
+    modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val content = if (selected) colors.onPrimary else colors.onSurface
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             modifier
-                .height(48.dp)
-                .clip(CircleShape)
-                .background(if (selected) colors.primary else Color.Transparent)
-                .selectable(selected = selected, role = Role.Tab, onClick = onClick),
+                .statusBarsPadding()
+                .fillMaxWidth()
+                .height(60.dp)
+                .padding(start = 12.dp, end = 4.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
-        Text(title, color = content, style = MaterialTheme.typography.titleSmall)
+        SectionSwitch(selected, actions.onSection, Modifier.weight(1f).widthIn(max = 420.dp))
+        IconButton(onClick = actions.onNotifications, modifier = Modifier.padding(start = 2.dp)) {
+            val unseen = YouTubeAccount.unseenNotifications
+            BadgedBox(badge = {
+                if (unseen > 0) {
+                    Badge(containerColor = YouTubeRed, contentColor = Color.White) { Text(if (unseen > 99) "99+" else "$unseen") }
+                }
+            }) { Icon(MegaPlayerIcons.Outlined.NotificationsNone, "Уведомления", tint = MaterialTheme.colorScheme.onSurface) }
+        }
+        IconButton(onClick = actions.onSearch) {
+            Icon(MegaPlayerIcons.Outlined.Search, "Поиск", tint = MaterialTheme.colorScheme.onSurface)
+        }
     }
 }
 
@@ -119,8 +151,7 @@ internal fun SectionTitle(
     Text(
         text,
         style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 10.dp),
     )
 }
 
@@ -133,7 +164,7 @@ internal fun PillChips(
 ) {
     val colors = MaterialTheme.colorScheme
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.selectableGroup(),
     ) {
@@ -143,15 +174,23 @@ internal fun PillChips(
                 modifier =
                     Modifier
                         .height(48.dp)
-                        .clip(CircleShape)
-                        .background(if (index == selected) colors.secondaryContainer else colors.surfaceContainerHigh)
-                        .selectable(selected = index == selected, role = Role.Tab) { onSelect(index) }
-                        .padding(horizontal = 16.dp),
+                        .selectable(
+                            selected = index == selected,
+                            interactionSource = null,
+                            indication = null,
+                            role = Role.Tab,
+                        ) { onSelect(index) },
             ) {
                 Text(
                     title,
-                    color = if (index == selected) colors.onSecondaryContainer else colors.onSurface,
+                    color = if (index == selected) colors.onPrimary else colors.onSurface,
                     style = MaterialTheme.typography.labelLarge,
+                    modifier =
+                        Modifier
+                            .background(
+                                if (index == selected) colors.primary else colors.surfaceContainerHigh,
+                                RoundedCornerShape(9.dp),
+                            ).padding(horizontal = 13.dp, vertical = 8.dp),
                 )
             }
         }
@@ -180,7 +219,7 @@ internal fun Avatar(
 }
 
 @Composable
-private fun Thumbnail(
+internal fun Thumbnail(
     url: String?,
     badge: String,
     shape: Shape,
@@ -208,7 +247,7 @@ private fun Thumbnail(
                         .align(Alignment.BottomEnd)
                         .padding(end = 8.dp, bottom = if (progress == null) 8.dp else 10.dp)
                         .background(
-                            if (live) Color(0xFFC62828) else Color.Black.copy(alpha = 0.8f),
+                            if (live) Color(0xFFCC0000) else Color.Black.copy(alpha = 0.8f),
                             RoundedCornerShape(6.dp),
                         ).padding(horizontal = 6.dp, vertical = 1.dp),
             )
@@ -216,6 +255,7 @@ private fun Thumbnail(
         if (progress != null) {
             LinearProgressIndicator(
                 progress = { progress },
+                color = YouTubeRed,
                 trackColor = Color.White.copy(alpha = 0.35f),
                 gapSize = 0.dp,
                 drawStopIndicator = {},
@@ -225,76 +265,101 @@ private fun Thumbnail(
     }
 }
 
-/** What can be done with a video from its menu; null hides the entry. */
+/** Where the entries of YouTube lists lead. */
 class YouTubeActions(
     val onVideo: (YouTubeVideo) -> Unit,
     val onChannel: (id: String, name: String) -> Unit,
     val onPlaylist: (YouTubePlaylist) -> Unit = {},
     val onForget: ((YouTubeVideo) -> Unit)? = null,
     val onQueue: (videos: List<YouTubeVideo>, index: Int) -> Unit = { videos, index -> onVideo(videos[index]) },
+    val onShort: (YouTubeShort) -> Unit = {},
+    val onSection: (AppSection) -> Unit = {},
+    val onNotifications: () -> Unit = {},
+    val onSearch: () -> Unit = {},
 )
 
 @Composable
 private fun VideoMenu(
     video: YouTubeVideo,
     actions: YouTubeActions,
+    onHide: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
+
+    @Composable
+    fun entry(
+        title: String,
+        onClick: () -> Unit,
+    ) = DropdownMenuItem(text = { Text(title) }, onClick = {
+        open = false
+        onClick()
+    })
     Box(modifier) {
         IconButton(onClick = { open = true }) {
             Icon(MegaPlayerIcons.Filled.MoreVert, "Действия с видео", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            video.channelId?.let { id ->
-                DropdownMenuItem(text = { Text("На канал") }, onClick = {
-                    open = false
-                    actions.onChannel(id, video.channel)
-                })
+            entry("В «Посмотреть позже»") { YouTubeAccount.addToWatchLater(context, video.id) }
+            entry("Поделиться") { context.shareText(shareUrl(video.id)) }
+            video.channelId?.let { id -> entry("На канал") { actions.onChannel(id, video.channel) } }
+            if (onHide != null) {
+                entry("Не интересует") {
+                    onHide()
+                    video.dismissToken?.let { YouTubeAccount.notInterested(context, it) }
+                }
             }
-            DropdownMenuItem(text = { Text("Поделиться") }, onClick = {
-                open = false
-                context.shareText(shareUrl(video.id))
-            })
-            actions.onForget?.let { forget ->
-                DropdownMenuItem(text = { Text("Убрать из истории") }, onClick = {
-                    open = false
-                    forget(video)
-                })
-            }
+            actions.onForget?.let { forget -> entry("Убрать из истории") { forget(video) } }
         }
     }
 }
 
 internal fun shareUrl(videoId: String) = "https://youtu.be/$videoId"
 
-/** A large card with the picture across the whole width. */
+/** A large card with the picture from edge to edge. */
 @Composable
 internal fun VideoCard(
     video: YouTubeVideo,
     actions: YouTubeActions,
     modifier: Modifier = Modifier,
+    onHide: (() -> Unit)? = null,
 ) {
-    Column(
-        modifier
-            .clickable { actions.onVideo(video) }
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
-    ) {
-        Thumbnail(video.thumbnail, video.length, RoundedCornerShape(16.dp), Modifier.fillMaxWidth(), live = video.isLive)
-        Row(Modifier.padding(top = 10.dp)) {
-            Avatar(video.channel, video.channelAvatar, Modifier.size(36.dp))
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(video.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Column(modifier.clickable { actions.onVideo(video) }.padding(bottom = 18.dp)) {
+        Thumbnail(
+            video.thumbnail,
+            video.length,
+            RectangleShape,
+            Modifier.fillMaxWidth(),
+            live = video.isLive,
+            progress = video.watched?.let { it / 100f },
+        )
+        Row(Modifier.padding(start = 12.dp, top = 12.dp)) {
+            Avatar(
+                video.channel,
+                video.channelAvatar,
+                Modifier.size(40.dp).clickable(enabled = video.channelId != null, onClickLabel = "На канал") {
+                    video.channelId?.let { actions.onChannel(it, video.channel) }
+                },
+            )
+            Column(Modifier.weight(1f).padding(start = 12.dp, end = 4.dp)) {
                 Text(
-                    listOf(video.channel, video.meta).filter(String::isNotBlank).joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    video.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                Text(
+                    listOf(video.channel, video.meta).filter(String::isNotBlank).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 3.dp),
+                )
             }
-            VideoMenu(video, actions, Modifier.width(32.dp))
+            VideoMenu(video, actions, onHide, Modifier.width(44.dp))
         }
     }
 }
@@ -305,25 +370,26 @@ internal fun VideoRow(
     video: YouTubeVideo,
     actions: YouTubeActions,
     modifier: Modifier = Modifier,
-    progress: Float? = null,
+    progress: Float? = video.watched?.let { it / 100f },
     note: String? = null,
+    onHide: (() -> Unit)? = null,
 ) {
     Row(
         modifier
             .fillMaxWidth()
             .clickable { actions.onVideo(video) }
-            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
     ) {
         Thumbnail(
             video.thumbnail,
             video.length,
-            RoundedCornerShape(12.dp),
-            Modifier.width(148.dp),
+            RoundedCornerShape(10.dp),
+            Modifier.width(158.dp),
             live = video.isLive,
             progress = progress,
         )
         RowText(video.title, listOf(video.channel, note ?: video.meta), Modifier.weight(1f))
-        VideoMenu(video, actions, Modifier.width(36.dp))
+        VideoMenu(video, actions, onHide, Modifier.width(44.dp))
     }
 }
 
@@ -356,9 +422,9 @@ private fun PlaylistRow(
         Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Thumbnail(playlist.thumbnail, playlist.count, RoundedCornerShape(12.dp), Modifier.width(148.dp))
+        Thumbnail(playlist.thumbnail, playlist.count, RoundedCornerShape(10.dp), Modifier.width(158.dp))
         RowText(playlist.title, listOf(playlist.channel, "Плейлист"), Modifier.weight(1f))
     }
 }
@@ -372,19 +438,16 @@ private fun ChannelCard(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             Modifier
-                .padding(horizontal = 16.dp, vertical = 8.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
                 .clickable(onClick = onClick)
-                .padding(14.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Avatar(channel.name, channel.avatar, Modifier.size(56.dp))
-        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Text(channel.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOf("Канал", channel.subscribers).filter(String::isNotBlank).joinToString(" · "),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -393,21 +456,144 @@ private fun ChannelCard(
     }
 }
 
-/** The entries of [feed], then its progress, error or "nothing found" line. */
+/** White "Подписаться", or the quiet "Вы подписаны" that asks before leaving the channel. */
+@Composable
+internal fun SubscribeButton(
+    channel: YouTubeChannel,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    var asking by remember { mutableStateOf(false) }
+    if (YouTubeAccount.isSubscribed(channel)) {
+        FilledTonalButton(onClick = { asking = true }, modifier = modifier) { Text("Вы подписаны", maxLines = 1) }
+    } else {
+        Button(onClick = { YouTubeAccount.setSubscribed(context, channel, true) }, modifier = modifier) {
+            Text("Подписаться", maxLines = 1)
+        }
+    }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text("Отписаться от канала?") },
+            text = { Text(channel.name) },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = false
+                    YouTubeAccount.setSubscribed(context, channel, false)
+                }) { Text("Отписаться") }
+            },
+            dismissButton = { TextButton(onClick = { asking = false }) { Text("Отмена") } },
+        )
+    }
+}
+
+/** A picture of a short video with its title and views over it. */
+@Composable
+internal fun ShortCard(
+    short: YouTubeShort,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier
+            .aspectRatio(9f / 15f)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .clickable(onClick = onClick),
+    ) {
+        AsyncImage(short.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        Column(
+            Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
+                .padding(start = 10.dp, end = 10.dp, top = 34.dp, bottom = 10.dp),
+        ) {
+            Text(
+                short.title,
+                color = Color.White,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (short.views.isNotBlank()) Text(short.views, color = Color.White, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun ShortsShelf(
+    shorts: List<YouTubeShort>,
+    actions: YouTubeActions,
+) {
+    Column(Modifier.padding(bottom = 18.dp)) {
+        SectionTitle("Shorts")
+        LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(shorts, key = { it.id }) { short -> ShortCard(short, { actions.onShort(short) }, Modifier.width(154.dp)) }
+        }
+    }
+}
+
+/** The entries of [feed] with its shelf of short videos, then its progress, error or "nothing found" line. */
 internal fun LazyListScope.feedItems(
     feed: YouTubeFeed,
     actions: YouTubeActions,
     largeVideos: Boolean = false,
     emptyText: String = "Здесь пока ничего нет",
+    canHide: Boolean = false,
+    filter: (YouTubeVideo) -> Boolean = { true },
 ) {
-    items(feed.items, key = { "${it::class.simpleName}:${it.id}" }, contentType = { it::class }) { item ->
-        when (item) {
-            is YouTubeVideo -> if (largeVideos) VideoCard(item, actions) else VideoRow(item, actions)
-            is YouTubeChannel -> ChannelCard(item) { actions.onChannel(item.id, item.name) }
-            is YouTubePlaylist -> PlaylistRow(item) { actions.onPlaylist(item) }
+    val all = feed.items.filter { it !is YouTubeVideo || filter(it) }
+    val shown = all.filter { it !is YouTubeShort }
+
+    fun entries(list: List<YouTubeItem>) =
+        items(list, key = { "${it::class.simpleName}:${it.id}" }, contentType = { it::class }) { item ->
+            when (item) {
+                is YouTubeVideo -> {
+                    val hide = if (canHide) ({ feed.remove(item) }) else null
+                    if (largeVideos) VideoCard(item, actions, onHide = hide) else VideoRow(item, actions, onHide = hide)
+                }
+
+                is YouTubeChannel -> {
+                    ChannelCard(item) { actions.onChannel(item.id, item.name) }
+                }
+
+                is YouTubePlaylist -> {
+                    PlaylistRow(item) { actions.onPlaylist(item) }
+                }
+
+                // Shown in rows of two below.
+                is YouTubeShort -> {
+                    Unit
+                }
+            }
         }
-    }
-    item(key = "feed_state") {
+
+    fun shorts(list: List<YouTubeShort>) =
+        items(list.chunked(2), key = { "Shorts:${it.first().id}" }) { pair ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp),
+            ) {
+                pair.forEach { short -> ShortCard(short, { actions.onShort(short) }, Modifier.weight(1f)) }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    val shortVideos = all.filterIsInstance<YouTubeShort>()
+    if (shortVideos.isNotEmpty()) shorts(shortVideos)
+    val beforeShorts = if (feed.shorts.isEmpty()) 0 else 1
+    entries(shown.take(beforeShorts))
+    if (feed.shorts.isNotEmpty()) item(key = "shorts") { ShortsShelf(feed.shorts, actions) }
+    entries(shown.drop(beforeShorts))
+    feedState(feed, isEmpty = all.isEmpty() && feed.shorts.isEmpty(), emptyText)
+}
+
+internal fun LazyListScope.feedState(
+    feed: YouTubeFeed,
+    isEmpty: Boolean,
+    emptyText: String,
+) = // Alone in the list it must not hold the scroll position, or the loaded entries would appear above the screen.
+    item(key = if (isEmpty) "feed_empty" else "feed_state") {
         when {
             feed.loading -> {
                 Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -415,12 +601,19 @@ internal fun LazyListScope.feedItems(
 
             feed.failed -> {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Не удалось загрузить. Проверьте интернет.", textAlign = TextAlign.Center)
+                    Text(
+                        if (feed.signedOut) {
+                            "YouTube не узнал ваш аккаунт. Выйдите и войдите заново во вкладке «Вы»."
+                        } else {
+                            "Не удалось загрузить. Проверьте интернет."
+                        },
+                        textAlign = TextAlign.Center,
+                    )
                     TextButton(onClick = feed::retry) { Text("Повторить") }
                 }
             }
 
-            feed.items.isEmpty() -> {
+            isEmpty && !feed.hasMore -> {
                 Text(
                     emptyText,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -430,7 +623,6 @@ internal fun LazyListScope.feedItems(
             }
         }
     }
-}
 
 /** Loads the next page shortly before the end of the list comes into view. */
 @Composable
@@ -465,11 +657,23 @@ fun rememberYouTubeActions(navigator: Navigator): YouTubeActions {
             music?.pausePlayback()
             VideoPlayerActivity.openYouTube(context, videos, index)
         }
+
+        fun open(section: AppSection) {
+            YouTubeSection.select(context, section)
+            navigator.navigateToRoot(Screen.Home)
+        }
         YouTubeActions(
             onVideo = { play(listOf(it), 0) },
             onChannel = { id, name -> navigator.navigate(Screen.YouTubeChannel(id, name)) },
             onPlaylist = { navigator.navigate(Screen.YouTubePlaylist(it.id, it.title)) },
             onQueue = ::play,
+            onShort = {
+                YouTubeSection.startShort = it
+                open(AppSection.Shorts)
+            },
+            onSection = ::open,
+            onNotifications = { navigator.navigate(Screen.YouTubeNotifications) },
+            onSearch = { navigator.navigateToRoot(Screen.Search) },
         )
     }
 }

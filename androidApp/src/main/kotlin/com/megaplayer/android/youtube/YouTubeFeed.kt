@@ -14,9 +14,17 @@ class YouTubeFeed(
 ) {
     var items by mutableStateOf<List<YouTubeItem>>(emptyList())
         private set
+
+    /** The shelf of short videos between the ordinary ones. */
+    var shorts by mutableStateOf<List<YouTubeShort>>(emptyList())
+        private set
     var loading by mutableStateOf(false)
         private set
     var failed by mutableStateOf(false)
+        private set
+
+    /** The account has to sign in again. */
+    var signedOut by mutableStateOf(false)
         private set
     var hasMore by mutableStateOf(false)
         private set
@@ -34,6 +42,7 @@ class YouTubeFeed(
         continuation = null
         hasMore = false
         items = emptyList()
+        shorts = emptyList()
         retry = { load(more, first) }
         run(first)
     }
@@ -48,10 +57,15 @@ class YouTubeFeed(
 
     fun retry() = retry.invoke()
 
+    fun remove(item: YouTubeItem) {
+        items = items - item
+    }
+
     private fun run(page: suspend () -> YouTubePage) {
         job?.cancel()
         loading = true
         failed = false
+        signedOut = false
         job =
             scope.launch {
                 try {
@@ -59,14 +73,16 @@ class YouTubeFeed(
                     val known = items.mapTo(HashSet()) { it::class to it.id }
                     val added = loaded.items.filter { known.add(it::class to it.id) }
                     items = items + added
+                    if (shorts.isEmpty()) shorts = loaded.shorts
                     // A page that adds nothing would be asked for again and again.
-                    continuation = loaded.continuation.takeIf { added.isNotEmpty() }
+                    continuation = loaded.continuation.takeIf { added.isNotEmpty() || loaded.shorts.isNotEmpty() }
                     hasMore = continuation != null && more != null
                     loading = false
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (_: Exception) {
+                } catch (error: Exception) {
                     loading = false
+                    signedOut = error is YouTubeSignedOutException
                     failed = true
                 }
             }

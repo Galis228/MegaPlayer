@@ -14,10 +14,11 @@ import kotlinx.serialization.json.intOrNull
  */
 internal object YouTubeParser {
     // These hold pop-up menus and panels whose entries and tokens belong to other lists.
-    private val skippedKeys = setOf("onTap", "engagementPanels", "header", "frameworkUpdates", "topbar", "menuButton")
+    private val skippedKeys = setOf("onTap", "engagementPanels", "header", "frameworkUpdates", "topbar", "menuButton", "adSlotRenderer")
 
     fun page(root: JsonElement?): YouTubePage {
         val items = mutableListOf<YouTubeItem>()
+        val shorts = mutableListOf<YouTubeShort>()
         var continuation: String? = null
         walk(root) { key, value ->
             when (key) {
@@ -33,6 +34,10 @@ internal object YouTubeParser {
                     lockup(value)?.let(items::add)
                 }
 
+                "shortsLockupViewModel" -> {
+                    short(value)?.let(shorts::add)
+                }
+
                 "continuationItemRenderer" -> {
                     continuationToken(value)?.let { continuation = it }
                 }
@@ -43,7 +48,7 @@ internal object YouTubeParser {
             }
             false
         }
-        return YouTubePage(items.distinctBy { it::class to it.id }, continuation)
+        return YouTubePage(items.distinctBy { it::class to it.id }, continuation, shorts.distinctBy { it.id })
     }
 
     fun watch(root: JsonObject): YouTubeWatchPage {
@@ -65,11 +70,233 @@ internal object YouTubeParser {
                         name = owner["title"].text(),
                         avatar = owner["thumbnail"]["thumbnails"].image(),
                         subscribers = owner["subscriberCountText"].text(),
+                        subscribed = results["results"].first("subscribeButtonRenderer")["subscribed"].boolean(),
                     )
                 },
             related = page(results["secondaryResults"]),
+            rating = rating(primary),
+            likes = likes(primary),
+            commentsToken =
+                results["results"]
+                    .all("itemSectionRenderer")
+                    .firstOrNull { it["sectionIdentifier"].string() == "comment-item-section" }
+                    .first("continuationCommand")["token"]
+                    .string(),
+            commentCount =
+                root["engagementPanels"]
+                    .all("engagementPanelSectionListRenderer")
+                    .firstOrNull { it["panelIdentifier"].string() == "engagement-panel-comments-section" }
+                    .first("contextualInfo")
+                    .text(),
         )
     }
+
+    private fun rating(entry: JsonElement?): YouTubeRating =
+        when (entry.first("likeStatusEntity")["likeStatus"].string()) {
+            "LIKE" -> YouTubeRating.Like
+            "DISLIKE" -> YouTubeRating.Dislike
+            else -> YouTubeRating.None
+        }
+
+    /** The number on the like button; without likes it holds a word instead. */
+    private fun likes(entry: JsonElement?): String =
+        entry
+            .first("likeButtonViewModel")
+            .first("buttonViewModel")["title"]
+            .string()
+            ?.takeIf { title -> title.any(Char::isDigit) }
+            .orEmpty()
+
+    /** The account's subscriptions from the side menu, where channels with new videos are marked. */
+    fun subscriptions(root: JsonObject): List<YouTubeChannel> =
+        root
+            .all("guideSubscriptionsSectionRenderer")
+            .flatMap { it.all("guideEntryRenderer") }
+            .mapNotNull { entry ->
+                val id = entry["navigationEndpoint"]["browseEndpoint"]["browseId"].string()?.takeIf { it.startsWith("UC") }
+                YouTubeChannel(
+                    id = id ?: return@mapNotNull null,
+                    name = entry["formattedTitle"].text(),
+                    avatar = entry["thumbnail"]["thumbnails"].image(),
+                    hasNew = entry["presentationStyle"].string() == "GUIDE_ENTRY_PRESENTATION_STYLE_NEW_CONTENT",
+                    subscribed = true,
+                )
+            }.distinctBy { it.id }
+
+    fun topics(root: JsonObject): List<YouTubeTopic> {
+        val old =
+            root.all("chipCloudChipRenderer").mapNotNull { chip ->
+                val token = chip["navigationEndpoint"].first("continuationCommand")["token"].string() ?: return@mapNotNull null
+                YouTubeTopic(chip["text"].text(), token).takeUnless { chip["isSelected"].boolean() }
+            }
+        return old.ifEmpty {
+            root["contents"].all("chipViewModel").mapNotNull { chip ->
+                val token = chip["tapCommand"].first("continuationCommand")["token"].string() ?: return@mapNotNull null
+                YouTubeTopic(chip["text"].string().orEmpty(), token).takeUnless { chip["selected"].boolean() }
+            }
+        }
+    }
+
+    /** True when YouTube answered as to a stranger although the request was signed. */
+    fun isSignedOut(root: JsonObject): Boolean = root["responseContext"]["mainAppWebResponseContext"]["loggedOut"].boolean()
+
+    fun shorts(root: JsonObject): YouTubeShortsPage {
+        val own = root["replacementEndpoint"]["reelWatchEndpoint"]
+        val next = (root["entries"] as? JsonArray).orEmpty().mapNotNull { it["command"]["reelWatchEndpoint"] }
+        return YouTubeShortsPage(
+            shorts =
+                (listOfNotNull(own) + next).filterNot { it["adClientParams"]["isAd"].boolean() }.mapNotNull { reel ->
+                    val id = reel["videoId"].string() ?: return@mapNotNull null
+                    YouTubeShort(id, thumbnail = reel["thumbnail"]["thumbnails"].image() ?: thumbnailUrl(id))
+                },
+            continuation =
+                root["sequenceContinuation"].string()
+                    ?: root["continuationEndpoint"]["continuationCommand"]["token"].string(),
+        )
+    }
+
+    fun shortDetails(root: JsonObject): YouTubeShortDetails {
+        val overlay = root["overlay"]["reelPlayerOverlayRenderer"]
+        val bar = overlay.first("reelChannelBarViewModel")
+        val buttons = overlay.first("reelActionBarViewModel")
+        return YouTubeShortDetails(
+            title = overlay.first("shortsVideoTitleViewModel")["text"]["content"].string().orEmpty(),
+            channel =
+                bar.first("browseEndpoint")["browseId"].string()?.let { id ->
+                    YouTubeChannel(
+                        id = id,
+                        name = bar["channelName"]["content"].string().orEmpty(),
+                        avatar = bar.first("sources").image(),
+                        subscribed = subscribed(root),
+                    )
+                },
+            likes = likes(buttons),
+            comments =
+                buttons
+                    .all("buttonViewModel")
+                    .firstOrNull { it["iconName"].string() == "SHORTS_COMMENT" }["title"]
+                    .string()
+                    ?.takeIf { title -> title.any(Char::isDigit) }
+                    .orEmpty(),
+            rating = rating(overlay),
+            commentsToken =
+                root["engagementPanels"]
+                    .all("engagementPanelSectionListRenderer")
+                    .firstOrNull { it["identifier"]["tag"].string() == "shorts-comments-panel" }
+                    .first("continuationCommand")["token"]
+                    .string(),
+        )
+    }
+
+    private fun subscribed(root: JsonObject): Boolean = root["frameworkUpdates"].first("subscriptionStateEntity")["subscribed"].boolean()
+
+    fun comments(root: JsonObject): YouTubeCommentsPage {
+        val updates = root["frameworkUpdates"]
+        val texts = updates.all("commentEntityPayload").associateBy { it["properties"]["commentId"].string() }
+        val states = updates.all("engagementToolbarStateEntityPayload").associateBy { it["key"].string() }
+        val commands = updates.all("engagementToolbarSurfaceEntityPayload").associateBy { it["key"].string() }
+
+        fun comment(
+            view: JsonElement?,
+            replies: JsonElement?,
+        ): YouTubeComment? {
+            val id = view["commentId"].string() ?: return null
+            val entry = texts[id] ?: return null
+            val author = entry["author"]
+            val toolbar = entry["toolbar"]
+            val surface = commands[view["toolbarSurfaceKey"].string()]
+            return YouTubeComment(
+                id = id,
+                author = author["displayName"].string().orEmpty(),
+                avatar = author["avatarThumbnailUrl"].string(),
+                channelId = author["channelId"].string(),
+                text = entry["properties"]["content"]["content"].string().orEmpty(),
+                age = entry["properties"]["publishedTime"].string().orEmpty(),
+                likes = toolbar["likeCountNotliked"].string().orEmpty().trim(),
+                liked = states[view["toolbarStateKey"].string()]["likeState"].string() == "TOOLBAR_LIKE_STATE_LIKED",
+                replyCount = toolbar["replyCount"].string().orEmpty().trim(),
+                repliesToken = replies.first("continuationCommand")["token"].string(),
+                likeAction = surface["likeCommand"].first("performCommentActionEndpoint")["action"].string(),
+                unlikeAction = surface["unlikeCommand"].first("performCommentActionEndpoint")["action"].string(),
+                replyParams = surface["replyCommand"].first("createCommentReplyEndpoint")["createReplyParams"].string(),
+            )
+        }
+        val comments = mutableListOf<YouTubeComment>()
+        var continuation: String? = null
+        walk(root) { key, value ->
+            when (key) {
+                "commentThreadRenderer" -> {
+                    comment(value["commentViewModel"]["commentViewModel"], value["replies"])?.let(comments::add)
+                }
+
+                "commentViewModel" -> {
+                    comment(value, null)?.let(comments::add)
+                }
+
+                "continuationItemRenderer" -> {
+                    continuation = value.first("continuationCommand")["token"].string() ?: continuation
+                }
+
+                else -> {
+                    return@walk true
+                }
+            }
+            false
+        }
+        return YouTubeCommentsPage(comments, continuation, root.first("commentsHeaderRenderer")["countText"].text())
+    }
+
+    fun notifications(root: JsonObject): List<YouTubeNotification> =
+        root.all("notificationRenderer").mapNotNull { entry ->
+            YouTubeNotification(
+                id = entry["notificationId"].string() ?: return@mapNotNull null,
+                text = entry["shortMessage"].text(),
+                age = entry["sentTimeText"].text(),
+                avatar = entry["thumbnail"]["thumbnails"].image(),
+                thumbnail = entry["videoThumbnail"]["thumbnails"].image(),
+                videoId =
+                    entry["navigationEndpoint"].first("watchEndpoint")["videoId"].string()
+                        ?: entry["navigationEndpoint"].first("reelWatchEndpoint")["videoId"].string(),
+                unread = !entry["read"].boolean(),
+            )
+        }
+
+    fun unseenNotifications(root: JsonObject): Int = (root.first("unseenCount") as? JsonPrimitive)?.intOrNull ?: 0
+
+    fun saveTargets(root: JsonObject): List<YouTubeSaveTarget> =
+        root.all("playlistAddToOptionRenderer").mapNotNull { entry ->
+            YouTubeSaveTarget(
+                id = entry["playlistId"].string() ?: return@mapNotNull null,
+                title = entry["title"].text(),
+                contains = entry["containsSelectedVideos"].string() == "ALL",
+            )
+        }
+
+    /** The addresses that tell YouTube what is being watched. */
+    fun tracking(root: JsonObject): Pair<String, String?>? {
+        val tracking = root["playbackTracking"]
+        val playback = tracking["videostatsPlaybackUrl"]["baseUrl"].string() ?: return null
+        return playback to tracking["videostatsWatchtimeUrl"]["baseUrl"].string()
+    }
+
+    private fun short(entry: JsonElement): YouTubeShort? {
+        val id = entry["onTap"].first("reelWatchEndpoint")["videoId"].string() ?: return null
+        val text = entry["overlayMetadata"]
+        return YouTubeShort(
+            id = id,
+            title = text["primaryText"]["content"].string().orEmpty(),
+            views = text["secondaryText"]["content"].string().orEmpty(),
+            thumbnail = entry["thumbnailViewModel"].first("sources").image() ?: entry["thumbnail"]["sources"].image() ?: thumbnailUrl(id),
+        )
+    }
+
+    private fun dismissToken(entry: JsonElement): String? =
+        (entry.all("listItemViewModel") + entry.all("menuServiceItemRenderer"))
+            .firstOrNull { item ->
+                item["icon"]["iconType"].string() == "NOT_INTERESTED" ||
+                    item["leadingImage"].first("imageName").string() == "NOT_INTERESTED"
+            }.first("feedbackToken")
+            .string()
 
     fun channelPage(
         root: JsonObject,
@@ -90,6 +317,7 @@ internal object YouTubeParser {
                 name = metadata["title"].string() ?: header["pageHeaderRenderer"]["pageTitle"].string().orEmpty(),
                 avatar = pageHeader["image"].first("sources").image() ?: metadata["avatar"]["thumbnails"].image(),
                 subscribers = facts.firstOrNull().orEmpty(),
+                subscribed = subscribed(root),
             )
         return YouTubeChannelPage(
             channel = channel,
@@ -125,8 +353,12 @@ internal object YouTubeParser {
             age = entry["publishedTimeText"].text(),
             length = entry["lengthText"].text(),
             isLive = live,
+            watched = watched(entry.first("thumbnailOverlayResumePlaybackRenderer")["percentDurationWatched"]),
+            dismissToken = dismissToken(entry),
         )
     }
+
+    private fun watched(percent: JsonElement?): Int? = (percent as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 }
 
     private fun channel(entry: JsonElement): YouTubeChannel? {
         val id = entry["channelId"].string() ?: return null
@@ -174,6 +406,8 @@ internal object YouTubeParser {
                     age = facts.getOrNull(1).orEmpty(),
                     length = length.orEmpty(),
                     isLive = live,
+                    watched = watched(entry["contentImage"].first("thumbnailOverlayProgressBarViewModel")["startPercent"]),
+                    dismissToken = dismissToken(entry),
                 )
             }
 

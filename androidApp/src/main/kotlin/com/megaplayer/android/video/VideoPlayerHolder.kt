@@ -49,12 +49,47 @@ object VideoPlayerHolder {
                 it.setSeekParameters(SeekParameters.CLOSEST_SYNC)
                 it.addListener(QueueProgressListener(context.applicationContext, it))
                 it.addListener(YouTubePlaybackListener(context.applicationContext, it))
+                it.addListener(VideoSleepTimer.EndListener(it))
                 player = it
             }
 
     fun peek(): ExoPlayer? = player
 
+    /** Remembers where the current video is, with [speed] when it differs from what plays right now. */
+    @UnstableApi
+    fun saveProgress(
+        context: Context,
+        speed: Float? = null,
+    ) {
+        val player = player ?: return
+        val item = player.currentMediaItem ?: return
+        val uri = item.localConfiguration?.uri ?: return
+        // A live stream has no place to come back to.
+        if (item.youTubeVideo?.isLive == true) return
+        ResumeStore.save(
+            context,
+            uri,
+            player.currentPosition,
+            player.duration.takeIf { it != C.TIME_UNSET } ?: 0L,
+            item.mediaMetadata.title
+                ?.toString()
+                .orEmpty(),
+            speed ?: player.playbackParameters.speed,
+        )
+    }
+
+    /** Ends playback and empties the player, which stays ready for the next video. */
+    @UnstableApi
+    fun stop(context: Context) {
+        VideoSleepTimer.cancel(player)
+        player?.stop()
+        player?.clearMediaItems()
+        context.stopService(Intent(context, VideoPlaybackService::class.java))
+    }
+
+    @UnstableApi
     fun release(context: Context) {
+        VideoSleepTimer.cancel(player)
         context.stopService(Intent(context, VideoPlaybackService::class.java))
         player?.release()
         player = null

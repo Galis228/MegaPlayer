@@ -59,6 +59,8 @@ fun MegaPlayerTheme(
     themeColor: Color = DefaultThemeColor,
     themeColorFromArtwork: Boolean = false,
     dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+    /** Replaces the chosen colours, for a part of the app with a look of its own. */
+    fixedColorScheme: ColorScheme? = null,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -70,8 +72,10 @@ fun MegaPlayerTheme(
         if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
 
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
+        remember(baseColorScheme, fixedColorScheme, pureBlack, darkTheme) {
+            if (fixedColorScheme != null) {
+                fixedColorScheme
+            } else if (darkTheme && pureBlack) {
                 baseColorScheme.pureBlack()
             } else {
                 baseColorScheme

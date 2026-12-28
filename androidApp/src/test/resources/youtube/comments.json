@@ -1,0 +1,722 @@
+{
+ "onResponseReceivedEndpoints": [
+  {
+   "reloadContinuationItemsCommand": {
+    "continuationItems": [
+     {
+      "commentsHeaderRenderer": {
+       "countText": {
+        "runs": [
+         {
+          "text": "2 464 351"
+         },
+         {
+          "text": " комментарий"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "reloadContinuationItemsCommand": {
+    "continuationItems": [
+     {
+      "commentThreadRenderer": {
+       "replies": {
+        "commentRepliesRenderer": {
+         "contents": [
+          {
+           "continuationItemRenderer": {
+            "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+            "continuationEndpoint": {
+             "continuationCommand": {
+              "token": "Eg0SC2RRdzR3OVdnWGNRGAYygwEaUBIaVWd3UHdUaWJ4ZGdxQ0haeGt0ZDRBYUFCQWciAggAKhhVQ3VBWEZrZ3N3MUw3eGFDZm5kNUpKT3cyC2RRdzR3OVdnWGNRQAFICoIBAggBQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZw%3D%3D",
+              "request": "CONTINUATION_REQUEST_TYPE_WATCH_NEXT"
+             }
+            }
+           }
+          }
+         ],
+         "viewReplies": {
+          "buttonRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "809 ответов"
+             }
+            ]
+           },
+           "icon": {
+            "iconType": "EXPAND"
+           },
+           "iconPosition": "BUTTON_ICON_POSITION_TYPE_LEFT_OF_TEXT"
+          }
+         },
+         "hideReplies": {
+          "buttonRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "809 ответов"
+             }
+            ]
+           },
+           "icon": {
+            "iconType": "COLLAPSE"
+           },
+           "iconPosition": "BUTTON_ICON_POSITION_TYPE_LEFT_OF_TEXT"
+          }
+         },
+         "targetId": "comment-replies-item-UgwPwTibxdgqCHZxktd4AaABAg"
+        }
+       },
+       "renderingPriority": "RENDERING_PRIORITY_UNKNOWN",
+       "isModeratedElqComment": false,
+       "commentViewModel": {
+        "commentViewModel": {
+         "commentKey": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAoKAE%3D",
+         "sharedKey": "EgAgKygB",
+         "toolbarStateKey": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAsKAE%3D",
+         "toolbarSurfaceKey": "Eh1VZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZy8xMiBGKAE%3D",
+         "commentId": "UgwPwTibxdgqCHZxktd4AaABAg",
+         "commentSurfaceKey": "Eh1VZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZy8xMiBPKAE%3D",
+         "sharedSurfaceKey": "EhVWSUVXSU5HX0NPTlRFWFRfV0FUQ0gg9AIoAQ%3D%3D",
+         "inlineRepliesKey": "empty_inline_replies"
+        }
+       }
+      }
+     },
+     {
+      "commentThreadRenderer": {
+       "replies": {
+        "commentRepliesRenderer": {
+         "contents": [
+          {
+           "continuationItemRenderer": {
+            "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+            "continuationEndpoint": {
+             "continuationCommand": {
+              "token": "Eg0SC2RRdzR3OVdnWGNRGAYygwEaUBIaVWd5aG5EMENtbkl6T19PenltRjRBYUFCQWciAggAKhhVQ3VBWEZrZ3N3MUw3eGFDZm5kNUpKT3cyC2RRdzR3OVdnWGNRQAFICoIBAggBQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3lobkQwQ21uSXpPX096eW1GNEFhQUJBZw%3D%3D",
+              "request": "CONTINUATION_REQUEST_TYPE_WATCH_NEXT"
+             }
+            }
+           }
+          }
+         ],
+         "viewReplies": {
+          "buttonRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "24 ответа"
+             }
+            ]
+           },
+           "icon": {
+            "iconType": "EXPAND"
+           },
+           "iconPosition": "BUTTON_ICON_POSITION_TYPE_LEFT_OF_TEXT"
+          }
+         },
+         "hideReplies": {
+          "buttonRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "24 ответа"
+             }
+            ]
+           },
+           "icon": {
+            "iconType": "COLLAPSE"
+           },
+           "iconPosition": "BUTTON_ICON_POSITION_TYPE_LEFT_OF_TEXT"
+          }
+         },
+         "targetId": "comment-replies-item-UgyhnD0CmnIzO_OzymF4AaABAg"
+        }
+       },
+       "renderingPriority": "RENDERING_PRIORITY_UNKNOWN",
+       "isModeratedElqComment": false,
+       "commentViewModel": {
+        "commentViewModel": {
+         "commentKey": "EhpVZ3lobkQwQ21uSXpPX096eW1GNEFhQUJBZyAoKAE%3D",
+         "sharedKey": "EgAgKygB",
+         "toolbarStateKey": "EhpVZ3lobkQwQ21uSXpPX096eW1GNEFhQUJBZyAsKAE%3D",
+         "toolbarSurfaceKey": "Eh1VZ3lobkQwQ21uSXpPX096eW1GNEFhQUJBZy8xMiBGKAE%3D",
+         "commentId": "UgyhnD0CmnIzO_OzymF4AaABAg",
+         "commentSurfaceKey": "Eh1VZ3lobkQwQ21uSXpPX096eW1GNEFhQUJBZy8xMiBPKAE%3D",
+         "sharedSurfaceKey": "EhVWSUVXSU5HX0NPTlRFWFRfV0FUQ0gg9AIoAQ%3D%3D",
+         "inlineRepliesKey": "empty_inline_replies"
+        }
+       }
+      }
+     },
+     {
+      "commentThreadRenderer": {
+       "replies": {
+        "commentRepliesRenderer": {
+         "contents": [
+          {
+           "continuationItemRenderer": {
+            "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+            "continuationEndpoint": {
+             "continuationCommand": {
+              "token": "Eg0SC2RRdzR3OVdnWGNRGAYygwEaUBIaVWd4emJ2X1plWlhOUmNmd3NTRjRBYUFCQWciAggAKhhVQ3VBWEZrZ3N3MUw3eGFDZm5kNUpKT3cyC2RRdzR3OVdnWGNRQAFICoIBAggBQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3h6YnZfWmVaWE5SY2Z3c1NGNEFhQUJBZw%3D%3D",
+              "request": "CONTINUATION_REQUEST_TYPE_WATCH_NEXT"
+             }
+            }
+           }
+          }
+         ],
+         "viewReplies": {
+          "buttonRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "759 ответов"
+             }
+            ]
+           },
+           "icon": {
+            "iconType": "EXPAND"
+           },
+           "iconPosition": "BUTTON_ICON_POSITION_TYPE_LEFT_OF_TEXT"
+          }
+         },
+         "hideReplies": {
+          "buttonRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "759 ответов"
+             }
+            ]
+           },
+           "icon": {
+            "iconType": "COLLAPSE"
+           },
+           "iconPosition": "BUTTON_ICON_POSITION_TYPE_LEFT_OF_TEXT"
+          }
+         },
+         "targetId": "comment-replies-item-Ugxzbv_ZeZXNRcfwsSF4AaABAg"
+        }
+       },
+       "renderingPriority": "RENDERING_PRIORITY_UNKNOWN",
+       "isModeratedElqComment": false,
+       "commentViewModel": {
+        "commentViewModel": {
+         "commentKey": "EhpVZ3h6YnZfWmVaWE5SY2Z3c1NGNEFhQUJBZyAoKAE%3D",
+         "sharedKey": "EgAgKygB",
+         "toolbarStateKey": "EhpVZ3h6YnZfWmVaWE5SY2Z3c1NGNEFhQUJBZyAsKAE%3D",
+         "toolbarSurfaceKey": "Eh1VZ3h6YnZfWmVaWE5SY2Z3c1NGNEFhQUJBZy8xMiBGKAE%3D",
+         "commentId": "Ugxzbv_ZeZXNRcfwsSF4AaABAg",
+         "commentSurfaceKey": "Eh1VZ3h6YnZfWmVaWE5SY2Z3c1NGNEFhQUJBZy8xMiBPKAE%3D",
+         "sharedSurfaceKey": "EhVWSUVXSU5HX0NPTlRFWFRfV0FUQ0gg9AIoAQ%3D%3D",
+         "inlineRepliesKey": "empty_inline_replies"
+        }
+       }
+      }
+     },
+     {
+      "continuationItemRenderer": {
+       "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+       "continuationEndpoint": {
+        "continuationCommand": {
+         "token": "Eg0SC2RRdzR3OVdnWGNRGAYygAMK1gJnZXRfcmFua2VkX3N0cmVhbXMtLUNxY0JDSUFFRlJlMzBUZ2FuQUVLbHdFSTJGOFFnQVFZQnlLTUFmc2otQjFZQXlydmVoN2hKSDdBU25NT3lWS2lpT0lZNlZFOFRPTWt3b3laMG9zNnM2aHM1SGQ5azJ5WFAya3BqcUcxejNuR2lDek9tb3RJclhPNVE1QW96WGFCcU9Rd0MwTjFjNG5Wa19XNkNLeFB1YjRBVXlmNGhFNWdnMkF4b3lMVGdXMW9XbUFnV3hEQ1RSNnprYnJMOXk4Z0NCZWxqY0s1SDZYSHYzZk9aTVVFUjJ5bmhvSWFqSXNCRUJRU0J3aUVJQkFQR0FFU0JRaUlJQmdBRWdVSWhpQVlB",
+         "request": "CONTINUATION_REQUEST_TYPE_WATCH_NEXT"
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "frameworkUpdates": {
+  "entityBatchUpdate": {
+   "mutations": [
+    {
+     "payload": {
+      "commentEntityPayload": {
+       "key": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAoKAE%3D",
+       "properties": {
+        "commentId": "UgwPwTibxdgqCHZxktd4AaABAg",
+        "content": {
+         "content": "My algebra teacher said that this was a link to the test answers"
+        },
+        "publishedTime": "7 лет назад",
+        "replyLevel": 0,
+        "authorButtonA11y": "@bdr8823",
+        "toolbarStateKey": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAsKAE%3D",
+        "translateButtonEntityKey": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyD_ASgB"
+       },
+       "author": {
+        "channelId": "UCdi6tGxvFvTRGe-7dAn7m7w",
+        "displayName": "@bdr8823",
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/ytc/AIdro_kcDoQJUNDkDzTrA5kaF5ADVujN-6UcDjMP2Kydtw=s88-c-k-c0x00ffffff-no-rj",
+        "isVerified": false,
+        "isCurrentUser": false,
+        "isCreator": false,
+        "channelCommand": {
+         "innertubeCommand": {
+          "browseEndpoint": {
+           "browseId": "UCdi6tGxvFvTRGe-7dAn7m7w",
+           "canonicalBaseUrl": "/@bdr8823"
+          }
+         }
+        },
+        "isArtist": false
+       },
+       "toolbar": {
+        "likeCountLiked": "78 тыс.",
+        "likeCountNotliked": "78 тыс.",
+        "replyCount": "809",
+        "likeButtonA11y": "Поставить отметку \"Нравится\". Этот комментарий уже понравился 78 тыс. пользователям.",
+        "engagementToolbarStyle": {
+         "value": "ENGAGEMENT_TOOLBAR_STYLE_VALUE_DEFAULT"
+        },
+        "likeCountA11y": "78 тыс. отметок \"Нравится\"",
+        "replyCountA11y": "809 ответов",
+        "likeInactiveTooltip": "Нравится",
+        "likeActiveTooltip": "Больше не нравится",
+        "dislikeInactiveTooltip": "Не нравится",
+        "dislikeActiveTooltip": "Снять отметку \"Не нравится\"",
+        "heartActiveTooltip": "❤ от автора канала \"@RickAstleyYT\""
+       },
+       "readMoreLogging": {}
+      }
+     }
+    },
+    {
+     "payload": {
+      "engagementToolbarSurfaceEntityPayload": {
+       "key": "Eh1VZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZy8xMiBGKAE%3D",
+       "prepareAccountCommand": {
+        "innertubeCommand": {
+         "modalEndpoint": {
+          "modal": {
+           "modalWithTitleAndButtonRenderer": {
+            "title": {
+             "runs": [
+              {
+               "text": "Хотите присоединиться к обсуждению?"
+              }
+             ]
+            },
+            "content": {
+             "runs": [
+              {
+               "text": "Чтобы продолжить, нужно войти в аккаунт."
+              }
+             ]
+            },
+            "button": {
+             "buttonRenderer": {
+              "style": "STYLE_MONO_FILLED",
+              "size": "SIZE_DEFAULT",
+              "isDisabled": false,
+              "text": {
+               "simpleText": "Войти"
+              },
+              "navigationEndpoint": {
+               "signInEndpoint": {
+                "hack": true
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "likeCommand": {
+        "innertubeCommand": {}
+       },
+       "unlikeCommand": {
+        "innertubeCommand": {}
+       },
+       "dislikeCommand": {
+        "innertubeCommand": {}
+       },
+       "undislikeCommand": {
+        "innertubeCommand": {}
+       },
+       "replyCommand": {
+        "innertubeCommand": {
+         "modalEndpoint": {
+          "modal": {
+           "modalWithTitleAndButtonRenderer": {
+            "title": {
+             "runs": [
+              {
+               "text": "Хотите присоединиться к обсуждению?"
+              }
+             ]
+            },
+            "content": {
+             "runs": [
+              {
+               "text": "Чтобы продолжить, нужно войти в аккаунт."
+              }
+             ]
+            },
+            "button": {
+             "buttonRenderer": {
+              "style": "STYLE_MONO_FILLED",
+              "size": "SIZE_DEFAULT",
+              "isDisabled": false,
+              "text": {
+               "simpleText": "Войти"
+              },
+              "navigationEndpoint": {
+               "signInEndpoint": {
+                "hack": true
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "isEngagementToolbar": true
+      }
+     }
+    },
+    {
+     "payload": {
+      "engagementToolbarStateEntityPayload": {
+       "key": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAsKAE%3D",
+       "likeState": "TOOLBAR_LIKE_STATE_INDIFFERENT",
+       "heartState": "TOOLBAR_HEART_STATE_UNHEARTED"
+      }
+     }
+    },
+    {
+     "payload": {
+      "commentEntityPayload": {
+       "key": "EhpVZ3lobkQwQ21uSXpPX096eW1GNEFhQUJBZyAoKAE%3D",
+       "properties": {
+        "commentId": "UgyhnD0CmnIzO_OzymF4AaABAg",
+        "content": {
+         "content": "Now I’ve unlocked the ability to have a rickroll within a rickroll… my power knows no limit…."
+        },
+        "publishedTime": "3 дня назад",
+        "replyLevel": 0,
+        "authorButtonA11y": "@Awesome_Andrew",
+        "toolbarStateKey": "EhpVZ3lobkQwQ21uSXpPX096eW1GNEFhQUJBZyAsKAE%3D",
+        "translateButtonEntityKey": "EhpVZ3lobkQwQ21uSXpPX096eW1GNEFhQUJBZyD_ASgB"
+       },
+       "author": {
+        "channelId": "UCAAePrWoy2tMEnrUi5UWEjw",
+        "displayName": "@Awesome_Andrew",
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/6_uT7MHlG1fOwlyQ-gH-U1dhZT2N-6coNXMcJO3Ipnz8XLHlYyjgZqrmIV6NExE2w0xMdoPq7g=s88-c-k-c0x00ffffff-no-rj",
+        "isVerified": false,
+        "isCurrentUser": false,
+        "isCreator": false,
+        "channelCommand": {
+         "innertubeCommand": {
+          "browseEndpoint": {
+           "browseId": "UCAAePrWoy2tMEnrUi5UWEjw",
+           "canonicalBaseUrl": "/@Awesome_Andrew"
+          }
+         }
+        },
+        "isArtist": false
+       },
+       "toolbar": {
+        "likeCountLiked": "356",
+        "likeCountNotliked": "355",
+        "replyCount": "24",
+        "likeButtonA11y": "Поставить отметку \"Нравится\". Этот комментарий уже понравился 355 пользователям.",
+        "engagementToolbarStyle": {
+         "value": "ENGAGEMENT_TOOLBAR_STYLE_VALUE_DEFAULT"
+        },
+        "likeCountA11y": "355 отметок \"Нравится\"",
+        "replyCountA11y": "24 ответа",
+        "likeInactiveTooltip": "Нравится",
+        "likeActiveTooltip": "Больше не нравится",
+        "dislikeInactiveTooltip": "Не нравится",
+        "dislikeActiveTooltip": "Снять отметку \"Не нравится\"",
+        "heartActiveTooltip": "❤ от автора канала \"@RickAstleyYT\""
+       },
+       "readMoreLogging": {}
+      }
+     }
+    },
+    {
+     "payload": {
+      "engagementToolbarSurfaceEntityPayload": {
+       "key": "Eh1VZ3lobkQwQ21uSXpPX096eW1GNEFhQUJBZy8xMiBGKAE%3D",
+       "prepareAccountCommand": {
+        "innertubeCommand": {
+         "modalEndpoint": {
+          "modal": {
+           "modalWithTitleAndButtonRenderer": {
+            "title": {
+             "runs": [
+              {
+               "text": "Хотите присоединиться к обсуждению?"
+              }
+             ]
+            },
+            "content": {
+             "runs": [
+              {
+               "text": "Чтобы продолжить, нужно войти в аккаунт."
+              }
+             ]
+            },
+            "button": {
+             "buttonRenderer": {
+              "style": "STYLE_MONO_FILLED",
+              "size": "SIZE_DEFAULT",
+              "isDisabled": false,
+              "text": {
+               "simpleText": "Войти"
+              },
+              "navigationEndpoint": {
+               "signInEndpoint": {
+                "hack": true
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "likeCommand": {
+        "innertubeCommand": {}
+       },
+       "unlikeCommand": {
+        "innertubeCommand": {}
+       },
+       "dislikeCommand": {
+        "innertubeCommand": {}
+       },
+       "undislikeCommand": {
+        "innertubeCommand": {}
+       },
+       "replyCommand": {
+        "innertubeCommand": {
+         "modalEndpoint": {
+          "modal": {
+           "modalWithTitleAndButtonRenderer": {
+            "title": {
+             "runs": [
+              {
+               "text": "Хотите присоединиться к обсуждению?"
+              }
+             ]
+            },
+            "content": {
+             "runs": [
+              {
+               "text": "Чтобы продолжить, нужно войти в аккаунт."
+              }
+             ]
+            },
+            "button": {
+             "buttonRenderer": {
+              "style": "STYLE_MONO_FILLED",
+              "size": "SIZE_DEFAULT",
+              "isDisabled": false,
+              "text": {
+               "simpleText": "Войти"
+              },
+              "navigationEndpoint": {
+               "signInEndpoint": {
+                "hack": true
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "isEngagementToolbar": true
+      }
+     }
+    },
+    {
+     "payload": {
+      "engagementToolbarStateEntityPayload": {
+       "key": "EhpVZ3lobkQwQ21uSXpPX096eW1GNEFhQUJBZyAsKAE%3D",
+       "likeState": "TOOLBAR_LIKE_STATE_INDIFFERENT",
+       "heartState": "TOOLBAR_HEART_STATE_UNHEARTED"
+      }
+     }
+    },
+    {
+     "payload": {
+      "commentEntityPayload": {
+       "key": "EhpVZ3h6YnZfWmVaWE5SY2Z3c1NGNEFhQUJBZyAoKAE%3D",
+       "properties": {
+        "commentId": "Ugxzbv_ZeZXNRcfwsSF4AaABAg",
+        "content": {
+         "content": "Is everyone going to ignore the fact that Rick Astley looks like a twelve year old boy but has a uniquely deep voice?"
+        },
+        "publishedTime": "7 лет назад",
+        "replyLevel": 0,
+        "authorButtonA11y": "@candycake9531",
+        "toolbarStateKey": "EhpVZ3h6YnZfWmVaWE5SY2Z3c1NGNEFhQUJBZyAsKAE%3D",
+        "translateButtonEntityKey": "EhpVZ3h6YnZfWmVaWE5SY2Z3c1NGNEFhQUJBZyD_ASgB"
+       },
+       "author": {
+        "channelId": "UCNLgzvqrGzFi5SEAbVkFchg",
+        "displayName": "@candycake9531",
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/ytc/AIdro_mEO82VrM8XtyGrBUkJgbAYgpAmDpUZixd1QvK9kyA=s88-c-k-c0x00ffffff-no-rj",
+        "isVerified": false,
+        "isCurrentUser": false,
+        "isCreator": false,
+        "channelCommand": {
+         "innertubeCommand": {
+          "browseEndpoint": {
+           "browseId": "UCNLgzvqrGzFi5SEAbVkFchg",
+           "canonicalBaseUrl": "/@candycake9531"
+          }
+         }
+        },
+        "isArtist": false
+       },
+       "toolbar": {
+        "likeCountLiked": "296 тыс.",
+        "likeCountNotliked": "296 тыс.",
+        "replyCount": "759",
+        "likeButtonA11y": "Поставить отметку \"Нравится\". Этот комментарий уже понравился 296 тыс. пользователям.",
+        "engagementToolbarStyle": {
+         "value": "ENGAGEMENT_TOOLBAR_STYLE_VALUE_DEFAULT"
+        },
+        "likeCountA11y": "296 тыс. отметок \"Нравится\"",
+        "replyCountA11y": "759 ответов",
+        "likeInactiveTooltip": "Нравится",
+        "likeActiveTooltip": "Больше не нравится",
+        "dislikeInactiveTooltip": "Не нравится",
+        "dislikeActiveTooltip": "Снять отметку \"Не нравится\"",
+        "heartActiveTooltip": "❤ от автора канала \"@RickAstleyYT\""
+       },
+       "readMoreLogging": {}
+      }
+     }
+    },
+    {
+     "payload": {
+      "engagementToolbarSurfaceEntityPayload": {
+       "key": "Eh1VZ3h6YnZfWmVaWE5SY2Z3c1NGNEFhQUJBZy8xMiBGKAE%3D",
+       "prepareAccountCommand": {
+        "innertubeCommand": {
+         "modalEndpoint": {
+          "modal": {
+           "modalWithTitleAndButtonRenderer": {
+            "title": {
+             "runs": [
+              {
+               "text": "Хотите присоединиться к обсуждению?"
+              }
+             ]
+            },
+            "content": {
+             "runs": [
+              {
+               "text": "Чтобы продолжить, нужно войти в аккаунт."
+              }
+             ]
+            },
+            "button": {
+             "buttonRenderer": {
+              "style": "STYLE_MONO_FILLED",
+              "size": "SIZE_DEFAULT",
+              "isDisabled": false,
+              "text": {
+               "simpleText": "Войти"
+              },
+              "navigationEndpoint": {
+               "signInEndpoint": {
+                "hack": true
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "likeCommand": {
+        "innertubeCommand": {}
+       },
+       "unlikeCommand": {
+        "innertubeCommand": {}
+       },
+       "dislikeCommand": {
+        "innertubeCommand": {}
+       },
+       "undislikeCommand": {
+        "innertubeCommand": {}
+       },
+       "replyCommand": {
+        "innertubeCommand": {
+         "modalEndpoint": {
+          "modal": {
+           "modalWithTitleAndButtonRenderer": {
+            "title": {
+             "runs": [
+              {
+               "text": "Хотите присоединиться к обсуждению?"
+              }
+             ]
+            },
+            "content": {
+             "runs": [
+              {
+               "text": "Чтобы продолжить, нужно войти в аккаунт."
+              }
+             ]
+            },
+            "button": {
+             "buttonRenderer": {
+              "style": "STYLE_MONO_FILLED",
+              "size": "SIZE_DEFAULT",
+              "isDisabled": false,
+              "text": {
+               "simpleText": "Войти"
+              },
+              "navigationEndpoint": {
+               "signInEndpoint": {
+                "hack": true
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "isEngagementToolbar": true
+      }
+     }
+    },
+    {
+     "payload": {
+      "engagementToolbarStateEntityPayload": {
+       "key": "EhpVZ3h6YnZfWmVaWE5SY2Z3c1NGNEFhQUJBZyAsKAE%3D",
+       "likeState": "TOOLBAR_LIKE_STATE_INDIFFERENT",
+       "heartState": "TOOLBAR_HEART_STATE_UNHEARTED"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

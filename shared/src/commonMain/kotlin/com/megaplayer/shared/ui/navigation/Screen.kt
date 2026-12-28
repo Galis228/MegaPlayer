@@ -122,6 +122,21 @@ sealed class Screen : NavKey {
     ) : Screen()
 
     @Serializable
+    data object YouTubeSubscriptions : Screen()
+
+    @Serializable
+    data object YouTubeYou : Screen()
+
+    @Serializable
+    data object YouTubeWatchHistory : Screen()
+
+    @Serializable
+    data object YouTubePlaylists : Screen()
+
+    @Serializable
+    data object YouTubeNotifications : Screen()
+
+    @Serializable
     data class YouTubeChannel(
         val id: String,
         val name: String,

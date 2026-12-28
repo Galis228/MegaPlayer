@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.mandatorySystemGestures
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -133,6 +134,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -242,15 +244,28 @@ import com.megaplayer.android.utils.isAndroidAutomotive
 import com.megaplayer.android.utils.isAndroidTv
 import com.megaplayer.android.utils.startActivitySafely
 import com.megaplayer.android.video.VideoLibraryActivity
+import com.megaplayer.android.video.VideoMiniBar
+import com.megaplayer.android.video.VideoMiniPlayer
+import com.megaplayer.android.video.VideoMiniPlayerHeight
 import com.megaplayer.android.viewmodels.LibraryViewModel
 import com.megaplayer.android.viewmodels.PlaybackViewModel
 import com.megaplayer.android.widget.PlaylistWidgetReceiver
+import com.megaplayer.android.youtube.AppSection
 import com.megaplayer.android.youtube.SectionSwitch
+import com.megaplayer.android.youtube.YouTubeAccount
 import com.megaplayer.android.youtube.YouTubeChannelScreen
+import com.megaplayer.android.youtube.YouTubeColorScheme
 import com.megaplayer.android.youtube.YouTubeHomeScreen
+import com.megaplayer.android.youtube.YouTubeNotificationsScreen
 import com.megaplayer.android.youtube.YouTubePlaylistScreen
+import com.megaplayer.android.youtube.YouTubePlaylistsScreen
 import com.megaplayer.android.youtube.YouTubeSearchScreen
 import com.megaplayer.android.youtube.YouTubeSection
+import com.megaplayer.android.youtube.YouTubeShortsScreen
+import com.megaplayer.android.youtube.YouTubeSubscriptionsScreen
+import com.megaplayer.android.youtube.YouTubeWatchHistoryScreen
+import com.megaplayer.android.youtube.YouTubeYouLinks
+import com.megaplayer.android.youtube.YouTubeYouScreen
 import com.megaplayer.android.youtube.rememberYouTubeActions
 import com.megaplayer.shared.auth.AuthManager
 import com.megaplayer.shared.auth.YouTubeSessionState
@@ -442,8 +457,10 @@ fun MegaPlayerApp(
     val songArtworkColorsEnabled = materialYouEnabled && Settings.shared.dynamicTheme
 
     Settings.shared.systemInDarkTheme = isSystemInDarkTheme()
-    val darkTheme = Settings.shared.getCurrentThemeIsDark()
-    val pureBlack = Settings.shared.isPureBlackTheme(darkTheme)
+    val section = YouTubeSection.current(context)
+    val inMusic = section == AppSection.Music
+    val darkTheme = Settings.shared.getCurrentThemeIsDark() || !inMusic
+    val pureBlack = inMusic && Settings.shared.isPureBlackTheme(darkTheme)
 
     val coroutineScope = rememberCoroutineScope()
     LaunchedEffect(authManager) {
@@ -496,6 +513,7 @@ fun MegaPlayerApp(
             ),
         themeColorFromArtwork = artworkSeedColor != null,
         pureBlack = pureBlack,
+        fixedColorScheme = YouTubeColorScheme.takeUnless { inMusic },
     ) {
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
@@ -507,21 +525,53 @@ fun MegaPlayerApp(
             onApprovePairing = AndroidDeviceConnect.manager::approvePairing,
             onRejectPairing = AndroidDeviceConnect.manager::rejectPairing,
         )
-        val initialStartRoute = remember { resolveAndPersistStartupScreen() }
-        val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg) }
+        val musicStartRoute = remember { resolveAndPersistStartupScreen() }
+        val initialStartRoute = remember { if (inMusic) musicStartRoute else Screen.Home }
+        val topLevelRoutes =
+            remember {
+                setOf(
+                    Screen.Home,
+                    Screen.Search,
+                    Screen.Library,
+                    Screen.EasterEgg,
+                    Screen.YouTubeSubscriptions,
+                    Screen.YouTubeYou,
+                )
+            }
         val navigationState =
             key(navigationSaveKey) {
                 rememberNavigationState(
                     startRoute = initialStartRoute,
                     topLevelRoutes = topLevelRoutes,
-                    initialDestination = remember { defaultOpenTabScreen(Settings.shared.defaultOpenTab) },
+                    initialDestination = remember { if (inMusic) defaultOpenTabScreen(Settings.shared.defaultOpenTab) else Screen.Home },
                 )
             }
 
         val currentRoute = navigationState.backStacks[navigationState.topLevelRoute]?.last()
         val startupPresentation = LocalStartupPresentation.current
-        SideEffect { startupPresentation?.homeRequired = currentRoute == Screen.Home }
+        SideEffect { startupPresentation?.homeRequired = inMusic && currentRoute == Screen.Home }
         val navigator = remember(navigationState) { Navigator(navigationState) }
+        // Each part of the app has its own tabs; "back" leads to the first one of the open part.
+        LaunchedEffect(section, navigationState.topLevelRoute) {
+            navigationState.startRoute = if (inMusic) musicStartRoute else Screen.Home
+            when (navigationState.topLevelRoute) {
+                Screen.Library, Screen.EasterEgg -> {
+                    if (!inMusic) YouTubeSection.select(context, AppSection.Music)
+                }
+
+                Screen.YouTubeSubscriptions, Screen.YouTubeYou -> {
+                    if (inMusic) navigator.navigateToRoot(Screen.Home)
+                }
+
+                Screen.Search -> {
+                    if (section == AppSection.Shorts) YouTubeSection.select(context, AppSection.YouTube)
+                }
+
+                else -> {
+                    Unit
+                }
+            }
+        }
         val homeScrollToTopEvents =
             remember {
                 MutableSharedFlow<Long>(
@@ -850,6 +900,16 @@ fun MegaPlayerApp(
                 shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionBar.getTop(this), useDesktopLayout, statusBars.getTop(this))
             }
         // A remote reaches the rail and the mini player only through the page's edge, so TV pages always keep the rail.
+        val signOut: () -> Unit = {
+            coroutineScope.launch {
+                authManager.clearAllCredentials()
+                YouTubeAccount.reset()
+                context.packageManager
+                    .getLaunchIntentForPackage(context.packageName)
+                    ?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK) }
+                    ?.let(context::startActivitySafely)
+            }
+        }
         val shouldShowNavigationBar =
             isAndroidTv ||
                 (
@@ -875,13 +935,18 @@ fun MegaPlayerApp(
             }
         }
         val shouldHideMiniPlayerForIme = isCompactHeight && isImeVisible
-        val shouldShowMiniPlayer = hasMedia
+        // One bar at a time: a collapsed video takes the place of the song, and Shorts need the whole screen.
+        var isMusicPlayerOpen by remember { mutableStateOf(false) }
+        val shouldShowVideoBar = VideoMiniPlayer.visible && !isMusicPlayerOpen
+        val shouldShowMiniPlayer = hasMedia && (isMusicPlayerOpen || (!shouldShowVideoBar && section != AppSection.Shorts))
         val immersiveContent = remember { mutableStateOf(false) }
         val shouldRenderMiniPlayer = shouldShowMiniPlayer && !shouldHideMiniPlayerForIme
+        val shouldRenderVideoBar = shouldShowVideoBar && !shouldHideMiniPlayerForIme
+        val shouldRenderBar = shouldRenderMiniPlayer || shouldRenderVideoBar
 
         val topLevelScreens = remember { setOf(Screen.Home, Screen.Library, Screen.EasterEgg) }
         val shouldShowTopBar =
-            navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
+            inMusic && navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
 
         val useFloatingTopBar = Settings.shared.floatingTopBar && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
@@ -936,12 +1001,13 @@ fun MegaPlayerApp(
         val hasBottomNavigation = navigationSuiteType.isNavigationBar
         val isExpressiveMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopMiniPlayer
         val isModernMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopMiniPlayer
-        val miniPlayerBottomSpacing =
+        val musicBarBottomSpacing =
             when {
                 isExpressiveMiniPlayer -> ModernMiniPlayerBottomSpacing
                 isModernMiniPlayer -> ModernMiniPlayerBottomSpacing
                 else -> 0.dp
             }
+        val miniPlayerBottomSpacing = if (shouldRenderVideoBar) 0.dp else musicBarBottomSpacing
         val hiddenMiniPlayerBottomOffset = safeBottomPadding + miniPlayerBottomSpacing
         val navigationBottomInset =
             when {
@@ -960,30 +1026,32 @@ fun MegaPlayerApp(
             } else {
                 classicMiniPlayerHeight()
             }
+        val barHeight = if (shouldRenderVideoBar) VideoMiniPlayerHeight else miniPlayerHeight
         val miniPlayerInsets =
             calculateMiniPlayerInsets(
-                systemBottomInset = if (shouldRenderMiniPlayer) safeBottomPadding else navigationBarBottomPadding,
+                systemBottomInset = if (shouldRenderBar) safeBottomPadding else navigationBarBottomPadding,
                 navigationBottomInset = navigationBottomInset,
                 navigationConsumesSpace = navigationConsumesSpace,
-                playerHeight = if (shouldRenderMiniPlayer) miniPlayerHeight else 0.dp,
-                playerBottomSpacing = if (shouldRenderMiniPlayer) miniPlayerBottomSpacing else 0.dp,
+                playerHeight = if (shouldRenderBar) barHeight else 0.dp,
+                playerBottomSpacing = if (shouldRenderBar) miniPlayerBottomSpacing else 0.dp,
             )
+        // The song's sheet keeps its place under a collapsed video, otherwise it would count as half open.
         val miniPlayerCollapsedBound =
-            if (!shouldRenderMiniPlayer) {
+            if (!hasMedia || shouldHideMiniPlayerForIme) {
                 0.dp
             } else {
-                miniPlayerHeight + miniPlayerInsets.bottomOffset
+                miniPlayerHeight + maxOf(safeBottomPadding, navigationBottomInset) + musicBarBottomSpacing
             }
 
         val hiddenMiniPlayerContentInset =
-            if (shouldRenderMiniPlayer) {
-                miniPlayerHeight + hiddenMiniPlayerBottomOffset
+            if (shouldRenderBar) {
+                barHeight + hiddenMiniPlayerBottomOffset
             } else {
                 navigationBarBottomPadding
             }
         val floatingContentInset = if (useFloatingNavBar && shouldShowNavigationBar) floatingNavBarHeight else 0.dp
         val visibleMiniPlayerContentInset =
-            (if (shouldRenderMiniPlayer) miniPlayerHeight + miniPlayerBottomSpacing else 0.dp) + floatingContentInset
+            (if (shouldRenderBar) barHeight + miniPlayerBottomSpacing else 0.dp) + floatingContentInset
         val miniPlayerTargetContentInset =
             maxOf(
                 if (hasBottomNavigation && shouldShowNavigationBar) {
@@ -1098,19 +1166,7 @@ fun MegaPlayerApp(
                             onNavigateToVideos = {
                                 context.startActivitySafely(Intent(context, VideoLibraryActivity::class.java))
                             },
-                            onLogout = {
-                                coroutineScope.launch {
-                                    authManager.clearAllCredentials()
-                                    context.packageManager
-                                        .getLaunchIntentForPackage(context.packageName)
-                                        ?.apply {
-                                            addFlags(
-                                                Intent.FLAG_ACTIVITY_NEW_TASK or
-                                                    Intent.FLAG_ACTIVITY_CLEAR_TASK,
-                                            )
-                                        }?.let(context::startActivitySafely)
-                                }
-                            },
+                            onLogout = signOut,
                         )
                     }
                 }
@@ -1217,6 +1273,9 @@ fun MegaPlayerApp(
                             playerBottomSheetState.isExpanded || playerBottomSheetState.progress > 0f
                         }
                     }
+
+                    LaunchedEffect(isPlaying) { if (isPlaying && VideoMiniPlayer.visible) VideoMiniPlayer.close(context) }
+                    LaunchedEffect(isPlayerExpandedOrExpanding) { isMusicPlayerOpen = isPlayerExpandedOrExpanding }
 
                     val contentObscured by remember(playerBottomSheetState) {
                         derivedStateOf { playerBackgroundOpaque && playerBottomSheetState.isSettledExpanded }
@@ -1360,7 +1419,7 @@ fun MegaPlayerApp(
                             }
 
                             is IncomingDestination.Search -> {
-                                YouTubeSection.select(context, youTube = false)
+                                YouTubeSection.select(context, AppSection.Music)
                                 pendingSearchQuery = destination.query
                                 navigator.navigateToRoot(Screen.Search)
                             }
@@ -1376,7 +1435,7 @@ fun MegaPlayerApp(
                                 if (songs.isNotEmpty()) {
                                     playerConnection.playQueue(songs, finite = true)
                                 } else {
-                                    YouTubeSection.select(context, youTube = false)
+                                    YouTubeSection.select(context, AppSection.Music)
                                     pendingSearchQuery = destination.query
                                     pendingOpenPlayer = false
                                     if (hasMedia) playerBottomSheetState.collapseSoft()
@@ -1444,7 +1503,7 @@ fun MegaPlayerApp(
                     }
 
                     LaunchedEffect(miniPlayerCollapsedBound) {
-                        if (shouldShowMiniPlayer && !playerBottomSheetState.isExpanded &&
+                        if (hasMedia && !playerBottomSheetState.isExpanded &&
                             playerBottomSheetState.targetAnchor != EXPANDED_ANCHOR
                         ) {
                             playerBottomSheetState.collapse(
@@ -1835,10 +1894,11 @@ fun MegaPlayerApp(
                                                                 libraryViewModel,
                                                                 onSearchResultsVisible = { searchResultsVisible = it },
                                                                 onSearchInApp = { query ->
-                                                                    YouTubeSection.select(context, youTube = false)
+                                                                    YouTubeSection.select(context, AppSection.Music)
                                                                     pendingSearchQuery = query
                                                                     navigator.navigateToRoot(Screen.Search)
                                                                 },
+                                                                onSignOut = signOut,
                                                             )
                                                         }
                                                     CompositionLocalProvider(LocalHostDefaultProvider provides routeHostDefaults) {
@@ -1956,6 +2016,19 @@ fun MegaPlayerApp(
                                     }
                                 }
                             }
+                        }
+
+                        if (shouldRenderVideoBar) {
+                            VideoMiniBar(
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
+                                    .offset {
+                                        val hidden = safeBottomPadding
+                                        val shown = miniPlayerInsets.bottomOffset
+                                        IntOffset(0, -(hidden + (shown - hidden) * navigationVisibilityProgress.value).roundToPx())
+                                    },
+                            )
                         }
 
                         BottomSheet(
@@ -2134,7 +2207,15 @@ fun MegaPlayerApp(
                                     if (isPlayerExpandedOrExpanding) {
                                         PaddingValues(top = 12.dp, start = 16.dp, end = 16.dp)
                                     } else {
-                                        PaddingValues(bottom = miniPlayerCollapsedBound + 16.dp)
+                                        PaddingValues(
+                                            bottom =
+                                                16.dp +
+                                                    if (shouldRenderVideoBar) {
+                                                        VideoMiniPlayerHeight + miniPlayerInsets.bottomOffset
+                                                    } else {
+                                                        miniPlayerCollapsedBound
+                                                    },
+                                        )
                                     },
                                 ).zIndex(100f),
                     ) { snackbarData ->
@@ -2660,7 +2741,7 @@ fun resolveAndPersistStartupScreen(): Screen {
 
 fun NavKey.isVisibleNavigationScreen(): Boolean =
     when (this) {
-        Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg -> true
+        Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg, Screen.YouTubeSubscriptions, Screen.YouTubeYou -> true
         else -> false
     }
 
@@ -2678,22 +2759,33 @@ fun getEntryProvider(
     libraryViewModel: LibraryViewModel,
     onSearchResultsVisible: (Boolean) -> Unit = {},
     onSearchInApp: (String) -> Unit = {},
+    onSignOut: () -> Unit = {},
 ): (NavKey) -> NavEntry<NavKey> =
     entryProvider<NavKey> {
         entry<Screen.Home>(metadata = navTabMetadata) {
             val context = LocalContext.current
-            if (YouTubeSection.isSelected(context)) {
-                YouTubeHomeScreen(
-                    actions = rememberYouTubeActions(navigator),
-                    onSearch = { navigator.navigateToRoot(Screen.Search) },
-                    onSelectMusic = { YouTubeSection.select(context, youTube = false) },
-                    scrollToTopEvents = homeScrollToTopEvents,
-                )
-                return@entry
+            when (YouTubeSection.current(context)) {
+                AppSection.YouTube -> {
+                    YouTubeHomeScreen(rememberYouTubeActions(navigator))
+                    return@entry
+                }
+
+                AppSection.Shorts -> {
+                    YouTubeShortsScreen(rememberYouTubeActions(navigator))
+                    return@entry
+                }
+
+                AppSection.Music -> {
+                    Unit
+                }
             }
             HomeScreen(
                 topContent = {
-                    SectionSwitch(youTube = false, onSelect = { YouTubeSection.select(context, youTube = it) })
+                    SectionSwitch(
+                        selected = AppSection.Music,
+                        onSelect = { YouTubeSection.select(context, it) },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
                 },
                 floatingActionsBottomInset = floatingActionsBottomInset,
                 onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
@@ -2777,6 +2869,46 @@ fun getEntryProvider(
             )
         }
 
+        entry<Screen.YouTubeSubscriptions>(metadata = navTabMetadata) {
+            YouTubeSubscriptionsScreen(
+                actions = rememberYouTubeActions(navigator),
+                onLogin = { navigator.navigate(Screen.Login) },
+            )
+        }
+
+        entry<Screen.YouTubeYou>(metadata = navTabMetadata) {
+            val context = LocalContext.current
+            YouTubeYouScreen(
+                actions = rememberYouTubeActions(navigator),
+                links =
+                    YouTubeYouLinks(
+                        onLogin = { navigator.navigate(Screen.Login) },
+                        onSwitchAccount = { navigator.navigate(Screen.SwitchChannel) },
+                        onSignOut = onSignOut,
+                        onHistory = { navigator.navigate(Screen.YouTubeWatchHistory) },
+                        onPlaylists = { navigator.navigate(Screen.YouTubePlaylists) },
+                        onPhoneVideos = { context.startActivitySafely(Intent(context, VideoLibraryActivity::class.java)) },
+                        onSettings = { navigator.navigate(Screen.Settings) },
+                    ),
+            )
+        }
+
+        entry<Screen.YouTubeWatchHistory>(metadata = navTabMetadata + detailViewModelMetadata) {
+            YouTubeWatchHistoryScreen(rememberYouTubeActions(navigator), onBack = { navigator.goBack() })
+        }
+
+        entry<Screen.YouTubePlaylists>(metadata = navTabMetadata + detailViewModelMetadata) {
+            YouTubePlaylistsScreen(rememberYouTubeActions(navigator), onBack = { navigator.goBack() })
+        }
+
+        entry<Screen.YouTubeNotifications>(metadata = navTabMetadata + detailViewModelMetadata) {
+            YouTubeNotificationsScreen(
+                actions = rememberYouTubeActions(navigator),
+                onBack = { navigator.goBack() },
+                onLogin = { navigator.navigate(Screen.Login) },
+            )
+        }
+
         entry<Screen.YouTubeChannel>(metadata = navTabMetadata + detailViewModelMetadata) { channel ->
             YouTubeChannelScreen(
                 channelId = channel.id,
@@ -2797,12 +2929,12 @@ fun getEntryProvider(
 
         entry<Screen.Search>(metadata = navTabMetadata) {
             val context = LocalContext.current
-            if (YouTubeSection.isSelected(context)) {
+            if (YouTubeSection.current(context) != AppSection.Music) {
                 YouTubeSearchScreen(
                     actions = rememberYouTubeActions(navigator),
                     onBack = { navigator.navigateToRoot(Screen.Home) },
                     onSearchMusic = { query ->
-                        if (query.isEmpty()) YouTubeSection.select(context, youTube = false) else onSearchInApp(query)
+                        if (query.isEmpty()) YouTubeSection.select(context, AppSection.Music) else onSearchInApp(query)
                     },
                 )
                 return@entry

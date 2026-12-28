@@ -102,8 +102,14 @@ class SponsorBlockClient internal constructor(
         enabled: Boolean,
     ): List<SponsorBlockSegment> {
         if (!canSkipPodcastSegments(song, enabled)) return emptyList()
-        val videoId = requireNotNull(song).id
-        return mutex.withLock {
+        return segments(requireNotNull(song).id)
+    }
+
+    /** The parts of a YouTube video that viewers marked as advertising, in milliseconds. */
+    suspend fun videoSegments(videoId: String): List<LongRange> = segments(videoId).map { it.startMs..it.endMs }
+
+    private suspend fun segments(videoId: String): List<SponsorBlockSegment> =
+        mutex.withLock {
             cache[videoId]?.let {
                 val lifetime = if (it.segments.isEmpty()) 5.minutes else 1.hours
                 if (it.fetchedAt.elapsedNow() < lifetime) return@withLock it.segments
@@ -137,7 +143,6 @@ class SponsorBlockClient internal constructor(
             cache[videoId] = CachedSegments(segments, TimeSource.Monotonic.markNow())
             segments
         }
-    }
 
     companion object {
         val shared: SponsorBlockClient by lazy { SponsorBlockClient(createHttpClient()) }

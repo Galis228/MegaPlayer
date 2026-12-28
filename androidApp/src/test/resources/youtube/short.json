@@ -1,0 +1,435 @@
+{
+ "overlay": {
+  "reelPlayerOverlayRenderer": {
+   "reelChannelBarViewModel": {
+    "decoratedAvatarViewModel": {
+     "decoratedAvatarViewModel": {
+      "avatar": {
+       "avatarViewModel": {
+        "image": {
+         "sources": [
+          {
+           "url": "https://yt3.ggpht.com/rikqcLhvYE_AH6jDZ69JLdJSbfhO9mNUrud7VGfSYUu1o8U9M0--7vdQNQUJTaxzWcJTLgCL6A=s48-c-k-c0x00ffffff-no-rj"
+          }
+         ],
+         "processor": {
+          "borderImageProcessor": {
+           "circular": true
+          }
+         }
+        },
+        "avatarImageSize": "AVATAR_SIZE_S"
+       }
+      },
+      "a11yLabel": "Перейти на канал \"@jelly-fishtastic\""
+     }
+    },
+    "channelName": {
+     "content": "@jelly-fishtastic",
+     "commandRuns": [
+      {
+       "startIndex": 0,
+       "length": 17,
+       "onTap": {
+        "innertubeCommand": {
+         "browseEndpoint": {
+          "browseId": "UCbhdo6mLnFy16cDqmDwmqYg",
+          "canonicalBaseUrl": "/@jelly-fishtastic/shorts"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "subscribeButtonViewModel": {
+     "buttonViewModel": {
+      "title": "Подписаться",
+      "onTap": {
+       "innertubeCommand": {
+        "modalEndpoint": {
+         "modal": {
+          "modalWithTitleAndButtonRenderer": {
+           "title": {
+            "simpleText": "Хотите подписаться на этот канал?"
+           },
+           "content": {
+            "simpleText": "Войдите в аккаунт, чтобы подписаться на этот канал."
+           },
+           "button": {
+            "buttonRenderer": {
+             "style": "STYLE_MONO_FILLED",
+             "size": "SIZE_DEFAULT",
+             "isDisabled": false,
+             "text": {
+              "simpleText": "Войти"
+             },
+             "navigationEndpoint": {
+              "signInEndpoint": {
+               "nextEndpoint": {
+                "watchEndpoint": {
+                 "videoId": "Kh-5d5ibBbI"
+                }
+               },
+               "continueAction": "QVBBeU1haHhGYzl5RkdZcTJraVBPQTZuenBYWXxBTnNnTVlUU3ZibGRGdFBTZ3NlTFoyWDYxQU9VWWE2Vk5YdmZ0U2x2bmZjWldiejc2TGlfcjRxMVpQZi04ZHgzMUE5c1VFWFRtendpT2Vya2hsWVVxSFVrNXFrQUxDOVl4aUNUdVNxVC1kVnh6VlNEcGxpZlVOZ3dfSXh3TENhcC1NM1pOVC15ZFRwWWRuR0VvQlhzczBSTmd1V2NMVnVRNks5cXRMM0pWYVQ1Wmk3RHp2N2prekZCQjRV",
+               "idamTag": "66429"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+      "isFullWidth": false,
+      "type": "BUTTON_VIEW_MODEL_TYPE_FILLED",
+      "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+      "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+     }
+    },
+    "subscribeStateEntityStoreKey": "EhhVQ2JoZG82bUxuRnkxNmNEcW1Ed21xWWcgMygB",
+    "sponsorStateEntityStoreKey": "EhhVQ2JoZG82bUxuRnkxNmNEcW1Ed21xWWcg_wIoAQ%3D%3D",
+    "alcPurchaseStateEntityStoreKey": "EhhVQ2JoZG82bUxuRnkxNmNEcW1Ed21xWWcg4QMoAQ%3D%3D",
+    "endPositionActionButton": false
+   },
+   "shortsVideoTitleViewModel": {
+    "text": {
+     "content": "Никогда не оглядывайся 😂"
+    },
+    "maxLines": 1,
+    "truncatedTextOnTapCommand": {
+     "innertubeCommand": {
+      "showEngagementPanelEndpoint": {
+       "forcePortrait": false,
+       "identifier": {
+        "surface": "ENGAGEMENT_PANEL_SURFACE_SHORTS",
+        "tag": "engagement-panel-structured-description"
+       }
+      }
+     }
+    }
+   },
+   "reelActionBarViewModel": {
+    "buttonViewModels": [
+     {
+      "likeButtonViewModel": {
+       "toggleButtonViewModel": {
+        "toggleButtonViewModel": {
+         "defaultButtonViewModel": {
+          "buttonViewModel": {
+           "iconName": "EMPTY_HEART",
+           "title": "2,9 тыс.",
+           "onTap": {
+            "innertubeCommand": {
+             "modalEndpoint": {
+              "modal": {
+               "modalWithTitleAndButtonRenderer": {
+                "title": {
+                 "runs": [
+                  {
+                   "text": "Понравилось видео?"
+                  }
+                 ]
+                },
+                "content": {
+                 "runs": [
+                  {
+                   "text": "Войдите в аккаунт, чтобы поставить отметку."
+                  }
+                 ]
+                },
+                "button": {
+                 "buttonRenderer": {
+                  "style": "STYLE_MONO_FILLED",
+                  "size": "SIZE_DEFAULT",
+                  "isDisabled": false,
+                  "text": {
+                   "simpleText": "Войти"
+                  },
+                  "navigationEndpoint": {
+                   "signInEndpoint": {
+                    "hack": true,
+                    "nextEndpoint": {
+                     "watchEndpoint": {
+                      "videoId": "Kh-5d5ibBbI"
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+           "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+           "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+           "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE",
+           "accessibilityId": "id.reel_like_button",
+           "useYoutubeLoggingDirectives": true,
+           "shouldLogGestures": true,
+           "targetId": "",
+           "tooltip": "Нравится"
+          }
+         },
+         "toggledButtonViewModel": {
+          "buttonViewModel": {
+           "iconName": "FULL_HEART",
+           "title": "2,9 тыс.",
+           "onTap": {
+            "innertubeCommand": {
+             "modalEndpoint": {
+              "modal": {
+               "modalWithTitleAndButtonRenderer": {
+                "title": {
+                 "runs": [
+                  {
+                   "text": "Понравилось видео?"
+                  }
+                 ]
+                },
+                "content": {
+                 "runs": [
+                  {
+                   "text": "Войдите в аккаунт, чтобы поставить отметку."
+                  }
+                 ]
+                },
+                "button": {
+                 "buttonRenderer": {
+                  "style": "STYLE_MONO_FILLED",
+                  "size": "SIZE_DEFAULT",
+                  "isDisabled": false,
+                  "text": {
+                   "simpleText": "Войти"
+                  },
+                  "navigationEndpoint": {
+                   "signInEndpoint": {
+                    "hack": true,
+                    "nextEndpoint": {
+                     "watchEndpoint": {
+                      "videoId": "Kh-5d5ibBbI"
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+           "type": "BUTTON_VIEW_MODEL_TYPE_FILLED",
+           "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+           "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE",
+           "accessibilityId": "id.reel_like_toggled_button",
+           "useYoutubeLoggingDirectives": true,
+           "shouldLogGestures": true,
+           "targetId": "",
+           "tooltip": "Больше не нравится"
+          }
+         },
+         "isToggled": false,
+         "isTogglingDisabled": true
+        }
+       },
+       "likeStatusEntityKey": "EgtLaC01ZDVpYkJiSSA-KAE%3D",
+       "likeStatusEntity": {
+        "key": "EgtLaC01ZDVpYkJiSSA-KAE%3D",
+        "likeStatus": "INDIFFERENT"
+       }
+      }
+     },
+     {
+      "buttonViewModel": {
+       "iconName": "SHORTS_COMMENT",
+       "title": "98",
+       "onTap": {
+        "innertubeCommand": {
+         "showEngagementPanelEndpoint": {
+          "identifier": {
+           "surface": "ENGAGEMENT_PANEL_SURFACE_SHORTS",
+           "tag": "shorts-comments-panel"
+          }
+         }
+        }
+       },
+       "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+       "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+       "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+       "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE",
+       "accessibilityId": "id.reel_comment_button",
+       "useYoutubeLoggingDirectives": true,
+       "shouldLogGestures": false,
+       "targetId": "",
+       "tooltip": "Комментарии"
+      }
+     },
+     {
+      "buttonViewModel": {
+       "iconName": "SHORTS_SHARE",
+       "title": "Поделиться",
+       "onTap": {
+        "innertubeCommand": {
+         "shareEntityServiceEndpoint": {
+          "serializedShareEntity": "CgtLaC01ZDVpYkJiSVICCAKgAQM%3D",
+          "commands": [
+           {
+            "openPopupAction": {
+             "popup": {
+              "unifiedSharePanelRenderer": {
+               "showLoadingSpinner": true
+              }
+             },
+             "popupType": "DIALOG",
+             "beReused": true
+            }
+           }
+          ]
+         }
+        }
+       },
+       "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+       "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+       "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+       "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE",
+       "accessibilityId": "id.reel_share_button",
+       "useYoutubeLoggingDirectives": true,
+       "shouldLogGestures": false,
+       "targetId": "",
+       "tooltip": "Поделиться"
+      }
+     },
+     {
+      "buttonViewModel": {
+       "iconName": "REMIX_FILLED",
+       "title": "Ремикс",
+       "onTap": {
+        "innertubeCommand": {
+         "addToToastAction": {
+          "item": {
+           "notificationTextRenderer": {
+            "successResponseText": {
+             "runs": [
+              {
+               "text": "В этом видео функция недоступна."
+              }
+             ]
+            }
+           }
+          }
+         }
+        }
+       },
+       "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+       "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+       "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+       "state": "BUTTON_VIEW_MODEL_STATE_DISABLED",
+       "accessibilityId": "id.reel_remix_button",
+       "useYoutubeLoggingDirectives": true,
+       "shouldLogGestures": true,
+       "targetId": "",
+       "tooltip": "Ремикс"
+      }
+     },
+     {
+      "pivotButtonViewModel": {
+       "thumbnail": {
+        "sources": [
+         {
+          "url": "https://yt3.ggpht.com/rikqcLhvYE_AH6jDZ69JLdJSbfhO9mNUrud7VGfSYUu1o8U9M0--7vdQNQUJTaxzWcJTLgCL6A=s48-c-k-c0x00ffffff-no-rj",
+          "width": 48,
+          "height": 48
+         },
+         {
+          "url": "https://yt3.ggpht.com/rikqcLhvYE_AH6jDZ69JLdJSbfhO9mNUrud7VGfSYUu1o8U9M0--7vdQNQUJTaxzWcJTLgCL6A=s88-c-k-c0x00ffffff-no-rj",
+          "width": 88,
+          "height": 88
+         },
+         {
+          "url": "https://yt3.ggpht.com/rikqcLhvYE_AH6jDZ69JLdJSbfhO9mNUrud7VGfSYUu1o8U9M0--7vdQNQUJTaxzWcJTLgCL6A=s176-c-k-c0x00ffffff-no-rj",
+          "width": 176,
+          "height": 176
+         }
+        ]
+       },
+       "onClickCommand": {
+        "innertubeCommand": {
+         "showEngagementPanelEndpoint": {
+          "identifier": {
+           "surface": "ENGAGEMENT_PANEL_SURFACE_SHORTS",
+           "tag": "engagement-panel-shorts-audio-pivot"
+          }
+         }
+        }
+       },
+       "contentDescription": "Посмотреть другие видео с этим треком",
+       "soundAttributionTitle": {
+        "content": "Оригинальный звук",
+        "commandRuns": [
+         {
+          "startIndex": 0,
+          "length": 17,
+          "onTap": {
+           "innertubeCommand": {
+            "showEngagementPanelEndpoint": {
+             "identifier": {
+              "surface": "ENGAGEMENT_PANEL_SURFACE_SHORTS",
+              "tag": "engagement-panel-shorts-audio-pivot"
+             }
+            }
+           }
+          }
+         }
+        ]
+       },
+       "waveformAnimationStyle": "WAVEFORM_ANIMATION_STYLE_DEFAULT",
+       "backgroundAnimationStyle": "BACKGROUND_ANIMATION_STYLE_DEFAULT"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "engagementPanels": [
+  {
+   "engagementPanelSectionListRenderer": {
+    "content": {
+     "sectionListRenderer": {
+      "contents": [
+       {
+        "itemSectionRenderer": {
+         "contents": [
+          {
+           "continuationItemRenderer": {
+            "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+            "continuationEndpoint": {
+             "continuationCommand": {
+              "token": "4qmFsgJ-Eh5GRWNvbW1lbnRfc2hvcnRzX3dlYl90b3BfbGV2ZWwaXHFnTkNJaFFpQzB0b0xUVmtOV2xpUW1KSk1BQjRBc2dCQURBQlFpaHphRzl5ZEhNdFpXNW5ZV2RsYldWdWRDMXdZVzVsYkMxamIyMXRaVzUwY3kxelpXTjBhVzl1",
+              "request": "CONTINUATION_REQUEST_TYPE_BROWSE",
+              "invalidationGroupId": "shorts-engagement-panel-comments-section"
+             }
+            }
+           }
+          }
+         ],
+         "sectionIdentifier": "comment-item-section",
+         "targetId": "shorts-engagement-panel-comments-section"
+        }
+       }
+      ]
+     }
+    },
+    "identifier": {
+     "surface": "ENGAGEMENT_PANEL_SURFACE_SHORTS",
+     "tag": "shorts-comments-panel"
+    }
+   }
+  }
+ ]
+}

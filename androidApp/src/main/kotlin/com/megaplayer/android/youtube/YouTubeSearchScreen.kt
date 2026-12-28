@@ -116,7 +116,7 @@ fun YouTubeSearchScreen(
             onSelect = { index ->
                 if (index == 1) onSearchMusic(viewModel.text.trim()) else viewModel.choose(filters[if (index == 0) 0 else index - 1])
             },
-            modifier = Modifier.padding(vertical = 8.dp),
+            modifier = Modifier.padding(vertical = 4.dp),
         )
         LazyColumn(
             state = listState,

@@ -1,0 +1,305 @@
+package com.megaplayer.android.youtube
+
+import android.app.Application
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
+import com.megaplayer.shared.ui.navigation.Screen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class YouTubeYouViewModel(
+    private val app: Application,
+) : AndroidViewModel(app) {
+    var history by mutableStateOf<List<YouTubeVideo>>(emptyList())
+        private set
+    var playlists by mutableStateOf<List<YouTubePlaylist>>(emptyList())
+        private set
+    var signedOut by mutableStateOf(false)
+        private set
+    private var account: String? = null
+
+    /** The history grows with every video, so it is asked for on each visit. */
+    fun update() {
+        val key = YouTubeAccount.key
+        if (key != account) {
+            history = emptyList()
+            playlists = emptyList()
+            signedOut = false
+        }
+        account = key
+        viewModelScope.launch {
+            if (key == null) {
+                history = withContext(Dispatchers.IO) { YouTubeHistory.watched(app) }
+                return@launch
+            }
+            runCatching { YouTubeApi.history() }
+                .onSuccess { page ->
+                    history = page.items.filterIsInstance<YouTubeVideo>().take(20)
+                    signedOut = false
+                }.onFailure { signedOut = it is YouTubeSignedOutException }
+        }
+        if (key != null) {
+            viewModelScope.launch {
+                runCatching { YouTubeApi.playlists() }.onSuccess { page ->
+                    playlists = page.items.filterIsInstance<YouTubePlaylist>().filter { it.id != "WL" && it.id != "LL" }
+                }
+            }
+        }
+    }
+}
+
+class YouTubeYouLinks(
+    val onLogin: () -> Unit,
+    val onSwitchAccount: () -> Unit,
+    val onSignOut: () -> Unit,
+    val onHistory: () -> Unit,
+    val onPlaylists: () -> Unit,
+    val onPhoneVideos: () -> Unit,
+    val onSettings: () -> Unit,
+)
+
+@Composable
+fun YouTubeYouScreen(
+    actions: YouTubeActions,
+    links: YouTubeYouLinks,
+    viewModel: YouTubeYouViewModel = viewModel(),
+) {
+    LifecycleResumeEffect(viewModel, YouTubeAccount.key) {
+        viewModel.update()
+        onPauseOrDispose { }
+    }
+    val context = LocalContext.current
+    val listState = rememberLazyListState()
+    LaunchedEffect(listState) {
+        YouTubeSection.scrollToTop.collect { if (it == Screen.YouTubeYou) listState.animateScrollToItem(0) }
+    }
+    val signedIn = YouTubeAccount.isSignedIn
+    Column(Modifier.fillMaxSize()) {
+        YouTubeTopBar(AppSection.YouTube, actions)
+        RefreshableList(listState, onRefresh = viewModel::update) {
+            item(key = "account") {
+                if (signedIn) AccountHeader(links) else SignInCard(links.onLogin)
+                if (viewModel.signedOut) {
+                    Text(
+                        "YouTube не узнал ваш аккаунт. Выйдите и войдите заново.",
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            if (viewModel.history.isNotEmpty()) {
+                item(key = "history") {
+                    ShelfTitle("История", links.onHistory)
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(viewModel.history, key = { it.id }) { video ->
+                            SmallCard(video.title, video.channel, video.thumbnail, video.length, video.watched) { actions.onVideo(video) }
+                        }
+                    }
+                }
+            }
+            if (viewModel.playlists.isNotEmpty()) {
+                item(key = "playlists") {
+                    ShelfTitle("Плейлисты", links.onPlaylists)
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(viewModel.playlists, key = { it.id }) { playlist ->
+                            SmallCard(playlist.title, playlist.channel, playlist.thumbnail, playlist.count) { actions.onPlaylist(playlist) }
+                        }
+                    }
+                }
+            }
+            item(key = "links") {
+                Column(Modifier.padding(top = 12.dp)) {
+                    if (signedIn) {
+                        Line(MegaPlayerIcons.Outlined.History, "Посмотреть позже") {
+                            actions.onPlaylist(YouTubePlaylist("WL", "Посмотреть позже"))
+                        }
+                        Line(YouTubeIcons.ThumbUpOutlined, "Понравившиеся") { actions.onPlaylist(YouTubePlaylist("LL", "Понравившиеся")) }
+                    }
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    SponsorBlockLine(YouTubeSponsorBlock.enabled(context)) { YouTubeSponsorBlock.setEnabled(context, it) }
+                    Line(MegaPlayerIcons.Outlined.SmartDisplay, "Видео с телефона", links.onPhoneVideos)
+                    Line(MegaPlayerIcons.Outlined.Settings, "Настройки", links.onSettings)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountHeader(links: YouTubeYouLinks) {
+    var leaving by remember { mutableStateOf(false) }
+    val settings = Settings.shared
+    val name = settings.accountName.ifBlank { "Ваш аккаунт" }
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Avatar(name, settings.accountThumbnail.ifBlank { null }, Modifier.size(72.dp))
+            Column(Modifier.padding(start = 16.dp)) {
+                Text(name, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val detail = settings.accountChannelHandle.ifBlank { settings.accountEmail }
+                if (detail.isNotBlank()) {
+                    Text(
+                        detail,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp)) {
+            FilledTonalButton(onClick = links.onSwitchAccount) { Text("Сменить аккаунт") }
+            FilledTonalButton(onClick = { leaving = true }) { Text("Выйти") }
+        }
+    }
+    if (leaving) {
+        AlertDialog(
+            onDismissRequest = { leaving = false },
+            title = { Text("Выйти из аккаунта?") },
+            text = { Text("Вход общий, поэтому вы выйдете и в музыке.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    leaving = false
+                    links.onSignOut()
+                }) { Text("Выйти") }
+            },
+            dismissButton = { TextButton(onClick = { leaving = false }) { Text("Отмена") } },
+        )
+    }
+}
+
+@Composable
+private fun ShelfTitle(
+    title: String,
+    onAll: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 12.dp, top = 8.dp)) {
+        SectionTitle(title, Modifier.weight(1f))
+        OutlinedButton(onClick = onAll) { Text("Все", color = MaterialTheme.colorScheme.onSurface) }
+    }
+}
+
+@Composable
+private fun SmallCard(
+    title: String,
+    details: String,
+    picture: String?,
+    badge: String,
+    watched: Int? = null,
+    onClick: () -> Unit,
+) {
+    Column(Modifier.width(156.dp).clickable(onClick = onClick)) {
+        Thumbnail(picture, badge, RoundedCornerShape(10.dp), Modifier.fillMaxWidth(), progress = watched?.let { it / 100f })
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        if (details.isNotBlank()) {
+            Text(
+                details,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Line(
+    icon: ImageVector,
+    title: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .heightIn(min = 52.dp)
+                .padding(horizontal = 16.dp),
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 18.dp))
+    }
+}
+
+@Composable
+private fun SponsorBlockLine(
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(enabled, role = Role.Switch, onValueChange = onChange)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Icon(MegaPlayerIcons.Outlined.FastForward, contentDescription = null, modifier = Modifier.size(24.dp))
+        Column(Modifier.weight(1f).padding(horizontal = 18.dp)) {
+            Text("Пропускать рекламу в роликах", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                "Вставки отмечают зрители SponsorBlock",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = enabled, onCheckedChange = null)
+    }
+}

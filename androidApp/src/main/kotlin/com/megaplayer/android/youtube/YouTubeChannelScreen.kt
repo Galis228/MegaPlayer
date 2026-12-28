@@ -55,17 +55,17 @@ class YouTubeChannelViewModel(
         }
     }
 
-    val chips: List<String> get() = page?.let { page -> page.sorts.map { it.title } + "Плейлисты" }.orEmpty()
+    val chips: List<String> get() = page?.let { page -> page.sorts.map { it.title } + listOf("Shorts", "Плейлисты") }.orEmpty()
 
     fun select(index: Int) {
         val page = page ?: return
         if (index == selected) return
         selected = index
         val sort = page.sorts.getOrNull(index)
-        if (sort == null) {
-            feed.load(more = { YouTubeApi.moreBrowse(it) }) { YouTubeApi.channelPlaylists(channelId) }
-        } else {
-            feed.load(more = ::moreVideos) { moreVideos(sort.token) }
+        when {
+            sort != null -> feed.load(more = ::moreVideos) { moreVideos(sort.token) }
+            index == page.sorts.size -> feed.load(more = YouTubeApi::moreShortsOfChannel) { YouTubeApi.channelShorts(channelId) }
+            else -> feed.load(more = YouTubeApi::moreBrowse) { YouTubeApi.channelPlaylists(channelId) }
         }
     }
 
@@ -109,6 +109,9 @@ fun YouTubeChannelScreen(
                         )
                     }
                     ChannelHeader(name, page)
+                    page?.let {
+                        SubscribeButton(it.channel, Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp))
+                    }
                     if (page != null) {
                         PillChips(viewModel.chips, viewModel.selected, viewModel::select, Modifier.padding(bottom = 8.dp))
                     }

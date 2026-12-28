@@ -27,6 +27,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -34,6 +35,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.megaplayer.android.youtube.AppSection
+import com.megaplayer.android.youtube.YouTubeIcons
+import com.megaplayer.android.youtube.YouTubeSection
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.filter_library
 import com.megaplayer.shared.generated.resources.home
@@ -79,6 +83,17 @@ val Screen.labelRes: StringResource?
             else -> null
         }
 
+/** The menu of the YouTube part; its texts exist in Russian only. */
+private val youTubeNavigationItems = listOf(Screen.Home, Screen.YouTubeSubscriptions, Screen.YouTubeYou)
+
+private val Screen.youTubeTitle: String?
+    get() =
+        when (this) {
+            Screen.YouTubeSubscriptions -> "Подписки"
+            Screen.YouTubeYou -> "Вы"
+            else -> null
+        }
+
 val Screen.icon: ImageVector?
     get() =
         when (this) {
@@ -86,6 +101,8 @@ val Screen.icon: ImageVector?
             Screen.Library -> MegaPlayerIcons.Outlined.LibraryMusic
             Screen.Search -> MegaPlayerIcons.Outlined.Search
             Screen.Settings -> MegaPlayerIcons.Outlined.Settings
+            Screen.YouTubeSubscriptions -> YouTubeIcons.Subscriptions
+            Screen.YouTubeYou -> MegaPlayerIcons.Outlined.AccountCircle
             Screen.History -> MegaPlayerIcons.Outlined.History
             Screen.Statistics -> MegaPlayerIcons.Outlined.SsidChart
             Screen.ListenTogether -> MegaPlayerIcons.Outlined.Group
@@ -100,6 +117,8 @@ val Screen.iconFilled: ImageVector?
             Screen.Search -> MegaPlayerIcons.Filled.Search
             Screen.EasterEgg -> MegaPlayerIcons.Filled.QuestionMark
             Screen.Settings -> MegaPlayerIcons.Filled.Settings
+            Screen.YouTubeSubscriptions -> YouTubeIcons.SubscriptionsFilled
+            Screen.YouTubeYou -> MegaPlayerIcons.Filled.AccountCircle
             Screen.History -> MegaPlayerIcons.Filled.History
             Screen.Statistics -> MegaPlayerIcons.Filled.SsidChart
             Screen.ListenTogether -> MegaPlayerIcons.Outlined.Group
@@ -128,8 +147,12 @@ fun MegaPlayerNavigationScaffold(
     val useDesktopUi = LocalUseDesktopUi.current
     val isTv = LocalIsTv.current
     val useFloatingNavigation = floatingNavigation && !useDesktopUi && !isTv
+    val context = LocalContext.current
+    val section = YouTubeSection.current(context)
     val screens =
-        if (useDesktopUi) {
+        if (section != AppSection.Music) {
+            youTubeNavigationItems
+        } else if (useDesktopUi) {
             (visibleSidebarScreens(Settings.shared.sidebarNavItems) + Screen.Search + Screen.Settings).distinct()
         } else if (useFloatingNavigation) {
             floatingNavigationItems()
@@ -142,7 +165,7 @@ fun MegaPlayerNavigationScaffold(
             .takeIf { it in screens } ?: screens.first()
     val items =
         screens.mapNotNull { screen ->
-            val label = screen.labelRes?.let { stringResource(it) } ?: return@mapNotNull null
+            val label = screen.youTubeTitle ?: screen.labelRes?.let { stringResource(it) } ?: return@mapNotNull null
             val icon = screen.icon ?: screen.iconFilled ?: return@mapNotNull null
             AdaptiveNavigationItem(
                 key = screen,
@@ -190,15 +213,21 @@ fun MegaPlayerNavigationScaffold(
     AdaptiveNavigationScaffold(
         layout = adaptiveLayout,
         items = items,
-        selectedKey = selectedScreen,
+        // Shorts are chosen on top, no entry of the menu stands for them.
+        selectedKey = selectedScreen.takeIf { section != AppSection.Shorts },
         onSelect = { screen ->
-            if (screen == Screen.Search && suppressSearchClick) {
+            if (section == AppSection.Shorts) {
+                hapticManager.perform(HapticEvent.PRESS)
+                YouTubeSection.select(context, AppSection.YouTube)
+                navigator.navigateToRoot(screen)
+            } else if (screen == Screen.Search && suppressSearchClick) {
                 suppressSearchClick = false
             } else {
                 hapticManager.perform(HapticEvent.PRESS)
                 val shouldScrollToTop =
                     navigationState.topLevelRoute == screen &&
                         (screen == Screen.Home || screen == Screen.Library)
+                if (section == AppSection.YouTube && navigationState.currentRoute == screen) YouTubeSection.scrollToTop.tryEmit(screen)
                 navigator.navigate(screen)
                 if (shouldScrollToTop) onScrollToTop(screen)
             }

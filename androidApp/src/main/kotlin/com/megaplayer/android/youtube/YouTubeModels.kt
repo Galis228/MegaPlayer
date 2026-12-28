@@ -1,6 +1,7 @@
 package com.megaplayer.android.youtube
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 /** An entry of a YouTube list: search results, a channel page or related videos. */
 sealed interface YouTubeItem {
@@ -19,6 +20,10 @@ data class YouTubeVideo(
     val age: String = "",
     val length: String = "",
     val isLive: Boolean = false,
+    /** How much of it the account has watched, in percent. */
+    @Transient val watched: Int? = null,
+    /** Tells YouTube "not interested"; only lists of the account have it. */
+    @Transient val dismissToken: String? = null,
 ) : YouTubeItem {
     /** "views · age" without empty parts. */
     val meta: String get() = listOf(views, age).filter(String::isNotBlank).joinToString(" · ")
@@ -29,6 +34,16 @@ data class YouTubeChannel(
     val name: String,
     val avatar: String? = null,
     val subscribers: String = "",
+    val hasNew: Boolean = false,
+    val subscribed: Boolean = false,
+) : YouTubeItem
+
+/** A vertical video of the Shorts section. */
+data class YouTubeShort(
+    override val id: String,
+    val title: String = "",
+    val views: String = "",
+    val thumbnail: String? = null,
 ) : YouTubeItem
 
 data class YouTubePlaylist(
@@ -42,13 +57,79 @@ data class YouTubePlaylist(
 data class YouTubePage(
     val items: List<YouTubeItem> = emptyList(),
     val continuation: String? = null,
+    val shorts: List<YouTubeShort> = emptyList(),
 )
+
+/** A topic offered above the recommendations; [token] loads them. */
+data class YouTubeTopic(
+    val title: String,
+    val token: String,
+)
+
+enum class YouTubeRating { None, Like, Dislike }
 
 data class YouTubeWatchPage(
     val title: String,
     val meta: String,
     val channel: YouTubeChannel?,
     val related: YouTubePage,
+    val rating: YouTubeRating = YouTubeRating.None,
+    val likes: String = "",
+    val commentsToken: String? = null,
+    val commentCount: String = "",
+)
+
+data class YouTubeShortDetails(
+    val title: String,
+    val channel: YouTubeChannel?,
+    val likes: String,
+    val comments: String,
+    val rating: YouTubeRating,
+    val commentsToken: String? = null,
+)
+
+data class YouTubeShortsPage(
+    val shorts: List<YouTubeShort>,
+    val continuation: String?,
+)
+
+data class YouTubeComment(
+    val id: String,
+    val author: String,
+    val avatar: String?,
+    val channelId: String?,
+    val text: String,
+    val age: String,
+    val likes: String,
+    val liked: Boolean,
+    val replyCount: String,
+    val repliesToken: String? = null,
+    val likeAction: String? = null,
+    val unlikeAction: String? = null,
+    val replyParams: String? = null,
+)
+
+data class YouTubeCommentsPage(
+    val comments: List<YouTubeComment>,
+    val continuation: String?,
+    val count: String = "",
+)
+
+data class YouTubeNotification(
+    val id: String,
+    val text: String,
+    val age: String,
+    val avatar: String?,
+    val thumbnail: String?,
+    val videoId: String?,
+    val unread: Boolean,
+)
+
+/** One of the account's playlists, offered when saving a video. */
+data class YouTubeSaveTarget(
+    val id: String,
+    val title: String,
+    val contains: Boolean,
 )
 
 /** A sort order offered on a channel page; [token] loads its first page. */

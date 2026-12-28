@@ -20,6 +20,7 @@ import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -75,6 +76,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -107,8 +110,14 @@ import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import com.megaplayer.android.MainActivity
 import com.megaplayer.android.utils.shareText
+import com.megaplayer.android.youtube.AppSection
 import com.megaplayer.android.youtube.WatchDetails
 import com.megaplayer.android.youtube.YouTubeActions
+import com.megaplayer.android.youtube.YouTubeColorScheme
+import com.megaplayer.android.youtube.YouTubeRed
+import com.megaplayer.android.youtube.YouTubeSection
+import com.megaplayer.android.youtube.YouTubeShort
+import com.megaplayer.android.youtube.YouTubeSponsorBlock
 import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.android.youtube.YouTubeVideo
 import com.megaplayer.android.youtube.YouTubeWatchViewModel
@@ -118,10 +127,7 @@ import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.playback.PlaybackFailureCategory
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.util.Locale
@@ -133,8 +139,9 @@ import android.provider.Settings as SystemSettings
 class VideoPlayerActivity : ComponentActivity() {
     private lateinit var player: ExoPlayer
     private var inPip by mutableStateOf(false)
-    private var sleepJob: Job? = null
-    private var sleepLabel by mutableStateOf<String?>(null)
+
+    /** Playback goes on in the small player inside the app, so closing this screen must not stop it. */
+    private var handedOver = false
 
     /** YouTube videos show their page under the picture until the full screen is asked for. */
     private var fullscreen by mutableStateOf(false)
@@ -166,13 +173,18 @@ class VideoPlayerActivity : ComponentActivity() {
         player = VideoPlayerHolder.get(this)
         startService(Intent(this, VideoPlaybackService::class.java))
         player.addListener(queueListener)
+        if (VideoMiniPlayer.visible) saveProgress()
         loadFromIntent(intent, fresh = savedInstanceState == null)
         watch.show(player.currentMediaItem?.youTubeVideo)
 
         setContent {
             val context = LocalContext.current
             val scheme =
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) dynamicDarkColorScheme(context) else darkColorScheme()
+                when {
+                    watch.video != null -> YouTubeColorScheme
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicDarkColorScheme(context)
+                    else -> darkColorScheme()
+                }
             MaterialTheme(colorScheme = scheme) {
                 val portrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
                 val youTube = watch.video != null
@@ -188,7 +200,7 @@ class VideoPlayerActivity : ComponentActivity() {
                         PlayerScreen(
                             player = player,
                             inPip = inPip,
-                            sleepLabel = sleepLabel,
+                            sleepLabel = VideoSleepTimer.label,
                             youTube = watch.video,
                             compact = showPage,
                             onFullscreen = { showFullscreen(showPage) },
@@ -205,7 +217,7 @@ class VideoPlayerActivity : ComponentActivity() {
                                     arrayOf("application/x-subrip", "text/vtt", "text/*", "application/octet-stream", "*/*"),
                                 )
                             },
-                            onSleep = { minutes -> setSleepTimer(minutes) },
+                            onSleep = { minutes -> VideoSleepTimer.set(player, minutes) },
                             onRotate = { rotate() },
                         )
                     }
@@ -213,7 +225,7 @@ class VideoPlayerActivity : ComponentActivity() {
                         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                             WatchDetails(
                                 viewModel = watch,
-                                actions = YouTubeActions(onVideo = ::playRelated, onChannel = ::openChannel),
+                                actions = YouTubeActions(onVideo = ::playRelated, onChannel = ::openChannel, onShort = ::openShort),
                                 audioOnly = YouTubeStreams.audioOnly,
                                 onAudioOnly = {
                                     YouTubeStreams.audioOnly = !YouTubeStreams.audioOnly
@@ -279,17 +291,36 @@ class VideoPlayerActivity : ComponentActivity() {
             }
     }
 
-    /** Leaves a playing video in the small window above the app and closes a paused one. */
+    /** Collapses the video into the bar at the bottom of the app. One that failed to open is closed. */
     private fun minimize() {
-        if (!player.isPlaying || !enterPip()) finishPlayback()
+        if (player.playerError != null || player.mediaItemCount == 0) finishPlayback() else handOver(appIntent())
     }
 
     private fun openChannel(
         id: String,
         name: String,
-    ) {
-        if (player.isPlaying) enterPip()
-        startActivity(MainActivity.youTubeChannelIntent(this, id, name))
+    ) = handOver(MainActivity.youTubeChannelIntent(this, id, name))
+
+    private fun openShort(short: YouTubeShort) {
+        YouTubeSection.startShort = short
+        YouTubeSection.select(this, AppSection.Shorts)
+        startActivity(appIntent())
+        finishPlayback()
+    }
+
+    private fun appIntent() =
+        Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+    /** Opens the app with the video going on in its small player. */
+    private fun handOver(app: Intent) {
+        saveProgress()
+        handedOver = true
+        // Otherwise Android would put the video into its own small window as well.
+        updatePipParams()
+        VideoMiniPlayer.show()
+        startActivity(app)
+        finish()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -321,9 +352,13 @@ class VideoPlayerActivity : ComponentActivity() {
             }
         if (items.isEmpty()) {
             if (player.mediaItemCount == 0) finish()
+            savedSpeed = player.playbackParameters.speed
             return
         }
-        if (!fresh && player.mediaItemCount > 0) return
+        if (!fresh && player.mediaItemCount > 0) {
+            savedSpeed = player.playbackParameters.speed
+            return
+        }
         val startIndex = index.coerceIn(0, items.lastIndex)
         if (videos != null) {
             YouTubeStreams.audioOnly = false
@@ -412,52 +447,6 @@ class VideoPlayerActivity : ComponentActivity() {
         player.playWhenReady = wasPlaying
     }
 
-    private fun setSleepTimer(minutes: Int) {
-        sleepJob?.cancel()
-        player.volume = 1f
-        player.pauseAtEndOfMediaItems = false
-        sleepLabel = null
-        when {
-            minutes == 0 -> {
-                Unit
-            }
-
-            minutes < 0 -> {
-                player.pauseAtEndOfMediaItems = true
-                sleepLabel = "до конца видео"
-            }
-
-            else -> {
-                val end = System.currentTimeMillis() + minutes * 60_000L
-                sleepJob =
-                    lifecycleScope.launch {
-                        while (isActive) {
-                            val left = end - System.currentTimeMillis()
-                            if (left <= 0) break
-                            sleepLabel = formatDuration(left)
-                            delay(1000)
-                        }
-                        // Fade out over a few seconds instead of cutting the sound.
-                        val start = player.volume
-                        for (i in 10 downTo 0) {
-                            player.volume = start * i / 10f
-                            delay(300)
-                        }
-                        player.pause()
-                        player.volume = start
-                        sleepLabel = null
-                    }
-            }
-        }
-    }
-
-    /** "Until the end of the video" fires once; later videos play on as usual. */
-    internal fun onSleepAtEndReached() {
-        if (!player.pauseAtEndOfMediaItems) return
-        player.pauseAtEndOfMediaItems = false
-        sleepLabel = null
-    }
-
     private var orientationLocked = false
 
     private fun rotate() {
@@ -503,7 +492,7 @@ class VideoPlayerActivity : ComponentActivity() {
             }
         val builder = PictureInPictureParams.Builder().setAspectRatio(ratio)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            builder.setAutoEnterEnabled(VideoSettings.autoPip(this) && player.isPlaying)
+            builder.setAutoEnterEnabled(!handedOver && VideoSettings.autoPip(this) && player.isPlaying)
             builder.setSeamlessResizeEnabled(true)
         }
         return builder.build()
@@ -524,7 +513,7 @@ class VideoPlayerActivity : ComponentActivity() {
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         if (Build.VERSION.SDK_INT in Build.VERSION_CODES.O until Build.VERSION_CODES.S &&
-            VideoSettings.autoPip(this) && player.isPlaying
+            !handedOver && VideoSettings.autoPip(this) && player.isPlaying
         ) {
             enterPip()
         }
@@ -540,6 +529,8 @@ class VideoPlayerActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        VideoMiniPlayer.hide()
+        YouTubeSponsorBlock.forgetSkip()
         player.trackSelectionParameters =
             player.trackSelectionParameters
                 .buildUpon()
@@ -574,16 +565,11 @@ class VideoPlayerActivity : ComponentActivity() {
     private fun isInPictureInPictureModeCompat() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode
 
     override fun onDestroy() {
-        sleepJob?.cancel()
         player.removeListener(queueListener)
-        if (isFinishing) {
+        if (isFinishing && !handedOver) {
             // Leaving the player (back or close) ends playback; only home or screen-off keeps it going.
             saveProgress()
-            player.stop()
-            player.clearMediaItems()
-            player.volume = 1f
-            player.pauseAtEndOfMediaItems = false
-            stopService(Intent(this, VideoPlaybackService::class.java))
+            VideoPlayerHolder.stop(this)
         }
         super.onDestroy()
     }
@@ -593,23 +579,7 @@ class VideoPlayerActivity : ComponentActivity() {
     internal var resumedFrom: Long? by mutableStateOf(null)
     internal var savedSpeed = 1f
 
-    internal fun saveProgress() {
-        val item = player.currentMediaItem ?: return
-        val uri = item.localConfiguration?.uri ?: return
-        // A live stream has no place to come back to.
-        if (item.youTubeVideo?.isLive == true) return
-        val duration = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
-        ResumeStore.save(
-            this,
-            uri,
-            player.currentPosition,
-            duration,
-            item.mediaMetadata.title
-                ?.toString()
-                .orEmpty(),
-            savedSpeed,
-        )
-    }
+    internal fun saveProgress() = VideoPlayerHolder.saveProgress(this, savedSpeed)
 
     private fun updateSystemBars() {
         if (pageShown) {
@@ -684,6 +654,8 @@ class VideoPlayerActivity : ComponentActivity() {
         }
     }
 }
+
+private val SponsorGreen = Color(0xFF00D400)
 
 private enum class Sheet { None, Speed, Quality, Audio, Subtitles, Sleep, Settings, Queue }
 
@@ -785,13 +757,6 @@ private fun PlayerScreen(
                     }
                 }
 
-                override fun onPlayWhenReadyChanged(
-                    playWhenReady: Boolean,
-                    reason: Int,
-                ) {
-                    if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) activity.onSleepAtEndReached()
-                }
-
                 override fun onTimelineChanged(
                     timeline: Timeline,
                     reason: Int,
@@ -804,7 +769,6 @@ private fun PlayerScreen(
                     buffering = playbackState == Player.STATE_BUFFERING
                     // Playback was started again, by the button or by fresh stream addresses.
                     if (playbackState != Player.STATE_IDLE) error = null
-                    if (playbackState == Player.STATE_ENDED) activity.onSleepAtEndReached()
                 }
 
                 override fun onTracksChanged(newTracks: Tracks) {
@@ -859,6 +823,14 @@ private fun PlayerScreen(
         if (activity.resumedFrom != null) {
             delay(6_000)
             activity.resumedFrom = null
+        }
+    }
+
+    val skip = YouTubeSponsorBlock.lastSkip?.takeIf { it.videoId == youTube?.id }
+    LaunchedEffect(skip) {
+        if (skip != null) {
+            delay(5_000)
+            YouTubeSponsorBlock.forgetSkip()
         }
     }
 
@@ -1069,23 +1041,18 @@ private fun PlayerScreen(
             ) { Hud(text) }
         }
 
-        activity.resumedFrom?.let { from ->
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .navigationBarsPadding()
-                        .padding(start = 24.dp, bottom = if (compact) 56.dp else 120.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp)) {
-                    Text("Продолжено с ${formatDuration(from)}", style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = {
-                        player.seekTo(0)
-                        activity.resumedFrom = null
-                    }) { Text("С начала") }
-                }
+        val noticeModifier =
+            Modifier
+                .align(Alignment.BottomStart)
+                .navigationBarsPadding()
+                .padding(start = 24.dp, bottom = if (compact) 56.dp else 120.dp)
+        val resumedFrom = activity.resumedFrom
+        if (skip != null) {
+            Notice("Вставка пропущена", "Вернуть", noticeModifier) { YouTubeSponsorBlock.undo(player) }
+        } else if (resumedFrom != null) {
+            Notice("Продолжено с ${formatDuration(resumedFrom)}", "С начала", noticeModifier) {
+                player.seekTo(0)
+                activity.resumedFrom = null
             }
         }
 
@@ -1127,6 +1094,7 @@ private fun PlayerScreen(
                         showButtons = error == null,
                         position = scrubbing?.toLong() ?: position,
                         duration = duration,
+                        videoId = youTube?.id,
                         onScrub = {
                             poke()
                             scrubbing = it
@@ -1218,18 +1186,18 @@ private fun PlayerScreen(
                         if (speed != 1f) Text("$speed×  ", color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
                         Text("−" + formatDuration(duration - shown), color = Color.White, fontSize = 13.sp)
                     }
-                    Slider(
-                        value = shown.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
-                        onValueChange = {
+                    SeekSlider(
+                        position = shown,
+                        duration = duration,
+                        videoId = youTube?.id,
+                        onScrub = {
                             poke()
                             scrubbing = it
                         },
-                        onValueChangeFinished = {
+                        onScrubbed = {
                             scrubbing?.let { player.seekTo(it.toLong()) }
                             scrubbing = null
                         },
-                        valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
-                        colors = SliderDefaults.colors(inactiveTrackColor = Color.White.copy(alpha = 0.3f)),
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         BarButton(MegaPlayerIcons.Rounded.LockOpen, "Заблокировать экран") {
@@ -1431,6 +1399,14 @@ private fun PlayerScreen(
                             SheetRow("Качество", chosen?.let { "${it}p" } ?: "Авто") { sheet = Sheet.Quality }
                             SheetRow("Скорость", "$speed×") { sheet = Sheet.Speed }
                             if (!compact) SheetRow("Масштаб", resizeName(resizeMode), onClick = ::nextResizeMode)
+                            SwitchRow(
+                                "Пропускать рекламу в роликах",
+                                "Вставки отмечают зрители SponsorBlock",
+                                YouTubeSponsorBlock.enabled(context),
+                            ) {
+                                YouTubeSponsorBlock.setEnabled(context, it)
+                                if (it) YouTubeSponsorBlock.load(context, youTube.id, activity.lifecycleScope)
+                            }
                         }
                         SettingsSheet(
                             onSleep = { sheet = Sheet.Sleep },
@@ -1694,7 +1670,7 @@ private fun resizeName(mode: Int): String =
         else -> "По размеру"
     }
 
-private fun Player.togglePlayback() {
+internal fun Player.togglePlayback() {
     if (playbackState == Player.STATE_ENDED) seekTo(0)
     if (playbackState == Player.STATE_IDLE) prepare()
     if (playWhenReady && playbackState != Player.STATE_ENDED) pause() else play()
@@ -1716,6 +1692,71 @@ private fun PlayIcon(
     }
 }
 
+/** The seek bar. Green marks on it are the parts that SponsorBlock skips. */
+@Composable
+private fun SeekSlider(
+    position: Long,
+    duration: Long,
+    videoId: String?,
+    onScrub: (Float) -> Unit,
+    onScrubbed: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val marks =
+        if (videoId != null && duration > 0 && YouTubeSponsorBlock.enabled(context)) {
+            YouTubeSponsorBlock.segments[videoId].orEmpty().filter { it.last <= duration + 1_000 }
+        } else {
+            emptyList()
+        }
+    val accent = if (videoId != null) YouTubeRed else MaterialTheme.colorScheme.primary
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Slider(
+            value = position.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
+            onValueChange = onScrub,
+            onValueChangeFinished = onScrubbed,
+            valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
+            colors =
+                SliderDefaults.colors(
+                    thumbColor = accent,
+                    activeTrackColor = accent,
+                    inactiveTrackColor = Color.White.copy(alpha = 0.3f),
+                ),
+        )
+        if (marks.isNotEmpty()) {
+            // The track is shorter than the slider by the width of the thumb.
+            Canvas(Modifier.matchParentSize().padding(horizontal = 2.dp)) {
+                val height = 6.dp.toPx()
+                marks.forEach { mark ->
+                    val from = size.width * (mark.first.toFloat() / duration).coerceIn(0f, 1f)
+                    val to = size.width * (mark.last.toFloat() / duration).coerceIn(0f, 1f)
+                    drawRect(
+                        color = SponsorGreen,
+                        topLeft = Offset(from, (size.height - height) / 2),
+                        size = Size((to - from).coerceAtLeast(2.dp.toPx()), height),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** A line over the video that can be answered with one button. */
+@Composable
+private fun Notice(
+    text: String,
+    button: String,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp)) {
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onClick) { Text(button) }
+        }
+    }
+}
+
 /** The controls that fit over a small picture above the video's page. */
 @Composable
 private fun BoxScope.CompactControls(
@@ -1727,6 +1768,7 @@ private fun BoxScope.CompactControls(
     showButtons: Boolean,
     position: Long,
     duration: Long,
+    videoId: String?,
     onScrub: (Float) -> Unit,
     onScrubbed: () -> Unit,
     onTouched: () -> Unit,
@@ -1767,14 +1809,7 @@ private fun BoxScope.CompactControls(
         modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 16.dp, end = 4.dp),
     ) {
         Text(formatDuration(position), color = Color.White, fontSize = 13.sp)
-        Slider(
-            value = position.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
-            onValueChange = onScrub,
-            onValueChangeFinished = onScrubbed,
-            valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
-            colors = SliderDefaults.colors(inactiveTrackColor = Color.White.copy(alpha = 0.3f)),
-            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-        )
+        SeekSlider(position, duration, videoId, onScrub, onScrubbed, Modifier.weight(1f).padding(horizontal = 12.dp))
         Text(formatDuration(duration), color = Color.White, fontSize = 13.sp)
         BarButton(MegaPlayerIcons.Filled.Fullscreen, "На весь экран", onClick = onFullscreen)
     }
