@@ -78,6 +78,7 @@ data class YouTubeWatchPage(
     val commentsToken: String? = null,
     val commentCount: String = "",
     val description: YouTubeDescription = YouTubeDescription(),
+    val chapters: List<YouTubeChapter> = emptyList(),
 )
 
 /** The author's text under a video, with the exact numbers that the page itself shortens. */
