@@ -2,7 +2,7 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
+<!-- "InnerTune" is replaced with "MegaPlayer" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="songs">Dainos</string>
@@ -50,7 +50,6 @@
     <string name="enable_animated_covers">Įgalinti animuotus viršelius</string>
     <string name="enable_animated_covers_desc">Rodyti animuotus viršelius iš „Spotify“ ir „Apple Music“, kai jie pasiekiami. Naudojama daugiau saugyklos vietos ir mobiliųjų duomenų.</string>
     <string name="hide_from_library_local">Slėpti vietoje</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <!-- Appearance Settings -->
@@ -116,17 +115,16 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">Prieš pirmą kartą klausydamiesi nustatykite privatumą ir sistemos leidimus.</string>
     <string name="onboarding_welcome_privacy_description">Prieš pradėdami klausytis nustatykite privatumo nuostatas.</string>
     <string name="onboarding_migration_title">Jūsų v13 biblioteka yra čia</string>
-    <string name="onboarding_migration_description">Radome atskirą „Metrolist“ duomenų bazę. Perkelkite grojaraščius, istoriją, patiktukus ir bibliotekos duomenis vietoje. Jei perkėlimas nepavyks, galėsite atkurti pradinę duomenų bazę.</string>
+    <string name="onboarding_migration_description">Radome atskirą „MegaPlayer“ duomenų bazę. Perkelkite grojaraščius, istoriją, patiktukus ir bibliotekos duomenis vietoje. Jei perkėlimas nepavyks, galėsite atkurti pradinę duomenų bazę.</string>
     <string name="onboarding_migration_complete_title">Jūsų paskyra perkelta</string>
-    <string name="onboarding_migration_complete_description">Jūsų paskyra, grojaraščiai, istorija, patiktukai ir bibliotekos duomenys paruošti šioje „Metrolist“ versijoje.</string>
-    <string name="onboarding_crash_reports_title">Padėkite tobulinti „Metrolist“</string>
+    <string name="onboarding_migration_complete_description">Jūsų paskyra, grojaraščiai, istorija, patiktukai ir bibliotekos duomenys paruošti šioje „MegaPlayer“ versijoje.</string>
+    <string name="onboarding_crash_reports_title">Padėkite tobulinti „MegaPlayer“</string>
     <string name="onboarding_crash_reports_description">Pasirinktinai bendrinkite diagnostikos duomenis per „Sentry“, kad padėtumėte mums rasti ir išspręsti problemas. Tai galite bet kada pakeisti nustatymuose.</string>
     <string name="onboarding_notifications_title">Leisti pranešimus</string>
     <string name="onboarding_notifications_description">Įjunkite pranešimus apie atkūrimą ir atsisiuntimus.</string>
@@ -135,17 +133,15 @@
     <string name="onboarding_sentry_opt_in">Ataskaitų siuntimas per „Sentry“ neprivalomas ir įjungiamas tik pasirinkus „Taip“.</string>
     <string name="onboarding_sentry_diagnostics">Ataskaitos padeda mums nustatyti strigčių, programėlės klaidų ir atkūrimo trikčių priežastis.</string>
     <string name="onboarding_sentry_private">Prisijungimo duomenys, prieigos raktai, slapukai ir pasirašyti URL į ataskaitas neįtraukiami.</string>
-    <string name="onboarding_privacy_policy">Skaityti mūsų privatumo politiką</string>
     <string name="onboarding_notification_downloads">Atsisiuntimo eiga</string>
     <string name="onboarding_notification_playback">Patikimas atkūrimas fone</string>
     <string name="onboarding_step_of">%1$d žingsnis iš %2$d</string>
     <string name="onboarding_finish_title">Viskas paruošta</string>
     <string name="onboarding_finish_description">Sąranka baigta. Pradėkite klausytis arba pirmiausia perkelkite savo paskyrą ir duomenis.</string>
     <string name="onboarding_restore_backup">Atkurti iš atsarginės kopijos</string>
-    <string name="onboarding_settings_hint">Norėdami pritaikyti „Metrolist“, viršuje dešinėje esančiame meniu atverkite nustatymus.</string>
+    <string name="onboarding_settings_hint">Norėdami pritaikyti „MegaPlayer“, viršuje dešinėje esančiame meniu atverkite nustatymus.</string>
     <string name="onboarding_no_saved_accounts">Susietų paskyrų nerasta.</string>
     <string name="onboarding_account_picture">%1$s profilio nuotrauka</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Epizodai</string>
     <!-- Shared desktop strings -->
@@ -154,7 +150,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Valdikliai</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -163,7 +159,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Atkurti „Metrolist“ atsarginę kopiją</string>
+    <string name="onboarding_backup_picker_title">Atkurti „MegaPlayer“ atsarginę kopiją</string>
     <string name="onboarding_backup_picker_error">Nepavyko atverti atsarginės kopijos parinkiklio: %1$s</string>
     <string name="onboarding_backup_restore_failed">Atkurti nepavyko: %1$s</string>
     <!-- Desktop: misc -->
@@ -186,7 +182,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -253,7 +248,7 @@
     <string name="onboarding_continue_without_migration">Tęsti su tuščia biblioteka</string>
     <string name="onboarding_migration_recovery_description">Galite bandyti dar kartą arba tęsti su tuščia biblioteka. Šiame įrenginyje liks pradinės duomenų bazės kopija atkūrimui. Baigę sąranką galėsite atkurti atsarginę kopiją.</string>
     <string name="onboarding_migration_failed">Nepavyko paruošti bibliotekos. Pradiniai duomenys išsaugoti.</string>
-    <string name="onboarding_library_migrated_description">Jūsų grojaraščiai, istorija, patiktukai ir bibliotekos duomenys paruošti šioje „Metrolist“ versijoje.</string>
+    <string name="onboarding_library_migrated_description">Jūsų grojaraščiai, istorija, patiktukai ir bibliotekos duomenys paruošti šioje „MegaPlayer“ versijoje.</string>
     <string name="onboarding_notifications_denied">Pranešimai išjungti. Galite juos vėliau įjungti „Android“ programos nustatymuose arba pasirinkti „Ne“ ir tęsti.</string>
     <string name="mini_player_video_prerequisite">Pirmiausia atkūrimo nustatymuose įjunkite muzikinių vaizdo įrašų atkūrimą</string>
     <string name="download_folder_access_failed">Nepavyko išsaugoti prieigos prie šio aplanko. Pasirinkite aplanką su skaitymo ir rašymo teisėmis.</string>
@@ -278,9 +273,9 @@
     <string name="updates_notification_settings">„Android“ pranešimų nustatymai</string>
     <string name="widget_recognizer_open_result">Atverti atpažintą dainą</string>
     <string name="statistics_load_failed">Nepavyko atnaujinti statistikos. Bandykite dar kartą.</string>
-    <string name="desktop_platform_unsupported">„Metrolist“ nepalaiko šios operacinės sistemos. Naudokite „Windows 10“ ar naujesnę versiją, „macOS“ arba kitą „Linux“ platinamąjį paketą nei „Omarchy“.</string>
+    <string name="desktop_platform_unsupported">„MegaPlayer“ nepalaiko šios operacinės sistemos. Naudokite „Windows 10“ ar naujesnę versiją, „macOS“ arba kitą „Linux“ platinamąjį paketą nei „Omarchy“.</string>
     <string name="shortcut_toggle_expanded">Išskleisti arba suskleisti leistuvą</string>
-    <string name="desktop_display_unavailable">„Metrolist“ nepavyko prisijungti prie šio seanso X ekrano. Paleiskite programą iš darbalaukio seanso nustatę DISPLAY.</string>
+    <string name="desktop_display_unavailable">„MegaPlayer“ nepavyko prisijungti prie šio seanso X ekrano. Paleiskite programą iš darbalaukio seanso nustatę DISPLAY.</string>
     <string name="webkit_install_hint">Prisijungimui programoje reikia „WebKitGTK 4.1“ (%1$s). Įdiekite jį naudodami sistemos paketų tvarkytuvę.</string>
     <string name="webkit_install_command">Įdiekite naudodami komandą:\n%1$s</string>
     <string name="webkit_appimage_hint">„AppImage“ versijos taip pat naudoja sistemos „WebKitGTK“ bibliotekas prisijungimui.</string>
@@ -291,7 +286,7 @@
     <string name="video_stats_dropped_frames_value">Praleista %1$d / %2$d (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Garsas: %3$s)</string>
     <string name="video_stats_position_volume_value">%1$s | Garsumas: %2$s</string>
-    <string name="download_folder_unavailable">Nepavyko naudoti šio aplanko. Pasirinkite įrašomą aplanką, kurį sistema ar izoliuota aplinka leidžia pasiekti „Metrolist“.</string>
+    <string name="download_folder_unavailable">Nepavyko naudoti šio aplanko. Pasirinkite įrašomą aplanką, kurį sistema ar izoliuota aplinka leidžia pasiekti „MegaPlayer“.</string>
     <string name="window_maximize">Išdidinti</string>
     <string name="window_restore">Atkurti lango dydį</string>
     <string name="equalizer_stream_unavailable">Ekvalaizeris ir pirminis stiprintuvas šiam srautui negalimi. Pakeitimai bus pritaikyti atkuriant palaikomą kūrinį.</string>
@@ -307,10 +302,6 @@
     <string name="queue_youtube_history_paused_desc">Atnaujinkite klausymosi istorijos įrašymą, kad klausant be interneto perklausos būtų įtraukiamos į eilę</string>
     <string name="search_online_failed">Nepavyko ieškoti internete. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="search_load_more_failed">Nepavyko įkelti daugiau rezultatų.</string>
-    <string name="discord_error_gateway_configuration">„Discord“ atmetė ryšio konfigūraciją. Prieš bandydami dar kartą atnaujinkite „Metrolist“.</string>
-    <string name="discord_preview_buttons_adjusted">„Discord“ trumpina ilgus mygtukų užrašus ir praleidžia mygtukus su per ilgomis nuorodomis. Šioje peržiūroje rodomi mygtukai, kurie bus išsiųsti.</string>
-    <string name="discord_presence_status_warning">Įjungus išsamią veiklos būseną, „Discord“ siunčiama būsena „Prisijungęs“. Ji gali pakeisti būsenas „Nematomas“ ar „Netrukdyti“, net sustabdžius atkūrimą.</string>
-    <string name="discord_refresh_queued">Būsenos atnaujinimas įtrauktas į eilę.</string>
     <string name="metroeq_delete_profile_confirm">Ištrinti išsaugotą profilį „%1$s“?</string>
     <string name="metroeq_switch_profile_confirm">Išsaugoti pakeitimus prieš perjungiant profilį?</string>
     <string name="metroeq_discard_changes">Atmesti</string>
@@ -332,7 +323,6 @@
     <string name="speed_dial_surprise_action">Atverti atsitiktinį elementą</string>
     <string name="playback_position_time">%1$s iš %2$s</string>
     <string name="listen_together_invitation_leave_message">Esate kambaryje %1$s. Išeiti iš jo ir atverti prisijungimo prie kambario %2$s formą?</string>
-    <string name="onboarding_privacy_open_failed">Nepavyko atverti privatumo politikos. Galite nukopijuoti toliau pateiktą adresą ir atverti jį naršyklėje.</string>
     <string name="deselect_track_by_artist">Atžymėti %1$s, atlieka %2$s</string>
     <string name="pause_track_by_artist">Pristabdyti %1$s, atlieka %2$s</string>
     <string name="settings_requires_enabled">Įjunkite %1$s, kad pakeistumėte šią nuostatą</string>
@@ -342,8 +332,8 @@
     <string name="theme_color_rose">Rožinė</string>
     <string name="theme_color_red">Raudona</string>
     <string name="theme_color_gold">Auksinė</string>
-    <string name="backup_unsupported_format">Ši „Metrolist“ versija nepalaiko šio atsarginės kopijos formato.</string>
-    <string name="backup_unsupported_database">Ši „Metrolist“ versija nepalaiko duomenų bazės versijos šioje atsarginėje kopijoje.</string>
+    <string name="backup_unsupported_format">Ši „MegaPlayer“ versija nepalaiko šio atsarginės kopijos formato.</string>
+    <string name="backup_unsupported_database">Ši „MegaPlayer“ versija nepalaiko duomenų bazės versijos šioje atsarginėje kopijoje.</string>
     <string name="backup_too_large">Atsarginė kopija viršija palaikomą dydį arba įrašų skaičių.</string>
     <string name="backup_invalid_data">Nepavyko perskaityti arba patikrinti atsarginės kopijos. Ji gali būti sugadinta arba joje yra nepalaikomų duomenų.</string>
     <string name="search_history_removal_failed">Nepavyko išvalyti paskyros paieškos istorijos. Prisijungę prie interneto bandykite dar kartą.</string>

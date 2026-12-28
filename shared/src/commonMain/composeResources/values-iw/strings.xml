@@ -2,7 +2,7 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
+<!-- "InnerTune" is replaced with "MegaPlayer" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">בית</string>
@@ -193,7 +193,6 @@
     <string name="dismiss">התעלמות</string>
     <string name="preview">תצוגה מקדימה</string>
     <string name="about">אודות</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">תוכן</string>
@@ -287,17 +286,16 @@
     <string name="ai_deepl_formality_default">ברירת מחדל</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">יש להגדיר פרטיות והרשאות מערכת לפני ההאזנה הראשונה.</string>
     <string name="onboarding_welcome_privacy_description">הגדר את העדפות הפרטיות שלך לפני ההאזנה הראשונה.</string>
     <string name="onboarding_migration_title">הספרייה שלך מגרסה 13 כאן</string>
-    <string name="onboarding_migration_description">מצאנו מסד נתונים עצמאי של Metrolist. אפשר להעביר את הפלייליסטים, ההיסטוריה, הלייקים ונתוני הספרייה במקום. ניתן לשחזר את מסד הנתונים המקורי אם ההעברה תיכשל.</string>
+    <string name="onboarding_migration_description">מצאנו מסד נתונים עצמאי של MegaPlayer. אפשר להעביר את הפלייליסטים, ההיסטוריה, הלייקים ונתוני הספרייה במקום. ניתן לשחזר את מסד הנתונים המקורי אם ההעברה תיכשל.</string>
     <string name="onboarding_migration_complete_title">החשבון שלך הועבר</string>
-    <string name="onboarding_migration_complete_description">החשבון, הפלייליסטים, ההיסטוריה, הלייקים ונתוני הספרייה שלך מוכנים לשימוש בגרסה הזו של Metrolist.</string>
-    <string name="onboarding_crash_reports_title">עזרו לשפר את Metrolist</string>
+    <string name="onboarding_migration_complete_description">החשבון, הפלייליסטים, ההיסטוריה, הלייקים ונתוני הספרייה שלך מוכנים לשימוש בגרסה הזו של MegaPlayer.</string>
+    <string name="onboarding_crash_reports_title">עזרו לשפר את MegaPlayer</string>
     <string name="onboarding_crash_reports_description">אפשר לשתף נתוני אבחון דרך Sentry כדי לעזור לנו למצוא ולתקן בעיות. ניתן לשנות זאת בכל עת בהגדרות.</string>
     <string name="onboarding_notifications_title">אישור התראות</string>
     <string name="onboarding_notifications_description">אפשר להפעיל התראות על השמעה והורדות.</string>
@@ -306,17 +304,15 @@
     <string name="onboarding_sentry_opt_in">הדיווח ל-Sentry הוא רשות ומופעל רק בבחירה בכן.</string>
     <string name="onboarding_sentry_diagnostics">הדוחות עוזרים לנו לאבחן קריסות, שגיאות באפליקציה וכשלים בהשמעה.</string>
     <string name="onboarding_sentry_private">פרטי גישה, אסימונים, עוגיות וכתובות URL חתומות אינם נכללים בדוחות.</string>
-    <string name="onboarding_privacy_policy">קריאת מדיניות הפרטיות שלנו</string>
     <string name="onboarding_notification_downloads">התקדמות ההורדה</string>
     <string name="onboarding_notification_playback">השמעה אמינה ברקע</string>
     <string name="onboarding_step_of">שלב %1$d מתוך %2$d</string>
     <string name="onboarding_finish_title">הכול מוכן</string>
     <string name="onboarding_finish_description">ההגדרה הושלמה. אפשר להתחיל להאזין, או להעביר קודם את החשבון והנתונים שלך.</string>
     <string name="onboarding_restore_backup">שחזור מגיבוי</string>
-    <string name="onboarding_settings_hint">כדי להתאים את Metrolist, יש לפתוח את ההגדרות מהתפריט בפינה הימנית העליונה.</string>
+    <string name="onboarding_settings_hint">כדי להתאים את MegaPlayer, יש לפתוח את ההגדרות מהתפריט בפינה הימנית העליונה.</string>
     <string name="onboarding_no_saved_accounts">לא נמצאו חשבונות מקושרים.</string>
     <string name="onboarding_account_picture">תמונת הפרופיל של %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">פרקים</string>
     <!-- Shared desktop strings -->
@@ -325,7 +321,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">פקדים</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -334,7 +330,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">שחזור גיבוי של Metrolist</string>
+    <string name="onboarding_backup_picker_title">שחזור גיבוי של MegaPlayer</string>
     <string name="onboarding_backup_picker_error">לא ניתן לפתוח את בורר הגיבוי: %1$s</string>
     <string name="onboarding_backup_restore_failed">השחזור נכשל: %1$s</string>
     <!-- Desktop: misc -->
@@ -359,7 +355,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -435,7 +430,7 @@
     <string name="onboarding_continue_without_migration">המשך עם ספרייה ריקה</string>
     <string name="onboarding_migration_recovery_description">אפשר לנסות שוב או להמשיך עם ספרייה ריקה. עותק לשחזור של מסד הנתונים המקורי יישאר במכשיר הזה. ניתן לשחזר גיבוי לאחר ההגדרה.</string>
     <string name="onboarding_migration_failed">לא ניתן להכין את הספרייה שלך. הנתונים המקוריים נשמרו.</string>
-    <string name="onboarding_library_migrated_description">הפלייליסטים, ההיסטוריה, הלייקים ונתוני הספרייה שלך מוכנים לשימוש בגרסה הזו של Metrolist.</string>
+    <string name="onboarding_library_migrated_description">הפלייליסטים, ההיסטוריה, הלייקים ונתוני הספרייה שלך מוכנים לשימוש בגרסה הזו של MegaPlayer.</string>
     <string name="onboarding_notifications_denied">ההתראות מושבתות. אפשר להפעיל אותן בהמשך בהגדרות האפליקציה ב-Android, או לבחור ״לא״ כדי להמשיך.</string>
     <string name="mini_player_video_prerequisite">יש להפעיל תחילה את ״נגן סרטוני מוזיקה״ בהגדרות הניגון</string>
     <string name="download_folder_access_failed">לא ניתן לשמור את הרשאת הגישה לתיקייה הזו. בחר תיקייה עם גישת קריאה וכתיבה.</string>
@@ -460,9 +455,9 @@
     <string name="updates_notification_settings">הגדרות ההתראות של Android</string>
     <string name="widget_recognizer_open_result">פתיחת השיר שזוהה</string>
     <string name="statistics_load_failed">לא ניתן לרענן את הסטטיסטיקות. נסה שוב.</string>
-    <string name="desktop_platform_unsupported">מערכת ההפעלה הזו אינה נתמכת על ידי Metrolist. השתמש ב-Windows 10 ומעלה, ב-macOS או בהפצת Linux שאינה Omarchy.</string>
+    <string name="desktop_platform_unsupported">מערכת ההפעלה הזו אינה נתמכת על ידי MegaPlayer. השתמש ב-Windows 10 ומעלה, ב-macOS או בהפצת Linux שאינה Omarchy.</string>
     <string name="shortcut_toggle_expanded">הרחבה או כיווץ של הנגן</string>
-    <string name="desktop_display_unavailable">Metrolist לא הצליח להתחבר לתצוגת X של ההפעלה הזו. הפעל אותו מתוך סביבת שולחן העבודה כאשר המשתנה DISPLAY מוגדר.</string>
+    <string name="desktop_display_unavailable">MegaPlayer לא הצליח להתחבר לתצוגת X של ההפעלה הזו. הפעל אותו מתוך סביבת שולחן העבודה כאשר המשתנה DISPLAY מוגדר.</string>
     <string name="webkit_install_hint">הכניסה המובנית דורשת WebKitGTK 4.1 (%1$s). התקן אותו באמצעות מנהל החבילות של המערכת.</string>
     <string name="webkit_install_command">התקן באמצעות:\n%1$s</string>
     <string name="webkit_appimage_hint">גם גרסאות AppImage משתמשות בספריות WebKitGTK של המערכת לצורך כניסה.</string>
@@ -475,7 +470,7 @@
     <string name="video_stats_latency_value">%1$s מילישניות</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s מגה-בתים (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | עוצמה: %2$s</string>
-    <string name="download_folder_unavailable">לא ניתן להשתמש בתיקייה הזו. בחר תיקייה הניתנת לכתיבה שהמערכת או ארגז החול מאפשרים ל-Metrolist לגשת אליה.</string>
+    <string name="download_folder_unavailable">לא ניתן להשתמש בתיקייה הזו. בחר תיקייה הניתנת לכתיבה שהמערכת או ארגז החול מאפשרים ל-MegaPlayer לגשת אליה.</string>
     <string name="window_maximize">הגדל</string>
     <string name="window_restore">שחזר גודל חלון</string>
     <string name="equalizer_stream_unavailable">האקולייזר וקדם-המגבר אינם זמינים לזרם הזה. השינויים יחולו כשיתנגן שיר נתמך.</string>
@@ -490,10 +485,6 @@
     <string name="queue_youtube_history_paused_desc">חדש את רישום היסטוריית ההאזנה כדי לשמור השמעות בתור כשאין חיבור לאינטרנט</string>
     <string name="search_online_failed">לא ניתן לחפש באינטרנט. בדוק את החיבור ונסה שוב.</string>
     <string name="search_load_more_failed">לא ניתן לטעון תוצאות נוספות.</string>
-    <string name="discord_error_gateway_configuration">Discord דחה את תצורת החיבור. עדכן את Metrolist לפני שתנסה שוב.</string>
-    <string name="discord_preview_buttons_adjusted">Discord מקצר תוויות ארוכות של כפתורים ומשמיט כפתורים שהקישורים שלהם ארוכים מדי. התצוגה המקדימה הזו מציגה את הכפתורים שיישלחו.</string>
-    <string name="discord_presence_status_warning">נוכחות עשירה שולחת ל-Discord את המצב ״מחובר״. היא עשויה לעקוף את ״בלתי נראה״ או ״נא לא להפריע״, גם כשהניגון נעצר.</string>
-    <string name="discord_refresh_queued">רענון הנוכחות נוסף לתור.</string>
     <string name="metroeq_delete_profile_confirm">למחוק את הפרופיל השמור ״%1$s״?</string>
     <string name="metroeq_switch_profile_confirm">לשמור את השינויים לפני מעבר לפרופיל אחר?</string>
     <string name="metroeq_discard_changes">בטל שינויים</string>
@@ -515,7 +506,6 @@
     <string name="speed_dial_surprise_action">פתיחת פריט אקראי</string>
     <string name="playback_position_time">%1$s מתוך %2$s</string>
     <string name="listen_together_invitation_leave_message">אתה בחדר %1$s. לצאת ממנו כדי לפתוח את טופס ההצטרפות לחדר %2$s?</string>
-    <string name="onboarding_privacy_open_failed">לא ניתן לפתוח את מדיניות הפרטיות. אפשר להעתיק את הכתובת למטה ולפתוח אותה בדפדפן.</string>
     <string name="deselect_track_by_artist">בטל את הבחירה ב-%1$s של %2$s</string>
     <string name="pause_track_by_artist">השהה את %1$s של %2$s</string>
     <string name="settings_requires_enabled">הפעל את %1$s כדי לשנות את ההגדרה הזו</string>
@@ -525,8 +515,8 @@
     <string name="theme_color_rose">ורוד</string>
     <string name="theme_color_red">אדום</string>
     <string name="theme_color_gold">זהב</string>
-    <string name="backup_unsupported_format">פורמט הגיבוי הזה אינו נתמך בגרסה הזו של Metrolist.</string>
-    <string name="backup_unsupported_database">גרסת מסד הנתונים בגיבוי הזה אינה נתמכת בגרסה הזו של Metrolist.</string>
+    <string name="backup_unsupported_format">פורמט הגיבוי הזה אינו נתמך בגרסה הזו של MegaPlayer.</string>
+    <string name="backup_unsupported_database">גרסת מסד הנתונים בגיבוי הזה אינה נתמכת בגרסה הזו של MegaPlayer.</string>
     <string name="backup_too_large">הגיבוי חורג ממגבלת הגודל או מספר הרשומות הנתמכת.</string>
     <string name="backup_invalid_data">לא ניתן לקרוא או לאמת את הגיבוי. ייתכן שהוא פגום או מכיל נתונים שאינם נתמכים.</string>
     <string name="search_history_removal_failed">לא ניתן למחוק את היסטוריית החיפוש של החשבון. נסה שוב לאחר התחברות לאינטרנט.</string>
@@ -539,7 +529,7 @@
     <string name="settings_appearance_overview">ערכת נושא, גופנים ומראה הנגן</string>
     <string name="settings_android_auto_overview">רשימות השמעה ברכב ויעד להוספה מהירה</string>
     <string name="settings_about_overview">תורמים, קישורי קהילה ורישיונות</string>
-    <string name="settings_supported_links_overview">בחירת קישורי YouTube שייפתחו ב-Metrolist</string>
+    <string name="settings_supported_links_overview">בחירת קישורי YouTube שייפתחו ב-MegaPlayer</string>
     <string name="settings_equalizer_overview">הגדרות צליל מוכנות, תחומי תדרים ופרופילים</string>
     <string name="settings_fonts_overview">בחירה וייבוא של גופנים</string>
     <string name="settings_artwork_overview">עטיפות מונפשות, מקורות תמונה ואיכות וידאו</string>
@@ -549,12 +539,11 @@
     <string name="settings_lyrics_romanization_overview">מילות שירים באותיות לטיניות, מיקום וזיהוי שפה</string>
     <string name="settings_updates_overview">בדיקת עדכונים, התראות והערות גרסה</string>
     <string name="settings_devtools_overview">לקוחות נגינה ויומני אבחון</string>
-    <string name="settings_discord_overview">פעילות בפרופיל, תבניות וכפתורי קישור</string>
     <string name="settings_lastfm_overview">דיווחי האזנה, מצב הנגינה ותזמון</string>
     <string name="settings_listen_together_overview">שרת, בקשות הצטרפות והצעות לשירים</string>
     <string name="settings_device_connect_overview">מכשירים בקרבת מקום, צימוד ונגינה מרחוק</string>
     <string name="settings_release_overview">הערות גרסה ואפשרויות התקנה</string>
-    <string name="settings_notification_access_summary">בחירת ההתראות ש-Android מאפשר ל-Metrolist</string>
+    <string name="settings_notification_access_summary">בחירת ההתראות ש-Android מאפשר ל-MegaPlayer</string>
     <string name="settings_crash_reports_summary">קריאה ושיתוף של דוחות קריסה שמורים</string>
     <string name="settings_content_language_summary">השפה לחיפוש ולהמלצות ב-YouTube Music</string>
     <string name="settings_content_country_summary">האזור למצעדים ולהמלצות ב-YouTube Music</string>
@@ -573,15 +562,12 @@
     <string name="settings_mini_player_progress_summary">הצגת התקדמות הנגינה מסביב לעטיפה בנגן הממוזער</string>
     <string name="settings_normalization_summary">איזון עוצמת השמע בין שירים למניעת הבדלים גדולים</string>
     <string name="settings_loudness_target_summary">הגדרת עוצמת השמע הרצויה כשנרמול השמע פעיל</string>
-    <string name="settings_stop_on_close_summary">עצירת הנגינה כשמסירים את Metrolist מרשימת היישומים האחרונים</string>
+    <string name="settings_stop_on_close_summary">עצירת הנגינה כשמסירים את MegaPlayer מרשימת היישומים האחרונים</string>
     <string name="settings_screen_awake_summary">בחירה אם הנגן או מילות השיר ישאירו את המסך דולק</string>
     <string name="settings_translation_mode_summary">תרגום המילים או תעתוק ההגייה שלהן לכתב היעד</string>
     <string name="settings_translation_provider_summary">בחירת השירות שמתרגם את מילות השירים</string>
     <string name="settings_translation_model_summary">המודל לתרגום או לתעתוק מילות השירים</string>
     <string name="settings_translation_formality_summary">בחירת שפה רשמית או יומיומית לתרגומי DeepL</string>
-    <string name="settings_discord_advanced_summary">הצגת תבניות פעילות וכפתורי קישור מותאמים אישית</string>
-    <string name="settings_discord_activity_type_summary">בחירת האופן שבו Discord מתאר את הפעילות המוזיקלית שלך</string>
-    <string name="settings_discord_link_button_summary">הצגת כפתור קישור בפרופיל Discord שלך</string>
     <string name="settings_quick_add_summary">רשימת ההשמעה של כפתור ההוספה לרשימה ב-Android Auto</string>
     <string name="settings_room_server_summary">בחירת השרת שמחבר בין חברי החדר</string>
     <string name="settings_room_blocks_summary">אנשים שחסמת מהצטרפות לחדרים שלך</string>
@@ -591,7 +577,7 @@
     <string name="settings_reset_download_folder_summary">שימוש בתיקיית ברירת המחדל לשירים שהורדו</string>
     <string name="settings_diagnostic_logs_summary">קריאה והעתקה של יומן האבחון של היישום</string>
     <string name="settings_log_directory_summary">עיון בקובצי יומן שמורים דרך מנהל הקבצים</string>
-    <string name="settings_check_releases_summary">בדיקת גרסה חדשה יותר של Metrolist ב-GitHub</string>
+    <string name="settings_check_releases_summary">בדיקת גרסה חדשה יותר של MegaPlayer ב-GitHub</string>
     <string name="settings_share_apk_summary">שיתוף חבילת היישום המותקן כקובץ</string>
     <string name="settings_system_font_summary">שימוש בגופן שמספקת מערכת ההפעלה</string>
     <string name="settings_thumbnail_shape_summary">בחירת צורת העטיפות בנגן המורחב</string>

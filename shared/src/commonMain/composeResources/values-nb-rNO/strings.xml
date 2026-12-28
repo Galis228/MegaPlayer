@@ -2,7 +2,7 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
+<!-- "InnerTune" is replaced with "MegaPlayer" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Hjem</string>
@@ -175,7 +175,6 @@
     <string name="dismiss">Avvis</string>
     <string name="preview">Forhåndsvisning</string>
     <string name="about">Om</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">Innhold</string>
@@ -257,17 +256,16 @@
     <string name="ai_deepl_formality_default">Forvalg</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">Sett opp personvern og systemtillatelser før du lytter for første gang.</string>
     <string name="onboarding_welcome_privacy_description">Angi personverninnstillingene dine før du lytter for første gang.</string>
     <string name="onboarding_migration_title">Biblioteket ditt fra v13 er her</string>
-    <string name="onboarding_migration_description">Vi fant en frittstående Metrolist-database. Overfør spillelister, lyttehistorikk, likte sanger og biblioteksdata på stedet. Du kan gjenopprette den opprinnelige databasen hvis overføringen mislykkes.</string>
+    <string name="onboarding_migration_description">Vi fant en frittstående MegaPlayer-database. Overfør spillelister, lyttehistorikk, likte sanger og biblioteksdata på stedet. Du kan gjenopprette den opprinnelige databasen hvis overføringen mislykkes.</string>
     <string name="onboarding_migration_complete_title">Kontoen din er overført</string>
-    <string name="onboarding_migration_complete_description">Kontoen, spillelistene, lyttehistorikken, likte sanger og biblioteksdataene dine er klare i denne versjonen av Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Hjelp oss å forbedre Metrolist</string>
+    <string name="onboarding_migration_complete_description">Kontoen, spillelistene, lyttehistorikken, likte sanger og biblioteksdataene dine er klare i denne versjonen av MegaPlayer.</string>
+    <string name="onboarding_crash_reports_title">Hjelp oss å forbedre MegaPlayer</string>
     <string name="onboarding_crash_reports_description">Del valgfrie diagnosedata via Sentry for å hjelpe oss med å finne og løse problemer. Du kan endre dette når som helst i Innstillinger.</string>
     <string name="onboarding_notifications_title">Tillat varsler</string>
     <string name="onboarding_notifications_description">Aktiver varsler for avspilling og nedlastinger.</string>
@@ -276,17 +274,15 @@
     <string name="onboarding_sentry_opt_in">Sentry-rapportering er valgfritt og slås bare på når du velger Ja.</string>
     <string name="onboarding_sentry_diagnostics">Rapportene hjelper oss med å diagnostisere krasj, appfeil og avspillingsfeil.</string>
     <string name="onboarding_sentry_private">Påloggingsinformasjon, tokener, informasjonskapsler og signerte nettadresser utelates fra rapportene.</string>
-    <string name="onboarding_privacy_policy">Les personvernerklæringen vår</string>
     <string name="onboarding_notification_downloads">Nedlastingsfremdrift</string>
     <string name="onboarding_notification_playback">Pålitelig avspilling i bakgrunnen</string>
     <string name="onboarding_step_of">Trinn %1$d av %2$d</string>
     <string name="onboarding_finish_title">Alt er klart</string>
     <string name="onboarding_finish_description">Oppsettet er fullført. Begynn å lytte, eller overfør kontoen og dataene dine først.</string>
     <string name="onboarding_restore_backup">Gjenopprett fra sikkerhetskopi</string>
-    <string name="onboarding_settings_hint">Åpne Innstillinger fra menyen øverst til høyre for å tilpasse Metrolist.</string>
+    <string name="onboarding_settings_hint">Åpne Innstillinger fra menyen øverst til høyre for å tilpasse MegaPlayer.</string>
     <string name="onboarding_no_saved_accounts">Fant ingen tilknyttede kontoer.</string>
     <string name="onboarding_account_picture">Profilbildet til %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Episoder</string>
     <!-- Shared desktop strings -->
@@ -295,7 +291,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Kontroller</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -304,7 +300,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Gjenopprett Metrolist-sikkerhetskopi</string>
+    <string name="onboarding_backup_picker_title">Gjenopprett MegaPlayer-sikkerhetskopi</string>
     <string name="onboarding_backup_picker_error">Kunne ikke åpne velgeren for sikkerhetskopier: %1$s</string>
     <string name="onboarding_backup_restore_failed">Gjenoppretting mislyktes: %1$s</string>
     <!-- Desktop: misc -->
@@ -328,7 +324,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -398,7 +393,7 @@
     <string name="onboarding_continue_without_migration">Fortsett med et tomt bibliotek</string>
     <string name="onboarding_migration_recovery_description">Du kan prøve igjen eller fortsette med et tomt bibliotek. En gjenopprettingskopi av den opprinnelige databasen blir værende på denne enheten. Du kan gjenopprette en sikkerhetskopi etter oppsettet.</string>
     <string name="onboarding_migration_failed">Kunne ikke klargjøre biblioteket ditt. De opprinnelige dataene er bevart.</string>
-    <string name="onboarding_library_migrated_description">Spillelistene, historikken, likte sanger og biblioteksdataene dine er klare i denne versjonen av Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Spillelistene, historikken, likte sanger og biblioteksdataene dine er klare i denne versjonen av MegaPlayer.</string>
     <string name="onboarding_notifications_denied">Varsler er slått av. Du kan slå dem på senere i Androids appinnstillinger, eller velge Nei for å fortsette.</string>
     <string name="mini_player_video_prerequisite">Slå først på Spill av musikkvideoer i avspillingsinnstillingene</string>
     <string name="download_folder_access_failed">Kunne ikke lagre tilgangen til denne mappen. Velg en mappe med lese- og skrivetilgang.</string>
@@ -423,9 +418,9 @@
     <string name="updates_notification_settings">Androids varslingsinnstillinger</string>
     <string name="widget_recognizer_open_result">Åpne den gjenkjente sangen</string>
     <string name="statistics_load_failed">Kunne ikke oppdatere statistikken. Prøv igjen.</string>
-    <string name="desktop_platform_unsupported">Dette operativsystemet støttes ikke av Metrolist. Bruk Windows 10 eller nyere, macOS eller en annen Linux-distribusjon enn Omarchy.</string>
+    <string name="desktop_platform_unsupported">Dette operativsystemet støttes ikke av MegaPlayer. Bruk Windows 10 eller nyere, macOS eller en annen Linux-distribusjon enn Omarchy.</string>
     <string name="shortcut_toggle_expanded">Utvid eller minimer avspilleren</string>
-    <string name="desktop_display_unavailable">Metrolist kunne ikke koble til X-skjermen for denne økten. Start appen fra skrivebordsøkten med DISPLAY angitt.</string>
+    <string name="desktop_display_unavailable">MegaPlayer kunne ikke koble til X-skjermen for denne økten. Start appen fra skrivebordsøkten med DISPLAY angitt.</string>
     <string name="webkit_install_hint">Innebygd innlogging krever WebKitGTK 4.1 (%1$s). Installer det med systemets pakkebehandler.</string>
     <string name="webkit_install_command">Installer det med:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage-versjoner bruker også systemets WebKitGTK-biblioteker til innlogging.</string>
@@ -434,7 +429,7 @@
     <string name="video_stats_dropped_frames_value">%1$d / %2$d hoppet over (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Lyd: %3$s)</string>
     <string name="video_stats_position_volume_value">%1$s | Volum: %2$s</string>
-    <string name="download_folder_unavailable">Kunne ikke bruke denne mappen. Velg en skrivbar mappe som systemet eller sandkassen gir Metrolist tilgang til.</string>
+    <string name="download_folder_unavailable">Kunne ikke bruke denne mappen. Velg en skrivbar mappe som systemet eller sandkassen gir MegaPlayer tilgang til.</string>
     <string name="window_maximize">Maksimer</string>
     <string name="window_restore">Gjenopprett vindu</string>
     <string name="equalizer_stream_unavailable">Tonekontroll og forforsterker er utilgjengelige for denne strømmen. Endringene tas i bruk når en støttet sang spilles av.</string>
@@ -448,10 +443,6 @@
     <string name="queue_youtube_history_paused_desc">Gjenoppta lyttehistorikken for å legge avspillinger i kø mens du er frakoblet</string>
     <string name="search_online_failed">Kunne ikke søke på nettet. Kontroller tilkoblingen og prøv igjen.</string>
     <string name="search_load_more_failed">Kunne ikke laste inn flere resultater.</string>
-    <string name="discord_error_gateway_configuration">Discord avviste tilkoblingsoppsettet. Oppdater Metrolist før du prøver igjen.</string>
-    <string name="discord_preview_buttons_adjusted">Discord forkorter lange knappetekster og utelater knapper med for lange lenker. Denne forhåndsvisningen viser knappene som blir sendt.</string>
-    <string name="discord_presence_status_warning">Aktivitetsvisning sender statusen Pålogget til Discord. Dette kan overstyre Usynlig eller Ikke forstyrr, også når avspillingen stopper.</string>
-    <string name="discord_refresh_queued">Oppdatering av aktivitetsstatus lagt i kø.</string>
     <string name="metroeq_delete_profile_confirm">Slette den lagrede profilen «%1$s»?</string>
     <string name="metroeq_switch_profile_confirm">Lagre endringene før du bytter profil?</string>
     <string name="metroeq_discard_changes">Forkast</string>
@@ -473,7 +464,6 @@
     <string name="speed_dial_surprise_action">Åpne et tilfeldig element</string>
     <string name="playback_position_time">%1$s av %2$s</string>
     <string name="listen_together_invitation_leave_message">Du er i rom %1$s. Vil du forlate det for å åpne skjemaet for å bli med i rom %2$s?</string>
-    <string name="onboarding_privacy_open_failed">Kunne ikke åpne personvernerklæringen. Du kan kopiere adressen nedenfor og åpne den i nettleseren.</string>
     <string name="deselect_track_by_artist">Fjern markeringen av %1$s av %2$s</string>
     <string name="pause_track_by_artist">Sett %1$s av %2$s på pause</string>
     <string name="settings_requires_enabled">Slå på %1$s for å endre denne innstillingen</string>
@@ -483,8 +473,8 @@
     <string name="theme_color_rose">Rosa</string>
     <string name="theme_color_red">Rød</string>
     <string name="theme_color_gold">Gull</string>
-    <string name="backup_unsupported_format">Dette sikkerhetskopiformatet støttes ikke av denne versjonen av Metrolist.</string>
-    <string name="backup_unsupported_database">Databaseversjonen i denne sikkerhetskopien støttes ikke av denne versjonen av Metrolist.</string>
+    <string name="backup_unsupported_format">Dette sikkerhetskopiformatet støttes ikke av denne versjonen av MegaPlayer.</string>
+    <string name="backup_unsupported_database">Databaseversjonen i denne sikkerhetskopien støttes ikke av denne versjonen av MegaPlayer.</string>
     <string name="backup_too_large">Sikkerhetskopien overskrider en støttet grense for størrelse eller antall oppføringer.</string>
     <string name="backup_invalid_data">Sikkerhetskopien kunne ikke leses eller valideres. Den kan være skadet eller inneholde data som ikke støttes.</string>
     <string name="search_history_removal_failed">Kunne ikke tømme kontoens søkehistorikk. Prøv igjen når du er tilkoblet.</string>
@@ -497,7 +487,7 @@
     <string name="settings_appearance_overview">Tema, skrifttyper og spillerens utseende</string>
     <string name="settings_android_auto_overview">Spillelister i bilen og mål for rask tilføying</string>
     <string name="settings_about_overview">Bidragsytere, fellesskapslenker og lisenser</string>
-    <string name="settings_supported_links_overview">Velg hvilke YouTube-lenker som åpnes i Metrolist</string>
+    <string name="settings_supported_links_overview">Velg hvilke YouTube-lenker som åpnes i MegaPlayer</string>
     <string name="settings_equalizer_overview">Lydforvalg, frekvensbånd og profiler</string>
     <string name="settings_fonts_overview">Valg og import av skrifttyper</string>
     <string name="settings_artwork_overview">Animerte omslag, bildekilder og videokvalitet</string>
@@ -507,12 +497,11 @@
     <string name="settings_lyrics_romanization_overview">Sangtekster med latinske bokstaver, plassering og språkgjenkjenning</string>
     <string name="settings_updates_overview">Oppdateringssøk, varsler og versjonsnotater</string>
     <string name="settings_devtools_overview">Avspillingsklienter og diagnoselogger</string>
-    <string name="settings_discord_overview">Profilaktivitet, maler og lenkeknapper</string>
     <string name="settings_lastfm_overview">Lytterapporter, avspillingsstatus og tidsinnstillinger</string>
     <string name="settings_listen_together_overview">Server, forespørsler om å bli med og sangforslag</string>
     <string name="settings_device_connect_overview">Enheter i nærheten, sammenkobling og fjernavspilling</string>
     <string name="settings_release_overview">Versjonsnotater og installasjonsvalg</string>
-    <string name="settings_notification_access_summary">Velg hvilke varsler Android tillater for Metrolist</string>
+    <string name="settings_notification_access_summary">Velg hvilke varsler Android tillater for MegaPlayer</string>
     <string name="settings_crash_reports_summary">Les og del lagrede krasjrapporter</string>
     <string name="settings_content_language_summary">Språk for søk og anbefalinger i YouTube Music</string>
     <string name="settings_content_country_summary">Region for topplister og anbefalinger i YouTube Music</string>
@@ -531,15 +520,12 @@
     <string name="settings_mini_player_progress_summary">Vis avspillingsfremdriften rundt omslaget i minispilleren</string>
     <string name="settings_normalization_summary">Jevn ut volumet mellom sanger for å unngå store forskjeller</string>
     <string name="settings_loudness_target_summary">Angi målvolumet når lydnormalisering er på</string>
-    <string name="settings_stop_on_close_summary">Stopp avspillingen når Metrolist fjernes fra nylige apper</string>
+    <string name="settings_stop_on_close_summary">Stopp avspillingen når MegaPlayer fjernes fra nylige apper</string>
     <string name="settings_screen_awake_summary">Velg om spilleren eller sangtekster holder skjermen på</string>
     <string name="settings_translation_mode_summary">Oversett ordene eller skriv uttalen med målskriftens tegn</string>
     <string name="settings_translation_provider_summary">Velg tjenesten som oversetter sangtekster</string>
     <string name="settings_translation_model_summary">Modell for oversettelse eller transkripsjon av sangtekster</string>
     <string name="settings_translation_formality_summary">Velg formelt eller uformelt språk for DeepL-oversettelser</string>
-    <string name="settings_discord_advanced_summary">Vis aktivitetsmaler og egne lenkeknapper</string>
-    <string name="settings_discord_activity_type_summary">Velg hvordan Discord beskriver musikkaktiviteten din</string>
-    <string name="settings_discord_link_button_summary">Vis en lenkeknapp på Discord-profilen din</string>
     <string name="settings_quick_add_summary">Spilleliste for knappen Legg til i spilleliste i Android Auto</string>
     <string name="settings_room_server_summary">Velg serveren som kobler sammen rommets medlemmer</string>
     <string name="settings_room_blocks_summary">Personer du hindrer i å bli med i rommene dine</string>
@@ -549,7 +535,7 @@
     <string name="settings_reset_download_folder_summary">Bruk standardmappen for nedlastede sanger</string>
     <string name="settings_diagnostic_logs_summary">Les og kopier appens diagnoselogg</string>
     <string name="settings_log_directory_summary">Bla gjennom lagrede loggfiler i filbehandleren</string>
-    <string name="settings_check_releases_summary">Se etter en nyere Metrolist-versjon på GitHub</string>
+    <string name="settings_check_releases_summary">Se etter en nyere MegaPlayer-versjon på GitHub</string>
     <string name="settings_share_apk_summary">Del den installerte apppakken som en fil</string>
     <string name="settings_system_font_summary">Bruk skrifttypen som følger med operativsystemet</string>
     <string name="settings_thumbnail_shape_summary">Velg formen på omslagene i den utvidede spilleren</string>

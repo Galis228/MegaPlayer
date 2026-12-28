@@ -2,7 +2,7 @@
 <li>Молниеносное воспроизведение YouTube Music без прерываний</li>
 <li>Поддержка входа в аккаунт YouTube Music, при этом приложением можно пользоваться и без авторизации</li>
 <li>Дизайн Material 3 Expressive</li>
-<li>Discord Rich Presence, скробблинг через Last.fm и ListenBrainz</li>
+<li>Скробблинг через Last.fm и ListenBrainz</li>
 <li>Без рекламы</li>
 <li>Совместное прослушивание музыки с другими пользователями по сети в реальном времени</li>
 <li>Трансляция на устройства Google Cast и F-Cast, колонки SONOS, а также через DLNA</li>

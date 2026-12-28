@@ -15,7 +15,7 @@ import UIKit
 import WidgetKit
 
 @main
-struct MetrolistApp: App {
+struct MegaPlayerApp: App {
     @UIApplicationDelegateAdaptor(AutomaticBackupAppDelegate.self) private var appDelegate
 
     init() {
@@ -35,12 +35,12 @@ struct MetrolistApp: App {
         }
         if UserDefaults.standard.object(forKey: "iosOnboardingComplete") == nil {
             let existingDatabase = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
-                .first?.appendingPathComponent("metrolist/metrolist.db")
+                .first?.appendingPathComponent("megaplayer/megaplayer.db")
             let isUpgrade = existingDatabase.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
             UserDefaults.standard.set(isUpgrade, forKey: "iosOnboardingComplete")
         }
         if !IosCrashRecovery.shared.hasPendingReport {
-            MetrolistPlatform.shared.initialize()
+            MegaPlayerPlatform.shared.initialize()
         }
         if UserDefaults.standard.bool(forKey: "sentryEnabled") {
             startSentryReporting()
@@ -67,8 +67,8 @@ struct MetrolistApp: App {
 }
 
 private final class AutomaticBackupAppDelegate: NSObject, UIApplicationDelegate {
-    private static let taskIdentifier = "com.metrolist.automatic-backup"
-    private let settingsChanged = Notification.Name("com.metrolist.automaticBackupSettingsChanged")
+    private static let taskIdentifier = "com.megaplayer.automatic-backup"
+    private let settingsChanged = Notification.Name("com.megaplayer.automaticBackupSettingsChanged")
     private var sentryConsentObserver: SentryConsentObserver?
 
     func application(
@@ -185,7 +185,7 @@ private struct AppHostView: View {
         ComposeView()
             .ignoresSafeArea()
             .statusBarHidden(statusBarHidden)
-            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("com.metrolist.statusBarVisibilityChanged"))) { notification in
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("com.megaplayer.statusBarVisibilityChanged"))) { notification in
                 statusBarHidden = (notification.object as? NSNumber)?.boolValue ?? false
             }
             .onOpenURL { url in
@@ -220,7 +220,7 @@ private func startSentryReporting() {
         options.tracesSampleRate = 0.0
         options.failedRequestTargets = [
             try? NSRegularExpression(
-                pattern: #"^https://(?:(?:[a-z0-9-]+\.)*metrolist\.cc|metroserverx\.meowery\.eu)(?::443)?(?:[/?#]|$)"#,
+                pattern: #"^https://(?:(?:[a-z0-9-]+\.)*megaplayer\.cc|metroserverx\.meowery\.eu)(?::443)?(?:[/?#]|$)"#,
                 options: .caseInsensitive
             )
         ].compactMap { $0 }

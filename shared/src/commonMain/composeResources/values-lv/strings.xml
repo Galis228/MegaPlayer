@@ -2,7 +2,7 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
+<!-- "InnerTune" is replaced with "MegaPlayer" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="songs">Dziesmas</string>
@@ -49,7 +49,6 @@
     <string name="enable_animated_covers">Iespējot animētus vākus</string>
     <string name="enable_animated_covers_desc">Rādīt animētus vākus no Spotify un Apple Music, ja tie ir pieejami. Izmanto vairāk krātuves un mobilo datu.</string>
     <string name="hide_from_library_local">Paslēpt lokāli</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <!-- Appearance Settings -->
@@ -113,17 +112,16 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">Pirms pirmās klausīšanās iestatiet privātumu un sistēmas atļaujas.</string>
     <string name="onboarding_welcome_privacy_description">Pirms pirmās klausīšanās iestatiet privātuma preferences.</string>
     <string name="onboarding_migration_title">Jūsu v13 bibliotēka ir šeit</string>
-    <string name="onboarding_migration_description">Mēs atradām atsevišķu Metrolist datubāzi. Pārvietojiet atskaņošanas sarakstus, vēsturi, atzīmes Patīk un bibliotēkas datus uz vietas. Ja pārvietošana neizdodas, varat atjaunot sākotnējo datubāzi.</string>
+    <string name="onboarding_migration_description">Mēs atradām atsevišķu MegaPlayer datubāzi. Pārvietojiet atskaņošanas sarakstus, vēsturi, atzīmes Patīk un bibliotēkas datus uz vietas. Ja pārvietošana neizdodas, varat atjaunot sākotnējo datubāzi.</string>
     <string name="onboarding_migration_complete_title">Jūsu konts ir pārvietots</string>
-    <string name="onboarding_migration_complete_description">Jūsu konts, atskaņošanas saraksti, vēsture, atzīmes Patīk un bibliotēkas dati ir gatavi lietošanai šajā Metrolist versijā.</string>
-    <string name="onboarding_crash_reports_title">Palīdziet uzlabot Metrolist</string>
+    <string name="onboarding_migration_complete_description">Jūsu konts, atskaņošanas saraksti, vēsture, atzīmes Patīk un bibliotēkas dati ir gatavi lietošanai šajā MegaPlayer versijā.</string>
+    <string name="onboarding_crash_reports_title">Palīdziet uzlabot MegaPlayer</string>
     <string name="onboarding_crash_reports_description">Pēc izvēles kopīgojiet diagnostikas datus, izmantojot Sentry, lai palīdzētu mums atrast un novērst problēmas. To jebkurā laikā var mainīt iestatījumos.</string>
     <string name="onboarding_notifications_title">Atļaut paziņojumus</string>
     <string name="onboarding_notifications_description">Iespējojiet paziņojumus par atskaņošanu un lejupielādēm.</string>
@@ -132,17 +130,15 @@
     <string name="onboarding_sentry_opt_in">Sentry pārskatu sūtīšana nav obligāta un tiek ieslēgta tikai tad, ja izvēlaties Jā.</string>
     <string name="onboarding_sentry_diagnostics">Pārskati palīdz mums diagnosticēt avārijas, lietotnes kļūdas un atskaņošanas kļūmes.</string>
     <string name="onboarding_sentry_private">Pieteikšanās dati, pilnvaras, sīkdatnes un parakstītie URL netiek iekļauti pārskatos.</string>
-    <string name="onboarding_privacy_policy">Lasīt mūsu privātuma politiku</string>
     <string name="onboarding_notification_downloads">Lejupielādes norise</string>
     <string name="onboarding_notification_playback">Uzticama atskaņošana fonā</string>
     <string name="onboarding_step_of">%1$d. darbība no %2$d</string>
     <string name="onboarding_finish_title">Viss ir gatavs</string>
     <string name="onboarding_finish_description">Iestatīšana ir pabeigta. Sāciet klausīties vai vispirms pārvietojiet savu kontu un datus.</string>
     <string name="onboarding_restore_backup">Atjaunot no dublējuma</string>
-    <string name="onboarding_settings_hint">Lai pielāgotu Metrolist, atveriet iestatījumus izvēlnē augšējā labajā stūrī.</string>
+    <string name="onboarding_settings_hint">Lai pielāgotu MegaPlayer, atveriet iestatījumus izvēlnē augšējā labajā stūrī.</string>
     <string name="onboarding_no_saved_accounts">Netika atrasts neviens saistīts konts.</string>
     <string name="onboarding_account_picture">Lietotāja %1$s profila attēls</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Sērijas</string>
     <!-- Shared desktop strings -->
@@ -151,7 +147,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Vadīklas</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -160,7 +156,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Atjaunot Metrolist dublējumu</string>
+    <string name="onboarding_backup_picker_title">Atjaunot MegaPlayer dublējumu</string>
     <string name="onboarding_backup_picker_error">Neizdevās atvērt dublējuma atlasītāju: %1$s</string>
     <string name="onboarding_backup_restore_failed">Atjaunošana neizdevās: %1$s</string>
     <!-- Desktop: misc -->
@@ -183,7 +179,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -248,7 +243,7 @@
     <string name="onboarding_continue_without_migration">Turpināt ar tukšu bibliotēku</string>
     <string name="onboarding_migration_recovery_description">Varat mēģināt vēlreiz vai turpināt ar tukšu bibliotēku. Sākotnējās datubāzes atkopšanas kopija paliks šajā ierīcē. Pēc iestatīšanas varat atjaunot datus no dublējuma.</string>
     <string name="onboarding_migration_failed">Neizdevās sagatavot bibliotēku. Sākotnējie dati ir saglabāti.</string>
-    <string name="onboarding_library_migrated_description">Jūsu atskaņošanas saraksti, vēsture, atzīmes Patīk un bibliotēkas dati ir gatavi lietošanai šajā Metrolist versijā.</string>
+    <string name="onboarding_library_migrated_description">Jūsu atskaņošanas saraksti, vēsture, atzīmes Patīk un bibliotēkas dati ir gatavi lietošanai šajā MegaPlayer versijā.</string>
     <string name="onboarding_notifications_denied">Paziņojumi ir izslēgti. Varat tos vēlāk ieslēgt Android lietotnes iestatījumos vai izvēlēties Nē, lai turpinātu.</string>
     <string name="mini_player_video_prerequisite">Vispirms atskaņošanas iestatījumos ieslēdziet Atskaņot mūzikas videoklipus</string>
     <string name="download_folder_access_failed">Neizdevās saglabāt piekļuves atļauju šai mapei. Izvēlieties mapi ar lasīšanas un rakstīšanas piekļuvi.</string>
@@ -273,9 +268,9 @@
     <string name="updates_notification_settings">Android paziņojumu iestatījumi</string>
     <string name="widget_recognizer_open_result">Atvērt atpazīto dziesmu</string>
     <string name="statistics_load_failed">Neizdevās atsvaidzināt statistiku. Mēģiniet vēlreiz.</string>
-    <string name="desktop_platform_unsupported">Metrolist neatbalsta šo operētājsistēmu. Izmantojiet Windows 10 vai jaunāku versiju, macOS vai Linux izplatījumu, kas nav Omarchy.</string>
+    <string name="desktop_platform_unsupported">MegaPlayer neatbalsta šo operētājsistēmu. Izmantojiet Windows 10 vai jaunāku versiju, macOS vai Linux izplatījumu, kas nav Omarchy.</string>
     <string name="shortcut_toggle_expanded">Izvērst vai sakļaut atskaņotāju</string>
-    <string name="desktop_display_unavailable">Metrolist neizdevās izveidot savienojumu ar šīs sesijas X displeju. Palaidiet to no darbvirsmas sesijas ar iestatītu DISPLAY mainīgo.</string>
+    <string name="desktop_display_unavailable">MegaPlayer neizdevās izveidot savienojumu ar šīs sesijas X displeju. Palaidiet to no darbvirsmas sesijas ar iestatītu DISPLAY mainīgo.</string>
     <string name="webkit_install_hint">Iebūvētajai pierakstīšanās funkcijai nepieciešams WebKitGTK 4.1 (%1$s). Instalējiet to ar sistēmas pakotņu pārvaldnieku.</string>
     <string name="webkit_install_command">Instalējiet ar komandu:\n%1$s</string>
     <string name="webkit_appimage_hint">Arī AppImage versijās pierakstīšanai tiek izmantotas sistēmas WebKitGTK bibliotēkas.</string>
@@ -285,7 +280,7 @@
     <string name="video_stats_fps_value">%1$s / %2$s nomināli</string>
     <string name="video_stats_dropped_frames_value">Izlaisti %1$d / %2$d (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Skaļums: %2$s</string>
-    <string name="download_folder_unavailable">Neizdevās izmantot šo mapi. Izvēlieties mapi ar rakstīšanas piekļuvi, kurai sistēma vai izolētā vide ļauj piekļūt lietotnei Metrolist.</string>
+    <string name="download_folder_unavailable">Neizdevās izmantot šo mapi. Izvēlieties mapi ar rakstīšanas piekļuvi, kurai sistēma vai izolētā vide ļauj piekļūt lietotnei MegaPlayer.</string>
     <string name="window_maximize">Maksimizēt</string>
     <string name="window_restore">Atjaunot logu</string>
     <string name="equalizer_stream_unavailable">Ekvalaizers un priekšpastiprinātājs šai straumei nav pieejami. Izmaiņas tiks piemērotas, kad tiks atskaņota atbalstīta dziesma.</string>
@@ -300,10 +295,6 @@
     <string name="queue_youtube_history_paused_desc">Atsāciet klausīšanās vēstures saglabāšanu, lai bezsaistes atskaņošanas reizes ievietotu sinhronizācijas rindā</string>
     <string name="search_online_failed">Neizdevās meklēt tiešsaistē. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
     <string name="search_load_more_failed">Neizdevās ielādēt vairāk rezultātu.</string>
-    <string name="discord_error_gateway_configuration">Discord noraidīja savienojuma konfigurāciju. Pirms mēģināt vēlreiz, atjauniniet Metrolist.</string>
-    <string name="discord_preview_buttons_adjusted">Discord saīsina garus pogu nosaukumus un izlaiž pogas ar pārāk garām saitēm. Šajā priekšskatījumā ir redzamas pogas, kas tiks nosūtītas.</string>
-    <string name="discord_presence_status_warning">Paplašinātais statuss nosūta Discord statusu Tiešsaistē. Tas var aizstāt Neredzams vai Netraucēt, arī pēc atskaņošanas apturēšanas.</string>
-    <string name="discord_refresh_queued">Statusa atsvaidzināšana ievietota rindā.</string>
     <string name="metroeq_delete_profile_confirm">Dzēst saglabāto profilu “%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">Saglabāt izmaiņas pirms profila pārslēgšanas?</string>
     <string name="metroeq_discard_changes">Atmest</string>
@@ -325,7 +316,6 @@
     <string name="speed_dial_surprise_action">Atvērt nejaušu vienumu</string>
     <string name="playback_position_time">%1$s no %2$s</string>
     <string name="listen_together_invitation_leave_message">Jūs atrodaties telpā %1$s. Vai atstāt to, lai atvērtu pievienošanās veidlapu telpai %2$s?</string>
-    <string name="onboarding_privacy_open_failed">Neizdevās atvērt privātuma politiku. Varat nokopēt tālāk norādīto adresi un atvērt to pārlūkprogrammā.</string>
     <string name="deselect_track_by_artist">Noņemt atlasi dziesmai %1$s (izpildītājs: %2$s)</string>
     <string name="pause_track_by_artist">Pauzēt dziesmu %1$s (izpildītājs: %2$s)</string>
     <string name="settings_requires_enabled">Ieslēdziet %1$s, lai mainītu šo iestatījumu</string>
@@ -335,8 +325,8 @@
     <string name="theme_color_rose">Rozā</string>
     <string name="theme_color_red">Sarkana</string>
     <string name="theme_color_gold">Zeltaina</string>
-    <string name="backup_unsupported_format">Šī Metrolist versija neatbalsta šo dublējuma formātu.</string>
-    <string name="backup_unsupported_database">Šī Metrolist versija neatbalsta šajā dublējumā esošo datubāzes versiju.</string>
+    <string name="backup_unsupported_format">Šī MegaPlayer versija neatbalsta šo dublējuma formātu.</string>
+    <string name="backup_unsupported_database">Šī MegaPlayer versija neatbalsta šajā dublējumā esošo datubāzes versiju.</string>
     <string name="backup_too_large">Dublējums pārsniedz atbalstīto lielumu vai ierakstu skaita ierobežojumu.</string>
     <string name="backup_invalid_data">Neizdevās nolasīt vai pārbaudīt dublējumu. Tas var būt bojāts vai saturēt neatbalstītus datus.</string>
     <string name="search_history_removal_failed">Neizdevās notīrīt konta meklēšanas vēsturi. Mēģiniet vēlreiz, kad ir savienojums ar internetu.</string>

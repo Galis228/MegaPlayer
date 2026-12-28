@@ -2,7 +2,7 @@
 
 ## Availability
 
-Device Connect uses authenticated encrypted JSON under `shared/src/commonMain/kotlin/com/metrolist/shared/deviceconnect/`. It does not use Listen Together protobufs. The audible target owns playback; controllers send commands and display state.
+Device Connect uses authenticated encrypted JSON under `shared/src/commonMain/kotlin/com/megaplayer/shared/deviceconnect/`. It does not use Listen Together protobufs. The audible target owns playback; controllers send commands and display state.
 
 Android, desktop and iOS expose it in Integrations and the player device picker. It defaults off. Disabling stops discovery, listeners, sessions and retries without deleting paired devices.
 
@@ -32,7 +32,7 @@ Pairing is mutual and non-transitive. Each new pair needs approval, even within 
 
 Before transferring to a new target, release existing controllers. They retain paused queues and must connect directly to that target. Release messages apply only to their matching session. Pull-back replies must match the controller's current session in both the message and playback snapshot, so delayed replies cannot end a newer transfer to the same target.
 
-Controllers stop local audio, video and preloads. An Android target keeps preloading, so crossfade and gapless transitions work during a session. It changes track locally and publishes the new state to its controllers. It plays each queue entry as shared and does not swap a music video for its audio track. Only the audible target records listening history and sends scrobbles. Desktop controllers with Discord Rich Presence enabled show the target's playback after it confirms the transfer. Received state uses `setControllerPlayback` without loading media. Null exits controller mode paused and is a no-op on the target. Disconnect and rejected pull-back cannot start local audio.
+Controllers stop local audio, video and preloads. An Android target keeps preloading, so crossfade and gapless transitions work during a session. It changes track locally and publishes the new state to its controllers. It plays each queue entry as shared and does not swap a music video for its audio track. Only the audible target records listening history and sends scrobbles. Received state uses `setControllerPlayback` without loading media. Null exits controller mode paused and is a no-op on the target. Disconnect and rejected pull-back cannot start local audio.
 
 While an Android device follows another device, its media session reports remote playback, so the phone's volume keys send `VOLUME` commands in steps of the Cast volume setting. On Android 11 and later, `DeviceConnectMediaRouteService` also publishes the followed device as a media route and `DeviceConnectMediaRouter` transfers to it. The system media controls then show that device's name, and Android 14 and later also use an icon for its type. Choosing this phone in the system output switcher pulls playback back. Stopping the remote session there pauses the target and ends the session.
 
@@ -98,9 +98,9 @@ Unresolved account IDs cannot pair. Exchange the `resolved` flag without an acco
 
 ## Opt-in network tests
 
-The opt-in `DeviceDiscoveryCpuMeasurementTest` opens real multicast sockets. Set `METROLIST_MEASURE_DISCOVERY=1` and `JAVA_TOOL_OPTIONS=-Djava.awt.headless=true`, then run `:shared:desktopTest --tests '*DeviceDiscoveryCpuMeasurementTest'`. It samples JVM thread CPU time once per second for 25 seconds with discovery off and again after five seconds of discovery. It then checks that two desktop controllers resolve each other's TXT records. This measures discovery and registration without the UI, server or playback.
+The opt-in `DeviceDiscoveryCpuMeasurementTest` opens real multicast sockets. Set `MEGAPLAYER_MEASURE_DISCOVERY=1` and `JAVA_TOOL_OPTIONS=-Djava.awt.headless=true`, then run `:shared:desktopTest --tests '*DeviceDiscoveryCpuMeasurementTest'`. It samples JVM thread CPU time once per second for 25 seconds with discovery off and again after five seconds of discovery. It then checks that two desktop controllers resolve each other's TXT records. This measures discovery and registration without the UI, server or playback.
 
-On a dual-stack LAN, set `METROLIST_TEST_IPV6_DISCOVERY=1` and run `:shared:desktopTest --tests '*DeviceDiscoveryIpv6InteropTest'` headless. This checks that a dual-stack controller and an IPv6-only peer resolve each other's IPv6 endpoints and TXT records through real multicast sockets.
+On a dual-stack LAN, set `MEGAPLAYER_TEST_IPV6_DISCOVERY=1` and run `:shared:desktopTest --tests '*DeviceDiscoveryIpv6InteropTest'` headless. This checks that a dual-stack controller and an IPv6-only peer resolve each other's IPv6 endpoints and TXT records through real multicast sockets.
 
 ## Radio
 

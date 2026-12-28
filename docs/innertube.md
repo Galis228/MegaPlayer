@@ -17,13 +17,13 @@ These flags do not alter hosted pins. QuackJS handles signature and throttling t
 
 When YouTube Music does not serve the system region, `closestContentCountry` picks the alphabetically first served region with a locale in the same language, preferring the same script. If no served region uses that language, it sends `US`, as the maintainer decided in [#5150](https://github.com/MetrolistGroup/Metrolist/issues/5150).
 
-Only the InnerTube locale maps the language to a YouTube-accepted `hl`, trying the full tag, its first two subtags and then the primary language. The isolated song-details request applies the same mapping. YouTube response date parsing, Home cache signatures, playback diagnostics and search suggestions use the request locale. Discord labels and display number/date formats use the app or system locale.
+Only the InnerTube locale maps the language to a YouTube-accepted `hl`, trying the full tag, its first two subtags and then the primary language. The isolated song-details request applies the same mapping. YouTube response date parsing, Home cache signatures, playback diagnostics and search suggestions use the request locale. Display number/date formats use the app or system locale.
 
 If no tag is accepted, `hl` is blank and InnerTubeX v0.13.1 or later leaves it out of the request context, so YouTube picks the language from the IP address and request headers.
 
 ## AI-generated music
 
-When Hide AI-generated music is on, Metrolist checks visible songs in the background. Search and batch queue responses omit the label. An anonymous Android Music `next` request asks only for the current video ID and the disclosure links on player badges. Metrolist checks the ID and YouTube's audio disclosure link, which stays the same across languages.
+When Hide AI-generated music is on, MegaPlayer checks visible songs in the background. Search and batch queue responses omit the label. An anonymous Android Music `next` request asks only for the current video ID and the disclosure links on player badges. MegaPlayer checks the ID and YouTube's audio disclosure link, which stays the same across languages.
 
 YouTube's badge reads "This audio was altered or fully generated using AI", and music partners use it for both fully and partly generated tracks, so the label is not proof that a song is fully generated. `BlockedContent.feedSnapshot()` hides labeled songs from feeds: Home and browse sections, Speed Dial, radio and autoplay additions, search suggestions, playlist suggestions and the queue's suggested tracks. `BlockedContent.snapshot()` leaves them in the user's playlists, liked songs, library, history, statistics, queue, album and artist pages (including their browse pages and "See all" lists) and search results, where song rows show an AI badge. A song the user picks to start a radio stays in that radio.
 
@@ -31,7 +31,7 @@ A tagged song can appear briefly in a feed before the check finishes. The app re
 
 ## Pagination
 
-App callers use `shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeRepository.kt`.
+App callers use `shared/src/commonMain/kotlin/com/megaplayer/shared/api/YouTubeRepository.kt`.
 
 - Playlist page flows are cold and emit deltas without prefetch. `first()` must not request continuations. Resume from the saved cursor and preserve duplicates by song ID plus playlist occurrence ID.
 - Generated mix continuations have no final page. Whole-playlist actions use the loaded pages as a finite snapshot, and a cache refresh replaces the previous batch. Normal playlists and albums still load every page.
@@ -49,7 +49,7 @@ Greyed browse rows with a title and duration remain eligible for playback, inclu
 
 ## Search
 
-All and Tracks use the public YouTube Music catalog with the selected content locale. Signed-in results can omit original recordings even with a fresh visitor ID. When a signed-in user records search history, Metrolist also submits the query to their account in parallel. It uses that response only if the catalog request fails. Pausing history skips the account request. History refresh and deletion wait for pending account requests even after search stops waiting for fallback results. If the HTTP request times out, only YouTube Music knows whether it recorded the query.
+All and Tracks use the public YouTube Music catalog with the selected content locale. Signed-in results can omit original recordings even with a fresh visitor ID. When a signed-in user records search history, MegaPlayer also submits the query to their account in parallel. It uses that response only if the catalog request fails. Pausing history skips the account request. History refresh and deletion wait for pending account requests even after search stops waiting for fallback results. If the HTTP request times out, only YouTube Music knows whether it recorded the query.
 
 Tracks pages reuse the catalog visitor and continuation token without changing the account session. Loading another page does not submit the query again. Other filters still use the account when history is on. After a content-region change clears the visitor ID, those filters fetch a replacement before searching.
 
@@ -173,7 +173,7 @@ iOS playback capabilities exclude WebM video for AVPlayer. The format constraint
 
 YouTube Music video canvas over SABR plays from the start only. Short-clip seeks and clip preparation stay disabled for SABR because mid-video requests often stay on protection status 2 with no media and fail as `ATTESTATION_REQUIRED`. Direct video canvas can still use short clips.
 
-InnerTubeX runs the attestation. The app supplies only the page it runs in: `MetrolistPoTokenService` on Android, `IosPageBoundTokenRuntime` on iOS and `DesktopPageBoundTokenRuntime` on desktop.
+InnerTubeX runs the attestation. The app supplies only the page it runs in: `MegaPlayerPoTokenService` on Android, `IosPageBoundTokenRuntime` on iOS and `DesktopPageBoundTokenRuntime` on desktop.
 
 With crash reporting enabled, `PlaybackClientStats` counts resolve outcomes per client profile and playback successes and failures by category. It stores only catalog profile IDs and counters, never video IDs. Every fifth launch Android and desktop send one Sentry log per profile and reset the counts; sum `playback.play.ok` and `playback.play.fail.*` by `playback.profile` in Sentry Logs to compare clients. iOS counts locally but does not send them yet.
 
@@ -195,7 +195,7 @@ Stream resolution uses the same rule for Android HLS responses. Extracted stream
 
 ## Live tests
 
-`Live*` tests under `shared/src/desktopTest/kotlin/com/metrolist/shared/youtube/innertube/` contact YouTube. They require explicit opt-in and never run in CI. Supply `INNERTUBE_TOKEN_BASE64` through the environment or untracked `local.properties` for signed-in probes. Never commit credentials or unsanitized traces.
+`Live*` tests under `shared/src/desktopTest/kotlin/com/megaplayer/shared/youtube/innertube/` contact YouTube. They require explicit opt-in and never run in CI. Supply `INNERTUBE_TOKEN_BASE64` through the environment or untracked `local.properties` for signed-in probes. Never commit credentials or unsanitized traces.
 
 Run `./gradlew :shared:desktopTest --tests '*<suite>' <flags>`.
 

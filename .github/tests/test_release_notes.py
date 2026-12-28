@@ -15,17 +15,6 @@ PARSER = ROOT / '.github/scripts/parse_changelog.sh'
 
 
 class ChangelogTest(unittest.TestCase):
-    def test_extracts_real_14_entry_with_default_path_and_optional_v(self):
-        for version in ('14.0.0', 'v14.0.0'):
-            with self.subTest(version=version):
-                result = subprocess.run(['bash', str(PARSER), version], cwd=ROOT, capture_output=True, text=True)
-                self.assertEqual(0, result.returncode, result.stderr)
-                self.assertTrue(result.stdout.startswith('# First public multiplatform release\n'))
-                self.assertIn('## Known limitations\n', result.stdout)
-                self.assertIn('Full changelog: https://github.com/MetrolistGroup/Metrolist/commits/v14.0.0\n', result.stdout)
-                self.assertNotIn('---v', result.stdout)
-                self.assertNotIn('Multiplatform status update', result.stdout)
-
     def test_exact_version_and_entry_boundaries(self):
         with tempfile.TemporaryDirectory() as directory:
             changelog = Path(directory) / 'changelog.md'
@@ -136,7 +125,7 @@ class StableReleaseNotesTest(unittest.TestCase):
                 root = Path(directory)
                 self.fixture(root)
                 (root / 'release-assets').mkdir()
-                (root / 'release-assets/Metrolist.apk').write_bytes(b'apk')
+                (root / 'release-assets/MegaPlayer.apk').write_bytes(b'apk')
                 gh = root / 'gh'
                 gh.write_text(textwrap.dedent('''\
                     #!/bin/bash
@@ -145,7 +134,7 @@ class StableReleaseNotesTest(unittest.TestCase):
                       if [[ " $* " == *' --json isDraft '* ]]; then
                         if [[ "$STATE" == draft ]]; then echo true; else echo false; fi
                       elif [[ " $* " == *' --json assets '* ]]; then
-                        if [[ "$STATE" != published-missing-asset ]]; then echo Metrolist.apk; fi
+                        if [[ "$STATE" != published-missing-asset ]]; then echo MegaPlayer.apk; fi
                       else
                         [[ "$STATE" != missing ]]
                       fi

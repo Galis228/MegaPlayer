@@ -2,7 +2,7 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
+<!-- "InnerTune" is replaced with "MegaPlayer" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Dom</string>
@@ -291,7 +291,6 @@
     <string name="about">O aplikaciji</string>
     <string name="credits_android_lead">Glavni razvijalec za Android</string>
     <string name="credits_desktop_lead">Glavni razvijalec za računalnik</string>
-    <string name="credits_creator">Ustvarjalec Metrolista</string>
     <string name="credits_android_developer">Razvijalec za Android</string>
     <string name="credits_desktop_developer">Razvijalec za računalnik</string>
     <string name="credits_macos_developer">macOS razvijalec</string>
@@ -303,26 +302,8 @@
     <string name="open_github_profile">Odpri GitHub profil</string>
     <string name="sponsor_developer">Sponzoriraj razvijalca</string>
     <string name="credits_license_name">Licenca</string>
-    <string name="credits_license_desc">Metrolist je licenciran pod licenco GPL-3.0.</string>
     <string name="devmode_already_active" translatable="true">Način za razvijalce je že aktiven</string>
-    <!-- Discord Settings -->
-    <string name="discord_enable_rich_presence">Omogoči Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Poslušajte Metrolist</string>
-    <string name="discord_login_description">Povežite svoj Discord račun</string>
-    <string name="discord_state">Stanje</string>
-    <string name="discord_button1_text_default">Poslušajte na YouTube Music</string>
-    <string name="discord_button2_text_default">Obiščite Metrolist</string>
-    <string name="discord_status_authorizing">Povezovanje…</string>
-    <string name="discord_status_not_initialized">Ni inicializirano</string>
-    <string name="discord_status_authorized">Povezano</string>
-    <string name="discord_error_denied">Discord je zavrnil povezovanje.</string>
-    <string name="discord_error_connection_failed">Povezovanje z Discordom je bilo neuspešno. Metrolist bo samodejno poskusil znova.</string>
-    <string name="discord_error_no_browser">Na voljo ni nobene aplikacije za odprtje povezave z Discordom.</string>
-    <string name="discord_error_token_exchange_failed">Izmenjava žetona ni uspela. Poskusite znova.</string>
-    <string name="discord_error_token_refresh_failed">Osvežitev žetona ni uspela. Prijavite se znova.</string>
-    <string name="discord_error_invalid_scope">Neveljaven obseg. Prijavite se znova.</string>
-    <string name="discord_error_timeout">Čas za avtorizacijo je potekel. Poskusite znova.</string>
-    <string name="discord_error_missing_code">V odgovoru storitve Discord manjka koda za povezavo.</string>
+    <string name="status_authorizing">Povezovanje…</string>
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <!-- Appearance Settings -->
@@ -391,17 +372,16 @@
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">Pred prvim poslušanjem nastavite zasebnost in sistemska dovoljenja.</string>
     <string name="onboarding_welcome_privacy_description">Pred prvim poslušanjem nastavite možnosti zasebnosti.</string>
     <string name="onboarding_migration_title">Vaša knjižnica iz različice v13 je tukaj</string>
-    <string name="onboarding_migration_description">Našli smo samostojno podatkovno zbirko Metrolist. Na mestu preselite sezname predvajanja, zgodovino poslušanja, všečke in podatke knjižnice. Če selitev ne uspe, lahko obnovite izvirno podatkovno zbirko.</string>
+    <string name="onboarding_migration_description">Našli smo samostojno podatkovno zbirko MegaPlayer. Na mestu preselite sezname predvajanja, zgodovino poslušanja, všečke in podatke knjižnice. Če selitev ne uspe, lahko obnovite izvirno podatkovno zbirko.</string>
     <string name="onboarding_migration_complete_title">Vaš račun je bil preseljen</string>
-    <string name="onboarding_migration_complete_description">Vaš račun, seznami predvajanja, zgodovina poslušanja, všečki in podatki knjižnice so pripravljeni v tej različici aplikacije Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Pomagajte izboljšati Metrolist</string>
+    <string name="onboarding_migration_complete_description">Vaš račun, seznami predvajanja, zgodovina poslušanja, všečki in podatki knjižnice so pripravljeni v tej različici aplikacije MegaPlayer.</string>
+    <string name="onboarding_crash_reports_title">Pomagajte izboljšati MegaPlayer</string>
     <string name="onboarding_crash_reports_description">Po želji delite diagnostične podatke prek storitve Sentry, da nam pomagate najti in odpraviti težave. To lahko kadar koli spremenite v Nastavitvah.</string>
     <string name="onboarding_notifications_title">Dovoli obvestila</string>
     <string name="onboarding_notifications_description">Omogočite obvestila za predvajanje in prenose.</string>
@@ -410,17 +390,15 @@
     <string name="onboarding_sentry_opt_in">Pošiljanje poročil prek storitve Sentry je izbirno in se vklopi le, ko izberete Da.</string>
     <string name="onboarding_sentry_diagnostics">Poročila nam pomagajo diagnosticirati sesutja, napake aplikacije in težave s predvajanjem.</string>
     <string name="onboarding_sentry_private">Prijavni podatki, žetoni, piškotki in podpisani naslovi URL niso vključeni v poročila.</string>
-    <string name="onboarding_privacy_policy">Preberite naš pravilnik o zasebnosti</string>
     <string name="onboarding_notification_downloads">Napredek prenosa</string>
     <string name="onboarding_notification_playback">Zanesljivo predvajanje v ozadju</string>
     <string name="onboarding_step_of">Korak %1$d od %2$d</string>
     <string name="onboarding_finish_title">Vse je pripravljeno</string>
     <string name="onboarding_finish_description">Nastavitev je končana. Začnite poslušati ali najprej prenesite svoj račun in podatke.</string>
     <string name="onboarding_restore_backup">Obnovi iz varnostne kopije</string>
-    <string name="onboarding_settings_hint">Za prilagoditev aplikacije Metrolist odprite Nastavitve v meniju zgoraj desno.</string>
+    <string name="onboarding_settings_hint">Za prilagoditev aplikacije MegaPlayer odprite Nastavitve v meniju zgoraj desno.</string>
     <string name="onboarding_no_saved_accounts">Najden ni bil noben povezan račun.</string>
     <string name="onboarding_account_picture">Profilna slika uporabnika %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Epizode</string>
     <!-- Shared desktop strings -->
@@ -429,7 +407,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Kontrolniki</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -438,7 +416,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Obnovi varnostno kopijo Metrolist</string>
+    <string name="onboarding_backup_picker_title">Obnovi varnostno kopijo MegaPlayer</string>
     <string name="onboarding_backup_picker_error">Izbirnika varnostne kopije ni bilo mogoče odpreti: %1$s</string>
     <string name="onboarding_backup_restore_failed">Obnovitev ni uspela: %1$s</string>
     <!-- Desktop: misc -->
@@ -462,7 +440,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -529,7 +506,7 @@
     <string name="onboarding_continue_without_migration">Nadaljuj s prazno knjižnico</string>
     <string name="onboarding_migration_recovery_description">Lahko poskusite znova ali nadaljujete s prazno knjižnico. Kopija izvirne zbirke podatkov za obnovitev bo ostala v tej napravi. Po nastavitvi lahko obnovite varnostno kopijo.</string>
     <string name="onboarding_migration_failed">Knjižnice ni bilo mogoče pripraviti. Vaši izvirni podatki so ohranjeni.</string>
-    <string name="onboarding_library_migrated_description">Vaši seznami predvajanja, zgodovina, všečki in podatki knjižnice so pripravljeni v tej različici aplikacije Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Vaši seznami predvajanja, zgodovina, všečki in podatki knjižnice so pripravljeni v tej različici aplikacije MegaPlayer.</string>
     <string name="onboarding_notifications_denied">Obvestila so onemogočena. Pozneje jih lahko omogočite v nastavitvah aplikacije v Androidu ali izberete »Ne« za nadaljevanje.</string>
     <string name="mini_player_video_prerequisite">Najprej v nastavitvah predvajanja omogočite predvajanje glasbenih videoposnetkov</string>
     <string name="download_folder_access_failed">Dostopa do te mape ni bilo mogoče shraniti. Izberite mapo z dovoljenjem za branje in pisanje.</string>
@@ -554,9 +531,9 @@
     <string name="updates_notification_settings">Nastavitve obvestil v Androidu</string>
     <string name="widget_recognizer_open_result">Odpri prepoznano skladbo</string>
     <string name="statistics_load_failed">Statistike ni bilo mogoče osvežiti. Poskusite znova.</string>
-    <string name="desktop_platform_unsupported">Metrolist ne podpira tega operacijskega sistema. Uporabite Windows 10 ali novejši, macOS ali distribucijo Linuxa, ki ni Omarchy.</string>
+    <string name="desktop_platform_unsupported">MegaPlayer ne podpira tega operacijskega sistema. Uporabite Windows 10 ali novejši, macOS ali distribucijo Linuxa, ki ni Omarchy.</string>
     <string name="shortcut_toggle_expanded">Preklopi razširjeni predvajalnik</string>
-    <string name="desktop_display_unavailable">Metrolist se ni mogel povezati z zaslonom X te seje. Zaženite ga iz namizne seje z nastavljeno spremenljivko DISPLAY.</string>
+    <string name="desktop_display_unavailable">MegaPlayer se ni mogel povezati z zaslonom X te seje. Zaženite ga iz namizne seje z nastavljeno spremenljivko DISPLAY.</string>
     <string name="webkit_install_hint">Za vgrajeno prijavo je potreben WebKitGTK 4.1 (%1$s). Namestite ga z upravljalnikom paketov svojega sistema.</string>
     <string name="webkit_install_command">Namestite ga z ukazom:\n%1$s</string>
     <string name="webkit_appimage_hint">Tudi različice AppImage za prijavo uporabljajo sistemske knjižnice WebKitGTK.</string>
@@ -567,7 +544,7 @@
     <string name="video_stats_dropped_frames_value">Izpuščenih %1$d / %2$d (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Zvok: %3$s)</string>
     <string name="video_stats_position_volume_value">%1$s | Glasnost: %2$s</string>
-    <string name="download_folder_unavailable">Te mape ni bilo mogoče uporabiti. Izberite zapisljivo mapo, do katere sistem ali peskovnik dovoljuje dostop aplikaciji Metrolist.</string>
+    <string name="download_folder_unavailable">Te mape ni bilo mogoče uporabiti. Izberite zapisljivo mapo, do katere sistem ali peskovnik dovoljuje dostop aplikaciji MegaPlayer.</string>
     <string name="window_maximize">Povečaj</string>
     <string name="window_restore">Obnovi okno</string>
     <string name="equalizer_stream_unavailable">Izenačevalnik in predojačevalnik za ta tok nista na voljo. Spremembe bodo veljale ob predvajanju podprte skladbe.</string>
@@ -583,10 +560,6 @@
     <string name="queue_youtube_history_paused_desc">Nadaljujte beleženje zgodovine poslušanja, da se predvajanja brez povezave dodajajo v čakalno vrsto</string>
     <string name="search_online_failed">Spletno iskanje ni uspelo. Preverite povezavo in poskusite znova.</string>
     <string name="search_load_more_failed">Več rezultatov ni bilo mogoče naložiti.</string>
-    <string name="discord_error_gateway_configuration">Discord je zavrnil nastavitve povezave. Pred ponovnim poskusom posodobite Metrolist.</string>
-    <string name="discord_preview_buttons_adjusted">Discord skrajša dolge napise gumbov in izpusti gumbe s predolgimi povezavami. Ta predogled prikazuje gumbe, ki bodo poslani.</string>
-    <string name="discord_presence_status_warning">Obogatena prisotnost pošlje Discordu stanje »Na spletu«. Lahko preglasi »Neviden« ali »Ne moti«, tudi ko se predvajanje ustavi.</string>
-    <string name="discord_refresh_queued">Osvežitev prisotnosti je v čakalni vrsti.</string>
     <string name="metroeq_delete_profile_confirm">Izbrišem shranjeni profil »%1$s«?</string>
     <string name="metroeq_switch_profile_confirm">Shranim spremembe pred zamenjavo profila?</string>
     <string name="metroeq_discard_changes">Zavrzi</string>
@@ -608,7 +581,6 @@
     <string name="speed_dial_surprise_action">Odpri naključni element</string>
     <string name="playback_position_time">%1$s od %2$s</string>
     <string name="listen_together_invitation_leave_message">Ste v sobi %1$s. Jo želite zapustiti in odpreti obrazec za pridružitev sobi %2$s?</string>
-    <string name="onboarding_privacy_open_failed">Pravilnika o zasebnosti ni bilo mogoče odpreti. Spodnji naslov lahko kopirate in ga odprete v brskalniku.</string>
     <string name="deselect_track_by_artist">Prekliči izbiro skladbe %1$s izvajalca %2$s</string>
     <string name="pause_track_by_artist">Zaustavi skladbo %1$s izvajalca %2$s</string>
     <string name="settings_requires_enabled">Omogočite %1$s, da spremenite to nastavitev</string>
@@ -618,8 +590,8 @@
     <string name="theme_color_rose">Rožnata</string>
     <string name="theme_color_red">Rdeča</string>
     <string name="theme_color_gold">Zlata</string>
-    <string name="backup_unsupported_format">Ta različica aplikacije Metrolist ne podpira oblike te varnostne kopije.</string>
-    <string name="backup_unsupported_database">Ta različica aplikacije Metrolist ne podpira različice zbirke podatkov v tej varnostni kopiji.</string>
+    <string name="backup_unsupported_format">Ta različica aplikacije MegaPlayer ne podpira oblike te varnostne kopije.</string>
+    <string name="backup_unsupported_database">Ta različica aplikacije MegaPlayer ne podpira različice zbirke podatkov v tej varnostni kopiji.</string>
     <string name="backup_too_large">Varnostna kopija presega dovoljeno velikost ali število vnosov.</string>
     <string name="backup_invalid_data">Varnostne kopije ni bilo mogoče prebrati ali preveriti. Morda je poškodovana ali vsebuje nepodprte podatke.</string>
     <string name="search_history_removal_failed">Zgodovine iskanja računa ni bilo mogoče počistiti. Poskusite znova, ko boste povezani.</string>

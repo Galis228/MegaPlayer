@@ -2,7 +2,7 @@
 <li>Reproducción de YouTube Music ultrarrápida y sin interrupciones</li>
 <li>Compatibilidad con el inicio de sesión en YouTube Music; los usuarios que no hayan iniciado sesión también pueden disfrutar plenamente de la app</li>
 <li>Diseño <b>Material 3 Expressive</b></li>
-<li><b>Discord Rich Presence</b>, scrobbling a través de <b>Last.fm y Listenbrainz</b></li>
+<li>Scrobbling a través de <b>Last.fm y Listenbrainz</b></li>
 <li><b>Sin anuncios</b>, nunca</li>
 <li>Escucha en conjunto con otras personas en línea en tiempo real</li>
 <li>Transmisión a <b>Google Cast</b>, F-Cast, dispositivos SONOS y a través de DLNA</li>

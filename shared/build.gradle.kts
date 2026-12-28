@@ -62,7 +62,7 @@ val jdkVendor =
     }
 
 val ffmpegVersion = "8.1.2-1.5.14"
-val cachedFfmpegJar = providers.environmentVariable("METROLIST_FFMPEG_JAR").orNull?.let(::File)
+val cachedFfmpegJar = providers.environmentVariable("MEGAPLAYER_FFMPEG_JAR").orNull?.let(::File)
 val isCi = providers.environmentVariable("CI").orNull == "true"
 val useBytedecoFfmpeg = cachedFfmpegJar == null && !isCi
 val javacppPlatform =
@@ -70,7 +70,7 @@ val javacppPlatform =
         val osName = System.getProperty("os.name").lowercase()
         val osArch =
             providers
-                .gradleProperty("metrolist.desktop.arch")
+                .gradleProperty("megaplayer.desktop.arch")
                 .orElse(System.getProperty("os.arch"))
                 .get()
                 .lowercase()
@@ -135,12 +135,12 @@ val windowsArm64FfmpegNatives =
             )
             doFirst {
                 environment(
-                    "METROLIST_FFMPEG_JAVA",
+                    "MEGAPLAYER_FFMPEG_JAVA",
                     java
                         .get()
                         .executablePath.asFile.absolutePath,
                 )
-                environment("METROLIST_FFMPEG_CLASSPATH", classpath.asPath)
+                environment("MEGAPLAYER_FFMPEG_CLASSPATH", classpath.asPath)
             }
         }
     }
@@ -149,10 +149,10 @@ val desktopFfmpegNatives =
         // JavaCPP caches natives by JAR name; keep old cached audio libraries out of the new extraction directory.
         val audioSuffix = if (javacppPlatform.startsWith("linux-")) "-system-audio" else ""
         check(cachedFfmpegJar != null || !isCi) {
-            "CI desktop jobs must run the .github/actions/desktop-ffmpeg action before Gradle to set METROLIST_FFMPEG_JAR"
+            "CI desktop jobs must run the .github/actions/desktop-ffmpeg action before Gradle to set MEGAPLAYER_FFMPEG_JAR"
         }
         if (cachedFfmpegJar != null) {
-            check(cachedFfmpegJar.isFile) { "METROLIST_FFMPEG_JAR does not point to a file: $cachedFfmpegJar" }
+            check(cachedFfmpegJar.isFile) { "MEGAPLAYER_FFMPEG_JAR does not point to a file: $cachedFfmpegJar" }
         }
         val cacheSuffix =
             cachedFfmpegJar
@@ -221,11 +221,11 @@ abstract class GenerateRoomMigrationTestSchemas : DefaultTask() {
 
     @TaskAction
     fun generate() {
-        val output = outputDirectory.file("com/metrolist/shared/db/HistoricalRoomSchemas.kt").get().asFile
+        val output = outputDirectory.file("com/megaplayer/shared/db/HistoricalRoomSchemas.kt").get().asFile
         output.parentFile.mkdirs()
         output.writeText(
             buildString {
-                appendLine("package com.metrolist.shared.db")
+                appendLine("package com.megaplayer.shared.db")
                 appendLine("import kotlin.io.encoding.Base64")
                 appendLine("internal fun historicalRoomSchema(version: Int): String = when (version) {")
                 schemaDirectory
@@ -248,7 +248,7 @@ abstract class GenerateRoomMigrationTestSchemas : DefaultTask() {
 
 val generateRoomMigrationTestSchemas =
     tasks.register<GenerateRoomMigrationTestSchemas>("generateRoomMigrationTestSchemas") {
-        schemaDirectory.set(layout.projectDirectory.dir("schemas/com.metrolist.shared.db.MusicDatabase"))
+        schemaDirectory.set(layout.projectDirectory.dir("schemas/com.megaplayer.shared.db.MusicDatabase"))
         outputDirectory.set(layout.buildDirectory.dir("generated/source/roomMigrationTest/kotlin"))
     }
 
@@ -262,11 +262,11 @@ abstract class GenerateOpusTestFixture : DefaultTask() {
 
     @TaskAction
     fun generate() {
-        val destination = outputDirectory.file("com/metrolist/shared/playback/opus/OpusTestFixture.kt").get().asFile
+        val destination = outputDirectory.file("com/megaplayer/shared/playback/opus/OpusTestFixture.kt").get().asFile
         destination.parentFile.mkdirs()
         val encoded = Base64.getEncoder().encodeToString(fixture.get().asFile.readBytes())
         destination.writeText(
-            "package com.metrolist.shared.playback.opus\n" +
+            "package com.megaplayer.shared.playback.opus\n" +
                 "import kotlin.io.encoding.Base64\n" +
                 "internal fun opusWebmFixture(): ByteArray = Base64.decode(\"$encoded\")\n",
         )
@@ -332,7 +332,7 @@ val bundledLanguageTags =
 
 kotlin {
     android {
-        namespace = "com.metrolist.shared"
+        namespace = "com.megaplayer.shared"
         compileSdk {
             version = release(37) { minorApiLevel = 2 }
         }
@@ -463,7 +463,7 @@ kotlin {
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
                     implementation(libs.beatweave.analysis)
-                    // Metrolist runs its own model, so BeatWeave's ONNX Runtime and its 28 MB of natives stay out.
+                    // MegaPlayer runs its own model, so BeatWeave's ONNX Runtime and its 28 MB of natives stay out.
                     implementation(
                         libs.beatweave.learned.beats
                             .get()
@@ -565,10 +565,10 @@ val reflectionFreeTestSuites =
 
 tasks.named<Test>("desktopTest") {
     filter { reflectionFreeTestSuites.forEach(::excludeTestsMatching) }
-    systemProperty("metrolist.test.withoutReflection", "true")
+    systemProperty("megaplayer.test.withoutReflection", "true")
     systemProperty("io.ktor.development", "true")
     // Track opt-in flags so cached test environments cannot silently enable or skip LAN tests.
-    listOf("METROLIST_MEASURE_DISCOVERY", "METROLIST_TEST_IPV6_DISCOVERY").forEach { flag ->
+    listOf("MEGAPLAYER_MEASURE_DISCOVERY", "MEGAPLAYER_TEST_IPV6_DISCOVERY").forEach { flag ->
         val value = providers.environmentVariable(flag).orElse("0")
         inputs.property(flag, value)
         environment(flag, value.get())
@@ -576,7 +576,7 @@ tasks.named<Test>("desktopTest") {
 }
 
 compose.resources {
-    packageOfResClass = "com.metrolist.shared.generated.resources"
+    packageOfResClass = "com.megaplayer.shared.generated.resources"
     publicResClass = true
 }
 
@@ -794,9 +794,9 @@ val generateBuildConfig =
                     (name.contains("package", ignoreCase = true) && !name.contains("Debug", ignoreCase = true)) ||
                     name.contains("Distributable", ignoreCase = true)
             }
-        val metrolistDebugProp =
+        val megaplayerDebugProp =
             providers
-                .gradleProperty("metrolist.debug")
+                .gradleProperty("megaplayer.debug")
                 .orNull
                 ?.toBooleanStrictOrNull()
         val xcodeDebug =
@@ -804,7 +804,7 @@ val generateBuildConfig =
                 .environmentVariable("CONFIGURATION")
                 .orNull
                 ?.let { !it.equals("Release", ignoreCase = true) }
-        val debugValue: Boolean = metrolistDebugProp ?: xcodeDebug ?: !isReleaseTask
+        val debugValue: Boolean = megaplayerDebugProp ?: xcodeDebug ?: !isReleaseTask
         val lyprioBaseUrl =
             providers
                 .gradleProperty("LYPRIO_BASE_URL")
@@ -862,17 +862,17 @@ val generateBuildConfig =
         inputs.property("appVersion", appVersion)
         inputs.property("bundledLanguageTags", bundledLanguageTags.joinToString(","))
 
-        inputs.property("debug", buildsFoss.map { metrolistDebugProp ?: xcodeDebug ?: (!it && !isReleaseTask) })
+        inputs.property("debug", buildsFoss.map { megaplayerDebugProp ?: xcodeDebug ?: (!it && !isReleaseTask) })
 
         outputs.dir(outputDir)
         outputs.cacheIf { false }
 
         doLast {
-            val configFile = outputDir.resolve("com/metrolist/shared/BuildConfig.kt")
+            val configFile = outputDir.resolve("com/megaplayer/shared/BuildConfig.kt")
             configFile.parentFile.mkdirs()
             configFile.writeText(
                 """
-                package com.metrolist.shared
+                package com.megaplayer.shared
 
                 import kotlin.experimental.ExperimentalObjCRefinement
                 import kotlin.native.HiddenFromObjC
@@ -1190,7 +1190,7 @@ val testServerWithoutReflection =
         val desktopTest = tasks.named<Test>("desktopTest").get()
         testClassesDirs = desktopTest.testClassesDirs
         classpath = desktopTest.classpath
-        systemProperty("metrolist.test.withoutReflection", "true")
+        systemProperty("megaplayer.test.withoutReflection", "true")
         systemProperty("io.ktor.development", "true")
         filter {
             reflectionFreeTestSuites.forEach(::includeTestsMatching)
@@ -1236,7 +1236,7 @@ tasks.register("verifyDesktopJarIntegrity") {
                 val referencedLicenses = Regex("`(licenses/[^`]+)`").findAll(notice).map { it.groupValues[1] }.toList() + "LICENSE"
                 check(referencedLicenses.all { directory.resolve(it).isFile }) { "$name NOTICE references missing license files" }
             }
-            val resourcePrefix = "composeResources/com.metrolist.shared.generated.resources/files/licenses/"
+            val resourcePrefix = "composeResources/com.megaplayer.shared.generated.resources/files/licenses/"
             val missingLicenses =
                 licenseNames
                     .flatMap { licenseRoot.resolve(it).walkTopDown() }

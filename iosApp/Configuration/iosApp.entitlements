@@ -8,7 +8,7 @@
     </array>
     <key>com.apple.security.application-groups</key>
     <array>
-        <string>$(METROLIST_APP_GROUP_ID)</string>
+        <string>$(MEGAPLAYER_APP_GROUP_ID)</string>
     </array>
 </dict>
 </plist>

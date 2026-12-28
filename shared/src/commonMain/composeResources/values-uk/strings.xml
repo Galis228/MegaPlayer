@@ -2,7 +2,7 @@
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
 <!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "Metrolist" -->
+<!-- "InnerTune" is replaced with "MegaPlayer" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <string name="home">Головна</string>
@@ -236,7 +236,6 @@
     <string name="dismiss">Закрити</string>
     <string name="preview">Попередній перегляд</string>
     <string name="about">Про програму</string>
-    <!-- Discord Settings -->
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">Контент</string>
@@ -331,17 +330,16 @@
     <string name="ai_deepl_formality_default">Стандартний</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
-    <!-- Discord Integration Redesign -->
     <!-- Restore confirmation dialog -->
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">Налаштуйте конфіденційність і системні дозволи перед першим прослуховуванням.</string>
     <string name="onboarding_welcome_privacy_description">Налаштуйте конфіденційність перед першим прослуховуванням.</string>
     <string name="onboarding_migration_title">Ваша бібліотека з v13 тут</string>
-    <string name="onboarding_migration_description">Ми знайшли окрему базу даних Metrolist. Перенесіть плейлисти, історію, уподобання та дані бібліотеки на місці. Якщо перенесення не вдасться, ви зможете відновити початкову базу даних.</string>
+    <string name="onboarding_migration_description">Ми знайшли окрему базу даних MegaPlayer. Перенесіть плейлисти, історію, уподобання та дані бібліотеки на місці. Якщо перенесення не вдасться, ви зможете відновити початкову базу даних.</string>
     <string name="onboarding_migration_complete_title">Ваш обліковий запис перенесено</string>
-    <string name="onboarding_migration_complete_description">Ваш обліковий запис, плейлисти, історія, уподобання та дані бібліотеки готові в цій версії Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Допоможіть покращити Metrolist</string>
+    <string name="onboarding_migration_complete_description">Ваш обліковий запис, плейлисти, історія, уподобання та дані бібліотеки готові в цій версії MegaPlayer.</string>
+    <string name="onboarding_crash_reports_title">Допоможіть покращити MegaPlayer</string>
     <string name="onboarding_crash_reports_description">За бажанням надсилайте діагностичні дані через Sentry, щоб допомогти нам знаходити й виправляти проблеми. Ви можете будь-коли змінити це в Параметрах.</string>
     <string name="onboarding_notifications_title">Дозволити сповіщення</string>
     <string name="onboarding_notifications_description">Увімкніть сповіщення про відтворення та завантаження.</string>
@@ -350,17 +348,15 @@
     <string name="onboarding_sentry_opt_in">Надсилання звітів через Sentry необов'язкове й вмикається лише тоді, коли ви обираєте Так.</string>
     <string name="onboarding_sentry_diagnostics">Звіти допомагають нам діагностувати збої, помилки застосунку та проблеми з відтворенням.</string>
     <string name="onboarding_sentry_private">Облікові дані, токени, файли cookie та підписані URL-адреси не включаються до звітів.</string>
-    <string name="onboarding_privacy_policy">Прочитати нашу політику конфіденційності</string>
     <string name="onboarding_notification_downloads">Перебіг завантаження</string>
     <string name="onboarding_notification_playback">Надійне фонове відтворення</string>
     <string name="onboarding_step_of">Крок %1$d з %2$d</string>
     <string name="onboarding_finish_title">Усе готово</string>
     <string name="onboarding_finish_description">Налаштування завершено. Почніть слухати або спершу перенесіть свій обліковий запис і дані.</string>
     <string name="onboarding_restore_backup">Відновити з резервної копії</string>
-    <string name="onboarding_settings_hint">Відкрийте Параметри в меню праворуч угорі, щоб налаштувати Metrolist.</string>
+    <string name="onboarding_settings_hint">Відкрийте Параметри в меню праворуч угорі, щоб налаштувати MegaPlayer.</string>
     <string name="onboarding_no_saved_accounts">Пов'язаних облікових записів не знайдено.</string>
     <string name="onboarding_account_picture">Зображення профілю користувача %1$s</string>
-    <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <string name="filter_episodes">Епізоди</string>
     <!-- Shared desktop strings -->
@@ -369,7 +365,7 @@
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Елементи керування</string>
     <!-- Desktop: player / sleep timer -->
-    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
@@ -378,7 +374,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Відновити резервну копію Metrolist</string>
+    <string name="onboarding_backup_picker_title">Відновити резервну копію MegaPlayer</string>
     <string name="onboarding_backup_picker_error">Не вдалося відкрити вибір резервної копії: %1$s</string>
     <string name="onboarding_backup_restore_failed">Не вдалося відновити: %1$s</string>
     <!-- Desktop: misc -->
@@ -403,7 +399,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <!-- Desktop: Discord login -->
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -485,7 +480,7 @@
     <string name="onboarding_continue_without_migration">Продовжити з порожньою бібліотекою</string>
     <string name="onboarding_migration_recovery_description">Можна повторити спробу або продовжити з порожньою бібліотекою. Копія початкової бази даних для відновлення залишиться на цьому пристрої. Після налаштування можна відновити резервну копію.</string>
     <string name="onboarding_migration_failed">Не вдалося підготувати бібліотеку. Початкові дані збережено.</string>
-    <string name="onboarding_library_migrated_description">Ваші плейлисти, історія, уподобання та дані бібліотеки готові в цій версії Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Ваші плейлисти, історія, уподобання та дані бібліотеки готові в цій версії MegaPlayer.</string>
     <string name="onboarding_notifications_denied">Сповіщення вимкнено. Їх можна ввімкнути пізніше в параметрах застосунку в Android або вибрати Ні, щоб продовжити.</string>
     <string name="mini_player_video_prerequisite">Спочатку ввімкніть Відтворювати музичні відео в параметрах відтворення</string>
     <string name="download_folder_access_failed">Не вдалося зберегти доступ до цієї папки. Виберіть папку з доступом для читання й запису.</string>
@@ -510,9 +505,9 @@
     <string name="updates_notification_settings">Параметри сповіщень Android</string>
     <string name="widget_recognizer_open_result">Відкрити розпізнаний трек</string>
     <string name="statistics_load_failed">Не вдалося оновити статистику. Повторіть спробу.</string>
-    <string name="desktop_platform_unsupported">Metrolist не підтримує цю операційну систему. Використовуйте Windows 10 або новішу версію, macOS чи дистрибутив Linux, відмінний від Omarchy.</string>
+    <string name="desktop_platform_unsupported">MegaPlayer не підтримує цю операційну систему. Використовуйте Windows 10 або новішу версію, macOS чи дистрибутив Linux, відмінний від Omarchy.</string>
     <string name="shortcut_toggle_expanded">Розгорнути або згорнути програвач</string>
-    <string name="desktop_display_unavailable">Metrolist не вдалося підключитися до дисплея X цього сеансу. Запустіть застосунок із сеансу робочого столу зі встановленою змінною DISPLAY.</string>
+    <string name="desktop_display_unavailable">MegaPlayer не вдалося підключитися до дисплея X цього сеансу. Запустіть застосунок із сеансу робочого столу зі встановленою змінною DISPLAY.</string>
     <string name="webkit_install_hint">Для входу в застосунку потрібен WebKitGTK 4.1 (%1$s). Установіть його за допомогою системного менеджера пакунків.</string>
     <string name="webkit_install_command">Установіть за допомогою команди:\n%1$s</string>
     <string name="webkit_appimage_hint">Збірки AppImage також використовують системні бібліотеки WebKitGTK для входу.</string>
@@ -525,7 +520,7 @@
     <string name="video_stats_latency_value">%1$s мс</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s МБ (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Гучність: %2$s</string>
-    <string name="download_folder_unavailable">Не вдалося використати цю папку. Виберіть папку, доступну для запису, до якої система або ізольоване середовище дозволяє Metrolist доступ.</string>
+    <string name="download_folder_unavailable">Не вдалося використати цю папку. Виберіть папку, доступну для запису, до якої система або ізольоване середовище дозволяє MegaPlayer доступ.</string>
     <string name="window_maximize">Розгорнути</string>
     <string name="window_restore">Відновити розмір вікна</string>
     <string name="equalizer_stream_unavailable">Еквалайзер і попередній підсилювач недоступні для цього потоку. Зміни застосуються під час відтворення підтримуваного треку.</string>
@@ -541,10 +536,6 @@
     <string name="queue_youtube_history_paused_desc">Увімкніть історію прослуховувань, щоб зберігати записи про відтворення офлайн для подальшого надсилання</string>
     <string name="search_online_failed">Не вдалося виконати пошук у мережі. Перевірте з'єднання й повторіть спробу.</string>
     <string name="search_load_more_failed">Не вдалося завантажити більше результатів.</string>
-    <string name="discord_error_gateway_configuration">Discord відхилив налаштування з'єднання. Оновіть Metrolist, перш ніж повторити спробу.</string>
-    <string name="discord_preview_buttons_adjusted">Discord скорочує довгі написи на кнопках і пропускає кнопки із задовгими посиланнями. Цей попередній перегляд показує кнопки, які буде надіслано.</string>
-    <string name="discord_presence_status_warning">Розширений статус надсилає до Discord статус У мережі. Може замінити Невидимий або Не турбувати, навіть коли відтворення зупинено.</string>
-    <string name="discord_refresh_queued">Оновлення статусу додано до черги.</string>
     <string name="metroeq_delete_profile_confirm">Видалити збережений профіль «%1$s»?</string>
     <string name="metroeq_switch_profile_confirm">Зберегти зміни перед перемиканням профілю?</string>
     <string name="metroeq_discard_changes">Відкинути</string>
@@ -566,7 +557,6 @@
     <string name="speed_dial_surprise_action">Відкрити випадковий елемент</string>
     <string name="playback_position_time">%1$s із %2$s</string>
     <string name="listen_together_invitation_leave_message">Ви в кімнаті %1$s. Вийти з неї, щоб відкрити форму приєднання до кімнати %2$s?</string>
-    <string name="onboarding_privacy_open_failed">Не вдалося відкрити політику конфіденційності. Можна скопіювати адресу нижче й відкрити її в браузері.</string>
     <string name="deselect_track_by_artist">Скасувати вибір %1$s від %2$s</string>
     <string name="pause_track_by_artist">Призупинити %1$s від %2$s</string>
     <string name="settings_requires_enabled">Увімкніть %1$s, щоб змінити цей параметр</string>
@@ -576,8 +566,8 @@
     <string name="theme_color_rose">Рожевий</string>
     <string name="theme_color_red">Червоний</string>
     <string name="theme_color_gold">Золотий</string>
-    <string name="backup_unsupported_format">Ця версія Metrolist не підтримує формат цієї резервної копії.</string>
-    <string name="backup_unsupported_database">Ця версія Metrolist не підтримує версію бази даних у цій резервній копії.</string>
+    <string name="backup_unsupported_format">Ця версія MegaPlayer не підтримує формат цієї резервної копії.</string>
+    <string name="backup_unsupported_database">Ця версія MegaPlayer не підтримує версію бази даних у цій резервній копії.</string>
     <string name="backup_too_large">Резервна копія перевищує допустимий розмір або кількість записів.</string>
     <string name="backup_invalid_data">Не вдалося прочитати або перевірити резервну копію. Вона може бути пошкоджена або містити непідтримувані дані.</string>
     <string name="search_history_removal_failed">Не вдалося очистити історію пошуку облікового запису. Повторіть спробу за наявності з'єднання.</string>
@@ -590,7 +580,7 @@
     <string name="settings_appearance_overview">Тема, шрифти й оформлення плеєра</string>
     <string name="settings_android_auto_overview">Списки в автомобілі та список для швидкого додавання</string>
     <string name="settings_about_overview">Учасники проєкту, посилання спільноти й ліцензії</string>
-    <string name="settings_supported_links_overview">Виберіть, які посилання YouTube відкривати в Metrolist</string>
+    <string name="settings_supported_links_overview">Виберіть, які посилання YouTube відкривати в MegaPlayer</string>
     <string name="settings_equalizer_overview">Готові налаштування звуку, смуги частот і профілі</string>
     <string name="settings_fonts_overview">Вибір та імпорт шрифтів</string>
     <string name="settings_artwork_overview">Анімовані обкладинки, джерела зображень і якість відео</string>
@@ -600,12 +590,11 @@
     <string name="settings_lyrics_romanization_overview">Тексти латиницею, розташування й визначення мови</string>
     <string name="settings_updates_overview">Перевірка оновлень, сповіщення й відомості про версії</string>
     <string name="settings_devtools_overview">Клієнти відтворення й журнали діагностики</string>
-    <string name="settings_discord_overview">Активність профілю, шаблони й кнопки з посиланнями</string>
     <string name="settings_lastfm_overview">Звіти про прослуховування, стан відтворення й інтервали</string>
     <string name="settings_listen_together_overview">Сервер, запити на вхід і пропозиції пісень</string>
     <string name="settings_device_connect_overview">Пристрої поблизу, сполучення й віддалене відтворення</string>
     <string name="settings_release_overview">Відомості про версію й варіанти встановлення</string>
-    <string name="settings_notification_access_summary">Виберіть, які сповіщення Android дозволяє для Metrolist</string>
+    <string name="settings_notification_access_summary">Виберіть, які сповіщення Android дозволяє для MegaPlayer</string>
     <string name="settings_crash_reports_summary">Читайте збережені звіти про збої та діліться ними</string>
     <string name="settings_content_language_summary">Мова пошуку й рекомендацій YouTube Music</string>
     <string name="settings_content_country_summary">Регіон чартів і рекомендацій YouTube Music</string>
@@ -624,15 +613,12 @@
     <string name="settings_mini_player_progress_summary">Показувати перебіг відтворення навколо обкладинки мініплеєра</string>
     <string name="settings_normalization_summary">Вирівнювати гучність пісень, щоб уникнути різких перепадів</string>
     <string name="settings_loudness_target_summary">Задайте цільову гучність, коли нормалізацію звуку ввімкнено</string>
-    <string name="settings_stop_on_close_summary">Зупиняти відтворення після вилучення Metrolist з недавніх застосунків</string>
+    <string name="settings_stop_on_close_summary">Зупиняти відтворення після вилучення MegaPlayer з недавніх застосунків</string>
     <string name="settings_screen_awake_summary">Виберіть, чи плеєр або текст пісні утримуватиме екран увімкненим</string>
     <string name="settings_translation_mode_summary">Перекладати слова або записувати їхню вимову цільовою системою письма</string>
     <string name="settings_translation_provider_summary">Виберіть сервіс для перекладу текстів</string>
     <string name="settings_translation_model_summary">Модель для перекладу або транскрипції текстів</string>
     <string name="settings_translation_formality_summary">Виберіть формальний або неформальний стиль перекладу DeepL</string>
-    <string name="settings_discord_advanced_summary">Показувати шаблони активності й власні кнопки з посиланнями</string>
-    <string name="settings_discord_activity_type_summary">Виберіть, як Discord позначає вашу музичну активність</string>
-    <string name="settings_discord_link_button_summary">Показувати кнопку з посиланням у профілі Discord</string>
     <string name="settings_quick_add_summary">Список для кнопки додавання до списку в Android Auto</string>
     <string name="settings_room_server_summary">Виберіть сервер, який з'єднує учасників кімнати</string>
     <string name="settings_room_blocks_summary">Люди, яким ви забороняєте входити до своїх кімнат</string>
@@ -642,7 +628,7 @@
     <string name="settings_reset_download_folder_summary">Використовувати типову теку для завантажених пісень</string>
     <string name="settings_diagnostic_logs_summary">Читайте й копіюйте журнал діагностики застосунку</string>
     <string name="settings_log_directory_summary">Переглядайте збережені журнали у файловому менеджері</string>
-    <string name="settings_check_releases_summary">Перевірте наявність новішої версії Metrolist на GitHub</string>
+    <string name="settings_check_releases_summary">Перевірте наявність новішої версії MegaPlayer на GitHub</string>
     <string name="settings_share_apk_summary">Поділитися пакетом установленого застосунку як файлом</string>
     <string name="settings_system_font_summary">Використовувати шрифт операційної системи</string>
     <string name="settings_thumbnail_shape_summary">Виберіть форму обкладинок у розгорнутому плеєрі</string>

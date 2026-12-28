@@ -1,8 +1,8 @@
 ---
 name: changelog
 description: >
-  Write Metrolist release notes: the docs/changelog.md entry used for GitHub,
-  Discord and Telegram, and the fastlane changelog used by F-Droid and
+  Write MegaPlayer release notes: the docs/changelog.md entry used for GitHub
+  and Telegram, and the fastlane changelog used by F-Droid and
   IzzyOnDroid. Use when preparing a release or asked for a changelog.
 ---
 
@@ -12,7 +12,7 @@ A release needs two texts:
 
 | Text | File | Limit |
 | --- | --- | --- |
-| GitHub, Discord and Telegram | `docs/changelog.md`, a `---vX.Y.Z` entry at the top | under 2000 characters, excluding the `---vX.Y.Z` line |
+| GitHub and Telegram | `docs/changelog.md`, a `---vX.Y.Z` entry at the top | under 2000 characters, excluding the `---vX.Y.Z` line |
 | F-Droid and IzzyOnDroid | `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` | 500 characters at most, the F-Droid and fastlane limit |
 
 `<versionCode>` is the release's code: the value in `androidApp/build.gradle.kts`, plus one if the release commit has not bumped it yet. Never change `appVersion` or `versionCode` yourself. `docs/releasing.md` explains how CI reads both files.
@@ -43,7 +43,7 @@ One or two sentences on the headline.
 
 New contributors: @login (#123), @login (#456) and @login (#789)
 
-Full changelog: https://github.com/MetrolistGroup/Metrolist/compare/vA.B.C...vX.Y.Z
+Full changelog: https://github.com/Galis228/MegaPlayer/compare/vA.B.C...vX.Y.Z
 ```
 
 - **Headline.** The one change that reaches the most users: a large feature such as Wrapped, a big fix, or a short note from the team. Keep it under six words.
@@ -52,7 +52,7 @@ Full changelog: https://github.com/MetrolistGroup/Metrolist/compare/vA.B.C...vX.
 - **Fixes.** Two to four lines covering broken things users hit ("Cast, DLNA and Sonos playback work again"). Don't list individual bugs.
 - Every Highlights, New features and Fixes line ends with the logins of everyone whose PRs it covers, in parentheses, the biggest contributor first.
 - Sort new contributors by PR number. Join the last with "and". Omit the line when there are none.
-- End with `Full changelog: https://github.com/MetrolistGroup/Metrolist/compare/<previous tag>...vX.Y.Z`. Use `/commits/vX.Y.Z` instead when there is no earlier tag to compare with. It counts toward the 2000 characters.
+- End with `Full changelog: https://github.com/Galis228/MegaPlayer/compare/<previous tag>...vX.Y.Z`. Use `/commits/vX.Y.Z` instead when there is no earlier tag to compare with. It counts toward the 2000 characters.
 
 ## Style
 

@@ -2,7 +2,7 @@
 <li>Blazingly fast interruption-free YouTube Music playback</li>
 <li>YouTube Music login support, logged-out users can also enjoy the app</li>
 <li>Material 3 Expressive design</li>
-<li>Discord Rich Presence, Scrobbling thru Last.FM and Listenbrainz</li>
+<li>Scrobbling thru Last.FM and Listenbrainz</li>
 <li>No ads</li>
 <li>Listen Together with other people online in real-time</li>
 <li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>

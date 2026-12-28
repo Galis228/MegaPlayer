@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in real Secret Service regression probe; never opens Metrolist or the user's keyring.
+"""Opt-in real Secret Service regression probe; never opens MegaPlayer or the user's keyring.
 
 Compile desktop tests and supply their runtime classpath via --classpath-file.
 Probes use synthetic credentials, including one JVM kept alive across a service restart.
@@ -48,14 +48,14 @@ def serve_secret_portal():
         descriptor, options = parameters.unpack()
         fd = invocation.get_message().get_unix_fd_list().get(descriptor)
         try:
-            os.write(fd, b"isolated-metrolist-portal-secret!".ljust(64, b"x"))
+            os.write(fd, b"isolated-megaplayer-portal-secret!".ljust(64, b"x"))
         finally:
             os.close(fd)
         handle = "/org/freedesktop/portal/desktop/request/" + sender[1:].replace(".", "_") + "/" + options["handle_token"]
         invocation.return_value(GLib.Variant("(o)", (handle,)))
 
         def respond():
-            denied = (Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"]) / "deny-portal").exists()
+            denied = (Path(os.environ["MEGAPLAYER_CREDENTIAL_TEST_ROOT"]) / "deny-portal").exists()
             connection.emit_signal(sender, handle, "org.freedesktop.portal.Request", "Response",
                                    GLib.Variant("(ua{sv})", (2 if denied else 0, {})))
             return False
@@ -180,7 +180,7 @@ def serve_locked_keyring(root, empty):
             "Items": lambda: GLib.Variant("ao", [item] if state["secret"] else []),
             "Locked": lambda: GLib.Variant("b", state["locked"]),
             "Attributes": lambda: GLib.Variant("a{ss}", {}),
-            "Label": lambda: GLib.Variant("s", "Metrolist"),
+            "Label": lambda: GLib.Variant("s", "MegaPlayer"),
             "Created": lambda: GLib.Variant("t", 1),
             "Modified": lambda: GLib.Variant("t", 1),
         }[name]()
@@ -202,7 +202,7 @@ def run_prompt_session(classpath, java, root, mode="keyring-prompt"):
         try:
             assert keyring.stdout.readline().strip() == "READY"
             subprocess.run([java, "-Djava.util.prefs.userRoot=" + str(root / "prefs"), "-cp", classpath,
-                            "com.metrolist.shared.settings.LinuxSecretServiceProbe", mode],
+                            "com.megaplayer.shared.settings.LinuxSecretServiceProbe", mode],
                            env=dict(os.environ, SECRET_BACKEND="service"), check=True, timeout=45)
         finally:
             keyring.terminate()
@@ -222,11 +222,11 @@ def run_portal_session(classpath, java, root):
     from gi.repository import Gio, GLib
     connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     # libsecret uses the same portal-selection condition for Flatpak and Snap.
-    env = dict(os.environ, SNAP_NAME="metrolist-credential-probe", SECRET_BACKEND="service")
+    env = dict(os.environ, SNAP_NAME="megaplayer-credential-probe", SECRET_BACKEND="service")
 
     def probe(mode, *values):
         subprocess.run([java, "-Djava.util.prefs.userRoot=" + str(root / "prefs"), "-cp", classpath,
-                        "com.metrolist.shared.settings.LinuxSecretServiceProbe", mode, *values],
+                        "com.megaplayer.shared.settings.LinuxSecretServiceProbe", mode, *values],
                        env=env, check=True, timeout=45)
 
     with subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--secret-portal"],
@@ -236,7 +236,7 @@ def run_portal_session(classpath, java, root):
             os.kill(portal.pid, signal.SIGSTOP)
             stalled = subprocess.Popen(
                 [java, "-Djava.util.prefs.userRoot=" + str(root / "prefs"), "-cp", classpath,
-                 "com.metrolist.shared.settings.LinuxSecretServiceProbe", "portal-version-timeout"],
+                 "com.megaplayer.shared.settings.LinuxSecretServiceProbe", "portal-version-timeout"],
                 env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
             )
             try:
@@ -291,7 +291,7 @@ def run_session(classpath, java, root):
 
     def probe(mode, *values, env=None):
         run(java, "-Djava.util.prefs.userRoot=" + str(root / "prefs"), "-cp", classpath,
-            "com.metrolist.shared.settings.LinuxSecretServiceProbe", mode, *values, env=env)
+            "com.megaplayer.shared.settings.LinuxSecretServiceProbe", mode, *values, env=env)
 
     def unlock():
         run("gnome-keyring-daemon", "--unlock", "--components=secrets", "--control-directory",
@@ -329,7 +329,7 @@ def run_session(classpath, java, root):
     connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     restart = subprocess.Popen(
         [java, "-Djava.util.prefs.userRoot=" + str(root / "prefs"), "-cp", classpath,
-         "com.metrolist.shared.settings.LinuxSecretServiceProbe", "service-restart"],
+         "com.megaplayer.shared.settings.LinuxSecretServiceProbe", "service-restart"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
     )
     try:
@@ -379,7 +379,7 @@ def run_session(classpath, java, root):
     probe("pending")
     unlock()
     probe("recovered", "innerTubeCookie=SAPISID=fake-cookie", "visitorData=visitor-while-locked",
-          "lastFmSession=lastfm-while-service-absent", "discordAccessToken=fake-discord")
+          "lastFmSession=lastfm-while-service-absent", "listenBrainzToken=fake-listenbrainz")
 
     empty_path = root / "without-secret-tool"
     empty_path.mkdir()
@@ -393,12 +393,12 @@ def run_session(classpath, java, root):
     lock()
     probe("race")
     probe("recovered", "innerTubeCookie=SAPISID=last-login", "innerTubeAuthUser=2",
-          "visitorData=last-visitor", "lastFmSession=lastfm-while-service-absent", "discordAccessToken=fake-discord")
+          "visitorData=last-visitor", "lastFmSession=lastfm-while-service-absent", "listenBrainzToken=fake-listenbrainz")
     probe("large-write")  # The native writer must store more than secret-tool's 8192-byte stdin limit.
     probe("large-restart")
     probe("interrupted-save")
     probe("recovered", "innerTubeCookie=SAPISID=last-login", "visitorData=visitor-before-halt",
-          "lastFmSession=lastfm-while-service-absent", "discordAccessToken=fake-discord")
+          "lastFmSession=lastfm-while-service-absent", "listenBrainzToken=fake-listenbrainz")
 
     session = connection.call_sync(
         "org.freedesktop.secrets", "/org/freedesktop/secrets", "org.freedesktop.Secret.Service", "OpenSession",
@@ -416,20 +416,20 @@ def run_session(classpath, java, root):
         "org.freedesktop.secrets", "/org/freedesktop/secrets", "org.freedesktop.Secret.Service", "SetAlias",
         GLib.Variant("(so)", ("default", collection)), None, Gio.DBusCallFlags.NONE, 5000, None,
     )
-    run("secret-tool", "store", "--label=Metrolist Desktop Secrets", "service", "com.metrolist.desktop",
-        "schema", "metrolist-settings", "account", "desktop-secrets", input="#Metrolist desktop secrets")
+    run("secret-tool", "store", "--label=MegaPlayer Desktop Secrets", "service", "com.megaplayer.desktop",
+        "schema", "megaplayer-settings", "account", "desktop-secrets", input="#MegaPlayer desktop secrets")
     probe("duplicate-keyrings")
     probe("recovered", "innerTubeCookie=SAPISID=last-login", "lyricsDeepLApiKey=fake-duplicate-keyrings",
-          "lastFmSession=lastfm-while-service-absent", "discordAccessToken=fake-discord")
-    run("secret-tool", "store", "--label=Metrolist Desktop Secrets", "service", "com.metrolist.desktop",
-        "schema", "metrolist-settings", "account", "desktop-secrets", input="innerTubeCookie=SAPISID=stale-duplicate")
+          "lastFmSession=lastfm-while-service-absent", "listenBrainzToken=fake-listenbrainz")
+    run("secret-tool", "store", "--label=MegaPlayer Desktop Secrets", "service", "com.megaplayer.desktop",
+        "schema", "megaplayer-settings", "account", "desktop-secrets", input="innerTubeCookie=SAPISID=stale-duplicate")
     probe("clear-duplicates")
     probe("cleared")
 
-    run("secret-tool", "clear", "service", "com.metrolist.desktop", "schema", "metrolist-settings",
+    run("secret-tool", "clear", "service", "com.megaplayer.desktop", "schema", "megaplayer-settings",
         "account", "desktop-secrets")
-    run("secret-tool", "store", "--label=Metrolist Desktop Secrets", "service", "com.metrolist.desktop",
-        "schema", "metrolist-settings", "account", "desktop-secrets", input="#Metrolist desktop secrets")
+    run("secret-tool", "store", "--label=MegaPlayer Desktop Secrets", "service", "com.megaplayer.desktop",
+        "schema", "megaplayer-settings", "account", "desktop-secrets", input="#MegaPlayer desktop secrets")
     lock()
     probe("default-keyring")
     probe("recovered", "lyricsDeepLApiKey=fake-default-keyring")
@@ -458,7 +458,7 @@ def run_session(classpath, java, root):
         set_secret(path, secret)
 
     unlock()
-    attributes = {"service": "com.metrolist.desktop", "schema": "metrolist-settings", "account": "desktop-secrets"}
+    attributes = {"service": "com.megaplayer.desktop", "schema": "megaplayer-settings", "account": "desktop-secrets"}
     stale = b"innerTubeCookie=SAPISID=locked-duplicate\nlastFmSession=locked-lastfm"
     login_item, prompt = call(
         "/org/freedesktop/secrets/collection/login", "org.freedesktop.Secret.Collection", "CreateItem",
@@ -491,7 +491,7 @@ def run_session(classpath, java, root):
     assert bytes(get_secret(login_item)[2]) == stale
     saved = get_secret(default_item)
 
-    header = (session, [], list(b"#Metrolist desktop secrets\n"), "text/plain")
+    header = (session, [], list(b"#MegaPlayer desktop secrets\n"), "text/plain")
     set_secret(default_item, header)
     lock()
     probe("unreadable-duplicates")
@@ -544,7 +544,7 @@ SESSIONS = {"service": run_session, "portal": run_portal_session, "prompt": run_
 
 
 def run_isolated(session, classpath_file, java):
-    with tempfile.TemporaryDirectory(prefix="metrolist-credential-verification-") as directory:
+    with tempfile.TemporaryDirectory(prefix="megaplayer-credential-verification-") as directory:
         root = Path(directory)
         (root / "run").mkdir(mode=0o700)
         (root / "unlock-keyring.py").write_text(UNLOCK_SCRIPT)
@@ -557,7 +557,7 @@ def run_isolated(session, classpath_file, java):
         env = dict(os.environ, HOME=directory, XDG_CONFIG_HOME=str(root / "config"),
                    XDG_DATA_HOME=str(root / "data"), XDG_STATE_HOME=str(root / "state"),
                    XDG_RUNTIME_DIR=str(root / "run"), GNOME_KEYRING_CONTROL=str(root / "control"),
-                   METROLIST_CREDENTIAL_TEST_ROOT=directory, METROLIST_CREDENTIAL_TEST_SECRET_TOOL=shutil.which("secret-tool"),
+                   MEGAPLAYER_CREDENTIAL_TEST_ROOT=directory, MEGAPLAYER_CREDENTIAL_TEST_SECRET_TOOL=shutil.which("secret-tool"),
                    DISPLAY="", WAYLAND_DISPLAY="")
         return subprocess.run(
             ["dbus-run-session", "--config-file=" + str(config), "--", sys.executable,
@@ -579,14 +579,14 @@ def main():
         serve_secret_portal()
         return
     if args.locked_keyring:
-        serve_locked_keyring(Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"]), args.locked_keyring != "keyring-prompt")
+        serve_locked_keyring(Path(os.environ["MEGAPLAYER_CREDENTIAL_TEST_ROOT"]), args.locked_keyring != "keyring-prompt")
         return
     if args.classpath_file is None:
         parser.error("--classpath-file is required")
     classpath_file = args.classpath_file.resolve()
     java = str(Path(args.java).resolve())
     if args.inside_session:
-        root = Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"])
+        root = Path(os.environ["MEGAPLAYER_CREDENTIAL_TEST_ROOT"])
         assert Path(os.environ["HOME"]) == root
         SESSIONS[args.inside_session](classpath_file.read_text().strip(), java, root)
         return

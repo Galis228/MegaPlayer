@@ -6,7 +6,7 @@ Características:
 <li>Reprodución de YouTube Music ultrarrápida e sen interrupcións</li>
 <li>Compatibilidade co inicio de sesión de YouTube Music; as persoas usuarias sen sesión iniciada tamén poden gozar da aplicación por completo</li>
 <li>Deseño Material 3 Expressive</li>
-<li>Discord Rich Presence, scrobbling a través de Last.fm e Listenbrainz</li>
+<li>Scrobbling a través de Last.fm e Listenbrainz</li>
 <li>Sen anuncios, nunca</li>
 <li>Escoita conxunta (Listen Together) con outras persoas en liña en tempo real</li>
 <li>Envío de contido a dispositivos Google Cast, F-Cast, SONOS e a través de DLNA</li>
