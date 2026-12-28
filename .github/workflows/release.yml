@@ -1,0 +1,84 @@
+name: Build and release MegaPlayer
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Prepare version and signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Add the KEYSTORE_BASE64 and KEYSTORE_PASSWORD secrets in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "KEY_ALIAS=megaplayer"
+            echo "KEY_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "APP_VERSION=1.0.${{ github.run_number }}"
+            echo "VERSION_CODE=$((1000 + ${{ github.run_number }}))"
+          } >> "$GITHUB_ENV"
+
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h /
+
+      - name: Set up JDK 25
+        id: jdk
+        uses: ./.github/actions/setup-jdk
+
+      - name: Set up Android SDK
+        run: |
+          export ANDROID_HOME="$HOME/android-sdk"
+          bash scripts/deps.sh
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release APK
+        run: |
+          ./gradlew :androidApp:assembleStandardRelease \
+            -PappVersion="$APP_VERSION" -PversionCode="$VERSION_CODE" \
+            --no-scan --stacktrace
+          apk=$(find androidApp/build/outputs/apk/standard/release -name '*.apk' | head -n 1)
+          test -n "$apk"
+          cp "$apk" MegaPlayer.apk
+          ls -la MegaPlayer.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.APP_VERSION }}
+          name: MegaPlayer ${{ env.APP_VERSION }}
+          body: |
+            ${{ github.event.head_commit.message }}
+          files: MegaPlayer.apk
+          make_latest: true
