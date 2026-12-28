@@ -125,6 +125,21 @@ class MainActivity : ComponentActivity() {
         const val ACTION_BACKUP_RESTORE = "com.megaplayer.music.action.BACKUP_RESTORE"
         const val ACTION_RECOGNITION = "com.megaplayer.music.action.RECOGNITION"
         const val ACTION_LASTFM = "com.megaplayer.music.action.LASTFM"
+        const val ACTION_YOUTUBE_CHANNEL = "com.megaplayer.music.action.YOUTUBE_CHANNEL"
+        const val EXTRA_CHANNEL_ID = "channel_id"
+        const val EXTRA_CHANNEL_NAME = "channel_name"
+
+        fun youTubeChannelIntent(
+            context: Context,
+            id: String,
+            name: String,
+        ): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction(ACTION_YOUTUBE_CHANNEL)
+                .putExtra(EXTRA_CHANNEL_ID, id)
+                .putExtra(EXTRA_CHANNEL_NAME, name)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
         const val ACTION_OPEN_WIDGET_TARGET = "com.megaplayer.music.action.OPEN_WIDGET_TARGET"
         const val EXTRA_WIDGET_TARGET_TYPE = "widget_target_type"
         const val EXTRA_WIDGET_TARGET_ID = "widget_target_id"

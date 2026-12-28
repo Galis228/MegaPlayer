@@ -135,6 +135,7 @@ fun HomeScreen(
     onNavigateToLibrary: (LibraryFilterType?) -> Unit = {},
     floatingActionsBottomInset: State<Dp>,
     scrollToTopEvents: Flow<Long> = emptyFlow(),
+    topContent: @Composable () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel<HomeViewModel>(),
 ) {
     val playerNotReadyText = stringResource(Res.string.player_not_ready)
@@ -347,6 +348,7 @@ fun HomeScreen(
                     .then(layoutTrackModifier)
                     .focusRestorer(),
             header = { horizontalShelves ->
+                item(key = "home_top") { topContent() }
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(

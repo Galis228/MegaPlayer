@@ -4678,9 +4678,10 @@ private fun buildAudioMediaSource(
     onAudioSourceOpened: (SeekableMediaSource) -> Unit = {},
     deferStart: Boolean = false,
     initialPositionMs: Long = 0L,
+    useSongCache: Boolean = true,
 ): MediaSource {
     val captured =
-        if (Settings.shared.maxSongCacheSize != 0 &&
+        if (useSongCache && Settings.shared.maxSongCacheSize != 0 &&
             (
                 Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID ||
                     Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.SABR_FIRST_ID
@@ -4722,7 +4723,7 @@ private fun buildAudioMediaSource(
                 ).also(onAudioSourceOpened)
             DataSource.Factory { SeekableMediaDataSource(source) }
         } else {
-            buildDirectDataSourceFactory(context, resource, false, onResponseStatus, onAudioSourceOpened)
+            buildDirectDataSourceFactory(context, resource, false, onResponseStatus, onAudioSourceOpened, useSongCache)
         }
     val mediaUri =
         when {
@@ -4880,6 +4881,7 @@ private fun buildDirectDataSourceFactory(
     video: Boolean,
     onResponseStatus: (Int) -> Unit,
     onSourceOpened: (SeekableMediaSource) -> Unit,
+    useSongCache: Boolean = true,
 ): DataSource.Factory {
     val size = if (video) resource.videoContentLengthBytes else resource.contentLengthBytes
     val url = if (video) checkNotNull(resource.videoUrl) else resource.url
@@ -4903,7 +4905,7 @@ private fun buildDirectDataSourceFactory(
                 prefetchAhead = !video,
                 targetRequestDurationMs = if (video) null else 10_000L,
                 cacheCapture =
-                    if (!video && Settings.shared.maxSongCacheSize != 0) {
+                    if (!video && useSongCache && Settings.shared.maxSongCacheSize != 0) {
                         DirectPlaybackCache.begin(
                             resource,
                             playbackCaptureDirectory(context),
@@ -4935,6 +4937,7 @@ internal fun buildMediaSource(
     onVideoSourceOpened: (SeekableMediaSource) -> Unit = {},
     deferAudioStart: Boolean = false,
     initialPositionMs: Long = 0L,
+    useSongCache: Boolean = true,
 ): MediaSource {
     val audioSource =
         buildAudioMediaSource(
@@ -4945,6 +4948,7 @@ internal fun buildMediaSource(
             onAudioSourceOpened,
             deferAudioStart,
             initialPositionMs,
+            useSongCache,
         )
     val videoSource =
         if (resource.videoUrl == resource.url) {
@@ -5177,7 +5181,7 @@ internal fun prepareEnqueuedCurrent(
     if (queue.selectFirstIfUnselected()) queue.currentSong()?.let { request(it, true) }
 }
 
-private fun SeekableMediaSource.closePlaybackSource() {
+internal fun SeekableMediaSource.closePlaybackSource() {
     if (this is SabrInputStream) closeAsync() else close()
 }
 

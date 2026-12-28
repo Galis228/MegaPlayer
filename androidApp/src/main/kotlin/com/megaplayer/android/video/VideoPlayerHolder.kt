@@ -12,9 +12,12 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
+import com.megaplayer.android.youtube.YouTubeMediaSourceFactory
+import com.megaplayer.android.youtube.YouTubePlaybackListener
+import com.megaplayer.android.youtube.youTubeVideo
 
 /**
- * One ExoPlayer for local video, shared by the player screen and the background service,
+ * One ExoPlayer for local and YouTube video, shared by the player screen and the background service,
  * so audio keeps going when the screen is off without rebuilding the player.
  */
 @SuppressLint("StaticFieldLeak")
@@ -25,6 +28,7 @@ object VideoPlayerHolder {
     fun get(context: Context): ExoPlayer =
         player ?: ExoPlayer
             .Builder(context.applicationContext)
+            .setMediaSourceFactory(YouTubeMediaSourceFactory(context.applicationContext))
             .setRenderersFactory(
                 DefaultRenderersFactory(context.applicationContext)
                     .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
@@ -44,6 +48,7 @@ object VideoPlayerHolder {
             .also {
                 it.setSeekParameters(SeekParameters.CLOSEST_SYNC)
                 it.addListener(QueueProgressListener(context.applicationContext, it))
+                it.addListener(YouTubePlaybackListener(context.applicationContext, it))
                 player = it
             }
 
@@ -73,6 +78,7 @@ private class QueueProgressListener(
         if (oldPosition.mediaItemIndex == newPosition.mediaItemIndex) return
         val item = oldPosition.mediaItem ?: return
         val uri = item.localConfiguration?.uri ?: return
+        if (item.youTubeVideo?.isLive == true) return
         val timeline = player.currentTimeline
         if (oldPosition.mediaItemIndex >= timeline.windowCount) return
         val saved = ResumeStore.get(context, uri)

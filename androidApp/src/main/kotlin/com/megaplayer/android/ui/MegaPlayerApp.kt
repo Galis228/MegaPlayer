@@ -245,6 +245,13 @@ import com.megaplayer.android.video.VideoLibraryActivity
 import com.megaplayer.android.viewmodels.LibraryViewModel
 import com.megaplayer.android.viewmodels.PlaybackViewModel
 import com.megaplayer.android.widget.PlaylistWidgetReceiver
+import com.megaplayer.android.youtube.SectionSwitch
+import com.megaplayer.android.youtube.YouTubeChannelScreen
+import com.megaplayer.android.youtube.YouTubeHomeScreen
+import com.megaplayer.android.youtube.YouTubePlaylistScreen
+import com.megaplayer.android.youtube.YouTubeSearchScreen
+import com.megaplayer.android.youtube.YouTubeSection
+import com.megaplayer.android.youtube.rememberYouTubeActions
 import com.megaplayer.shared.auth.AuthManager
 import com.megaplayer.shared.auth.YouTubeSessionState
 import com.megaplayer.shared.constants.ModernMiniPlayerBottomSpacing
@@ -1344,11 +1351,16 @@ fun MegaPlayerApp(
                                 navigator.navigate(Screen.LastFm)
                             }
 
+                            is IncomingDestination.YouTubeChannel -> {
+                                navigator.navigate(Screen.YouTubeChannel(destination.id, destination.name))
+                            }
+
                             IncomingDestination.Player -> {
                                 pendingOpenPlayer = true
                             }
 
                             is IncomingDestination.Search -> {
+                                YouTubeSection.select(context, youTube = false)
                                 pendingSearchQuery = destination.query
                                 navigator.navigateToRoot(Screen.Search)
                             }
@@ -1364,6 +1376,7 @@ fun MegaPlayerApp(
                                 if (songs.isNotEmpty()) {
                                     playerConnection.playQueue(songs, finite = true)
                                 } else {
+                                    YouTubeSection.select(context, youTube = false)
                                     pendingSearchQuery = destination.query
                                     pendingOpenPlayer = false
                                     if (hasMedia) playerBottomSheetState.collapseSoft()
@@ -1822,6 +1835,7 @@ fun MegaPlayerApp(
                                                                 libraryViewModel,
                                                                 onSearchResultsVisible = { searchResultsVisible = it },
                                                                 onSearchInApp = { query ->
+                                                                    YouTubeSection.select(context, youTube = false)
                                                                     pendingSearchQuery = query
                                                                     navigator.navigateToRoot(Screen.Search)
                                                                 },
@@ -2447,6 +2461,11 @@ sealed class IncomingDestination {
         val roomCode: String,
     ) : IncomingDestination()
 
+    data class YouTubeChannel(
+        val id: String,
+        val name: String,
+    ) : IncomingDestination()
+
     data class PlayVideo(
         val videoId: String,
         val playlistId: String?,
@@ -2537,6 +2556,12 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
         MainActivity.ACTION_LASTFM -> {
             IncomingDestination.LastFm
+        }
+
+        MainActivity.ACTION_YOUTUBE_CHANNEL -> {
+            getStringExtra(MainActivity.EXTRA_CHANNEL_ID)?.let {
+                IncomingDestination.YouTubeChannel(it, getStringExtra(MainActivity.EXTRA_CHANNEL_NAME).orEmpty())
+            }
         }
 
         else -> {
@@ -2656,7 +2681,20 @@ fun getEntryProvider(
 ): (NavKey) -> NavEntry<NavKey> =
     entryProvider<NavKey> {
         entry<Screen.Home>(metadata = navTabMetadata) {
+            val context = LocalContext.current
+            if (YouTubeSection.isSelected(context)) {
+                YouTubeHomeScreen(
+                    actions = rememberYouTubeActions(navigator),
+                    onSearch = { navigator.navigateToRoot(Screen.Search) },
+                    onSelectMusic = { YouTubeSection.select(context, youTube = false) },
+                    scrollToTopEvents = homeScrollToTopEvents,
+                )
+                return@entry
+            }
             HomeScreen(
+                topContent = {
+                    SectionSwitch(youTube = false, onSelect = { YouTubeSection.select(context, youTube = it) })
+                },
                 floatingActionsBottomInset = floatingActionsBottomInset,
                 onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
@@ -2739,7 +2777,36 @@ fun getEntryProvider(
             )
         }
 
+        entry<Screen.YouTubeChannel>(metadata = navTabMetadata + detailViewModelMetadata) { channel ->
+            YouTubeChannelScreen(
+                channelId = channel.id,
+                name = channel.name,
+                actions = rememberYouTubeActions(navigator),
+                onBack = { navigator.goBack() },
+            )
+        }
+
+        entry<Screen.YouTubePlaylist>(metadata = navTabMetadata + detailViewModelMetadata) { playlist ->
+            YouTubePlaylistScreen(
+                playlistId = playlist.id,
+                title = playlist.title,
+                actions = rememberYouTubeActions(navigator),
+                onBack = { navigator.goBack() },
+            )
+        }
+
         entry<Screen.Search>(metadata = navTabMetadata) {
+            val context = LocalContext.current
+            if (YouTubeSection.isSelected(context)) {
+                YouTubeSearchScreen(
+                    actions = rememberYouTubeActions(navigator),
+                    onBack = { navigator.navigateToRoot(Screen.Home) },
+                    onSearchMusic = { query ->
+                        if (query.isEmpty()) YouTubeSection.select(context, youTube = false) else onSearchInApp(query)
+                    },
+                )
+                return@entry
+            }
             SearchScreen(
                 navigator = navigator,
                 floatingActionsBottomInset = floatingActionsBottomInset,
