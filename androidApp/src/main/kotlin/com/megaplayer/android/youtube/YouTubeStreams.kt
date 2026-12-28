@@ -21,6 +21,7 @@ import com.megaplayer.android.playback.androidVideoMaxHeight
 import com.megaplayer.android.playback.buildMediaSource
 import com.megaplayer.android.playback.closePlaybackSource
 import com.megaplayer.android.video.ResumeStore
+import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
 import com.megaplayer.shared.playback.SeekableMediaSource
@@ -104,6 +105,10 @@ object YouTubeStreams {
         videoId: String,
         isLive: Boolean,
     ): OpenedYouTubeVideo {
+        YouTubeDownloads.open(context, videoId, audioOnly)?.let { (saved, height) ->
+            scope.launch(Dispatchers.Main) { quality[videoId] = YouTubeQuality(listOfNotNull(height), height) }
+            return saved
+        }
         val resolver = KoinPlatform.getKoin().get<StreamResolver>()
         val hints = hints(context, videoId, isLive)
         val resource =
@@ -153,6 +158,7 @@ object YouTubeStreams {
         videoId: String,
         error: PlaybackException,
     ) {
+        if (YouTubeDownloads.reject(videoId)) return
         needsFreshAddress += videoId
         val entry = playing[videoId] ?: return
         scope.launch {
@@ -180,7 +186,7 @@ internal fun YouTubeVideo.toMediaItem(): MediaItem =
                 .setTitle(title)
                 .setDisplayTitle(title)
                 .setArtist(channel)
-                .setArtworkUri(thumbnail?.let(Uri::parse))
+                .setArtworkUri((YouTubeDownloads.cover(id) ?: thumbnail)?.let(Uri::parse))
                 .build(),
         ).build()
 

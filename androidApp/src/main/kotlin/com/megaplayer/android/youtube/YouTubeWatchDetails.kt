@@ -39,6 +39,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.megaplayer.android.youtube.download.DownloadPill
+import com.megaplayer.android.youtube.download.YouTubeDownloads
+import com.megaplayer.android.youtube.download.offlineItems
+import com.megaplayer.android.youtube.download.savedPage
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 
 /** What is written under the video being watched. */
@@ -91,7 +96,8 @@ internal fun WatchDetails(
     modifier: Modifier = Modifier,
 ) {
     val video = viewModel.video ?: return
-    val page = viewModel.page
+    val downloads by YouTubeDownloads.all.collectAsState()
+    val page = viewModel.page ?: remember(video.id, downloads.size) { downloads.firstOrNull { it.id == video.id }?.savedPage() }
     val context = LocalContext.current
     val listState = rememberLazyListState()
     var saving by remember(video.id) { mutableStateOf(false) }
@@ -146,6 +152,7 @@ internal fun WatchDetails(
                 ) {
                     RatingPill(video.id, page)
                     Pill(MegaPlayerIcons.Outlined.Share, "Поделиться", onClick = onShare)
+                    DownloadPill(video, page?.description?.text) { icon, title, onClick -> Pill(icon, title, onClick = onClick) }
                     Pill(YouTubeIcons.Bookmark, "Сохранить") { if (YouTubeAccount.requireLogin(context)) saving = true }
                     Pill(
                         icon = if (audioOnly) MegaPlayerIcons.Outlined.SmartDisplay else MegaPlayerIcons.Outlined.Headphones,
@@ -181,7 +188,9 @@ internal fun WatchDetails(
                 }
             }
             item(key = "gap") { Spacer(Modifier.height(12.dp)) }
-            feedItems(viewModel.related, actions, largeVideos = true, canHide = true)
+            if (!offlineItems(viewModel.related, video.id, downloads, actions)) {
+                feedItems(viewModel.related, actions, largeVideos = true, canHide = true)
+            }
         }
         if (saving) SaveSheet(video.id) { saving = false }
         WatchPanel(describing, "Описание", onClose = { describing = false }) { DescriptionPanel(video, page, actions, onMoment) }

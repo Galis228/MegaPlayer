@@ -72,6 +72,7 @@ internal val navigationSavedStateConfiguration =
                     subclass(Screen.YouTubeYou::class, Screen.YouTubeYou.serializer())
                     subclass(Screen.YouTubeWatchHistory::class, Screen.YouTubeWatchHistory.serializer())
                     subclass(Screen.YouTubePlaylists::class, Screen.YouTubePlaylists.serializer())
+                    subclass(Screen.YouTubeDownloads::class, Screen.YouTubeDownloads.serializer())
                     subclass(Screen.YouTubeNotifications::class, Screen.YouTubeNotifications.serializer())
                     subclass(Screen.YouTubeChannel::class, Screen.YouTubeChannel.serializer())
                     subclass(Screen.YouTubePlaylist::class, Screen.YouTubePlaylist.serializer())

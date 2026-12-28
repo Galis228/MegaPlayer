@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.core.content.edit
 import com.megaplayer.android.video.ResumeState
 import com.megaplayer.android.video.ResumeStore
+import com.megaplayer.android.youtube.download.YouTubeDownloads
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -49,7 +50,9 @@ object YouTubeHistory {
                 length = video.length.ifBlank { old?.length.orEmpty() },
             )
         val updated = listOf(merged) + current.filterNot { it.id == video.id }
-        updated.drop(MAX_WATCHED).forEach { ResumeStore.remove(context, youTubeVideoUri(it.id)) }
+        updated.drop(MAX_WATCHED).forEach {
+            if (YouTubeDownloads.find(it.id) == null) ResumeStore.remove(context, youTubeVideoUri(it.id))
+        }
         prefs(context).edit { putString(WATCHED, json.encodeToString(videos, updated.take(MAX_WATCHED))) }
     }
 

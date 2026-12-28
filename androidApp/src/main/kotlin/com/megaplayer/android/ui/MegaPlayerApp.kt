@@ -268,6 +268,7 @@ import com.megaplayer.android.youtube.YouTubeSubscriptionsScreen
 import com.megaplayer.android.youtube.YouTubeWatchHistoryScreen
 import com.megaplayer.android.youtube.YouTubeYouLinks
 import com.megaplayer.android.youtube.YouTubeYouScreen
+import com.megaplayer.android.youtube.download.YouTubeDownloadsScreen
 import com.megaplayer.android.youtube.rememberYouTubeActions
 import com.megaplayer.shared.auth.AuthManager
 import com.megaplayer.shared.auth.YouTubeSessionState
@@ -2921,6 +2922,7 @@ fun getEntryProvider(
                         onSignOut = onSignOut,
                         onHistory = { navigator.navigate(Screen.YouTubeWatchHistory) },
                         onPlaylists = { navigator.navigate(Screen.YouTubePlaylists) },
+                        onDownloads = { navigator.navigate(Screen.YouTubeDownloads) },
                         onPhoneVideos = { context.startActivitySafely(Intent(context, VideoLibraryActivity::class.java)) },
                         onSettings = { navigator.navigate(Screen.Settings) },
                     ),
@@ -2933,6 +2935,10 @@ fun getEntryProvider(
 
         entry<Screen.YouTubePlaylists>(metadata = navTabMetadata + detailViewModelMetadata) {
             YouTubePlaylistsScreen(rememberYouTubeActions(navigator), onBack = { navigator.goBack() })
+        }
+
+        entry<Screen.YouTubeDownloads>(metadata = navTabMetadata + detailViewModelMetadata) {
+            YouTubeDownloadsScreen(rememberYouTubeActions(navigator), onBack = { navigator.goBack() })
         }
 
         entry<Screen.YouTubeNotifications>(metadata = navTabMetadata + detailViewModelMetadata) {

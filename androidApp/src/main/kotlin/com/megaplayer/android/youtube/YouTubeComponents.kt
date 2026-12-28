@@ -70,6 +70,7 @@ import coil3.compose.AsyncImage
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.InAppVideo
+import com.megaplayer.android.youtube.download.DownloadSheet
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Navigator
 import com.megaplayer.shared.ui.navigation.Screen
@@ -291,6 +292,7 @@ private fun VideoMenu(
 ) {
     val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
 
     @Composable
     fun entry(
@@ -306,6 +308,7 @@ private fun VideoMenu(
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             entry("В «Посмотреть позже»") { YouTubeAccount.addToWatchLater(context, video.id) }
+            entry("Скачать") { saving = true }
             entry("Поделиться") { context.shareText(shareUrl(video.id)) }
             video.channelId?.let { id -> entry("На канал") { actions.onChannel(id, video.channel) } }
             if (onHide != null) {
@@ -316,6 +319,7 @@ private fun VideoMenu(
             }
             actions.onForget?.let { forget -> entry("Убрать из истории") { forget(video) } }
         }
+        if (saving) DownloadSheet(video) { saving = false }
     }
 }
 

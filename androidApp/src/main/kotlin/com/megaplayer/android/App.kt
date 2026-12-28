@@ -64,6 +64,7 @@ import com.megaplayer.android.widget.RecognizerWidgetReceiver
 import com.megaplayer.android.widget.RecognizerWidgets
 import com.megaplayer.android.widget.TurntableWidgetReceiver
 import com.megaplayer.android.widget.WidgetThemeConfig
+import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.api.lastfm.LastFM
 import com.megaplayer.shared.api.lastfm.LastFmGalleryBrowser
 import com.megaplayer.shared.auth.AuthManager
@@ -225,6 +226,7 @@ class App :
                         get<CoroutineScope>().launch(Dispatchers.IO) { cancelCallsInOfflineMode() }
                         withContext(Dispatchers.IO) {
                             playbackNetworkMonitor.start()
+                            YouTubeDownloads.start(this@App)
                             AppUpdateManager.ensureNotificationChannel(this@App)
                             AndroidPlaylistImportNotifier.ensureChannel(this@App)
                             // Open Room under startup recovery before background observers race to configure the journal.
