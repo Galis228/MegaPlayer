@@ -213,10 +213,10 @@ fun MegaPlayerNavigationScaffold(
     AdaptiveNavigationScaffold(
         layout = adaptiveLayout,
         items = items,
-        // Shorts are chosen on top, no entry of the menu stands for them.
-        selectedKey = selectedScreen.takeIf { section != AppSection.Shorts },
+        // Shorts and TikTok are chosen on top, no entry of the menu stands for them.
+        selectedKey = selectedScreen.takeIf { !section.immersive },
         onSelect = { screen ->
-            if (section == AppSection.Shorts) {
+            if (section.immersive) {
                 hapticManager.perform(HapticEvent.PRESS)
                 YouTubeSection.select(context, AppSection.YouTube)
                 navigator.navigateToRoot(screen)

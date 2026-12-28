@@ -27,6 +27,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -73,7 +74,7 @@ import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Navigator
 import com.megaplayer.shared.ui.navigation.Screen
 
-/** The "Музыка | YouTube | Shorts" switch on top. */
+/** The "Музыка | YouTube | Shorts | TikTok" switch on top. */
 @Composable
 fun SectionSwitch(
     selected: AppSection,
@@ -106,6 +107,9 @@ fun SectionSwitch(
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
                     softWrap = false,
+                    // Four names are tight on a narrow phone or with large letters.
+                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.titleSmall.fontSize),
+                    modifier = Modifier.padding(horizontal = 5.dp),
                 )
             }
         }

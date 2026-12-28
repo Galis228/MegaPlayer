@@ -184,6 +184,8 @@ import com.megaplayer.android.playback.SongDownloadManager
 import com.megaplayer.android.playback.isRunnable
 import com.megaplayer.android.playback.resolveIncomingPlaybackSong
 import com.megaplayer.android.playback.voiceSearchRequest
+import com.megaplayer.android.tiktok.TikTokLinks
+import com.megaplayer.android.tiktok.TikTokScreen
 import com.megaplayer.android.ui.component.FloatingTopAppBar
 import com.megaplayer.android.ui.component.TabTopBarHeight
 import com.megaplayer.android.ui.component.TopBarIconButton
@@ -564,7 +566,7 @@ fun MegaPlayerApp(
                 }
 
                 Screen.Search -> {
-                    if (section == AppSection.Shorts) YouTubeSection.select(context, AppSection.YouTube)
+                    if (section.immersive) YouTubeSection.select(context, AppSection.YouTube)
                 }
 
                 else -> {
@@ -914,7 +916,9 @@ fun MegaPlayerApp(
             isAndroidTv ||
                 (
                     (useDesktopUi || currentRoute in topLevelRoutes) &&
-                        !(currentRoute == Screen.Search && searchResultsVisible)
+                        !(currentRoute == Screen.Search && searchResultsVisible) &&
+                        // The site has a menu of its own at the bottom.
+                        !(currentRoute == Screen.Home && section == AppSection.TikTok)
                 )
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
@@ -935,10 +939,11 @@ fun MegaPlayerApp(
             }
         }
         val shouldHideMiniPlayerForIme = isCompactHeight && isImeVisible
-        // One bar at a time: a collapsed video takes the place of the song, and Shorts need the whole screen.
+        // One bar at a time: a collapsed video takes the place of the song, and Shorts and TikTok need the whole screen.
         var isMusicPlayerOpen by remember { mutableStateOf(false) }
         val shouldShowVideoBar = InAppVideo.visible && !isMusicPlayerOpen
-        val shouldShowMiniPlayer = hasMedia && (isMusicPlayerOpen || (!shouldShowVideoBar && section != AppSection.Shorts))
+        val videosFillScreen = section == AppSection.Shorts || (section == AppSection.TikTok && currentRoute == Screen.Home)
+        val shouldShowMiniPlayer = hasMedia && (isMusicPlayerOpen || (!shouldShowVideoBar && !videosFillScreen))
         val immersiveContent = remember { mutableStateOf(false) }
         val shouldRenderMiniPlayer = shouldShowMiniPlayer && !shouldHideMiniPlayerForIme
         val shouldRenderVideoBar = shouldShowVideoBar && !shouldHideMiniPlayerForIme
@@ -1337,6 +1342,7 @@ fun MegaPlayerApp(
                     LaunchedEffect(incomingIntent) {
                         val intent = incomingIntent ?: return@LaunchedEffect
                         if (intent.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
+                            if (section == AppSection.TikTok) YouTubeSection.select(context, AppSection.Music)
                             playerConnection.playFromSearch(
                                 voiceSearchRequest(intent.getStringExtra(SearchManager.QUERY).orEmpty(), intent.extras),
                             )
@@ -1367,10 +1373,20 @@ fun MegaPlayerApp(
                         if (destination != null) {
                             PlaylistCollaboration.offerInvite((destination as? IncomingDestination.Playlist)?.link)
                         }
+                        // The site leaves no room for the player of the song.
+                        if (section == AppSection.TikTok && destination?.isMusic == true) {
+                            YouTubeSection.select(context, AppSection.Music)
+                        }
                         when (destination) {
                             null -> {}
 
                             IncomingDestination.Home -> {
+                                navigator.navigateToRoot(Screen.Home)
+                            }
+
+                            is IncomingDestination.TikTok -> {
+                                YouTubeSection.startTikTok = destination.url
+                                YouTubeSection.select(context, AppSection.TikTok)
                                 navigator.navigateToRoot(Screen.Home)
                             }
 
@@ -2486,6 +2502,10 @@ sealed class IncomingDestination {
 
     object Library : IncomingDestination()
 
+    data class TikTok(
+        val url: String,
+    ) : IncomingDestination()
+
     object Downloads : IncomingDestination()
 
     object CancelAllDownloads : IncomingDestination()
@@ -2554,6 +2574,18 @@ sealed class IncomingDestination {
         val startPositionMs: Long = 0L,
     ) : IncomingDestination()
 }
+
+/** Leads to songs, whose player the music section shows. */
+private val IncomingDestination.isMusic: Boolean
+    get() =
+        when (this) {
+            is IncomingDestination.PlayVideo, is IncomingDestination.PlaySearch, is IncomingDestination.Album,
+            is IncomingDestination.Artist, is IncomingDestination.Podcast, is IncomingDestination.Playlist,
+            is IncomingDestination.AutoPlaylist, is IncomingDestination.Browse,
+            -> true
+
+            else -> false
+        }
 
 fun Intent.toIncomingDestination(): IncomingDestination? {
     if (action == MainActivity.ACTION_OPEN_WIDGET_TARGET) {
@@ -2647,6 +2679,7 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 }
 
 private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
+    TikTokLinks.incoming(rawUri)?.let { return IncomingDestination.TikTok(it) }
     parseYouTubePodcastId(rawUri)?.let { return IncomingDestination.Podcast(it) }
     parseListenTogetherInvitation(rawUri)?.let { return IncomingDestination.ListenTogether(it) }
     extractListenTogetherRoomCode(rawUri)?.let { return IncomingDestination.ListenTogether(it) }
@@ -2767,6 +2800,12 @@ fun getEntryProvider(
 
                 AppSection.Shorts -> {
                     YouTubeShortsScreen(rememberYouTubeActions(navigator))
+                    return@entry
+                }
+
+                AppSection.TikTok -> {
+                    val actions = rememberYouTubeActions(navigator)
+                    TikTokScreen(actions.onSection)
                     return@entry
                 }
 
