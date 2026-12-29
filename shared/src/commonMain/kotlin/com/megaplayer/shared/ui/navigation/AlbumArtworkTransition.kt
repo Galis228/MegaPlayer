@@ -5,7 +5,7 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.animateDp
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.carousel.CarouselItemDrawInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -150,7 +150,7 @@ fun Modifier.albumArtworkTransition(
     val route = LocalNavigationRoute.current
     val restingShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
     if (source == null || scope == null || visibility == null || overlay == null ||
-        !rememberNavigationMotion().enabled
+        !rememberNavigationMotion().sharesElements
     ) {
         return clip(restingShape)
     }
@@ -200,7 +200,7 @@ fun Modifier.albumArtworkTransition(
         onDispose { overlay.radii.remove("$key/$role") }
     }
     val otherRadius = overlay.radii["$key/$other"] ?: cornerRadius
-    val spatialSpec = MotionScheme.expressive().defaultSpatialSpec<Dp>()
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Dp>()
     val radius =
         visibility.transition.animateDp(
             transitionSpec = { spatialSpec },

@@ -40,6 +40,7 @@ import com.megaplayer.android.quicksettings.MusicRecognizerTileService
 import com.megaplayer.android.recognition.MusicRecognitionService
 import com.megaplayer.android.scrobble.LastFmSessionNotification
 import com.megaplayer.android.ui.GlobalPlaybackNetworkMonitor
+import com.megaplayer.android.ui.theme.installAppMotion
 import com.megaplayer.android.update.AppUpdateManager
 import com.megaplayer.android.utils.CrashHandler
 import com.megaplayer.android.utils.IconUtils
@@ -184,6 +185,7 @@ class App :
     @OptIn(ExperimentalResourceApi::class)
     private fun initializeMainProcess() {
         setResourceReaderAndroidContext(applicationContext)
+        installAppMotion(this)
         appStart = SystemClock.elapsedRealtime()
         val hasPendingRestore = BackupRestoreManager.hasPendingRestore(this)
         restoringBackup = hasPendingRestore

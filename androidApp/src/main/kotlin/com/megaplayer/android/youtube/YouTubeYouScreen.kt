@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -49,6 +48,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.SeeAllButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Screen

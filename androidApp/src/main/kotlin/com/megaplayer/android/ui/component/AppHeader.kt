@@ -2,6 +2,7 @@ package com.megaplayer.android.ui.component
 
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -175,7 +176,8 @@ internal fun AppHeader(
         }
     val away by animateFloatAsState(
         if (overVideo && state.awayFromVideo) 1f else 0f,
-        MaterialTheme.motionScheme.defaultEffectsSpec(),
+        // Another section starts with its header in place.
+        if (overVideo) MaterialTheme.motionScheme.defaultEffectsSpec() else snap(),
         label = "headerAway",
     )
     val buttons: @Composable RowScope.() -> Unit = {

@@ -433,11 +433,11 @@ private fun onHorizontalDragEnd(
     if (currentOffset.absoluteValue > swipeThreshold) {
         if (currentOffset > 0 && canSkipPrevious) {
             Timber.tag("Haptics").d("Trigger MiniPlayer swipe previous")
-            hapticManager.perform(HapticEvent.CONFIRM)
+            hapticManager.performGesture(HapticEvent.CONFIRM)
             onSkipPrevious()
         } else if (currentOffset < 0 && canSkipNext) {
             Timber.tag("Haptics").d("Trigger MiniPlayer swipe next")
-            hapticManager.perform(HapticEvent.CONFIRM)
+            hapticManager.performGesture(HapticEvent.CONFIRM)
             onSkipNext()
         }
     }

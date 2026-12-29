@@ -72,6 +72,7 @@ import coil3.request.SuccessResult
 import coil3.size.Scale
 import com.megaplayer.shared.api.artwork.YouTubeCanvasClip
 import com.megaplayer.shared.settings.PlayerBackgroundStyle
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.ArtworkCropRect
 import com.megaplayer.shared.ui.components.BlurredArtworkBackground
 import com.megaplayer.shared.ui.components.LiquidBackground
@@ -116,8 +117,9 @@ internal fun PlayerBackgroundArtwork(
     val prepared = LocalPlayerTrackArtwork.current
     val transitionState = remember { SeekableTransitionState(thumbnailUrl) }
     val transition = rememberTransition(transitionState)
-    LaunchedEffect(thumbnailUrl, artworkCrossfade.nextArtworkUrl, artworkCrossfade.progress, snapTransition) {
-        if (snapTransition) {
+    val snaps = snapTransition || !Settings.shared.artworkTransition
+    LaunchedEffect(thumbnailUrl, artworkCrossfade.nextArtworkUrl, artworkCrossfade.progress, snaps) {
+        if (snaps) {
             transitionState.snapTo(thumbnailUrl)
             return@LaunchedEffect
         }

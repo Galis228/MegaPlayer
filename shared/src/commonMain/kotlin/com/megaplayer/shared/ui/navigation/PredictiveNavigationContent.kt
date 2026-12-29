@@ -38,7 +38,7 @@ fun <T> PredictiveNavigationContent(
     val back = rememberNavigationEventState(NavigationEventInfo.None)
     var completion by remember { mutableStateOf<Pair<T, T>?>(null) }
     val completing = completion != null
-    val gesture = back.transitionState as? NavigationEventTransitionState.InProgress
+    val gesture = (back.transitionState as? NavigationEventTransitionState.InProgress)?.takeIf { motion.followsBack }
     EventBackHandler(
         state = back,
         isBackEnabled = backEnabled || completing,

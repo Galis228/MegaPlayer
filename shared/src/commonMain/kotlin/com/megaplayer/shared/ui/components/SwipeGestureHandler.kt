@@ -84,7 +84,7 @@ fun SwipeGestureHandler(
         label: String?,
     ) {
         action()
-        haptics.perform(HapticEvent.CONFIRM)
+        haptics.performGesture(HapticEvent.CONFIRM)
         label?.let(currentOnFeedback)
     }
 

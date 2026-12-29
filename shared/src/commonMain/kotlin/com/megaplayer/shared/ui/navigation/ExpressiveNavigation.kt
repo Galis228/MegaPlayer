@@ -3,7 +3,7 @@ package com.megaplayer.shared.ui.navigation
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -55,8 +55,8 @@ internal fun Modifier.expressiveNavigationElement(
     val scope = LocalNavSharedTransitionScope.current ?: return this
     val visibility = LocalNavVisibilityScope.current ?: return this
     val state = LocalNavigationContainerState.current
-    if (state?.elementPattern != NavigationPattern.Expressive || !rememberNavigationMotion().enabled) return this
-    val spatial = MotionScheme.expressive().defaultSpatialSpec<Rect>()
+    if (state?.elementPattern != NavigationPattern.Expressive || !rememberNavigationMotion().sharesElements) return this
+    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Rect>()
     return with(scope) {
         sharedElement(
             rememberSharedContentState(key),

@@ -32,11 +32,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -79,6 +77,8 @@ import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.youtube.download.DownloadSheet
+import com.megaplayer.shared.ui.components.AlertDialog
+import com.megaplayer.shared.ui.components.DropdownMenu
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons

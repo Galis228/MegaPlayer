@@ -62,7 +62,8 @@ internal fun rememberSheetBackProgress(
             }
         },
     )
-    val gesture = back.transitionState as? NavigationEventTransitionState.InProgress
+    val follows = rememberNavigationMotion().followsBack
+    val gesture = (back.transitionState as? NavigationEventTransitionState.InProgress)?.takeIf { follows }
     val returnSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     LaunchedEffect(gesture, completing) {
         if (!completing) {
@@ -93,7 +94,7 @@ internal fun SheetCollapseBackHandler(
     val back = rememberNavigationEventState(NavigationEventInfo.None)
     val currentOnBack by rememberUpdatedState(onBack)
     val currentCollapses by rememberUpdatedState(collapses)
-    val motionEnabled = rememberNavigationMotion().enabled
+    val motionEnabled = rememberNavigationMotion().followsBack
     NavigationBackHandler(
         state = back,
         isBackEnabled = enabled,

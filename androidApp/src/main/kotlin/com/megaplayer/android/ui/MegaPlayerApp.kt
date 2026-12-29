@@ -9,6 +9,7 @@ import android.nfc.NfcAdapter
 import android.os.Build
 import android.provider.MediaStore
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -146,6 +147,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.scene.NavigationBackHandler
+import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
@@ -242,6 +244,7 @@ import com.megaplayer.android.viewmodels.PlaybackViewModel
 import com.megaplayer.android.youtube.AppSection
 import com.megaplayer.android.youtube.OverVideoTheme
 import com.megaplayer.android.youtube.SectionSwitch
+import com.megaplayer.android.youtube.SectionTransition
 import com.megaplayer.android.youtube.YouTubeAccount
 import com.megaplayer.android.youtube.YouTubeChannelScreen
 import com.megaplayer.android.youtube.YouTubeColorScheme
@@ -351,6 +354,7 @@ import com.megaplayer.shared.ui.navigation.LocalNavigator
 import com.megaplayer.shared.ui.navigation.LocalUseDesktopUi
 import com.megaplayer.shared.ui.navigation.NavSharedTransitionLayout
 import com.megaplayer.shared.ui.navigation.NavigationDestination
+import com.megaplayer.shared.ui.navigation.NavigationMotion
 import com.megaplayer.shared.ui.navigation.Navigator
 import com.megaplayer.shared.ui.navigation.Screen
 import com.megaplayer.shared.ui.navigation.currentAdaptiveLayout
@@ -1854,9 +1858,12 @@ fun MegaPlayerApp(
                                                                     onBack = onBack,
                                                                 )
                                                             val backState = rememberNavigationEventState(sceneState)
+                                                            // Never hears of a gesture, so the page stays still under the finger.
+                                                            val still = rememberNavigationEventState(sceneState)
                                                             val input = navigationState.containers.input
                                                             val backInProgress =
-                                                                backState.transitionState is NavigationEventTransitionState.InProgress
+                                                                navigationMotion.followsBack &&
+                                                                    backState.transitionState is NavigationEventTransitionState.InProgress
                                                             SideEffect {
                                                                 if (backInProgress) {
                                                                     input.beginBack()
@@ -1870,9 +1877,11 @@ fun MegaPlayerApp(
                                                                 onBackCancelled = { input.cancelBack() },
                                                                 onBackCompleted = onBack,
                                                             )
+                                                            // Until the display has drawn the new section, this is the one that was open before.
+                                                            val shownSection = remember { arrayOf(section) }
                                                             NavDisplay(
                                                                 sceneState = sceneState,
-                                                                navigationEventState = backState,
+                                                                navigationEventState = if (navigationMotion.followsBack) backState else still,
                                                                 modifier =
                                                                     if (useDesktopUi) {
                                                                         Modifier
@@ -1883,49 +1892,34 @@ fun MegaPlayerApp(
                                                                         Modifier
                                                                     },
                                                                 transitionSpec = {
-                                                                    val source =
-                                                                        initialState.entries.lastOrNull()?.metadata?.get(
-                                                                            NAVIGATION_ROUTE_METADATA_KEY,
-                                                                        ) as? Screen
-                                                                    val destination =
-                                                                        targetState.entries.lastOrNull()?.metadata?.get(
-                                                                            NAVIGATION_ROUTE_METADATA_KEY,
-                                                                        ) as? Screen
-                                                                    navigationMotion.transition(
-                                                                        navigationState.containers.pagePattern(source, destination),
-                                                                        origin = navigationState.containers.pageOrigin(destination),
-                                                                    )
+                                                                    val source = initialState.route
+                                                                    val destination = targetState.route
+                                                                    navigationMotion.placeTransition(source, destination, shownSection[0], section)
+                                                                        ?: navigationMotion.transition(
+                                                                            navigationState.containers.pagePattern(source, destination),
+                                                                            origin = navigationState.containers.pageOrigin(destination),
+                                                                        )
                                                                 },
                                                                 popTransitionSpec = {
-                                                                    val source =
-                                                                        targetState.entries.lastOrNull()?.metadata?.get(
-                                                                            NAVIGATION_ROUTE_METADATA_KEY,
-                                                                        ) as? Screen
-                                                                    val destination =
-                                                                        initialState.entries.lastOrNull()?.metadata?.get(
-                                                                            NAVIGATION_ROUTE_METADATA_KEY,
-                                                                        ) as? Screen
-                                                                    navigationMotion.transition(
-                                                                        navigationState.containers.pagePattern(source, destination),
-                                                                        isPop = true,
-                                                                        origin = navigationState.containers.pageOrigin(destination),
-                                                                    )
+                                                                    val source = targetState.route
+                                                                    val destination = initialState.route
+                                                                    navigationMotion.placeTransition(destination, source, shownSection[0], section)
+                                                                        ?: navigationMotion.transition(
+                                                                            navigationState.containers.pagePattern(source, destination),
+                                                                            isPop = true,
+                                                                            origin = navigationState.containers.pageOrigin(destination),
+                                                                        )
                                                                 },
                                                                 predictivePopTransitionSpec = {
-                                                                    val source =
-                                                                        targetState.entries.lastOrNull()?.metadata?.get(
-                                                                            NAVIGATION_ROUTE_METADATA_KEY,
-                                                                        ) as? Screen
-                                                                    val destination =
-                                                                        initialState.entries.lastOrNull()?.metadata?.get(
-                                                                            NAVIGATION_ROUTE_METADATA_KEY,
-                                                                        ) as? Screen
+                                                                    val source = targetState.route
+                                                                    val destination = initialState.route
                                                                     navigationMotion.predictiveBackTransition(
                                                                         navigationState.containers.pagePattern(source, destination),
                                                                         navigationState.containers.pageOrigin(destination),
                                                                     )
                                                                 },
                                                             )
+                                                            SideEffect { shownSection[0] = section }
                                                         }
                                                     }
                                                 }
@@ -2008,7 +2002,7 @@ fun MegaPlayerApp(
                             prepareDismissal = {
                                 val stopDismissedRequest = playerConnection.prepareDismissal()
                                 val onComplete: () -> Unit = {
-                                    hapticManager.perform(HapticEvent.CONFIRM)
+                                    hapticManager.performGesture(HapticEvent.CONFIRM)
                                     stopDismissedRequest()
                                 }
                                 onComplete
@@ -2565,6 +2559,40 @@ fun resolveAndPersistStartupScreen(): Screen {
     }
 }
 
+private val Scene<*>.route: Screen?
+    get() = entries.lastOrNull()?.metadata?.get(NAVIGATION_ROUTE_METADATA_KEY) as? Screen
+
+/** Moves between sections and between tabs, or null when a page opens or closes. */
+private fun NavigationMotion.placeTransition(
+    from: Screen?,
+    to: Screen?,
+    previousSection: AppSection,
+    section: AppSection,
+): ContentTransform? =
+    when {
+        previousSection != section -> {
+            switchTransition(Settings.shared.sectionTransition, section.ordinal - previousSection.ordinal)
+        }
+
+        from != null && to != null && from.isVisibleNavigationScreen() && to.isVisibleNavigationScreen() -> {
+            switchTransition(Settings.shared.tabTransition, to.tabPlace - from.tabPlace)
+        }
+
+        else -> {
+            null
+        }
+    }
+
+/** Where a tab stands in the menu, counted from the start side. */
+private val Screen.tabPlace: Int
+    get() =
+        when (this) {
+            Screen.Home -> 0
+            Screen.YouTubeYou -> 3
+            Screen.Search -> 1
+            else -> 2
+        }
+
 fun NavKey.isVisibleNavigationScreen(): Boolean =
     when (this) {
         Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg, Screen.YouTubeSubscriptions, Screen.YouTubeYou -> true
@@ -2590,55 +2618,55 @@ fun getEntryProvider(
     entryProvider<NavKey> {
         entry<Screen.Home>(metadata = navTabMetadata) {
             val context = LocalContext.current
-            when (YouTubeSection.current(context)) {
-                AppSection.YouTube -> {
-                    YouTubeHomeScreen(rememberYouTubeActions(navigator))
-                    return@entry
-                }
+            SectionTransition(YouTubeSection.current(context)) { section ->
+                when (section) {
+                    AppSection.YouTube -> {
+                        YouTubeHomeScreen(rememberYouTubeActions(navigator))
+                    }
 
-                AppSection.Shorts -> {
-                    YouTubeShortsScreen(rememberYouTubeActions(navigator))
-                    return@entry
-                }
+                    AppSection.Shorts -> {
+                        YouTubeShortsScreen(rememberYouTubeActions(navigator))
+                    }
 
-                AppSection.Music -> {
+                    AppSection.Music -> {
+                        HomeScreen(
+                            topContent =
+                                if (LocalUsesAppHeader.current) {
+                                    null
+                                } else {
+                                    {
+                                        SectionSwitch(
+                                            selected = AppSection.Music,
+                                            onSelect = { YouTubeSection.select(context, it) },
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                        )
+                                    }
+                                },
+                            floatingActionsBottomInset = floatingActionsBottomInset,
+                            onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                            onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
+                            onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
+                            onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
+                            onNavigateToRecognition = { navigator.openRecognition() },
+                            onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
+                            onNavigateToLibrary = { filter ->
+                                filter?.let { Settings.shared.libraryFilter = it }
+                                navigator.navigate(Screen.Library)
+                            },
+                            onNavigateToBrowse = { browseId, params, title ->
+                                navigator.navigate(Screen.Browse(browseId, params, title))
+                            },
+                            onNavigateToVideoBrowse = { browseId, params, title ->
+                                navigator.navigate(Screen.Browse(browseId, params, title))
+                            },
+                            onNavigateToHomeSection = { shelf ->
+                                navigator.navigate(Screen.HomeSection(shelf.pageKey, shelf.title, shelf.toHomeSection()))
+                            },
+                            scrollToTopEvents = homeScrollToTopEvents,
+                        )
+                    }
                 }
             }
-            HomeScreen(
-                topContent =
-                    if (LocalUsesAppHeader.current) {
-                        null
-                    } else {
-                        {
-                            SectionSwitch(
-                                selected = AppSection.Music,
-                                onSelect = { YouTubeSection.select(context, it) },
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            )
-                        }
-                    },
-                floatingActionsBottomInset = floatingActionsBottomInset,
-                onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
-                onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
-                onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
-                onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
-                onNavigateToRecognition = { navigator.openRecognition() },
-                onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
-                onNavigateToLibrary = { filter ->
-                    filter?.let { Settings.shared.libraryFilter = it }
-                    navigator.navigate(Screen.Library)
-                },
-                onNavigateToBrowse = { browseId, params, title ->
-                    navigator.navigate(Screen.Browse(browseId, params, title))
-                },
-                onNavigateToVideoBrowse = { browseId, params, title ->
-                    navigator.navigate(Screen.Browse(browseId, params, title))
-                },
-                onNavigateToHomeSection = { shelf ->
-                    navigator.navigate(Screen.HomeSection(shelf.pageKey, shelf.title, shelf.toHomeSection()))
-                },
-                scrollToTopEvents = homeScrollToTopEvents,
-            )
         }
 
         entry<Screen.EasterEgg>(metadata = navTabMetadata) {

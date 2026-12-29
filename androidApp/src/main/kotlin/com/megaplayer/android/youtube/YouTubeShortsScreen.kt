@@ -219,8 +219,9 @@ fun YouTubeShortsScreen(actions: YouTubeActions) {
             viewModel.start(null)
         }
     }
-    BackHandler { actions.onSection(AppSection.YouTube) }
-    DarkStatusBarEffect()
+    val leaving = LocalSectionLeaving.current
+    BackHandler(enabled = !leaving) { actions.onSection(AppSection.YouTube) }
+    if (!leaving) DarkStatusBarEffect()
     OverVideoTheme { ShortsContent(viewModel, actions) }
 }
 
@@ -302,8 +303,9 @@ private fun ShortsFeed(
         }
     }
     // Also stops the sound under a page opened from here.
-    LifecycleResumeEffect(player) {
-        if (!playback.pausedByUser) player.play()
+    val leaving = LocalSectionLeaving.current
+    LifecycleResumeEffect(player, leaving) {
+        if (!playback.pausedByUser && !leaving) player.play()
         onPauseOrDispose { player.pause() }
     }
     LaunchedEffect(playback.playing) {
@@ -313,7 +315,7 @@ private fun ShortsFeed(
             delay(100)
         }
     }
-    HideHeaderWhileWatching(pager, playback)
+    if (!leaving) HideHeaderWhileWatching(pager, playback)
     val view = LocalView.current
     DisposableEffect(view, playback.playing) {
         view.keepScreenOn = playback.playing

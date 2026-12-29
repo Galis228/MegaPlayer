@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
+import com.megaplayer.shared.settings.Settings
 import kotlin.coroutines.coroutineContext
 import kotlin.random.Random
 
@@ -27,7 +28,7 @@ internal fun SubscribeConfetti(
     val velocities = remember { List(32) { Offset(Random.nextFloat() * 2f - 1f, -0.5f - Random.nextFloat()) } }
     val colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.tertiary)
     LaunchedEffect(successCount) {
-        if (successCount > initialCount && (coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f) > 0f) {
+        if (Settings.shared.subscribeConfetti && successCount > initialCount && (coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f) > 0f) {
             progress.snapTo(0f)
             progress.animateTo(1f, tween(1000, easing = LinearEasing))
         }

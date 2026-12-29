@@ -182,7 +182,7 @@ internal fun isNavTransitionRunning(): Boolean {
 @Composable
 internal fun Modifier.artistPhotoNavOverlayContent(): Modifier {
     val motion = rememberNavigationMotion()
-    if (!motion.enabled || LocalNavigationContainerState.current?.change?.pattern != NavigationPattern.Expressive) return this
+    if (!motion.sharesElements || LocalNavigationContainerState.current?.change?.pattern != NavigationPattern.Expressive) return this
     val transitions = LocalNavSharedTransitionScope.current ?: return this
     val visibility = LocalNavVisibilityScope.current ?: return this
     return with(transitions) {

@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.lerp
+import com.megaplayer.shared.settings.Settings
 import kotlin.math.roundToInt
 
 /** Every step recomposes the whole app, so a color change takes at most this many, whatever the display's refresh rate. */
@@ -25,7 +26,7 @@ fun animateColorScheme(
     motionScheme: MotionScheme,
 ): ColorScheme {
     val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-    val enabled = scale > 0f && !rememberReducedMotion()
+    val enabled = Settings.shared.colorTransition && scale > 0f && !rememberReducedMotion()
     val progress = remember { Animatable(1f) }
     var start by remember { mutableStateOf(colorScheme) }
     var end by remember { mutableStateOf(colorScheme) }
@@ -111,6 +112,3 @@ internal fun interpolateColorScheme(
             onTertiaryFixedVariant = lerp(start.onTertiaryFixedVariant, end.onTertiaryFixedVariant, fraction),
         )
     }
-
-@Composable
-internal expect fun rememberReducedMotion(): Boolean

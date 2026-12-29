@@ -57,6 +57,7 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.unknown_artist
 import com.megaplayer.shared.generated.resources.view_artist
 import com.megaplayer.shared.model.ArtistTiny
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.displayName
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.CollectionPreviews
@@ -174,6 +175,7 @@ private fun ArtistMarquee(
     val focusedBounds = focusedArtist?.let(artistBounds::get)
     val visible by LocalVisualWorkActive.current.collectAsState()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val moves = Settings.shared.titleMarquee
     val pixelsPerSecond = with(LocalDensity.current) { 30.dp.toPx() }
     LaunchedEffect(
         contentWidth,
@@ -184,6 +186,7 @@ private fun ArtistMarquee(
         focusedArtist,
         focusedBounds,
         visible,
+        moves,
         lifecycle,
     ) {
         if (!visible) {
@@ -196,6 +199,7 @@ private fun ArtistMarquee(
                 return@repeatOnLifecycle
             }
             offset.snapTo(0f)
+            if (!moves) return@repeatOnLifecycle
             val cycle = artistMarqueeCycle(contentWidth, containerWidth, pixelsPerSecond)
             if (iterations <= 0 || cycle == null) return@repeatOnLifecycle
             withContext(ArtistMarqueeDurationScale) {
