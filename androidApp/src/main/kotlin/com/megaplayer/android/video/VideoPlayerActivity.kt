@@ -24,6 +24,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.megaplayer.android.youtube.youTubeVideo
+import com.megaplayer.shared.settings.Settings
 
 /** The player for videos from the phone. The ones from YouTube play in [VideoSheet], inside the app. */
 @UnstableApi
@@ -132,12 +133,12 @@ class VideoPlayerActivity : ComponentActivity() {
         }
     }
 
-    private fun updatePip() = videoWindow.updatePip(player, auto = !takenOver && VideoSettings.autoPip(this) && player.isPlaying)
+    private fun updatePip() = videoWindow.updatePip(player, auto = !takenOver && Settings.shared.videoAutoPip && player.isPlaying)
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         // Newer versions of Android do this by themselves.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && VideoSettings.autoPip(this) && player.isPlaying && !isFinishing) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && Settings.shared.videoAutoPip && player.isPlaying && !isFinishing) {
             videoWindow.enterPip(player)
         }
     }

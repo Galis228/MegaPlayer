@@ -38,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -146,7 +145,6 @@ fun YouTubeYouScreen(
         viewModel.update()
         onPauseOrDispose { }
     }
-    val context = LocalContext.current
     val listState = rememberLazyListState()
     LaunchedEffect(listState) {
         YouTubeSection.scrollToTop.collect { if (it == Screen.YouTubeYou) listState.animateScrollToItem(0) }
@@ -199,7 +197,7 @@ fun YouTubeYouScreen(
                         Line(YouTubeIcons.ThumbUpOutlined, "Понравившиеся") { actions.onPlaylist(YouTubePlaylist("LL", "Понравившиеся")) }
                     }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    SponsorBlockLine(YouTubeSponsorBlock.enabled(context)) { YouTubeSponsorBlock.setEnabled(context, it) }
+                    SponsorBlockLine(Settings.shared.youtubeSponsorBlock) { Settings.shared.youtubeSponsorBlock = it }
                     DeviceVideosAndSettings(links)
                 }
             }

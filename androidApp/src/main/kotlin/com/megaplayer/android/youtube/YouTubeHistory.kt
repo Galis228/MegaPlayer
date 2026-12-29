@@ -67,7 +67,7 @@ object YouTubeHistory {
     fun unfinished(context: Context): List<Pair<YouTubeVideo, ResumeState>> =
         watched(context).mapNotNull { video ->
             val uri = youTubeVideoUri(video.id)
-            if (ResumeStore.startPosition(context, uri) <= 0) return@mapNotNull null
+            if (ResumeStore.savedPosition(context, uri) <= 0) return@mapNotNull null
             ResumeStore.get(context, uri)?.takeIf { it.durationMs > 0 }?.let { video to it }
         }
 

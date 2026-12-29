@@ -24,6 +24,10 @@ internal object VideoSleepTimer {
     var label by mutableStateOf<String?>(null)
         private set
 
+    /** Waits for the end of the video. */
+    var untilEnd = false
+        private set
+
     /** Zero turns the timer off, a negative number waits for the end of the video. */
     fun set(
         player: ExoPlayer,
@@ -36,7 +40,8 @@ internal object VideoSleepTimer {
             }
 
             minutes < 0 -> {
-                player.pauseAtEndOfMediaItems = true
+                untilEnd = true
+                VideoPlayerRules.applyTo(player)
                 label = "до конца видео"
             }
 
@@ -69,7 +74,8 @@ internal object VideoSleepTimer {
         job = null
         label = null
         player?.volume = 1f
-        player?.pauseAtEndOfMediaItems = false
+        untilEnd = false
+        player?.let(VideoPlayerRules::applyTo)
     }
 
     /** "Until the end of the video" fires once; later videos play on as usual. */
@@ -88,8 +94,9 @@ internal object VideoSleepTimer {
         }
 
         private fun onEndReached() {
-            if (!player.pauseAtEndOfMediaItems) return
-            player.pauseAtEndOfMediaItems = false
+            if (!untilEnd) return
+            untilEnd = false
+            VideoPlayerRules.applyTo(player)
             label = null
         }
     }

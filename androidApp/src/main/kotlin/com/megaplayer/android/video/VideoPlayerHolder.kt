@@ -26,6 +26,9 @@ object VideoPlayerHolder {
     private var player: ExoPlayer? = null
 
     @UnstableApi
+    private var rules: VideoPlayerRules? = null
+
+    @UnstableApi
     fun get(context: Context): ExoPlayer =
         player ?: ExoPlayer
             .Builder(context.applicationContext)
@@ -53,6 +56,7 @@ object VideoPlayerHolder {
                 it.addListener(YouTubePlaybackListener(context.applicationContext, it))
                 it.addListener(VideoSleepTimer.EndListener(it))
                 player = it
+                rules = VideoPlayerRules(it).apply { start() }
             }
 
     fun peek(): ExoPlayer? = player
@@ -93,6 +97,8 @@ object VideoPlayerHolder {
     fun release(context: Context) {
         VideoSleepTimer.cancel(player)
         context.stopService(Intent(context, VideoPlaybackService::class.java))
+        rules?.stop()
+        rules = null
         player?.release()
         player = null
     }

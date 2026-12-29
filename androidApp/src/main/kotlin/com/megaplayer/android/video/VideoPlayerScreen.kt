@@ -108,6 +108,7 @@ import com.megaplayer.android.youtube.within
 import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.playback.PlaybackFailureCategory
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -793,7 +794,7 @@ internal fun PlayerScreen(
                                 host.onRotate()
                             }
                             Spacer(Modifier.weight(1f))
-                            val bg = VideoSettings.backgroundPlay(context)
+                            val bg = Settings.shared.videoBackgroundPlay
                             var background by remember { mutableStateOf(bg) }
                             BarButton(
                                 MegaPlayerIcons.Outlined.Headphones,
@@ -802,7 +803,7 @@ internal fun PlayerScreen(
                             ) {
                                 poke()
                                 background = !background
-                                VideoSettings.setBackgroundPlay(context, background)
+                                Settings.shared.videoBackgroundPlay = background
                                 flash = if (background) "Звук в фоне: вкл" else "Звук в фоне: выкл"
                                 flashSide = 1
                             }
@@ -1059,8 +1060,8 @@ private fun SettingsSheet(
     repeatMode: Int,
 ) {
     val context = LocalContext.current
-    var autoPip by remember { mutableStateOf(VideoSettings.autoPip(context)) }
-    var background by remember { mutableStateOf(VideoSettings.backgroundPlay(context)) }
+    var autoPip by remember { mutableStateOf(Settings.shared.videoAutoPip) }
+    var background by remember { mutableStateOf(Settings.shared.videoBackgroundPlay) }
     var step by remember { mutableIntStateOf(VideoSettings.seekStepSec(context)) }
     var repeat by remember { mutableIntStateOf(repeatMode) }
     Column {
@@ -1093,12 +1094,12 @@ private fun SettingsSheet(
         }
         SwitchRow("Звук в фоне", "Видео продолжает звучать при выключенном экране", background) {
             background = it
-            VideoSettings.setBackgroundPlay(context, it)
+            Settings.shared.videoBackgroundPlay = it
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             SwitchRow("Авто «картинка в картинке»", "При выходе на рабочий стол во время просмотра", autoPip) {
                 autoPip = it
-                VideoSettings.setAutoPip(context, it)
+                Settings.shared.videoAutoPip = it
             }
         }
     }

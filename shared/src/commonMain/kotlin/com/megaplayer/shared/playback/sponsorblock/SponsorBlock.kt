@@ -7,6 +7,7 @@ import com.megaplayer.shared.model.parseMusicVideoType
 import com.megaplayer.shared.network.ExpectedHttpFailureStatusCodes
 import com.megaplayer.shared.network.createHttpClient
 import com.megaplayer.shared.network.readTextLimited
+import com.megaplayer.shared.settings.Settings
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.parameter
@@ -26,7 +27,33 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-internal val sponsorBlockCategories = setOf("sponsor", "selfpromo", "interaction")
+/** Everything viewers mark that can be skipped, in the order the settings show it. */
+val sponsorBlockCategoryIds = listOf("sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "filler", "music_offtopic")
+
+/** What the user wants to be skipped, in videos and podcasts alike. */
+fun chosenSponsorBlockCategories(saved: String = Settings.shared.sponsorBlockCategories): Set<String> =
+    saved.split(',').filterTo(linkedSetOf()) { it in sponsorBlockCategoryIds }
+
+/** A part of a video that viewers marked, in milliseconds. */
+data class SponsorBlockPart(
+    val range: LongRange,
+    val category: String,
+)
+
+/** The parts of the [chosen] categories in order. Those that touch become one, so that nothing is skipped twice. */
+fun List<SponsorBlockPart>.toSkip(chosen: Set<String>): List<LongRange> {
+    val merged = mutableListOf<LongRange>()
+    for (range in filter { it.category in chosen }.map { it.range }.sortedBy { it.first }) {
+        val previous = merged.lastOrNull()
+        if (previous != null && range.first <= previous.last) {
+            merged[merged.lastIndex] = previous.first..maxOf(previous.last, range.last)
+        } else {
+            merged += range
+        }
+    }
+    return merged
+}
+
 private const val MAX_RESPONSE_BYTES = 1024 * 1024
 private const val MAX_SEGMENTS_PER_VIDEO = 1000
 
@@ -45,40 +72,29 @@ internal data class SponsorBlockSegment(
 internal fun parseSponsorBlockSegments(
     body: String,
     videoId: String,
-): List<SponsorBlockSegment> {
+): List<SponsorBlockPart> {
     if (body.length > MAX_RESPONSE_BYTES) return emptyList()
     val videos = Json.parseToJsonElement(body) as? JsonArray ?: return emptyList()
     val video = videos.filterIsInstance<JsonObject>().firstOrNull { (it["videoID"] as? JsonPrimitive)?.contentOrNull == videoId }
     val segments = video?.get("segments") as? JsonArray ?: return emptyList()
     if (segments.size > MAX_SEGMENTS_PER_VIDEO) return emptyList()
-    val valid =
-        segments
-            .mapNotNull { element ->
-                val segment = element as? JsonObject ?: return@mapNotNull null
-                if ((segment["category"] as? JsonPrimitive)?.contentOrNull !in sponsorBlockCategories ||
-                    (segment["actionType"] as? JsonPrimitive)?.contentOrNull != "skip"
-                ) {
-                    return@mapNotNull null
-                }
-                val range = segment["segment"] as? JsonArray ?: return@mapNotNull null
-                if (range.size != 2) return@mapNotNull null
-                val start = (range[0] as? JsonPrimitive)?.doubleOrNull ?: return@mapNotNull null
-                val end = (range[1] as? JsonPrimitive)?.doubleOrNull ?: return@mapNotNull null
-                if (!start.isFinite() || !end.isFinite() || start < 0 || end <= start || end * 1000 >= Long.MAX_VALUE.toDouble()) {
-                    return@mapNotNull null
-                }
-                SponsorBlockSegment((start * 1000).toLong(), (end * 1000).toLong()).takeIf { it.endMs > it.startMs }
-            }.sortedBy { it.startMs }
-    val merged = mutableListOf<SponsorBlockSegment>()
-    for (segment in valid) {
-        val previous = merged.lastOrNull()
-        if (previous != null && segment.startMs <= previous.endMs) {
-            merged[merged.lastIndex] = previous.copy(endMs = maxOf(previous.endMs, segment.endMs))
-        } else {
-            merged += segment
-        }
-    }
-    return merged
+    return segments
+        .mapNotNull { element ->
+            val segment = element as? JsonObject ?: return@mapNotNull null
+            val category = (segment["category"] as? JsonPrimitive)?.contentOrNull
+            if (category !in sponsorBlockCategoryIds || (segment["actionType"] as? JsonPrimitive)?.contentOrNull != "skip") {
+                return@mapNotNull null
+            }
+            val range = segment["segment"] as? JsonArray ?: return@mapNotNull null
+            if (range.size != 2) return@mapNotNull null
+            val start = (range[0] as? JsonPrimitive)?.doubleOrNull ?: return@mapNotNull null
+            val end = (range[1] as? JsonPrimitive)?.doubleOrNull ?: return@mapNotNull null
+            if (!start.isFinite() || !end.isFinite() || start < 0 || end <= start || end * 1000 >= Long.MAX_VALUE.toDouble()) {
+                return@mapNotNull null
+            }
+            val ms = (start * 1000).toLong()..(end * 1000).toLong()
+            SponsorBlockPart(ms, category.orEmpty()).takeIf { ms.last > ms.first }
+        }.sortedBy { it.range.first }
 }
 
 internal fun List<SponsorBlockSegment>.skipTarget(
@@ -90,7 +106,7 @@ class SponsorBlockClient internal constructor(
     private val httpClient: HttpClient,
 ) {
     private data class CachedSegments(
-        val segments: List<SponsorBlockSegment>,
+        val parts: List<SponsorBlockPart>,
         val fetchedAt: TimeMark,
     )
 
@@ -100,22 +116,21 @@ class SponsorBlockClient internal constructor(
     internal suspend fun segments(
         song: SongItem?,
         enabled: Boolean,
+        categories: Set<String>,
     ): List<SponsorBlockSegment> {
         if (!canSkipPodcastSegments(song, enabled)) return emptyList()
-        return segments(requireNotNull(song).id)
+        return videoParts(requireNotNull(song).id).toSkip(categories).map { SponsorBlockSegment(it.first, it.last) }
     }
 
-    /** The parts of a YouTube video that viewers marked as advertising, in milliseconds. */
-    suspend fun videoSegments(videoId: String): List<LongRange> = segments(videoId).map { it.startMs..it.endMs }
-
-    private suspend fun segments(videoId: String): List<SponsorBlockSegment> =
+    /** The parts of a YouTube video that viewers marked, of every category: the choice may change while it plays. */
+    suspend fun videoParts(videoId: String): List<SponsorBlockPart> =
         mutex.withLock {
             cache[videoId]?.let {
-                val lifetime = if (it.segments.isEmpty()) 5.minutes else 1.hours
-                if (it.fetchedAt.elapsedNow() < lifetime) return@withLock it.segments
+                val lifetime = if (it.parts.isEmpty()) 5.minutes else 1.hours
+                if (it.fetchedAt.elapsedNow() < lifetime) return@withLock it.parts
                 cache.remove(videoId)
             }
-            val segments =
+            val parts =
                 try {
                     val prefix =
                         DeviceCrypto.sha256(videoId.encodeToByteArray()).take(2).joinToString("") {
@@ -125,7 +140,7 @@ class SponsorBlockClient internal constructor(
                         httpClient
                             .prepareGet("https://sponsor.ajay.app/api/skipSegments/$prefix") {
                                 attributes.put(ExpectedHttpFailureStatusCodes, setOf(HttpStatusCode.NotFound.value))
-                                sponsorBlockCategories.forEach { parameter("category", it) }
+                                sponsorBlockCategoryIds.forEach { parameter("category", it) }
                                 parameter("actionType", "skip")
                                 timeout { requestTimeoutMillis = 5_000 }
                             }.readTextLimited(MAX_RESPONSE_BYTES)
@@ -140,8 +155,8 @@ class SponsorBlockClient internal constructor(
                     emptyList()
                 }
             if (cache.size >= 64) cache.remove(cache.keys.first())
-            cache[videoId] = CachedSegments(segments, TimeSource.Monotonic.markNow())
-            segments
+            cache[videoId] = CachedSegments(parts, TimeSource.Monotonic.markNow())
+            parts
         }
 
     companion object {

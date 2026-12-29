@@ -1205,6 +1205,8 @@ class Settings(
     var videoQualityWifi by preference(0)
     var videoQualityMobile by preference(0)
     var videoAutoplayNext by preference(true)
+    var videoBackgroundPlay by preference(false)
+    var videoAutoPip by preference(true)
     var videoDefaultSpeed by preference(1.0f)
     var videoRememberSpeed by preference(true)
     var videoResume by preference(true)
@@ -1212,6 +1214,8 @@ class Settings(
     var videoResizeMode by preference(VideoResizeMode.FIT)
     var videoRepeatMode by preference(VideoRepeatMode.OFF)
     var videoSeekPreviews by preference(true)
+    // For YouTube videos; sponsorBlockEnabled is for podcasts.
+    var youtubeSponsorBlock by preference(true)
     // SponsorBlock category ids, comma-separated.
     var sponsorBlockCategories by preference("sponsor,selfpromo,interaction")
     var sponsorBlockAction by preference(SponsorBlockAction.AUTO)
@@ -1228,7 +1232,7 @@ class Settings(
     var captionsDefaultOn by preference(false)
     // A language code, or LAST for the language picked last in the player.
     var captionsPreferredLanguage by preference("LAST")
-    // A language code, or NONE.
+    // A language code, NONE, or ANY.
     var captionsFallbackLanguage by preference("NONE")
     var captionsAllowAutomatic by preference(true)
     var captionsUseSystemStyle by preference(false)
