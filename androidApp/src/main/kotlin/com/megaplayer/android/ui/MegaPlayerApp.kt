@@ -274,8 +274,6 @@ import com.megaplayer.shared.generated.resources.devtools_title
 import com.megaplayer.shared.generated.resources.downloads
 import com.megaplayer.shared.generated.resources.error
 import com.megaplayer.shared.generated.resources.filter_library
-import com.megaplayer.shared.generated.resources.lastfm_session_expired_description
-import com.megaplayer.shared.generated.resources.lastfm_session_expired_title
 import com.megaplayer.shared.generated.resources.menu_history
 import com.megaplayer.shared.generated.resources.menu_stop
 import com.megaplayer.shared.generated.resources.mysterious_fourth_tab
@@ -302,7 +300,6 @@ import com.megaplayer.shared.playback.PlaybackSnackbarEvents
 import com.megaplayer.shared.playlist.PlaylistCollaboration
 import com.megaplayer.shared.playlistimport.PlaylistImportProgressCard
 import com.megaplayer.shared.playlistimport.PlaylistImportStatusManager
-import com.megaplayer.shared.scrobble.ScrobbleSessions
 import com.megaplayer.shared.settings.ResumeOnOpenMode
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.defaultOpenTabRoot
@@ -367,7 +364,6 @@ import com.megaplayer.shared.ui.player.LocalPlayerPlatform
 import com.megaplayer.shared.ui.player.PlayerScreen
 import com.megaplayer.shared.ui.screens.pageKey
 import com.megaplayer.shared.ui.screens.toHomeSection
-import com.megaplayer.shared.ui.settings.SettingsPageId
 import com.megaplayer.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.megaplayer.shared.ui.theme.LocalYouTubeLook
 import com.megaplayer.shared.ui.theme.resolveThemeSeedColor
@@ -401,7 +397,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import coil3.compose.AsyncImage as CoilAsyncImage
-import com.megaplayer.android.ui.screens.settings.IntegrationsScreen as SettingsIntegrationsScreen
 
 private const val NAVIGATION_ROUTE_METADATA_KEY = "megaplayer:route"
 
@@ -588,33 +583,6 @@ fun MegaPlayerApp(
                 },
                 dismissButton = {
                     TextButton(onClick = YouTubeSessionState::dismissExpiredSessionNotice, shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(Res.string.action_not_now))
-                    }
-                },
-            )
-        }
-        PopupVisibility(
-            visible =
-                ScrobbleSessions.showLastFmExpiredNotice.collectAsState().value &&
-                    !YouTubeSessionState.showExpiredSessionNotice.collectAsState().value,
-        ) {
-            AlertDialog(
-                onDismissRequest = ScrobbleSessions::dismissLastFmExpiredNotice,
-                title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
-                text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            ScrobbleSessions.dismissLastFmExpiredNotice()
-                            navigator.navigate(Screen.LastFm)
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(Res.string.action_login))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.action_not_now))
                     }
                 },
@@ -1337,10 +1305,6 @@ fun MegaPlayerApp(
 
                             IncomingDestination.Recognition -> {
                                 navigator.navigate(Screen.Recognition)
-                            }
-
-                            IncomingDestination.LastFm -> {
-                                navigator.navigate(Screen.LastFm)
                             }
 
                             IncomingDestination.Player -> {
@@ -2371,8 +2335,6 @@ sealed class IncomingDestination {
 
     object Recognition : IncomingDestination()
 
-    object LastFm : IncomingDestination()
-
     object Player : IncomingDestination()
 
     data class Search(
@@ -2500,10 +2462,6 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
         MainActivity.ACTION_RECOGNITION -> {
             IncomingDestination.Recognition
-        }
-
-        MainActivity.ACTION_LASTFM -> {
-            IncomingDestination.LastFm
         }
 
         else -> {
@@ -2984,20 +2942,6 @@ fun getEntryProvider(
             } else {
                 LaunchedEffect(Unit) { navigator.goBack() }
             }
-        }
-
-        entry<Screen.LastFm>(metadata = navTabMetadata) {
-            SettingsIntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                initialPage = SettingsPageId.SCROBBLING,
-            )
-        }
-
-        entry<Screen.ListenBrainz>(metadata = navTabMetadata) {
-            SettingsIntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                initialPage = SettingsPageId.SCROBBLING,
-            )
         }
 
         entry<Screen.BackupRestore>(metadata = navTabMetadata) {

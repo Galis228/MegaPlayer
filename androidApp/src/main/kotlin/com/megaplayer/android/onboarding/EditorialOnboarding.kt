@@ -20,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,14 +32,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.megaplayer.android.R
 import com.megaplayer.android.ui.component.Material3SettingsGroup
 import com.megaplayer.android.ui.component.Material3SettingsItem
-import com.megaplayer.shared.api.lastfm.LastFM
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.action_login
 import com.megaplayer.shared.generated.resources.migrated
@@ -58,7 +55,6 @@ import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.onboarding.OnboardingPage
 import com.megaplayer.shared.ui.onboarding.OnboardingPageContent
 import org.jetbrains.compose.resources.stringResource
-import com.megaplayer.shared.BuildConfig as SharedBuildConfig
 import com.megaplayer.shared.ui.onboarding.OnboardingContent as SharedOnboardingContent
 
 @Composable
@@ -211,15 +207,6 @@ private fun OnboardingAccountAvatar(
                 GlobalYouTube.updateCookie(Settings.shared.innerTubeCookie)
                 value = GlobalYouTubeRepository.instance.getAccountInfo()?.thumbnailUrl
                 if (!value.isNullOrBlank()) Settings.shared.accountThumbnail = value.orEmpty()
-            }
-            if (value.isNullOrBlank() && account.fetchLastFmImage && SharedBuildConfig.LASTFM_API_KEY.isNotBlank()) {
-                value =
-                    LastFM
-                        .getUserInfo(GlobalYouTube.client, account.displayName, SharedBuildConfig.LASTFM_API_KEY)
-                        .getOrNull()
-                        ?.image
-                        ?.lastOrNull { it.url.isNotBlank() }
-                        ?.url
             }
         }
     Box(Modifier.size(54.dp)) {

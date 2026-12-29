@@ -117,6 +117,46 @@ private val retiredDiscordKeys =
             "enableDiscordIntegration",
         )
 
+/** Sign-ins of the removed scrobblers. The secure stores still need to know them to delete them. */
+internal val retiredScrobblerSecretKeys = setOf("lastFmSession", "listenBrainzToken", "sonosphereToken", "tealAppPassword")
+
+/** Everything the removed scrobbling saved, under current and older names. An update deletes it, and backups ignore it. */
+private val retiredScrobblerKeys =
+    retiredScrobblerSecretKeys +
+        setOf(
+            "corruptPendingScrobblesJson",
+            "lastFmActivityEnabled",
+            "lastFmDelayPercent",
+            "lastFmEnabled",
+            "lastFmMaxDelay",
+            "lastFmMinDuration",
+            "lastFmSessionExpired",
+            "lastFmShowFriends",
+            "lastFmUseNowPlaying",
+            "lastFmUsername",
+            "lastfmScrobblingEnable",
+            "lastfmSession",
+            "lastfmUseNowPlaying",
+            "lastfmUsername",
+            "listenBrainzApiUrl",
+            "listenBrainzEnabled",
+            "listenBrainzUseNowPlaying",
+            "listenBrainzUsername",
+            "pendingScrobblesJson",
+            "scrobbleDelayPercent",
+            "scrobbleDelaySeconds",
+            "scrobbleMinSongDuration",
+            "scrobblingEnabled",
+            "sonosphereEnabled",
+            "sonosphereUseNowPlaying",
+            "sonosphereUsername",
+            "tealDid",
+            "tealEnabled",
+            "tealHandle",
+            "tealPdsUrl",
+            "tealUseNowPlaying",
+        )
+
 internal val removedLegacyKeys =
     setOf(
         "hidePlayerThumbnail",
@@ -142,7 +182,7 @@ internal val removedLegacyKeys =
         "deviceConnectRequireApproval",
         "deviceConnectLastUsedDeviceId",
         "pureBlack",
-    ) + removedPlayerSettingsKeys + removedArtworkSettingsKeys + removedUnusedSettingsKeys + retiredDiscordKeys
+    ) + removedPlayerSettingsKeys + removedArtworkSettingsKeys + removedUnusedSettingsKeys + retiredDiscordKeys + retiredScrobblerKeys
 
 internal val legacyAliases =
     linkedMapOf(
@@ -168,8 +208,6 @@ internal val legacyAliases =
         "aiSystemPrompt" to "lyricsAiSystemPrompt",
         "lyricsRomanizeList" to "lyricsRomanizeLanguages",
         "playerVolume" to "volume",
-        "lastfmUsername" to "lastFmUsername",
-        "lastfmSession" to "lastFmSession",
         "openRouterApiKey" to "lyricsAiApiKey",
         "deeplApiKey" to "lyricsDeepLApiKey",
         "shuffleMode" to "shuffleEnabled",
@@ -179,11 +217,6 @@ internal val legacyAliases =
         "lyricsClick" to "lyricsClickToSeek",
         "lyricsScrollKey" to "lyricsAutoScroll",
         "hideStatusBarOnFullscreen" to "lyricsHideStatusBarInFullscreen",
-        "scrobbleDelayPercent" to "lastFmDelayPercent",
-        "scrobbleMinSongDuration" to "lastFmMinDuration",
-        "scrobbleDelaySeconds" to "lastFmMaxDelay",
-        "lastfmScrobblingEnable" to "lastFmEnabled",
-        "lastfmUseNowPlaying" to "lastFmUseNowPlaying",
     )
 
 private val enumTypes =
@@ -287,11 +320,6 @@ private val booleanKeys =
         "sentryEnabled",
         "blockScreenshots",
         "keepScreenOn",
-        "lastFmEnabled",
-        "lastFmUseNowPlaying",
-        "lastFmShowFriends",
-        "listenBrainzEnabled",
-        "listenBrainzUseNowPlaying",
         "systemInDarkTheme",
         "listenTogetherAutoApproveJoinRequests",
         "listenTogetherAutoApproveSongSuggestions",
@@ -317,8 +345,6 @@ private val intKeys =
         "seekDurationSeconds",
         "maxSongCacheSize",
         "maxImageCacheSize",
-        "lastFmMinDuration",
-        "lastFmMaxDelay",
         "launchesSinceUpdatePrompt",
     )
 
@@ -341,14 +367,13 @@ private val floatKeys =
         "previousVolume",
         "crossfadeDuration",
         "historyDuration",
-        "lastFmDelayPercent",
         "swipeSensitivity",
     )
 
 internal fun migrateLegacySettings(settings: MultiplatformSettings) {
     // The canvas always plays short clips now; a saved full-video choice would otherwise linger unread.
     settings.remove(RETIRED_YOUTUBE_CANVAS_MODE_KEY)
-    settings.keys.intersect(retiredDiscordKeys).forEach(settings::remove)
+    settings.keys.intersect(retiredDiscordKeys + retiredScrobblerKeys).forEach(settings::remove)
     // Earlier migrations could mark the store complete with legacy enum names still present.
     enumTypes.keys.forEach { key ->
         val raw = settings.readStringOrNull(key) ?: return@forEach

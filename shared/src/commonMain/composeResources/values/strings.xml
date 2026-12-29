@@ -830,19 +830,13 @@
     <!-- Integrations Screen -->
     <!-- Translators: Option or section label for integrations in the integration settings and account menu. -->
     <string name="advanced">Advanced</string>
-    <string name="integration_on">On</string>
-    <string name="integration_off">Off</string>
-    <string name="integration_on_account">On · %1$s</string>
-    <string name="integration_on_signed_out">On · Not logged in</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integrations</string>
     <!-- Translators: Supporting text beneath the integration option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for Last.fm in the integration settings and onboarding. -->
+    <!-- Translators: Name of the Last.fm website, the source of artist photos. -->
     <string name="brand_lastfm" translatable="false">Last.fm</string>
     <!-- Translators: Supporting text beneath the integration option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for ListenBrainz in the integration settings. -->
-    <string name="brand_listenbrainz" translatable="false">ListenBrainz</string>
     <!-- Translators: Supporting text beneath the integration option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the integration option; retained for translation compatibility but not currently referenced by app code. -->
 
@@ -1497,59 +1491,13 @@
     <string name="backup_sensitive_message">Backups contain your API keys, account credentials, authentication cookies, session tokens, and other sensitive information. Anyone with this file can access your accounts. Store it securely. Never share it.</string>
     <!-- Translators: Progress or status message for in progress in the Backup & Restore. -->
     <string name="restore_in_progress">Restoring your backup…\nMegaPlayer will restart automatically.</string>
-    <!-- Translators: Section heading for scrobbling account and behavior settings. -->
     <!-- Translators: Option or section label for not connected; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for signed in as; retained for translation compatibility but not currently referenced by app code. %1$s is the account name. -->
     <!-- Translators: Option or section label for connected as; retained for translation compatibility but not currently referenced by app code. %1$s is the account name. -->
-    <!-- Translators: Option or section label for tap to disconnect in the scrobbling settings. -->
-    <string name="scrobble_tap_to_disconnect">Tap to disconnect</string>
-    <!-- Translators: Imperative action label for scrobble enable in the scrobbling settings. -->
-    <string name="scrobble_enable">Scrobbling</string>
-    <!-- Translators: Option or section label for now playing in the scrobbling settings. -->
-    <string name="scrobble_now_playing">Now Playing updates</string>
-    <!-- Translators: Status while connecting a scrobbling service account. -->
-    <string name="scrobble_connecting">Connecting…</string>
     <!-- Translators: Error message about login required; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Error message about login; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Error message about connection in the scrobbling settings. -->
+    <!-- Translators: Error message shown when connecting an OpenRouter account fails. -->
     <string name="scrobble_connection_failed">Connection failed</string>
-    <!-- Translators: Option or section label for sensitivity in the scrobbling settings. -->
-    <!-- Translators: Option or section label for delay in the scrobbling settings. -->
-    <string name="scrobble_delay">Scrobble delay</string>
-    <!-- Translators: Supporting text beneath the delay option in the scrobbling settings. -->
-    <string name="scrobble_delay_description">Percentage of song length to wait before scrobbling</string>
-    <!-- Translators: Supporting text beneath the min duration option in the scrobbling settings. -->
-    <string name="scrobble_min_duration_description">Minimum track length in seconds to scrobble</string>
-    <!-- Translators: Option or section label for max delay in the scrobbling settings. -->
-    <string name="scrobble_max_delay">Max delay</string>
-    <!-- Translators: Supporting text beneath the max delay option in the scrobbling settings. -->
-    <string name="scrobble_max_delay_description">Maximum seconds before forced scrobble</string>
-    <!-- Translators: Imperative action label for connect account in the Last.fm settings. -->
-    <string name="lastfm_connect_account">Connect your Last.fm account</string>
-    <!-- Translators: Supporting text beneath the Last.fm enable option in the Last.fm settings. -->
-    <string name="lastfm_enable_description">Scrobble played tracks to your Last.fm account</string>
-    <!-- Translators: Supporting text beneath the now playing option in the Last.fm settings. -->
-    <string name="lastfm_now_playing_description">Show the currently playing track on Last.fm</string>
-    <!-- Translators: Heading for connect in the Last.fm settings. -->
-    <string name="lastfm_connect_title">Connect Last.fm</string>
-    <!-- Translators: Supporting text beneath the connect option in the Last.fm settings. -->
-    <string name="lastfm_connect_description">Enter your Last.fm credentials to enable scrobbling</string>
-    <!-- Translators: Heading for home in the Last.fm settings. -->
-    <!-- Translators: Option or section label for source badge in the Last.fm settings. -->
-    <!-- Translators: Heading for obsession in the Last.fm settings. -->
-    <!-- Translators: Option or section label for play count in the Last.fm settings. %1$s is the localized play count. -->
-    <!-- Translators: Heading for friends in the Last.fm settings. -->
-    <!-- Translators: Supporting text beneath the friends option in the Last.fm settings. -->
-    <!-- Translators: Imperative action label for connect token in the ListenBrainz settings. -->
-    <string name="listenbrainz_connect_token">Connect with a ListenBrainz user token</string>
-    <!-- Translators: Supporting text beneath the ListenBrainz enable option in the ListenBrainz settings. -->
-    <string name="listenbrainz_enable_description">Submit played tracks to ListenBrainz</string>
-    <!-- Translators: Supporting text beneath the now playing option in the ListenBrainz settings. -->
-    <string name="listenbrainz_now_playing_description">Show the currently playing track on ListenBrainz</string>
-    <!-- Translators: Heading for connect in the ListenBrainz settings. -->
-    <string name="listenbrainz_connect_title">Connect ListenBrainz</string>
-    <!-- Translators: Option or section label for user token in the ListenBrainz settings. -->
-    <string name="listenbrainz_user_token">User token</string>
     <!-- Translators: Section heading for lyrics already saved from lyrics providers, in the lyrics source settings. -->
     <string name="fetched_lyrics">Fetched lyrics</string>
     <!-- Translators: Action that deletes lyrics saved from lyrics providers. -->
@@ -1578,53 +1526,6 @@
     <string name="updates_auto_install">Install updates automatically</string>
     <!-- Translators: Supporting text for the automatic update install switch. -->
     <string name="updates_auto_install_desc">Download and install updates while nothing is playing. Needs root, Shizuku, or Android 12 and newer with permission to install apps.</string>
-    <!-- Translators: Label for the optional ListenBrainz-compatible server address field in the connect dialog. -->
-    <string name="listenbrainz_server_url">Server URL</string>
-    <!-- Translators: Help text under the ListenBrainz server address field. -->
-    <string name="listenbrainz_server_url_description">Leave empty for ListenBrainz. For a compatible server such as Koito, enter its API address.</string>
-    <!-- Translators: Error shown when the ListenBrainz server address is not a web address. -->
-    <string name="listenbrainz_invalid_server_url">Enter an http or https address</string>
-    <string name="scrobble_create_account">Create account</string>
-    <!-- Translators: Title of the settings page that sends played tracks to scrobbling services such as Last.fm. -->
-    <string name="scrobbling">Scrobbling</string>
-    <!-- Translators: Supporting text beneath the main scrobbling switch. Services are scrobbling services such as Last.fm and ListenBrainz. -->
-    <string name="scrobbling_description">Send played tracks to every service you turn on</string>
-    <!-- Translators: Account row in the scrobbling settings. %1$s is the account name or handle. -->
-    <string name="scrobble_connected_as">Connected as %1$s</string>
-    <!-- Translators: Option or section label for Sonosphere in the scrobbling settings. -->
-    <string name="brand_sonosphere" translatable="false">Sonosphere</string>
-    <!-- Translators: Option or section label for teal.fm in the scrobbling settings. -->
-    <string name="brand_teal" translatable="false">teal.fm</string>
-    <!-- Translators: Supporting text beneath the Sonosphere enable option in the scrobbling settings. -->
-    <string name="sonosphere_enable_description">Submit played tracks to Sonosphere</string>
-    <!-- Translators: Supporting text beneath the now playing option for Sonosphere. -->
-    <string name="sonosphere_now_playing_description">Show the currently playing track on Sonosphere</string>
-    <!-- Translators: Action that opens the Sonosphere connect dialog. -->
-    <string name="sonosphere_connect_token">Connect with a Sonosphere token</string>
-    <!-- Translators: Supporting text for the Sonosphere connect action. "Settings" and "Applications" are pages on the Sonosphere website. -->
-    <string name="sonosphere_connect_description">Create a token on Sonosphere under Settings, Applications</string>
-    <!-- Translators: Heading of the Sonosphere connect dialog. -->
-    <string name="sonosphere_connect_title">Connect Sonosphere</string>
-    <!-- Translators: Label for the Sonosphere token field and the link to the page that creates it. -->
-    <string name="sonosphere_token">Token</string>
-    <!-- Translators: Supporting text beneath the teal.fm enable option. An Atmosphere account is the account used for Bluesky and other AT Protocol apps. -->
-    <string name="teal_enable_description">Save played tracks to your Atmosphere account for teal.fm</string>
-    <!-- Translators: Supporting text beneath the now playing option for teal.fm. -->
-    <string name="teal_now_playing_description">Show the currently playing track on teal.fm</string>
-    <!-- Translators: Action that opens the teal.fm connect dialog. An Atmosphere account is the account used for Bluesky and other AT Protocol apps. -->
-    <string name="teal_connect_account">Connect your Atmosphere account</string>
-    <!-- Translators: Supporting text for the teal.fm connect action. -->
-    <string name="teal_connect_description">Sign in with your handle and an app password</string>
-    <!-- Translators: Heading of the teal.fm connect dialog. -->
-    <string name="teal_connect_title">Connect teal.fm</string>
-    <!-- Translators: Label for the account handle field in the teal.fm connect dialog, such as alice.bsky.social. -->
-    <string name="teal_handle">Handle</string>
-    <!-- Translators: Label for the app password field and the link to the page that creates one. -->
-    <string name="teal_app_password">App password</string>
-    <!-- Translators: Notice in the teal.fm connect dialog. -->
-    <string name="teal_public_notice">teal.fm saves your plays in your account, where anyone can see them.</string>
-    <!-- Translators: Error in the teal.fm connect dialog. -->
-    <string name="teal_invalid_credentials">Check your handle and app password</string>
     <!-- Translators: Message explaining database incompatible in the Backup & Restore. %1$d is the backup database version; %2$d is the newest supported database version. -->
     <string name="restore_database_incompatible">This backup uses database version %1$d, but this app supports up to version %2$d. Update MegaPlayer and try again.</string>
     <!-- Translators: Error message about failed detail in the Backup & Restore. %1$s is the restore stage; %2$s is the failure reason. -->
@@ -2022,10 +1923,6 @@
     <!-- Translators: Label for section app; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for friend activity in the side menu. -->
     <!-- Translators: Label for friend activity live; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Input hint for friends connect in the Last.fm settings. -->
-    <!-- Translators: Progress or status message for friends loading in the Last.fm settings. -->
-    <!-- Translators: Empty-state message for friends empty in the Last.fm settings. -->
-    <!-- Translators: Error message about friends in the Last.fm settings. -->
     <!-- Translators: Imperative action label for pin to app bar; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for unpin from app bar; retained for translation compatibility but not currently referenced by app code. -->
 
@@ -3806,23 +3703,10 @@
     <!-- Translators: Label for ready to migrate in the onboarding. -->
     <string name="ready_to_migrate">Ready to migrate</string>
 
-    <!-- Last.fm Activity -->
     <!-- Translators: Option or section label for profile; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for on; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for off; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Heading for activity in the Last.fm activity settings. -->
-    <!-- Translators: Supporting text beneath the enable scrobbling option in the Last.fm activity settings. -->
-    <!-- Translators: Imperative action label for hide from others in the Last.fm activity settings. -->
-    <!-- Translators: Supporting text beneath the hide from others option in the Last.fm activity settings. -->
-    <!-- Translators: Option or section label for manage on Last.fm in the Last.fm activity settings. -->
-    <!-- Translators: Heading for activity in the Last.fm friend activity. %1$s is the friend's username. -->
-    <!-- Translators: Label for go to profile in the Last.fm friend activity. -->
-    <!-- Translators: Label for you follow in the Last.fm friend activity. %1$s is the friend's username. -->
-    <!-- Translators: Label for listening now in the Last.fm friend activity. -->
-    <!-- Translators: Label for last listened in the Last.fm friend activity. %1$s is the formatted elapsed time. -->
-    <!-- Translators: Imperative action label for play on ytm in the Last.fm friend activity. -->
     <!-- Translators: Progress or status message for resolving; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Empty-state message for not found in the Last.fm friend activity. -->
     <!-- Translators: Label for new episodes in the Library. -->
     <string name="new_episodes">New episodes</string>
     <!-- Translators: Label for episodes for later in the Library and playlist screen. -->
@@ -3863,7 +3747,7 @@
     <string name="account_menu_title" translatable="false">MegaPlayer (%1$s)</string>
     <!-- Translators: Label for not signed in in the account menu. -->
     <!-- Translators: Progress or status message for logging out; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Last.fm and ListenBrainz). -->
+    <!-- Translators: Confirmation prompt for logging out in the account menu. -->
     <string name="account_logout_confirm">Log out?</string>
     <!-- Translators: Confirmation message shown when logging out of YouTube Music in the account menu. -->
     <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
@@ -3976,7 +3860,6 @@
     <string name="settings_artist_banner_source">Artist banner source</string>
     <!-- Translators: Option or section label for artist source YouTube in the settings. -->
     <!-- Translators: Option or section label for artist source itunes in the settings. -->
-    <!-- Translators: Option or section label for artist source Last.fm in the settings. -->
     <!-- Translators: Option or section label for artist source custom in the settings. -->
     <!-- Translators: Option or section label for seconds value in the settings. %1$d is the second count. -->
     <string name="settings_seconds_value">%1$d seconds</string>
@@ -4136,13 +4019,8 @@
     <!-- Translators: Label for button number; retained for translation compatibility but not currently referenced by app code. %1$d is the button number. -->
     <!-- Translators: Option or section label for logout in the integration settings. -->
     <string name="logout">Log out</string>
-    <!-- Translators: Imperative action label for enable scrobbling; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Supporting text beneath the scrobbling option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for send now playing; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the send now playing option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Legacy Last.fm setting for the minimum track duration; retained for translation compatibility but not currently referenced by app code. %1$d is the duration in seconds. -->
-    <!-- Translators: Legacy Last.fm setting for the maximum scrobble delay; retained for translation compatibility but not currently referenced by app code. %1$d is the delay in seconds. -->
-    <!-- Translators: Label for login to Last.fm; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for deleting history item; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Message explaining deleting history wait; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for edit metadata; retained for translation compatibility but not currently referenced by app code. -->
@@ -4160,12 +4038,9 @@
     <!-- Translators: Pluralized count or status for remove songs from device in the downloaded and cached songs. %1$d is the song count. -->
     <!-- Translators: Pluralized count or status for delete history items; retained for translation compatibility but not currently referenced by app code. %1$d is the item count. -->
 
-    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Translators: Imperative action label for show artist icons; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the show artist icons option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the submit option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Supporting text beneath the scrobbling option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Imperative action label for connect ListenBrainz; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for user token; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for check for updates in the settings. -->
     <!-- Translators: Supporting text beneath the check for updates option in the settings. -->
@@ -4482,44 +4357,15 @@
     <!-- Translators: Message explaining app ID help; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for account section in the integration settings. -->
     <!-- Translators: Option or section label for basic settings in the integration settings. -->
-    <!-- Translators: Supporting text beneath the Last.fm option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for logged in as in the Last.fm settings. %1$s is the Last.fm username. -->
-    <string name="lastfm_logged_in_as">Logged in as %1$s</string>
-    <!-- Translators: Option or section label for not logged in in the Last.fm settings. -->
-    <!-- Translators: Option or section label for scrobble music; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Heading for scrobble sensitivity; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for scrobble percentage in the Last.fm settings. %1$d is the percentage; %2$s is the percent symbol. -->
-    <string name="lastfm_scrobble_percentage">Percentage: %1$d%2$s</string>
     <!-- Translators: Option or section label for changes save automatically; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for invalid credentials in the Last.fm settings. -->
-    <string name="lastfm_invalid_credentials">Invalid username or password. Check your Last.fm credentials.</string>
-    <!-- Translators: Title of the dialog and notification shown when the saved Last.fm sign-in stopped working. -->
-    <string name="lastfm_session_expired_title">Last.fm sign-in expired</string>
-    <!-- Translators: Settings action shown when the saved Last.fm sign-in stopped working and the user must sign in again. -->
-    <string name="lastfm_session_expired">Sign in to Last.fm again</string>
-    <!-- Translators: Description beneath the Last.fm sign-in-again action. Plays are listens waiting to be scrobbled. -->
-    <string name="lastfm_session_expired_description">Your Last.fm sign-in is no longer valid. Plays are saved and sent after you sign in.</string>
-    <!-- Translators: Option or section label for login session invalid in the Last.fm settings. -->
-    <string name="lastfm_login_session_invalid">Invalid session response</string>
     <!-- Translators: Error message about login; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for logging in; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for account section in the Last.fm settings. -->
-    <!-- Translators: Option or section label for scrobbling section; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Supporting text beneath the ListenBrainz option in the ListenBrainz settings. -->
-    <string name="listenbrainz_description">Connect ListenBrainz and adjust scrobble settings</string>
-    <!-- Translators: Option or section label for connected as in the ListenBrainz settings. %1$s is the ListenBrainz username. -->
-    <string name="listenbrainz_connected_as">Connected as %1$s</string>
-    <!-- Translators: Option or section label for not connected in the ListenBrainz settings. -->
     <!-- Translators: Imperative action label for update settings in the app updates. -->
     <!-- Translators: Progress or status message for downloading manager in the app updates. -->
     <!-- Translators: Error message about update in the app updates. -->
     <string name="update_failed">Update failed</string>
     <!-- Translators: Imperative action label for available in the app updates. -->
     <!-- Translators: Label for version available in the app updates. %1$s is the available app version. -->
-    <!-- Translators: Progress or status message for connect to ListenBrainz in progress; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Error message about connect in the ListenBrainz settings. -->
-    <string name="listenbrainz_connect_failed">Connection failed</string>
-    <!-- Translators: Error message about connect ListenBrainz; retained for translation compatibility but not currently referenced by app code. -->
 
     <!-- Desktop: history screen -->
     <!-- Translators: Imperative action label for refresh history; retained for translation compatibility but not currently referenced by app code. -->
@@ -5248,7 +5094,6 @@
 <string name="album_charts">Top Albums</string>
 <string name="recap_playlists">Recap playlists</string>
 <string name="apply">Apply</string>
-<string name="max_delay">Maximum Delay: %1$ds</string>
 <string name="blocked_users">Blocked users</string>
 <string name="server">Server</string>
 <string name="auto_approve_suggestions">Auto-approve song suggestions</string>
@@ -5384,7 +5229,6 @@
     <string name="mark_as_played">Mark as played</string>
     <!-- Translators: Imperative action label for marking a podcast episode as unplayed. -->
     <string name="mark_as_unplayed">Mark as unplayed</string>
-    <string name="lastfm_service_error">Last.fm sign-in is unavailable. Please try again later.</string>
     <string name="crash_logs" translatable="false">Crash logs</string>
     <string name="crash_restart" translatable="false">Restart</string>
     <string name="database_downgrade" translatable="false">Database downgrades are never supported because they would cause data loss. Install the newer version of MegaPlayer again.</string>
@@ -5572,7 +5416,6 @@
     <string name="settings_lyrics_romanization_overview">Latin-letter lyrics, placement and language detection</string>
     <string name="settings_updates_overview">Update checks, notifications and release notes</string>
     <string name="settings_devtools_overview">Playback clients and diagnostic logs</string>
-    <string name="settings_lastfm_overview">Listening reports, now-playing status and timing</string>
     <string name="settings_listen_together_overview">Server, join requests and song suggestions</string>
     <string name="settings_device_connect_overview">Nearby devices, pairing and remote playback</string>
     <string name="settings_release_overview">Release notes and installation options</string>
@@ -5679,10 +5522,6 @@
     <string name="wrapped_soundtrack">Soundtrack</string>
     <string name="wrapped_share_history_note">Saved history; older YouTube plays may be missing. Daily overlap may undercount.</string>
     <string name="wrapped_share_sync_failed">YouTube refresh failed.</string>
-    <string name="wrapped_share_lastfm_loading">Last.fm history is still loading.</string>
-    <string name="wrapped_share_lastfm_failed">Last.fm refresh failed; saved results may be used.</string>
-    <string name="wrapped_share_lastfm_included">Last.fm included; ambiguous matches are excluded.</string>
-    <string name="wrapped_lastfm_failed">Last.fm could not refresh. This recap uses the last complete result from this visit, if available.</string>
     <string name="wrapped_sync_failed">YouTube history could not refresh. This recap uses history already saved on this device.</string>
     <string name="wrapped_top_song">Your top song</string>
     <string name="wrapped_top_artist">Your top artist</string>
@@ -5743,12 +5582,9 @@
     <string name="car_lights_send_now">Send colors now</string>
     <string name="car_lights_send_now_description">Send the current theme colors again</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="diagnostics_report" translatable="false">MegaPlayer: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Last.fm [%6$s]\nCrashes: %7$s\nDevtools: %8$s, %9$s</string>
+    <string name="diagnostics_report" translatable="false">MegaPlayer: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nCrashes: %6$s\nDevtools: %7$s, %8$s</string>
     <string name="diagnostics_logged_in" translatable="false">Logged in</string>
     <string name="diagnostics_logged_out" translatable="false">Logged out</string>
-    <string name="diagnostics_signed_in" translatable="false">signed in</string>
-    <string name="diagnostics_not_set_up" translatable="false">not set up</string>
-    <string name="diagnostics_session_expired" translatable="false">session expired</string>
     <string name="diagnostics_enabled" translatable="false">Enabled</string>
     <string name="diagnostics_disabled" translatable="false">Disabled</string>
     <string name="diagnostics_no_override" translatable="false">no override</string>

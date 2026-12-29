@@ -140,7 +140,6 @@ import com.megaplayer.shared.constants.LikedSongsCustomOrdersJsonKey
 import com.megaplayer.shared.constants.LikedSongsOrderAccountKey
 import com.megaplayer.shared.constants.LikedSongsOrderCustomizedKey
 import com.megaplayer.shared.constants.LikedSongsRecencyJsonKey
-import com.megaplayer.shared.constants.ListenBrainzApiUrlKey
 import com.megaplayer.shared.constants.LoudnessLevelKey
 import com.megaplayer.shared.constants.LyricsActiveByRealTimingKey
 import com.megaplayer.shared.constants.LyricsAlwaysShowBackgroundLinesKey
@@ -197,7 +196,6 @@ import com.megaplayer.shared.constants.RemoteApiMcpEnabledKey
 import com.megaplayer.shared.constants.ReplaceSystemPreviousWithLikeKey
 import com.megaplayer.shared.constants.ResumeOnBluetoothConnectKey
 import com.megaplayer.shared.constants.ResumeOnOpenModeKey
-import com.megaplayer.shared.constants.ScrobblingEnabledKey
 import com.megaplayer.shared.constants.SeekDurationSecondsKey
 import com.megaplayer.shared.constants.SendspinCredentialsKey
 import com.megaplayer.shared.constants.SentryEnabledKey
@@ -225,10 +223,6 @@ import com.megaplayer.shared.constants.SleepTimerDefaultMinutesKey
 import com.megaplayer.shared.constants.SliderTrackThicknessDpKey
 import com.megaplayer.shared.constants.SlimNavBarKey
 import com.megaplayer.shared.constants.SongShareLinkKey
-import com.megaplayer.shared.constants.SonosphereEnabledKey
-import com.megaplayer.shared.constants.SonosphereTokenKey
-import com.megaplayer.shared.constants.SonosphereUseNowPlayingKey
-import com.megaplayer.shared.constants.SonosphereUsernameKey
 import com.megaplayer.shared.constants.SpeedDialArtworkRefreshTimesKey
 import com.megaplayer.shared.constants.SpeedDialSurprisePinnedKey
 import com.megaplayer.shared.constants.SponsorBlockEnabledKey
@@ -238,12 +232,6 @@ import com.megaplayer.shared.constants.SupportPromptLaunchesKey
 import com.megaplayer.shared.constants.SwipeToRemoveFromQueueKey
 import com.megaplayer.shared.constants.SwipeToRemoveSongKey
 import com.megaplayer.shared.constants.SwipeToSongKey
-import com.megaplayer.shared.constants.TealAppPasswordKey
-import com.megaplayer.shared.constants.TealDidKey
-import com.megaplayer.shared.constants.TealEnabledKey
-import com.megaplayer.shared.constants.TealHandleKey
-import com.megaplayer.shared.constants.TealPdsUrlKey
-import com.megaplayer.shared.constants.TealUseNowPlayingKey
 import com.megaplayer.shared.constants.TempoPitchPresetsJsonKey
 import com.megaplayer.shared.constants.TokenLoginWarningDismissedKey
 import com.megaplayer.shared.constants.UpdateInstallMethodKey
@@ -320,15 +308,6 @@ class Settings(
             "deviceConnectRequireApproval",
             "deviceConnectLastUsedDeviceId",
         )
-    }
-
-    fun migrateLegacyV13AccountSettings() {
-        if (lastFmUsername.isBlank()) {
-            lastFmUsername = settings.getString("lastfmUsername", "")
-        }
-        if (lastFmSession.isBlank()) {
-            lastFmSession = settings.getString("lastfmSession", "")
-        }
     }
 
     private val sleepTimerDefaultMinutes by preference(SleepTimerDefaultMinutesKey, 15)
@@ -832,39 +811,12 @@ class Settings(
     var blockScreenshots by preference(false)
     var keepScreenOnMode by preference(KeepScreenOnMode.NEVER)
 
-    var scrobblingEnabled by preference(ScrobblingEnabledKey, true)
-    var lastFmUsername by preference("")
-    var lastFmSession by preference("")
-    var lastFmSessionExpired by preference(false)
-    var lastFmEnabled by preference(true)
-    var lastFmUseNowPlaying by preference(true)
-    var lastFmActivityEnabled by preference(true)
-    var lastFmDelayPercent by preference(0.5f)
-    var lastFmMinDuration by preference(30)
-    var lastFmMaxDelay by preference(180)
     var artistBannerSource by preference("YOUTUBE")
     var artistIconSource by preference("YOUTUBE")
     var lastFmArtistCacheJson by preference(LastFmArtistCacheJsonKey, "{}")
     var lastFmPhotoCacheJson by preference(LastFmPhotoCacheJsonKey, "{}")
 
-    var listenBrainzToken by preference("")
-    var listenBrainzUsername by preference("")
-    var listenBrainzEnabled by preference(false)
-    var listenBrainzUseNowPlaying by preference(true)
-    var listenBrainzApiUrl by preference(ListenBrainzApiUrlKey, "")
-    var sonosphereToken by preference(SonosphereTokenKey, "")
-    var sonosphereUsername by preference(SonosphereUsernameKey, "")
-    var sonosphereEnabled by preference(SonosphereEnabledKey, false)
-    var sonosphereUseNowPlaying by preference(SonosphereUseNowPlayingKey, true)
-    var tealAppPassword by preference(TealAppPasswordKey, "")
-    var tealHandle by preference(TealHandleKey, "")
-    var tealDid by preference(TealDidKey, "")
-    var tealPdsUrl by preference(TealPdsUrlKey, "")
-    var tealEnabled by preference(TealEnabledKey, false)
-    var tealUseNowPlaying by preference(TealUseNowPlayingKey, true)
     var songShareLink by preference(SongShareLinkKey, SongShareLink.YOUTUBE_MUSIC.name)
-    var pendingScrobblesJson by preference("[]")
-    var corruptPendingScrobblesJson by preference("")
     var systemInDarkTheme by preference(false)
 
     var swipeThumbnail by preference(true)

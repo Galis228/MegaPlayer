@@ -112,8 +112,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.megaplayer.shared.api.isAlbumBrowseId
-import com.megaplayer.shared.api.lastfm.LastFM
-import com.megaplayer.shared.api.lastfm.LastFmListen
 import com.megaplayer.shared.db.HistoryAlbumStatistic
 import com.megaplayer.shared.db.HistoryArtistStatistic
 import com.megaplayer.shared.db.HistoryStatGroup
@@ -142,7 +140,6 @@ import com.megaplayer.shared.generated.resources.wrapped_chapter
 import com.megaplayer.shared.generated.resources.wrapped_cover_heading
 import com.megaplayer.shared.generated.resources.wrapped_empty
 import com.megaplayer.shared.generated.resources.wrapped_home_card_dismissed
-import com.megaplayer.shared.generated.resources.wrapped_lastfm_failed
 import com.megaplayer.shared.generated.resources.wrapped_listening_age_detail
 import com.megaplayer.shared.generated.resources.wrapped_listening_age_eyebrow
 import com.megaplayer.shared.generated.resources.wrapped_listening_age_headline
@@ -152,9 +149,6 @@ import com.megaplayer.shared.generated.resources.wrapped_measured_time
 import com.megaplayer.shared.generated.resources.wrapped_minutes_listened
 import com.megaplayer.shared.generated.resources.wrapped_peak_hour
 import com.megaplayer.shared.generated.resources.wrapped_share_history_note
-import com.megaplayer.shared.generated.resources.wrapped_share_lastfm_failed
-import com.megaplayer.shared.generated.resources.wrapped_share_lastfm_included
-import com.megaplayer.shared.generated.resources.wrapped_share_lastfm_loading
 import com.megaplayer.shared.generated.resources.wrapped_share_summary
 import com.megaplayer.shared.generated.resources.wrapped_share_sync_failed
 import com.megaplayer.shared.generated.resources.wrapped_soundtrack
@@ -168,7 +162,6 @@ import com.megaplayer.shared.generated.resources.wrapped_top_song
 import com.megaplayer.shared.generated.resources.wrapped_year
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -327,54 +320,20 @@ fun WrappedScreen(
             val end = if (today.dayOfYear == 1) today.minus(1, DateTimeUnit.DAY) else today
             StatisticsDateRange(LocalDate(end.year, 1, 1), end)
         }
-    val lastFmUser =
-        Settings.shared.lastFmUsername.takeIf {
-            it.isNotBlank() && Settings.shared.lastFmSession.isNotBlank() &&
-                !Settings.shared.lastFmSessionExpired
-        }
-    var snapshot by remember(database, range, lastFmUser) { mutableStateOf<HistoryStatisticsSnapshot?>(null) }
-    var loadFailed by remember(database, range, lastFmUser) { mutableStateOf(false) }
+    var snapshot by remember(database, range) { mutableStateOf<HistoryStatisticsSnapshot?>(null) }
+    var loadFailed by remember(database, range) { mutableStateOf(false) }
     var syncFailed by remember(database, range) { mutableStateOf(false) }
     var syncPending by remember(database, range) { mutableStateOf(true) }
     var syncRevision by remember(database, range) { mutableIntStateOf(0) }
-    var appliedSyncRevision by remember(database, range, lastFmUser) { mutableIntStateOf(-1) }
-    var loading by remember(database, range, lastFmUser) { mutableStateOf(true) }
-    var lastFm by remember(range, lastFmUser) { mutableStateOf<List<LastFmListen>>(emptyList()) }
-    var appliedLastFm by remember(database, range, lastFmUser) { mutableStateOf<List<LastFmListen>?>(null) }
-    var lastFmLoading by remember(range, lastFmUser) { mutableStateOf(lastFmUser != null) }
-    var lastFmFailed by remember(range, lastFmUser) { mutableStateOf(false) }
-    var lastFmLoaded by remember(range, lastFmUser) { mutableStateOf(false) }
-    LaunchedEffect(range, lastFmUser, refreshKey) {
-        if (lastFmUser.isNullOrBlank()) return@LaunchedEffect
-        lastFmLoading = true
-        lastFmFailed = false
-        try {
-            val (since, until) = range.wrappedHistoryBounds()
-            lastFm =
-                withTimeout(1_800_000) {
-                    LastFM.getListeningHistory(GlobalYouTube.client, lastFmUser, since, until).getOrThrow()
-                }
-            lastFmLoaded = true
-        } catch (_: TimeoutCancellationException) {
-            lastFmFailed = true
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) {
-            lastFmFailed = true
-        } finally {
-            // A cancelled run was replaced, and the new run owns the flag.
-            if (currentCoroutineContext().isActive) lastFmLoading = false
-        }
-    }
-    LaunchedEffect(database, range, lastFm, lastFmUser, syncRevision, refreshKey) {
+    var appliedSyncRevision by remember(database, range) { mutableIntStateOf(-1) }
+    var loading by remember(database, range) { mutableStateOf(true) }
+    LaunchedEffect(database, range, syncRevision, refreshKey) {
         database.historyChanges().collectLatest {
             try {
                 loadFailed = false
                 val (since, until) = range.wrappedHistoryBounds()
-                val listens = lastFm
                 val revision = syncRevision
-                snapshot = database.wrappedStatisticsSnapshot(since, until, listens)
-                appliedLastFm = listens
+                snapshot = database.wrappedStatisticsSnapshot(since, until)
                 appliedSyncRevision = revision
             } catch (error: CancellationException) {
                 throw error
@@ -422,14 +381,9 @@ fun WrappedScreen(
                         }
                     }
                     when {
-                        // Either refresh may still supply plays absent from the current snapshot.
+                        // The refresh may still supply plays absent from the current snapshot.
                         (loading && result == null) ||
-                            (
-                                !loadFailed && (
-                                    syncPending || appliedSyncRevision != syncRevision ||
-                                        lastFmLoading || (lastFmLoaded && appliedLastFm !== lastFm)
-                                )
-                            ) -> {
+                            (!loadFailed && (syncPending || appliedSyncRevision != syncRevision)) -> {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ContainedLoadingIndicator() }
                         }
 
@@ -442,7 +396,6 @@ fun WrappedScreen(
                                 listOfNotNull(
                                     stringResource(Res.string.wrapped_empty),
                                     stringResource(Res.string.wrapped_sync_failed).takeIf { syncFailed },
-                                    stringResource(Res.string.wrapped_lastfm_failed).takeIf { lastFmFailed },
                                 ).joinToString("\n\n"),
                             )
                         }
@@ -463,25 +416,6 @@ fun WrappedScreen(
                         stringResource(Res.string.wrapped_share_history_note),
                         stringResource(Res.string.statistics_load_failed).takeIf { loadFailed },
                         stringResource(Res.string.wrapped_share_sync_failed).takeIf { syncFailed },
-                        when {
-                            lastFmLoading || (lastFmLoaded && appliedLastFm !== lastFm) -> {
-                                stringResource(
-                                    Res.string.wrapped_share_lastfm_loading,
-                                )
-                            }
-
-                            lastFmFailed -> {
-                                stringResource(Res.string.wrapped_share_lastfm_failed)
-                            }
-
-                            lastFmLoaded -> {
-                                stringResource(Res.string.wrapped_share_lastfm_included)
-                            }
-
-                            else -> {
-                                null
-                            }
-                        },
                     ).joinToString("\n"),
                     onHomeCardRetired,
                 )

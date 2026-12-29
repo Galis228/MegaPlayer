@@ -28,7 +28,6 @@ import com.megaplayer.shared.db.HistoryAlbumStatistic
 import com.megaplayer.shared.db.HistoryArtistStatistic
 import com.megaplayer.shared.db.HistoryStatGroup
 import com.megaplayer.shared.db.MusicDatabase
-import com.megaplayer.shared.db.isPlayable
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.home_load_item_failed
 import com.megaplayer.shared.generated.resources.share
@@ -111,7 +110,7 @@ fun StatsScreen(
                 period = uiState.period,
                 mode = uiState.mode,
                 dateRange = uiState.dateRange,
-                totalPlays = uiState.totalScrobbles,
+                totalPlays = uiState.totalPlays,
                 totalTimeMs = uiState.totalTimeMs,
                 artistCount = uiState.artistCount,
                 albumCount = uiState.albumCount,
@@ -213,7 +212,6 @@ private fun HistoryStatGroup.toStatisticsItem(index: Int) =
         rankedTitle = "${index + 1}. $title",
         subtitle = statisticsPlayCountDuration(playCount, playTimeMs),
         thumbnailUrl = thumbnailUrl,
-        isClickable = isPlayable,
     )
 
 @Composable

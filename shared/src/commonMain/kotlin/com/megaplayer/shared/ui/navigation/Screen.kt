@@ -155,12 +155,6 @@ sealed class Screen : NavKey {
     data object Integrations : Screen()
 
     @Serializable
-    data object LastFm : Screen()
-
-    @Serializable
-    data object ListenBrainz : Screen()
-
-    @Serializable
     data object History : Screen()
 
     @Serializable

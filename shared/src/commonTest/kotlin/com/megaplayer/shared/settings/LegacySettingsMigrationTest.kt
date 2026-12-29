@@ -653,8 +653,8 @@ class LegacySettingsMigrationTest {
     fun currentDestinationWinsAndMalformedValuesDoNotAbortMigration() {
         val backing =
             MapSettings(
-                "lastfmUsername" to "legacy",
-                "lastFmUsername" to "current",
+                "playerVolume" to 0.2f,
+                "volume" to 0.7f,
                 "themeMode" to "not-an-enum",
                 "lyricsAiApiKey" to "secret",
                 "crossfadeDurationFloat" to "bad",
@@ -662,7 +662,7 @@ class LegacySettingsMigrationTest {
 
         val settings = Settings(backing)
 
-        assertEquals("current", settings.lastFmUsername)
+        assertEquals(0.7f, settings.volume)
         assertEquals("secret", settings.lyricsAiApiKey)
         assertEquals(ThemeMode.AUTO, settings.themeMode)
         assertEquals(10f, settings.crossfadeDuration)
@@ -757,6 +757,26 @@ class LegacySettingsMigrationTest {
     }
 
     @Test
+    fun updateDeletesEverythingTheRemovedScrobblersSaved() {
+        val backing =
+            MapSettings(
+                "settingsMigrationVersion" to 14,
+                "lastFmSession" to "session",
+                "lastfmSession" to "older-session",
+                "listenBrainzToken" to "token",
+                "sonosphereToken" to "token",
+                "tealAppPassword" to "password",
+                "tealHandle" to "user.example.test",
+                "pendingScrobblesJson" to "[]",
+                "lastFmArtistCacheV2Json" to "{}",
+            )
+
+        migrateLegacySettings(backing)
+
+        assertEquals(setOf("settingsMigrationVersion", "lastFmArtistCacheV2Json"), backing.keys)
+    }
+
+    @Test
     fun versionTwoMigrationRetiresArtworkSettingsAndPreservesCanvasPreferences() {
         val backing =
             MapSettings(
@@ -772,7 +792,6 @@ class LegacySettingsMigrationTest {
                 "appleMusicArtistCacheJson" to "{}",
                 "swipeSensitivity" to 0.5f,
                 "autoLoadMore" to true,
-                "lastFmSession" to "session-key",
                 "listenTogetherPairedRoomCode" to "pairing-code",
                 "unrelated" to "preserved",
             )
@@ -795,7 +814,6 @@ class LegacySettingsMigrationTest {
         assertEquals("{}", backing.getString("appleMusicArtistCacheJson", ""))
         assertEquals(0.5f, backing.getFloat("swipeSensitivity", 0f))
         assertTrue(backing.getBoolean("autoLoadMore", false))
-        assertEquals("session-key", backing.getString("lastFmSession", ""))
         assertEquals("pairing-code", backing.getString("listenTogetherPairedRoomCode", ""))
         assertEquals("preserved", backing.getString("unrelated", ""))
     }
@@ -806,8 +824,9 @@ class LegacySettingsMigrationTest {
             Settings(MapSettings()).portableSettingsFromLegacy(
                 mapOf(
                     "contentCountry" to "DE",
-                    "lastFmUsername" to "canonical",
-                    "lastfmUsername" to "alias",
+                    "volume" to 0.7f,
+                    "playerVolume" to 0.2f,
+                    "lastFmSession" to "session",
                     "selectedThemeColor" to 7,
                     "pureBlack" to true,
                     "similarContent" to false,
@@ -821,7 +840,8 @@ class LegacySettingsMigrationTest {
                 ),
             )
 
-        assertEquals("canonical", portable.entries.single { it.key == "lastFmUsername" }.value)
+        assertEquals("0.7", portable.entries.single { it.key == "volume" }.value)
+        assertFalse(portable.entries.any { it.key == "lastFmSession" })
         assertEquals("7", portable.entries.single { it.key == "selectedThemeColor" }.value)
         assertEquals(ThemeMode.PURE_BLACK.ordinal.toString(), portable.entries.single { it.key == "themeMode" }.value)
         assertFalse(portable.entries.any { it.key == "topListLength" })
