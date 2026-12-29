@@ -23,7 +23,6 @@ import androidx.room3.useReaderConnection
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import com.megaplayer.android.backup.BackupRestoreManager
-import com.megaplayer.android.carlights.CarLights
 import com.megaplayer.android.di.appModule
 import com.megaplayer.android.locale.AppLocale
 import com.megaplayer.android.onboarding.LegacyInstallMigration
@@ -32,7 +31,6 @@ import com.megaplayer.android.onboarding.shouldApplyTvContinuePlaybackDefault
 import com.megaplayer.android.playback.AudioCacheManager
 import com.megaplayer.android.playback.DownloadService
 import com.megaplayer.android.playback.MusicService
-import com.megaplayer.android.playback.PlayerConnection
 import com.megaplayer.android.playback.SongDownloadManager
 import com.megaplayer.android.playback.SoundProof
 import com.megaplayer.android.playlistimport.AndroidPlaylistImportNotifier
@@ -295,13 +293,6 @@ class App :
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }
-
-        CarLights.start(
-            context = this,
-            applicationScope = get<CoroutineScope>(),
-            playerConnection = { get<PlayerConnection>() },
-            imageLoader = { get<ImageLoader>() },
-        )
 
         get<CoroutineScope>().launch {
             IconUtils.syncWithPreference(this@App)

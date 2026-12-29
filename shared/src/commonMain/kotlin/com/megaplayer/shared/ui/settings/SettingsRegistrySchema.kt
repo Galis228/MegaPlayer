@@ -48,7 +48,6 @@ enum class SettingsPageId {
     LYRICS,
     PRIVACY,
     ANDROID_AUTO,
-    CAR_LIGHTS,
     FONTS,
     PLAYER_STYLE,
     PLAYER_ARTWORK,
@@ -246,13 +245,6 @@ enum class SettingsTone {
     PURPLE,
     ROSE,
     NEUTRAL,
-}
-
-@Composable
-fun buildSettingsGroups(content: @Composable SettingsPageRegistryBuilder.() -> Unit): List<SettingsGroupRegistration> {
-    val builder = SettingsPageRegistryBuilder()
-    builder.content()
-    return builder.build()
 }
 
 class SettingsPageRegistryBuilder internal constructor() {

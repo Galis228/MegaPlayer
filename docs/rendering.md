@@ -141,8 +141,6 @@ Artwork palettes request a fixed source and decode at 128 px with a separate mem
 
 Seeds use Material's Score over exact color counts from samples of up to 128 pixels per side. Keeping the sampled colors avoids merging sparse accents into neutrals. Grayscale artwork uses Material's blue fallback. Track changes cancel the previous palette request and keep the current colors until the next palette loads. Player controls, dialogs and snackbars share one animated scheme.
 
-Car lights take the primary, secondary and tertiary roles of the scheme the app is showing, but resolve it in `CarLights` without the UI so the lights keep following the music while the screen is off. The tracker repeats the scheme selection of `MegaPlayerApp` and `MegaPlayerTheme` from the artwork seed, the theme settings, Android's contrast setting and system configuration changes. Change both places together when theme selection changes. A configuration change also writes the system dark mode to shared settings, as `MegaPlayerApp` does. Vivid colors keep the hue of a role and raise its saturation, because pale Material tones show as near white on RGB LEDs.
-
 On iOS, wide windows can show artwork beside the controls. Portrait windows keep the single-column layout for canvas playback, the active lyric line and full lyrics. In landscape the lyrics get the wider pane, with the playback and queue controls grouped alongside them.
 
 The landscape TV player uses Liquid's own shading behind the controls. Fullscreen covers and other artwork backgrounds keep the TV scrim. Solid backgrounds keep their surface and content color pair. Both color changes animate with the theme motion scheme.

@@ -67,14 +67,6 @@ import com.megaplayer.shared.constants.CachedSongsCustomOrderKey
 import com.megaplayer.shared.constants.CanvasCacheSizeKey
 import com.megaplayer.shared.constants.CanvasContentOrderKey
 import com.megaplayer.shared.constants.CanvasEnabledSourcesKey
-import com.megaplayer.shared.constants.CarLightsAutoConnectKey
-import com.megaplayer.shared.constants.CarLightsCentralRoleKey
-import com.megaplayer.shared.constants.CarLightsDeviceAddressKey
-import com.megaplayer.shared.constants.CarLightsDeviceNameKey
-import com.megaplayer.shared.constants.CarLightsDoorsRoleKey
-import com.megaplayer.shared.constants.CarLightsEnabledKey
-import com.megaplayer.shared.constants.CarLightsRearRoleKey
-import com.megaplayer.shared.constants.CarLightsVividKey
 import com.megaplayer.shared.constants.ClassicRecommendationsKey
 import com.megaplayer.shared.constants.CollectionCoversKey
 import com.megaplayer.shared.constants.DatabaseLikesRecoveryVersionKey
@@ -533,14 +525,6 @@ class Settings(
         AndroidAutoVoiceSearchNameConflictKey,
         AutomotiveVoiceSearchNameConflict.PREFER_SONG,
     )
-    var carLightsEnabled by preference(CarLightsEnabledKey, false)
-    var carLightsAutoConnect by preference(CarLightsAutoConnectKey, true)
-    var carLightsDeviceAddress by preference(CarLightsDeviceAddressKey, "")
-    var carLightsDeviceName by preference(CarLightsDeviceNameKey, "")
-    var carLightsCentralRole by preference(CarLightsCentralRoleKey, CarLightRole.PRIMARY)
-    var carLightsDoorsRole by preference(CarLightsDoorsRoleKey, CarLightRole.SECONDARY)
-    var carLightsRearRole by preference(CarLightsRearRoleKey, CarLightRole.TERTIARY)
-    var carLightsVivid by preference(CarLightsVividKey, true)
     var crossfadeEnabled by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
@@ -1566,8 +1550,8 @@ class Settings(
                     MixedPlaylistsJsonKey,
                     AutomixMobileDataKey,
                     OfflineModeKey,
-                    CarLightsDeviceAddressKey,
-                    CarLightsDeviceNameKey,
+                    "carLightsDeviceAddress",
+                    "carLightsDeviceName",
                     AudioOffloadFailedBuildKey,
                     PlayAlongsideOtherAppsKey,
                     "knownUploadIdsJson",
