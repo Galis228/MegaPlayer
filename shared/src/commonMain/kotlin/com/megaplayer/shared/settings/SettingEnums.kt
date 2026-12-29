@@ -220,3 +220,130 @@ enum class GridItemSize {
 }
 
 enum class SongShareLink { YOUTUBE_MUSIC, SONG_LINK }
+
+// Portable settings store the ordinal, so add new values at the end.
+enum class ReduceMotionMode {
+    SYSTEM,
+    ALWAYS,
+    NEVER,
+}
+
+enum class AnimationStrength {
+    CALM,
+    STANDARD,
+    EXPRESSIVE,
+    EXTRA,
+}
+
+enum class PageTransitionStyle {
+    NONE,
+    FADE,
+    SLIDE,
+    SCALE_FADE,
+    RISE,
+}
+
+enum class PopupAnimation {
+    NONE,
+    FADE,
+    SCALE_FADE,
+}
+
+enum class SwitchTransition {
+    NONE,
+    FADE,
+    SLIDE,
+    SCALE_FADE,
+}
+
+enum class PressEffect {
+    NONE,
+    RIPPLE,
+    SCALE,
+    BOUNCE,
+}
+
+enum class ListAppearance {
+    NONE,
+    FADE,
+    RISE,
+    CASCADE,
+}
+
+enum class PlayerExpandAnimation {
+    MORPH,
+    SLIDE,
+    FADE,
+}
+
+enum class SongSwipeAction {
+    NONE,
+    PLAY_NEXT,
+    QUEUE,
+    LIKE,
+    DOWNLOAD,
+    PLAYLIST,
+}
+
+enum class MobileAudioQuality {
+    SAME,
+    AUTO,
+    HIGH,
+    LOW,
+}
+
+enum class VideoResizeMode {
+    FIT,
+    ZOOM,
+    FILL,
+}
+
+enum class VideoRepeatMode {
+    OFF,
+    ONE,
+    ALL,
+}
+
+enum class SponsorBlockAction {
+    AUTO,
+    BUTTON,
+    MARK,
+}
+
+enum class ShortsEndAction {
+    LOOP,
+    NEXT,
+    STOP,
+}
+
+enum class StartSection {
+    LAST,
+    MUSIC,
+    YOUTUBE,
+    SHORTS,
+}
+
+enum class YouTubeStartTab {
+    HOME,
+    SUBSCRIPTIONS,
+    YOU,
+}
+
+enum class CaptionEdge {
+    NONE,
+    SHADOW,
+    OUTLINE,
+}
+
+enum class CaptionFont {
+    APP,
+    SANS,
+    SERIF,
+    MONO,
+    CASUAL,
+}
+
+enum class CaptionPosition {
+    BOTTOM,
+    TOP,
+}

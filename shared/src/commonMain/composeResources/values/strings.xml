@@ -5741,4 +5741,19 @@
     <string name="shortcut_youtube" translatable="false">YouTube</string>
     <string name="shortcut_shorts" translatable="false">Shorts</string>
     <string name="shortcut_subscriptions">Subscriptions</string>
+
+    <!-- settings: menu -->
+    <!-- /settings: menu -->
+
+    <!-- settings: animations -->
+    <!-- /settings: animations -->
+
+    <!-- settings: gestures -->
+    <!-- /settings: gestures -->
+
+    <!-- settings: video -->
+    <!-- /settings: video -->
+
+    <!-- settings: captions -->
+    <!-- /settings: captions -->
 </resources>

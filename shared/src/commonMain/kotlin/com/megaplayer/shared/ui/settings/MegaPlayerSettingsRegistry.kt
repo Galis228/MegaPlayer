@@ -27,7 +27,11 @@ fun rememberMegaPlayerSettingsRegistry(
 ): SettingsUiRegistry {
     val builder = SettingsUiRegistryBuilder()
     builder.registerAppearanceSettings(host)
+    builder.registerAnimationSettings(host)
     builder.registerPlaybackSettings(host)
+    builder.registerGestureSettings(host)
+    builder.registerVideoSettings(host)
+    builder.registerCaptionSettings(host)
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)
     builder.registerPrivacySettings(host)

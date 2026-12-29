@@ -71,6 +71,12 @@ enum class SettingsPageId {
     SUPPORTED_LINKS,
     SCROBBLING,
     EQUALIZER,
+    ANIMATIONS,
+    GESTURES,
+    SOUND,
+    VIDEO,
+    CAPTIONS,
+    LIBRARY,
 }
 
 enum class SettingsChangeEffect {
@@ -221,6 +227,8 @@ data class SettingsPageRegistration(
     val groups: List<SettingsGroupRegistration>,
     val custom: Boolean = false,
     val searchTerms: List<String> = emptyList(),
+    // Live example pinned above the controls. It reads Settings itself, so it follows every change.
+    val preview: (@Composable (Modifier) -> Unit)? = null,
 )
 
 data class SettingsRootGroupRegistration(
@@ -511,13 +519,14 @@ internal class SettingsUiRegistryBuilder {
         icon: ImageVector,
         tone: SettingsTone,
         searchTerms: List<String> = emptyList(),
+        preview: (@Composable (Modifier) -> Unit)? = null,
         content: @Composable SettingsPageRegistryBuilder.() -> Unit,
     ) {
         val builder = SettingsPageRegistryBuilder()
         builder.content()
         val groups = builder.build()
         val orderedGroups = remember(id, groups) { groups.prioritized(id) }
-        pages += SettingsPageRegistration(id, title, subtitle, icon, tone, orderedGroups, searchTerms = searchTerms)
+        pages += SettingsPageRegistration(id, title, subtitle, icon, tone, orderedGroups, searchTerms = searchTerms, preview = preview)
     }
 
     fun customPage(

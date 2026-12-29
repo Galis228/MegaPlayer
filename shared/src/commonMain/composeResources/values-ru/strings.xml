@@ -2783,4 +2783,19 @@
     <string name="remote_api_revoke">Отозвать</string>
     <string name="remote_api_revoke_message">Клиент %1$s будет отключён и больше не сможет подключаться. Это действие нельзя отменить.</string>
     <string name="shortcut_subscriptions">Подписки</string>
+
+    <!-- settings: menu -->
+    <!-- /settings: menu -->
+
+    <!-- settings: animations -->
+    <!-- /settings: animations -->
+
+    <!-- settings: gestures -->
+    <!-- /settings: gestures -->
+
+    <!-- settings: video -->
+    <!-- /settings: video -->
+
+    <!-- settings: captions -->
+    <!-- /settings: captions -->
 </resources>

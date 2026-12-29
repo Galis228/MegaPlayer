@@ -577,9 +577,6 @@ class LegacySettingsMigrationTest {
                 "show_top_playlist" to false,
                 "show_cached_playlist" to true,
                 "show_uploaded_playlist" to false,
-                "listenTogetherAutoApproval" to true,
-                "listenTogetherAutoApproveSuggestions" to false,
-                "listenTogetherSyncVolume" to false,
                 "lastUpdateCheckTime" to 123L,
                 "aiProvider" to "OpenAI",
                 "openRouterBaseUrl" to "https://example.test",
@@ -616,9 +613,6 @@ class LegacySettingsMigrationTest {
         assertFalse(settings.showTopPlaylist)
         assertTrue(settings.showCachedPlaylist)
         assertFalse(settings.showUploadedPlaylist)
-        assertTrue(settings.listenTogetherAutoApproveJoinRequests)
-        assertFalse(settings.listenTogetherAutoApproveSongSuggestions)
-        assertFalse(settings.listenTogetherSyncHostVolume)
         assertEquals(123L, settings.lastUpdateCheckTimestamp)
         assertEquals("OpenAI", settings.lyricsAiProvider)
         assertEquals("https://example.test", settings.lyricsAiBaseUrl)
