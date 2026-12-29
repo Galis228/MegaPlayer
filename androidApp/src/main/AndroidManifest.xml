@@ -349,7 +349,6 @@
             </intent-filter>
         </service>
 
-        <!-- Only the system binds this, and it may bind services that are not exported. -->
         <receiver
             android:name="com.megaplayer.android.playback.DownloadNotificationReceiver"
             android:exported="false" />
