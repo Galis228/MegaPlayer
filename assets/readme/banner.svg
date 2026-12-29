@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-labelledby="t"><title id="t">MegaPlayer: музыка и видео</title>
+<defs>
+<linearGradient id="m" x1="0" x2="1"><stop offset="0" stop-color="#FF8A65" stop-opacity=".15"/><stop offset="1" stop-color="#FF8A65"/></linearGradient>
+<linearGradient id="v" x1="0" x2="1"><stop offset="0" stop-color="#4DD0C1"/><stop offset="1" stop-color="#4DD0C1" stop-opacity=".15"/></linearGradient>
+<clipPath id="c"><rect width="1280" height="400" rx="36"/></clipPath></defs>
+<g clip-path="url(#c)"><rect width="1280" height="400" fill="#121314"/><rect x="1" y="1" width="1278" height="398" rx="35" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+<g fill="url(#m)"><path d="
+M44 193a4 4 0 0 1 8 0v13a4 4 0 0 1-8 0zM61 169a4 4 0 0 1 8 0v63a4 4 0 0 1-8 0zM78 176a4 4 0 0 1 8 0v47a4 4 0 0 1-8 0zM95 186a4 4 0 0 1 8 0v27a4 4 0 0 1-8 0zM112 175a4 4 0 0 1 8 0v51a4 4 0 0 1-8 0zM129 133a4 4 0 0 1 8 0v133a4 4 0 0 1-8 0zM146 139a4 4 0 0 1 8 0v121a4 4 0 0 1-8 0zM163 185a4 4 0 0 1 8 0v30a4 4 0 0 1-8 0zM180 125a4 4 0 0 1 8 0v151a4 4 0 0 1-8 0zM197 122a4 4 0 0 1 8 0v155a4 4 0 0 1-8 0zM214 173a4 4 0 0 1 8 0v54a4 4 0 0 1-8 0zM231 183a4 4 0 0 1 8 0v34a4 4 0 0 1-8 0zM248 161a4 4 0 0 1 8 0v78a4 4 0 0 1-8 0zM265 136a4 4 0 0 1 8 0v128a4 4 0 0 1-8 0zM282 181a4 4 0 0 1 8 0v38a4 4 0 0 1-8 0zM299 127a4 4 0 0 1 8 0v147a4 4 0 0 1-8 0zM316 89a4 4 0 0 1 8 0v223a4 4 0 0 1-8 0zM333 152a4 4 0 0 1 8 0v96a4 4 0 0 1-8 0zM350 162a4 4 0 0 1 8 0v76a4 4 0 0 1-8 0zM367 167a4 4 0 0 1 8 0v65a4 4 0 0 1-8 0zM384 179a4 4 0 0 1 8 0v42a4 4 0 0 1-8 0zM401 186a4 4 0 0 1 8 0v29a4 4 0 0 1-8 0zM418 143a4 4 0 0 1 8 0v113a4 4 0 0 1-8 0zM435 139a4 4 0 0 1 8 0v123a4 4 0 0 1-8 0zM452 169a4 4 0 0 1 8 0v61a4 4 0 0 1-8 0zM469 168a4 4 0 0 1 8 0v64a4 4 0 0 1-8 0z"/></g>
+<g opacity="1"><rect x="796" y="104" width="140" height="122" rx="16" fill="#1E2B2A" stroke="#4DD0C1" stroke-width="3"/>
+<circle cx="896" cy="140" r="13" fill="#4DD0C1"/><path d="M798 202l38-42 30 30 22-20 46 42v0a14 14 0 0 1-14 12h-108a14 14 0 0 1-14-14z" fill="#4DD0C1" opacity=".55"/>
+</g>
+<g opacity="0.62"><rect x="946" y="104" width="140" height="122" rx="16" fill="#1E2B2A" stroke="#4DD0C1" stroke-width="3"/>
+<path d="M948 186q34-30 68 0t68 0v24a14 14 0 0 1-14 14h-108a14 14 0 0 1-14-14z" fill="#4DD0C1" opacity=".55"/><path d="M948 162q34-26 68 0t68 0" fill="none" stroke="#4DD0C1" stroke-width="4"/>
+</g>
+<g opacity="0.3"><rect x="1096" y="104" width="140" height="122" rx="16" fill="#1E2B2A" stroke="#4DD0C1" stroke-width="3"/>
+<path d="M1126 224v-50h22v50M1156 224v-78h22v78M1186 224v-36h22v36" fill="#4DD0C1" opacity=".7"/>
+</g>
+<g stroke="#4DD0C1" stroke-width="8" stroke-linecap="round"><path d="M800 272h92M910 272h40"/><path d="M950 272h70M1038 272h194" opacity=".28"/></g><circle cx="952" cy="272" r="13" fill="#4DD0C1"/>
+<g transform="translate(520 80)"><rect width="240" height="240" rx="58" fill="#000"/><rect x="1.5" y="1.5" width="237" height="237" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3"/>
+<g transform="translate(-60 -61) scale(3.33)"><path d="M35 70V39L54 55L73 39V70" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M49.5 63.5V74.5L59.5 69Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></g></g>
+</g></svg>
