@@ -82,6 +82,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.util.UnstableApi
 import com.megaplayer.android.MainActivity
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -160,7 +161,7 @@ private fun LibraryScreen(onOpenMusic: () -> Unit) {
     var folder by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
-    var sort by remember { mutableStateOf(SortMode.entries.find { it.name == VideoSettings.librarySort(context) } ?: SortMode.Date) }
+    val sort = SortMode.entries.find { it.name == Settings.shared.videoLibrarySort } ?: SortMode.Date
     var sortMenu by remember { mutableStateOf(false) }
     var refreshKey by remember { mutableIntStateOf(0) }
 
@@ -261,8 +262,7 @@ private fun LibraryScreen(onOpenMusic: () -> Unit) {
                                         )
                                     },
                                     onClick = {
-                                        sort = mode
-                                        VideoSettings.setLibrarySort(context, mode.name)
+                                        Settings.shared.videoLibrarySort = mode.name
                                         sortMenu = false
                                     },
                                 )

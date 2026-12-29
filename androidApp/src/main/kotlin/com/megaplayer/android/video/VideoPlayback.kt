@@ -13,6 +13,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import com.megaplayer.android.youtube.YouTubeCaptions
 import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.android.youtube.YouTubeVideo
 import com.megaplayer.android.youtube.toMediaItem
@@ -68,6 +69,18 @@ internal object VideoPlayback {
         YouTubeStreams.forgetPosition()
         player.setMediaItems(items, startIndex, startPosition)
         player.setPlaybackSpeed(savedSpeed)
+        val languages = if (wakeMode == C.WAKE_MODE_LOCAL) YouTubeCaptions.fileLanguages(context) else emptyList()
+        val wantedText = player.trackSelectionParameters
+        // Without a wish of the user the languages come from the settings of Android.
+        if (languages.isNotEmpty() || wantedText.selectUndeterminedTextLanguage) {
+            val builder =
+                wantedText
+                    .buildUpon()
+                    .setPreferredTextLanguages(*languages.toTypedArray())
+                    .setSelectUndeterminedTextLanguage(languages.isNotEmpty())
+            if (languages.isNotEmpty()) builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+            player.trackSelectionParameters = builder.build()
+        }
         player.prepare()
         player.play()
         resumedFrom = startPosition.takeIf { it > 0 }

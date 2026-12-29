@@ -153,13 +153,6 @@ object VideoSettings {
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun librarySort(context: Context): String? = prefs(context).getString("library_sort", null)
-
-    fun setLibrarySort(
-        context: Context,
-        value: String,
-    ) = prefs(context).edit { putString("library_sort", value) }
-
     fun seekStepSec(context: Context) = prefs(context).getInt("seek_step", 10)
 
     fun setSeekStepSec(

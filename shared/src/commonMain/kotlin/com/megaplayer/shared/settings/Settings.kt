@@ -1214,6 +1214,9 @@ class Settings(
     var videoResizeMode by preference(VideoResizeMode.FIT)
     var videoRepeatMode by preference(VideoRepeatMode.OFF)
     var videoSeekPreviews by preference(true)
+
+    // Of the videos on the phone: Date, Name, Size or Length.
+    var videoLibrarySort by preference("Date")
     // For YouTube videos; sponsorBlockEnabled is for podcasts.
     var youtubeSponsorBlock by preference(true)
     // SponsorBlock category ids, comma-separated.

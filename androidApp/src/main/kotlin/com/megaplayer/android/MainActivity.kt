@@ -118,6 +118,7 @@ class MainActivity : ComponentActivity() {
         const val ACTION_YOUTUBE = "com.megaplayer.music.action.YOUTUBE"
         const val ACTION_SUBSCRIPTIONS = "com.megaplayer.music.action.SUBSCRIPTIONS"
         const val ACTION_SHORTS = "com.megaplayer.music.action.SHORTS"
+        const val ACTION_CAPTION_SETTINGS = "com.megaplayer.music.action.CAPTION_SETTINGS"
         const val ACTION_UPDATES = "com.megaplayer.music.action.UPDATES"
         const val EXTRA_UPDATE_INSTALL_ERROR = "update_install_error"
         const val EXTRA_UPDATE_INSTALL_ATTEMPT = "update_install_attempt"

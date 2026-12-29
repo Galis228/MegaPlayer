@@ -258,6 +258,7 @@ import com.megaplayer.android.youtube.YouTubeYouLinks
 import com.megaplayer.android.youtube.YouTubeYouScreen
 import com.megaplayer.android.youtube.download.YouTubeDownloadsScreen
 import com.megaplayer.android.youtube.rememberYouTubeActions
+import com.megaplayer.android.youtube.startTab
 import com.megaplayer.shared.auth.AuthManager
 import com.megaplayer.shared.auth.YouTubeSessionState
 import com.megaplayer.shared.constants.WideNavigationRailCollapsedWidth
@@ -514,7 +515,7 @@ fun MegaPlayerApp(
                 rememberNavigationState(
                     startRoute = initialStartRoute,
                     topLevelRoutes = topLevelRoutes,
-                    initialDestination = remember { if (inMusic) defaultOpenTabScreen(savedStartupTab()) else Screen.Home },
+                    initialDestination = remember { if (inMusic) defaultOpenTabScreen(savedStartupTab()) else section.startTab },
                 )
             }
 
@@ -1320,6 +1321,10 @@ fun MegaPlayerApp(
                                     AppUpdateManager.restoreInstallFailure(error, destination.attemptToken)
                                 }
                                 navigator.navigate(Screen.UpdateDetails)
+                            }
+
+                            IncomingDestination.CaptionSettings -> {
+                                navigator.navigate(Screen.SettingsPage(SettingsPageId.CAPTIONS))
                             }
 
                             IncomingDestination.Settings -> {
@@ -2362,6 +2367,8 @@ sealed class IncomingDestination {
         val attemptToken: String? = null,
     ) : IncomingDestination()
 
+    object CaptionSettings : IncomingDestination()
+
     object Settings : IncomingDestination()
 
     object Login : IncomingDestination()
@@ -2464,6 +2471,10 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
         MainActivity.ACTION_PLAYLIST_IMPORT -> {
             IncomingDestination.PlaylistImport(getStringExtra(MainActivity.EXTRA_IMPORT_RESULT_MESSAGE))
+        }
+
+        MainActivity.ACTION_CAPTION_SETTINGS -> {
+            IncomingDestination.CaptionSettings
         }
 
         MainActivity.ACTION_DOWNLOADS -> {

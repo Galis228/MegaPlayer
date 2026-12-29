@@ -79,6 +79,7 @@ import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.youtube.download.DownloadSheet
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -104,7 +105,8 @@ fun SectionSwitch(
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             modifier = modifier.selectableGroup(),
         ) {
-            AppSection.entries.forEachIndexed { index, section ->
+            val sections = visibleSections()
+            sections.forEachIndexed { index, section ->
                 val current = section == selected
                 val color by animateColorAsState(
                     if (current) colors.primary else background,
@@ -118,7 +120,7 @@ fun SectionSwitch(
                 )
                 val corner = inner.coerceAtLeast(0.dp)
                 val start = if (index == 0) 24.dp else corner
-                val end = if (index == AppSection.entries.lastIndex) 24.dp else corner
+                val end = if (index == sections.lastIndex) 24.dp else corner
                 val shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end)
                 Box(
                     contentAlignment = Alignment.Center,
@@ -600,13 +602,16 @@ internal fun LazyListScope.feedItems(
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-    val shortVideos = all.filterIsInstance<YouTubeShort>()
+    // A list of nothing but short videos was opened for them.
+    val hideShorts = Settings.shared.youtubeHideShorts
+    val shortVideos = if (hideShorts && shown.isNotEmpty()) emptyList() else all.filterIsInstance<YouTubeShort>()
+    val shelf = if (hideShorts) emptyList() else feed.shorts
     if (shortVideos.isNotEmpty()) shorts(shortVideos)
-    val beforeShorts = if (feed.shorts.isEmpty()) 0 else 1
+    val beforeShorts = if (shelf.isEmpty()) 0 else 1
     entries(shown.take(beforeShorts))
-    if (feed.shorts.isNotEmpty()) item(key = "shorts") { ShortsShelf(feed.shorts, actions) }
+    if (shelf.isNotEmpty()) item(key = "shorts") { ShortsShelf(shelf, actions) }
     entries(shown.drop(beforeShorts))
-    feedState(feed, isEmpty = all.isEmpty() && feed.shorts.isEmpty(), emptyText)
+    feedState(feed, isEmpty = all.isEmpty() && shelf.isEmpty(), emptyText)
 }
 
 internal fun LazyListScope.feedState(
@@ -696,7 +701,7 @@ fun rememberYouTubeActions(navigator: Navigator): YouTubeActions {
 
         fun open(section: AppSection) {
             YouTubeSection.select(context, section)
-            navigator.navigateToRoot(Screen.Home)
+            navigator.navigateToRoot(section.startTab)
         }
         YouTubeActions(
             onVideo = { play(listOf(it), 0) },

@@ -63,7 +63,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,6 +108,7 @@ import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.playback.PlaybackFailureCategory
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.settings.VideoResizeMode
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -153,7 +153,6 @@ internal fun PlayerScreen(
     controlsAlpha: () -> Float = { 1f },
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val sleepLabel = VideoSleepTimer.label
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
 
@@ -175,8 +174,9 @@ internal fun PlayerScreen(
 
     var controlsVisible by remember { mutableStateOf(true) }
     var locked by remember { mutableStateOf(false) }
-    var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
+    var resizeMode by remember { mutableIntStateOf(openingResizeMode(compact)) }
     var sheet by remember { mutableStateOf(Sheet.None) }
+    var fileView by remember { mutableStateOf<PlayerView?>(null) }
     var lastInteraction by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     var dragMode by remember { mutableStateOf(DragMode.None) }
@@ -194,7 +194,8 @@ internal fun PlayerScreen(
     var framesWanted by remember(videoId) { mutableStateOf(false) }
     val board = videoId?.let { YouTubeStoryboards.boards[it] }
     val frames = remember(board) { board?.let { StoryboardFrames(it, context) } }
-    val previewing by remember(seek, frames) { derivedStateOf { frames != null && seek.target != null } }
+    val seekFrames = frames.takeIf { Settings.shared.videoSeekPreviews }
+    val previewing by remember(seek, seekFrames) { derivedStateOf { seekFrames != null && seek.target != null } }
     val besidePreview = Modifier.graphicsLayer { alpha = if (previewing) 0f else 1f }
 
     fun poke() {
@@ -321,7 +322,7 @@ internal fun PlayerScreen(
                 lastSave = now
             }
             if (controlsVisible && isPlaying && sheet == Sheet.None && seek.scrub == null &&
-                now - lastInteraction > 3_500
+                now - lastInteraction > Settings.shared.videoControlsTimeoutMs
             ) {
                 controlsVisible = false
             }
@@ -329,11 +330,12 @@ internal fun PlayerScreen(
         }
     }
 
-    LaunchedEffect(videoId, framesWanted) {
-        if (framesWanted && videoId != null && !youTube.isLive) YouTubeStoryboards.load(videoId)
+    val loadsFrames = framesWanted && (Settings.shared.videoSeekPreviews || sheet == Sheet.Chapters)
+    LaunchedEffect(videoId, loadsFrames) {
+        if (loadsFrames && videoId != null && !youTube.isLive) YouTubeStoryboards.load(videoId)
     }
-    LaunchedEffect(frames, framesWanted) {
-        if (framesWanted) frames?.follow { seek.target ?: seek.position.takeIf { controlsVisible } }
+    LaunchedEffect(frames, loadsFrames) {
+        if (loadsFrames) frames?.follow { seek.target ?: seek.position.takeIf { controlsVisible } }
     }
 
     LaunchedEffect(VideoPlayback.resumedFrom) {
@@ -346,7 +348,7 @@ internal fun PlayerScreen(
     val skip = YouTubeSponsorBlock.lastSkip?.takeIf { it.videoId == youTube?.id }
     LaunchedEffect(skip) {
         if (skip != null) {
-            delay(5_000)
+            delay(Settings.shared.sponsorBlockUndoSeconds * 1_000L)
             YouTubeSponsorBlock.forgetSkip()
         }
     }
@@ -369,10 +371,8 @@ internal fun PlayerScreen(
     }
     LaunchedEffect(compact) {
         // The button that unlocks and the other sizes of the picture belong to the full screen.
-        if (compact) {
-            locked = false
-            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-        }
+        if (compact) locked = false
+        resizeMode = openingResizeMode(compact)
     }
 
     Box(modifier.fillMaxSize().background(Color.Black)) {
@@ -387,6 +387,7 @@ internal fun PlayerScreen(
                     // Only a texture follows the page when it is dragged and made smaller.
                     LayoutInflater.from(ctx).inflate(R.layout.music_video_player_view, null) as PlayerView
                 }.apply {
+                    if (youTube == null) fileView = this
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
                     this.player = player
                 }
@@ -396,9 +397,14 @@ internal fun PlayerScreen(
                 view.keepScreenOn = isPlaying
                 if (view.player !== player) view.player = player
             },
-            onRelease = { view -> view.player = null },
+            onRelease = { view ->
+                view.player = null
+                fileView = null
+            },
             modifier = Modifier.fillMaxSize(),
         )
+
+        fileView?.let { FileCaptionLook(it, player) }
 
         if (youTube != null && YouTubeStreams.audioOnly) {
             AsyncImage(
@@ -578,22 +584,7 @@ internal fun PlayerScreen(
             }
 
             if (videoId != null) {
-                val lift =
-                    when {
-                        compact -> if (controlsVisible) 66.dp else 10.dp
-                        else -> if (controlsVisible && !locked) 126.dp else 24.dp
-                    }
-                CaptionsOverlay(
-                    videoId,
-                    player,
-                    fontSize = if (compact) 14.sp else 18.sp,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .then(if (compact) Modifier else Modifier.navigationBarsPadding())
-                            .padding(horizontal = 16.dp)
-                            .padding(bottom = lift),
-                )
+                VideoCaptions(videoId, player, compact, buttonsShown = controlsVisible && !locked)
             }
 
             // Between the two buttons of the top row, or above the seek bar: clear of the buttons either way.
@@ -608,7 +599,10 @@ internal fun PlayerScreen(
                         .padding(start = 24.dp, bottom = if (shownChapters.isEmpty()) 108.dp else 126.dp)
                 }
             val resumedFrom = VideoPlayback.resumedFrom
-            if (skip != null) {
+            val offered = YouTubeSponsorBlock.offered?.takeIf { it.videoId == videoId }
+            if (offered != null) {
+                Notice("Отмеченная вставка", "Пропустить", noticeModifier) { YouTubeSponsorBlock.skipOffered(player) }
+            } else if (skip != null) {
                 Notice("Вставка пропущена", "Вернуть", noticeModifier) { YouTubeSponsorBlock.undo(player) }
             } else if (resumedFrom != null) {
                 Notice("Продолжено с ${formatDuration(resumedFrom)}", "С начала", noticeModifier) {
@@ -660,7 +654,7 @@ internal fun PlayerScreen(
                                 SeekSlider(
                                     seek = seek,
                                     chapters = shownChapters,
-                                    frames = frames,
+                                    frames = seekFrames,
                                     videoId = videoId,
                                     compact = true,
                                     onScrub = ::scrub,
@@ -764,7 +758,7 @@ internal fun PlayerScreen(
                         SeekSlider(
                             seek = seek,
                             chapters = shownChapters,
-                            frames = frames,
+                            frames = seekFrames,
                             videoId = videoId,
                             compact = false,
                             onScrub = ::scrub,
@@ -814,7 +808,7 @@ internal fun PlayerScreen(
             }
 
             // Above the controls, whose dimming would spoil the frame.
-            if (dragMode == DragMode.Seek) SwipeSeekHud(seek, frames, shownChapters, compact, Modifier.align(Alignment.Center))
+            if (dragMode == DragMode.Seek) SwipeSeekHud(seek, seekFrames, shownChapters, compact, Modifier.align(Alignment.Center))
 
             if (sheet != Sheet.None) {
                 ModalBottomSheet(
@@ -904,7 +898,8 @@ internal fun PlayerScreen(
                                 TextButton(onClick = {
                                     sheet = Sheet.None
                                     host.onPickSubtitle()
-                                }, modifier = Modifier.padding(horizontal = 16.dp)) { Text("Загрузить файл субтитров…") }
+                                }, modifier = Modifier.padding(horizontal = 8.dp)) { Text("Загрузить файл субтитров…") }
+                                CaptionSettingsLink { sheet = Sheet.None }
                             }) { (gi, ti) ->
                                 val builder = player.trackSelectionParameters.buildUpon()
                                 if (gi < 0) {
@@ -989,11 +984,8 @@ internal fun PlayerScreen(
                                 SwitchRow(
                                     "Пропускать рекламу в роликах",
                                     "Вставки отмечают зрители SponsorBlock",
-                                    YouTubeSponsorBlock.enabled(context),
-                                ) {
-                                    YouTubeSponsorBlock.setEnabled(context, it)
-                                    if (it) YouTubeSponsorBlock.load(context, youTube.id, scope)
-                                }
+                                    Settings.shared.youtubeSponsorBlock,
+                                ) { Settings.shared.youtubeSponsorBlock = it }
                             }
                             SettingsSheet(
                                 onSleep = { sheet = Sheet.Sleep },
@@ -1252,6 +1244,14 @@ private fun Hud(
         }
     }
 }
+
+/** The small picture is always shown whole. */
+private fun openingResizeMode(compact: Boolean): Int =
+    when (Settings.shared.videoResizeMode.takeIf { !compact }) {
+        VideoResizeMode.ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+        VideoResizeMode.FILL -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+        else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+    }
 
 private fun resizeName(mode: Int): String =
     when (mode) {
