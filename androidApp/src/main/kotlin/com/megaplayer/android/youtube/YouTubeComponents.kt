@@ -78,7 +78,7 @@ import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Navigator
 import com.megaplayer.shared.ui.navigation.Screen
 
-/** The "Музыка | YouTube | Shorts | TikTok" switch on top. */
+/** The "Музыка | YouTube | Shorts" switch on top. */
 @Composable
 fun SectionSwitch(
     selected: AppSection,
@@ -88,7 +88,7 @@ fun SectionSwitch(
 ) {
     val colors = MaterialTheme.colorScheme
     val density = LocalDensity.current
-    // Beyond this size the four names stop fitting and would each shrink to a different size.
+    // Beyond this size the names stop fitting and would each shrink to a different size.
     val switchDensity = remember(density) { Density(density.density, density.fontScale.coerceAtMost(1.2f)) }
     CompositionLocalProvider(LocalDensity provides switchDensity) {
         Row(
@@ -116,7 +116,7 @@ fun SectionSwitch(
                         style = MaterialTheme.typography.titleSmall,
                         maxLines = 1,
                         softWrap = false,
-                        // Four names are tight on a narrow phone.
+                        // The names are tight on a narrow phone.
                         autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.titleSmall.fontSize),
                         modifier = Modifier.padding(horizontal = 5.dp),
                     )

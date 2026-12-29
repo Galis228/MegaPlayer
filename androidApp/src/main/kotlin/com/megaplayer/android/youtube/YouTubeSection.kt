@@ -12,13 +12,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 /** The parts of the app chosen with the switch on top. */
 enum class AppSection(
     val title: String,
-    /** Its videos take the whole screen, so the small players make way for them. */
-    val immersive: Boolean = false,
 ) {
     Music("Музыка"),
     YouTube("YouTube"),
-    Shorts("Shorts", immersive = true),
-    TikTok("TikTok", immersive = true),
+    Shorts("Shorts"),
 }
 
 /** Which part of the app is open. Remembered between launches. */
@@ -34,9 +31,6 @@ object YouTubeSection {
 
     /** The short video the Shorts section has to start with, when one was tapped elsewhere. */
     var startShort by mutableStateOf<YouTubeShort?>(null)
-
-    /** The address the TikTok section has to open, when a link to it was tapped elsewhere. */
-    var startTikTok by mutableStateOf<String?>(null)
 
     /** A tab of the YouTube menu tapped again: its list goes back to the start. */
     val scrollToTop = MutableSharedFlow<Screen>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)

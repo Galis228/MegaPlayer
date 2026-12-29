@@ -79,7 +79,7 @@ class AppHeaderState {
         private set
     var limit = 0f
 
-    /** Shorts and TikTok have nothing that scrolls under the header, so it stays whole there. */
+    /** Shorts have nothing that scrolls under the header, so it stays whole there. */
     var canHide = false
     private var scrolled = 0f
 
@@ -138,13 +138,11 @@ internal fun AppHeader(
     onRecognize: (() -> Unit)?,
     modifier: Modifier = Modifier,
     status: AppHeaderStatus? = null,
-    /** Takes the place of the bell and the search. */
-    menu: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val overVideo = section == AppSection.Shorts
     val limit = with(LocalDensity.current) { BrandHeight.toPx() }
-    val canHide = !section.immersive && !lowWindow
+    val canHide = !overVideo && !lowWindow
     LaunchedEffect(state, limit, canHide) {
         state.limit = limit
         state.canHide = canHide
@@ -163,12 +161,8 @@ internal fun AppHeader(
             }
         }
     val buttons: @Composable RowScope.() -> Unit = {
-        if (menu != null) {
-            menu()
-        } else {
-            BellButton(onNotifications)
-            SearchButton(onSearch, onRecognize)
-        }
+        BellButton(onNotifications)
+        SearchButton(onSearch, onRecognize)
     }
     val switch: @Composable (Modifier) -> Unit = {
         SectionSwitch(
