@@ -40,8 +40,8 @@ PROTECTED = [
     r"(?<=<string>)metrolist(?=</string>)",
     r'(?<=scheme: String = ")metrolist(?=")',
     r"(?<=\[')metrolist(?='\])",
-    # Attribution shown on the About screen.
-    r"(?:based on|основан на) Metrolist",
+    # Licence notice shown on the About screen.
+    r"(?:modified version of|изменённая версия) Metrolist",
     # Wire protocol shared with other devices.
     r"metrolist-device-connect-v\d",
     r"_metrolist-connect",

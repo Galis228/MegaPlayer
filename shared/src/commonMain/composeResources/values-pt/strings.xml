@@ -322,23 +322,8 @@
     <string name="dismiss">Ignorar</string>
     <string name="preview">Prever</string>
     <string name="about">Sobre</string>
-    <string name="credits_android_lead">Desenvolvedor líder do Android</string>
-    <string name="credits_desktop_lead">Desenvolvedor líder do desktop</string>
-    <string name="credits_android_developer">Desenvolvedor do Android</string>
-    <string name="credits_desktop_developer">Desenvolvedor do desktop</string>
-    <string name="credits_multiplatform_developer">Desenvolvedor Multiplataforma</string>
-    <string name="credits_macos_developer">Desenvolvedor do macOS</string>
-    <string name="credits_windows_developer">Desenvolvedor do Windows</string>
-    <string name="credits_lyrics_ui_services">Interface de letras e serviços</string>
-    <string name="credits_android_designer">Designer do Android</string>
-    <string name="credits_wearos_designer">Designer do WearOS</string>
     <string name="open_website">Abrir website</string>
-    <string name="open_github_profile">Abrir perfil do GitHub</string>
-    <string name="sponsor_developer">Patrocinar o desenvolvedor</string>
     <string name="credits_license_name">Licença</string>
-    <string name="credits_collaborators_section">Colaboradores</string>
-    <string name="credits_leads_section">Desenvolvedores Principiais</string>
-    <string name="credits_creator_section">Criador do projeto</string>
     <string name="devmode_already_active" translatable="true">Devmode já está ativado</string>
     <string name="status_authorizing">Autorizando…</string>
     <!-- Integrations Screen -->
@@ -922,7 +907,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Tema, tipos de letra e aspeto do leitor</string>
     <string name="settings_android_auto_overview">Listas no carro e destino para adição rápida</string>
-    <string name="settings_about_overview">Colaboradores, ligações da comunidade e licenças</string>
     <string name="settings_supported_links_overview">Escolha as ligações do YouTube que abrem no MegaPlayer</string>
     <string name="settings_equalizer_overview">Predefinições de som, bandas de frequência e perfis</string>
     <string name="settings_fonts_overview">Seleção e importação de tipos de letra</string>

@@ -94,9 +94,6 @@
     <string name="upload_already_exists">This song is already in your YouTube Music uploads.</string>
     <string name="delete_upload">Delete upload</string>
     <string name="delete_upload_question">Delete this upload from YouTube Music?</string>
-    <string name="credits_collaborators_section">Collaborators</string>
-    <string name="credits_leads_section">Leads</string>
-    <string name="credits_creator_section">Creator</string>
     <string name="sentry_reporting">Crash and performance reports</string>
     <string name="sentry_reporting_desc">Send crashes, errors, performance data and playback details such as track info to Sentry. The app removes credentials.</string>
 <string name="metroeq_profiles">Saved profiles</string>
@@ -239,7 +236,6 @@
 
     <string name="settings_appearance_overview">Theme, fonts and player appearance</string>
     <string name="settings_android_auto_overview">Driving playlists and quick-add destination</string>
-    <string name="settings_about_overview">Contributors, community links and licenses</string>
     <string name="settings_supported_links_overview">Choose which YouTube links open in MegaPlayer</string>
     <string name="settings_equalizer_overview">Sound presets, frequency bands and profiles</string>
     <string name="settings_fonts_overview">Font selection and font imports</string>

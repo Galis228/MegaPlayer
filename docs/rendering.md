@@ -83,7 +83,7 @@ Shared glyphs come from Google's [Material Symbols](https://github.com/google/ma
 
 Run `python3 scripts/generate_material_symbols.py regen`, then `verify`. For an upstream refresh, pass `--revision <full-sha>`, update `UPSTREAM_REVISION` and record the SHA in the commit body. Run `python3 scripts/test_generate_material_symbols.py` after generator changes.
 
-Gradient artwork lives in `assets/app-icons/gradient/`; the alternate icons are by Kayé and Tenzor. Launcher and brand art are separate from Material Symbols. Preserve their source artwork and notices. Last.fm artist biographies keep their attribution link to Last.fm.
+Gradient artwork lives in `assets/app-icons/gradient/`; credits for third-party artwork are in the [artwork notice](../shared/src/commonMain/composeResources/files/licenses/artwork/NOTICE.md). Launcher and brand art are separate from Material Symbols. Preserve their source artwork and notices. Last.fm artist biographies keep their attribution link to Last.fm.
 
 ## Motion and visibility
 

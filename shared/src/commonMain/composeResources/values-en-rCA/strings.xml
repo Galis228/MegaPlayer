@@ -340,23 +340,8 @@
     <string name="bottom_sheet_pane_title">Bottom sheet</string>
     <string name="preview">Preview</string>
     <string name="about">About</string>
-    <string name="credits_android_lead">Lead Android developer</string>
-    <string name="credits_desktop_lead">Lead Desktop developer</string>
-    <string name="credits_android_developer">Android developer</string>
-    <string name="credits_desktop_developer">Desktop developer</string>
-    <string name="credits_multiplatform_developer">Multiplatform developer</string>
-    <string name="credits_macos_developer">macOS developer</string>
-    <string name="credits_windows_developer">Windows developer</string>
-    <string name="credits_lyrics_ui_services">Lyrics UI and services</string>
-    <string name="credits_android_designer">UI designer</string>
-    <string name="credits_wearos_designer">WearOS designer</string>
     <string name="open_website">Open website</string>
-    <string name="open_github_profile">Open GitHub profile</string>
-    <string name="sponsor_developer">Sponsor developer</string>
     <string name="credits_license_name">License</string>
-    <string name="credits_collaborators_section">Collaborators</string>
-    <string name="credits_leads_section">Leads</string>
-    <string name="credits_creator_section">Creator</string>
     <string name="devmode_already_active" translatable="true">Developer mode is already active</string>
     <string name="status_authorizing">Authorizing…</string>
     <!-- Integrations Screen -->
@@ -384,10 +369,7 @@
     <string name="settings_updates_title">Updates</string>
     <string name="settings_updates_available_description">A new MegaPlayer update is available</string>
     <string name="settings_about_title">About MegaPlayer</string>
-    <string name="metro_easter_egg_enabled">🚇 Welcome to the Metro! Mind the gap.</string>
-    <string name="metro_easter_egg_disabled">Metro mode disabled</string>
     <string name="metro_easter_egg_title">Metro mode</string>
-    <string name="metro_easter_egg_description">Ride the MP14 train along the playback progress bar. Train artwork by @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_playback_log_title">Application event log</string>
     <string name="devtools_playback_log_count">%1$d events captured</string>
     <string name="devtools_playback_log_cleared">Application log cleared</string>
@@ -403,7 +385,6 @@
     <string name="appearance_theme">Theme</string>
     <string name="appearance_style">Style</string>
     <string name="appearance_app_icon">App icon</string>
-    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k) and Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Use a generated Material colour scheme</string>
     <string name="song_artwork_colors">Colours from song artwork</string>
     <string name="song_artwork_colors_description">Override app colours with the current song artwork when available</string>
@@ -2016,7 +1997,6 @@
     <string name="play_on_app">Play in MegaPlayer</string>
     <string name="re_listen">Re-listen</string>
     <!-- About screen -->
-    <string name="about_play_favorite_song">Do you want to play their favourite song?</string>
     <string name="mini_player_subscribe_artist">Subscribe to artist</string>
     <string name="mini_player_unsubscribe_artist">Unsubscribe from artist</string>
     <string name="subscribed_to_artist">Subscribed to %1$s</string>
@@ -2339,7 +2319,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Theme, fonts and player appearance</string>
     <string name="settings_android_auto_overview">Driving playlists and quick-add destination</string>
-    <string name="settings_about_overview">Contributors, community links and licenses</string>
     <string name="settings_supported_links_overview">Choose which YouTube links open in MegaPlayer</string>
     <string name="settings_equalizer_overview">Sound presets, frequency bands and profiles</string>
     <string name="settings_fonts_overview">Font selection and font imports</string>

@@ -340,23 +340,8 @@
     <string name="bottom_sheet_pane_title">Alapaneeli</string>
     <string name="preview">Esikatselu</string>
     <string name="about">Tietoja</string>
-    <string name="credits_android_lead">Androidin johtava kehittäjä</string>
-    <string name="credits_desktop_lead">Tietokoneversion johtava kehittäjä</string>
-    <string name="credits_android_developer">Android-kehittäjä</string>
-    <string name="credits_desktop_developer">Tietokoneversion kehittäjä</string>
-    <string name="credits_multiplatform_developer">Useamman alustan kehittäjä</string>
-    <string name="credits_macos_developer">macOS-kehittäjä</string>
-    <string name="credits_windows_developer">Windows-kehittäjä</string>
-    <string name="credits_lyrics_ui_services">Sanoitusnäkymä sekä -palvelut</string>
-    <string name="credits_android_designer">Käyttöliittymän suunnittelija</string>
-    <string name="credits_wearos_designer">WearOS-suunnittelija</string>
     <string name="open_website">Nettisivut</string>
-    <string name="open_github_profile">GitHub-profiili</string>
-    <string name="sponsor_developer">Sponsoroi kehittäjää</string>
     <string name="credits_license_name">Lisenssi</string>
-    <string name="credits_collaborators_section">Kehittäjät</string>
-    <string name="credits_leads_section">Johto</string>
-    <string name="credits_creator_section">Luoja</string>
     <string name="devmode_already_active" translatable="true">Kehittäjätila on jo käytössä</string>
     <string name="status_authorizing">Valtuutetaan…</string>
     <!-- Integrations Screen -->
@@ -384,10 +369,7 @@
     <string name="settings_updates_title">Päivitykset</string>
     <string name="settings_updates_available_description">Uusi päivitys on saatavilla</string>
     <string name="settings_about_title">Tietoja MegaPlayeristä</string>
-    <string name="metro_easter_egg_enabled">🚇 Tervetuloa Metroon! Varo junan ja laiturin välistä rakoa.</string>
-    <string name="metro_easter_egg_disabled">Metrotila laitettiin pois päältä</string>
     <string name="metro_easter_egg_title">Metrotila</string>
-    <string name="metro_easter_egg_description">Aja MP14-junaa toiston edistymispalkkia pitkin. Junan kuva: @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_playback_log_title">Application event log</string>
     <string name="devtools_playback_log_count">%1$d events captured</string>
     <string name="devtools_playback_log_cleared">Application log cleared</string>
@@ -403,7 +385,6 @@
     <string name="appearance_theme">Teema</string>
     <string name="appearance_style">Tyyli</string>
     <string name="appearance_app_icon">Sovelluskuvake</string>
-    <string name="appearance_app_icon_credit">Vaihtoehtoiset kuvakkeet ovat luoneet Kayé (@thy_k) ja Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Luo Material-väripaletti</string>
     <string name="song_artwork_colors">Käytä kappaleen kansikuvan värejä</string>
     <string name="song_artwork_colors_description">Korvaa sovelluksen värit nykyisen kappaleen kannen väreillä, kun mahdollista</string>
@@ -1898,7 +1879,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Teema, fontit ja soittimen ulkoasu</string>
     <string name="settings_android_auto_overview">Auton soittolistat ja pikalisäyksen kohde</string>
-    <string name="settings_about_overview">Tekijät, yhteisön linkit ja lisenssit</string>
     <string name="settings_supported_links_overview">Valitse, mitkä Youtube-linkit avataan MegaPlayerissä</string>
     <string name="settings_equalizer_overview">Äänen esiasetukset, taajuuskaistat ja profiilit</string>
     <string name="settings_fonts_overview">Fonttien valinta ja tuonti</string>

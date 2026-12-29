@@ -299,21 +299,8 @@
     <string name="bottom_sheet_pane_title">Alumine leht</string>
     <string name="preview">Eelvaade</string>
     <string name="about">Rakenduse teave</string>
-    <string name="credits_android_lead">Pea androidi arendaja</string>
-    <string name="credits_desktop_lead">Pea arvuti arendaja</string>
-    <string name="credits_android_developer">Androidi arendaja</string>
-    <string name="credits_desktop_developer">Arvuti arendaja</string>
-    <string name="credits_multiplatform_developer">Multiplatformi looja</string>
-    <string name="credits_macos_developer">MacOS arendaja</string>
-    <string name="credits_windows_developer">Windows'i arendaja</string>
-    <string name="credits_lyrics_ui_services">Lüürika UI ja teenused</string>
-    <string name="credits_android_designer">UI disainer</string>
-    <string name="credits_wearos_designer">WearOS'i disainer</string>
     <string name="open_website">Ava veebisait</string>
-    <string name="open_github_profile">Ava GitHub'i profiil</string>
-    <string name="sponsor_developer">Sponsoreeri arendajat</string>
     <string name="credits_license_name">Litsents</string>
-    <string name="credits_collaborators_section">Kaastöölised</string>
     <string name="devmode_already_active" translatable="true">Arendajarežiim on juba aktiivne</string>
     <string name="status_authorizing">Autoriseerimine…</string>
     <!-- Integrations Screen -->

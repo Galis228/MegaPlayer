@@ -356,23 +356,8 @@
     <string name="bottom_sheet_pane_title">Bottom-Sheet-Dialog</string>
     <string name="preview">Vorschau</string>
     <string name="about">Über</string>
-    <string name="credits_android_lead">Lead Android-Entwickler</string>
-    <string name="credits_desktop_lead">Lead Desktop-Entwickler</string>
-    <string name="credits_android_developer">Android-Entwickler</string>
-    <string name="credits_desktop_developer">Desktop-Entwickler</string>
-    <string name="credits_multiplatform_developer">Multiplattform-Entwickler</string>
-    <string name="credits_macos_developer">macOS-Entwickler</string>
-    <string name="credits_windows_developer">Windows-Entwickler</string>
-    <string name="credits_lyrics_ui_services">Lyrics-Oberfläche und -Dienste</string>
-    <string name="credits_android_designer">UI-Designer</string>
-    <string name="credits_wearos_designer">WearOS-Designer</string>
     <string name="open_website">Website öffnen</string>
-    <string name="open_github_profile">GitHub-Profil öffnen</string>
-    <string name="sponsor_developer">Entwickler unterstützen</string>
     <string name="credits_license_name">Lizenz</string>
-    <string name="credits_collaborators_section">Mitwirkende</string>
-    <string name="credits_leads_section">Projektleitung</string>
-    <string name="credits_creator_section">Schöpfer</string>
     <string name="devmode_already_active" translatable="true">Entwicklermodus ist bereits aktiv</string>
     <string name="status_authorizing">Autorisieren…</string>
     <!-- Integrations Screen -->
@@ -402,10 +387,7 @@
     <string name="settings_updates_title">Aktualisierungen</string>
     <string name="settings_updates_available_description">Ein neues MegaPlayer-Update ist verfügbar</string>
     <string name="settings_about_title">Über MegaPlayer</string>
-    <string name="metro_easter_egg_enabled">🚇 Willkommen in der U-Bahn! Achten Sie auf den Spalt zwischen Bahn und Bahnsteig.</string>
-    <string name="metro_easter_egg_disabled">U-Banh-Modus deaktiviert</string>
     <string name="metro_easter_egg_title">U-Bahn-Modus</string>
-    <string name="metro_easter_egg_description">Fahre mit dem Zug „MP14“ entlang des Wiedergabe-Fortschrittsbalkens. Zug-Grafik von @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_playback_log_title">Anwendungsereignisprotokoll</string>
     <string name="devtools_playback_log_count">%1$d Ereignisse erfasst</string>
     <string name="devtools_playback_log_cleared">Anwendungsprotokoll gelöscht</string>
@@ -421,7 +403,6 @@
     <string name="appearance_theme">Design</string>
     <string name="appearance_style">Stil</string>
     <string name="appearance_app_icon">App-Icon</string>
-    <string name="appearance_app_icon_credit">Alternative Symbole von Kayé (@thy_k) und Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Nutze ein generiertes Material You Farbschema</string>
     <string name="song_artwork_colors">Farben vom Song Cover</string>
     <string name="song_artwork_colors_description">Überschreibe die App-Farben mit den Farben des derzeitigen Song-Covers, wenn verfügbar</string>
@@ -2067,7 +2048,6 @@
     <string name="play_on_app">In MegaPlayer wiedergeben</string>
     <string name="re_listen">Erneut anhören</string>
     <!-- About screen -->
-    <string name="about_play_favorite_song">Möchtest du das Lieblingslied dieser Person wiedergeben?</string>
     <string name="mini_player_subscribe_artist">Künstler abonnieren</string>
     <string name="mini_player_unsubscribe_artist">Künstler deabonnieren</string>
     <string name="subscribed_to_artist">%1$s abonniert</string>
@@ -2392,7 +2372,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Design, Schriftarten und Darstellung des Players</string>
     <string name="settings_android_auto_overview">Playlists fürs Auto und Ziel für schnelles Hinzufügen</string>
-    <string name="settings_about_overview">Mitwirkende, Community-Links und Lizenzen</string>
     <string name="settings_supported_links_overview">Wähle, welche YouTube-Links MegaPlayer öffnet</string>
     <string name="settings_equalizer_overview">Klangvorgaben, Frequenzbänder und Profile</string>
     <string name="settings_fonts_overview">Schriftarten auswählen und importieren</string>

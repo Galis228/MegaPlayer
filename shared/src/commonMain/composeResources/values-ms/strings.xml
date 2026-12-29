@@ -285,18 +285,7 @@
     <string name="bottom_sheet_pane_title">Helaian bawah</string>
     <string name="preview">Pratonton</string>
     <string name="about">Tentang</string>
-    <string name="credits_android_lead">Pembangun Android utama</string>
-    <string name="credits_desktop_lead">Pembangun desktop utama</string>
-    <string name="credits_android_developer">Pembangun Android</string>
-    <string name="credits_desktop_developer">Pembangun aplikasi desktop</string>
-    <string name="credits_macos_developer">Pembangun macOS</string>
-    <string name="credits_windows_developer">Pembangun Windows</string>
-    <string name="credits_lyrics_ui_services">UI dan perkhidmatan lirik</string>
-    <string name="credits_android_designer">Pereka UI</string>
-    <string name="credits_wearos_designer">Pereka WearOS</string>
     <string name="open_website">Buka laman web</string>
-    <string name="open_github_profile">Buka profil GitHub</string>
-    <string name="sponsor_developer">Taja pembangun</string>
     <string name="credits_license_name">Lesen</string>
     <string name="devmode_already_active" translatable="true">Mod pembangun sudah aktif</string>
     <string name="status_authorizing">Memberi kebenaran…</string>
@@ -1153,7 +1142,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Tema, fon dan rupa pemain</string>
     <string name="settings_android_auto_overview">Senarai main dalam kereta dan destinasi tambah pantas</string>
-    <string name="settings_about_overview">Penyumbang, pautan komuniti dan lesen</string>
     <string name="settings_supported_links_overview">Pilih pautan YouTube yang dibuka dalam MegaPlayer</string>
     <string name="settings_equalizer_overview">Pratetap bunyi, jalur frekuensi dan profil</string>
     <string name="settings_fonts_overview">Pemilihan dan import fon</string>

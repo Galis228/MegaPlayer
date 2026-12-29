@@ -311,23 +311,8 @@
     <string name="bottom_sheet_pane_title">Panel bawah</string>
     <string name="preview">Pratinjau</string>
     <string name="about">Tentang</string>
-    <string name="credits_android_lead">Pengembang utama Android</string>
-    <string name="credits_desktop_lead">Pengembang utama desktop</string>
-    <string name="credits_android_developer">Pengembang Android</string>
-    <string name="credits_desktop_developer">Pengembang desktop</string>
-    <string name="credits_multiplatform_developer">Pengembang Multiplatform</string>
-    <string name="credits_macos_developer">Pengembang macOS</string>
-    <string name="credits_windows_developer">Pengembang Windows</string>
-    <string name="credits_lyrics_ui_services">UI dan layanan lirik</string>
-    <string name="credits_android_designer">Desainer Android</string>
-    <string name="credits_wearos_designer">Desainer WearOS</string>
     <string name="open_website">Buka situs web</string>
-    <string name="open_github_profile">Buka profil GitHub</string>
-    <string name="sponsor_developer">Sponsor pengembang</string>
     <string name="credits_license_name">Lisensi</string>
-    <string name="credits_collaborators_section">Kolaborator</string>
-    <string name="credits_leads_section">Pemimpin</string>
-    <string name="credits_creator_section">Kreator</string>
     <string name="devmode_already_active" translatable="true">Mode pengembang sudah aktif</string>
     <string name="status_authorizing">Mengotorisasi…</string>
     <!-- Integrations Screen -->
@@ -1669,7 +1654,6 @@
     <string name="play_on_app">Putar di MegaPlayer</string>
     <string name="re_listen">Dengarkan lagi</string>
     <!-- About screen -->
-    <string name="about_play_favorite_song">Apakah Anda ingin memutar lagu favorit mereka?</string>
     <string name="mini_player_subscribe_artist">Berlangganan artis</string>
     <string name="mini_player_unsubscribe_artist">Batal langganan artis</string>
     <string name="subscribed_to_artist">Berlangganan ke %1$s</string>
@@ -1940,7 +1924,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Tema, font, dan tampilan pemutar</string>
     <string name="settings_android_auto_overview">Playlist di mobil dan tujuan tambah cepat</string>
-    <string name="settings_about_overview">Kontributor, tautan komunitas, dan lisensi</string>
     <string name="settings_supported_links_overview">Pilih tautan YouTube yang dibuka di MegaPlayer</string>
     <string name="settings_equalizer_overview">Preset suara, pita frekuensi, dan profil</string>
     <string name="settings_fonts_overview">Pemilihan dan impor font</string>

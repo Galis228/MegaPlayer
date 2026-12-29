@@ -495,7 +495,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">ธีม แบบอักษร และรูปลักษณ์เครื่องเล่น</string>
     <string name="settings_android_auto_overview">เพลย์ลิสต์ในรถและปลายทางสำหรับเพิ่มเพลงด่วน</string>
-    <string name="settings_about_overview">ผู้ร่วมพัฒนา ลิงก์ชุมชน และใบอนุญาต</string>
     <string name="settings_supported_links_overview">เลือกลิงก์ YouTube ที่จะเปิดด้วย MegaPlayer</string>
     <string name="settings_equalizer_overview">ค่าปรับเสียงสำเร็จรูป ย่านความถี่ และโปรไฟล์</string>
     <string name="settings_fonts_overview">การเลือกและนำเข้าแบบอักษร</string>

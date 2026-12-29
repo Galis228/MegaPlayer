@@ -160,12 +160,9 @@ fun rememberMegaPlayerSettingsRegistry(
 
                     SettingsPageId.ABOUT -> {
                         listOf(
-                            Res.string.credits_creator_section,
-                            Res.string.credits_collaborators_section,
+                            Res.string.updates_changelog_preview,
                             Res.string.brand_github,
                             Res.string.credits_license_name,
-                            Res.string.sponsor_developer,
-                            Res.string.open_website,
                         )
                     }
 
@@ -222,7 +219,7 @@ fun rememberMegaPlayerSettingsRegistry(
     customPage(
         SettingsPageId.ABOUT,
         stringResource(Res.string.settings_about_title),
-        stringResource(Res.string.settings_about_overview),
+        stringResource(Res.string.settings_about_summary),
         MegaPlayerIcons.Outlined.Info,
         SettingsTone.NEUTRAL,
     )

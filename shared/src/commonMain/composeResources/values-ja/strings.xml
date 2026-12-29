@@ -330,23 +330,8 @@
     <string name="bottom_sheet_pane_title">ボトムシート</string>
     <string name="preview">プレビュー</string>
     <string name="about">アプリについて</string>
-    <string name="credits_android_lead">リードAndroid版開発者</string>
-    <string name="credits_desktop_lead">リードデスクトップ版開発者</string>
-    <string name="credits_android_developer">Android版開発者</string>
-    <string name="credits_desktop_developer">デスクトップ版開発者</string>
-    <string name="credits_multiplatform_developer">マルチプラットフォーム開発者</string>
-    <string name="credits_macos_developer">macOS版開発者</string>
-    <string name="credits_windows_developer">Windows版開発者</string>
-    <string name="credits_lyrics_ui_services">歌詞UIおよびサービス</string>
-    <string name="credits_android_designer">UIデザイナー</string>
-    <string name="credits_wearos_designer">WearOS版デザイナー</string>
     <string name="open_website">Webサイトを開く</string>
-    <string name="open_github_profile">GitHubプロフィールを開く</string>
-    <string name="sponsor_developer">スポンサー開発者</string>
     <string name="credits_license_name">ライセンス</string>
-    <string name="credits_collaborators_section">コラボレーター</string>
-    <string name="credits_leads_section">リード</string>
-    <string name="credits_creator_section">クリエイター</string>
     <string name="devmode_already_active" translatable="true">開発者モードはすでに有効です</string>
     <string name="status_authorizing">認証中…</string>
     <!-- Integrations Screen -->
@@ -662,7 +647,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">テーマ、フォント、プレーヤーの外観</string>
     <string name="settings_android_auto_overview">車載用プレイリストとクイック追加先</string>
-    <string name="settings_about_overview">貢献者、コミュニティのリンク、ライセンス</string>
     <string name="settings_supported_links_overview">MegaPlayer で開く YouTube リンクを選択</string>
     <string name="settings_equalizer_overview">音質プリセット、周波数帯域、プロファイル</string>
     <string name="settings_fonts_overview">フォントの選択とインポート</string>

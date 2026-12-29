@@ -329,23 +329,8 @@
     <string name="bottom_sheet_pane_title">Fulla inferior</string>
     <string name="preview">Previsualitza</string>
     <string name="about">Quant a</string>
-    <string name="credits_android_lead">Desenvolupador principal d’Android</string>
-    <string name="credits_desktop_lead">Desenvolupador principal d’escriptori</string>
-    <string name="credits_android_developer">Desenvolupador d’Android</string>
-    <string name="credits_desktop_developer">Desenvolupador d’escriptori</string>
-    <string name="credits_multiplatform_developer">Desenvolupador multiplataforma</string>
-    <string name="credits_macos_developer">Desenvolupador de macOS</string>
-    <string name="credits_windows_developer">Desenvolupador de Windows</string>
-    <string name="credits_lyrics_ui_services">Interfície i serveis de lletres</string>
-    <string name="credits_android_designer">Dissenyador d’interfícies d’usuari</string>
-    <string name="credits_wearos_designer">Dissenyador de WearOS</string>
     <string name="open_website">Obre el lloc web</string>
-    <string name="open_github_profile">Obre el perfil de GitHub</string>
-    <string name="sponsor_developer">Patrocina el desenvolupador</string>
     <string name="credits_license_name">Llicència</string>
-    <string name="credits_collaborators_section">Col·laboradors</string>
-    <string name="credits_leads_section">Responsables</string>
-    <string name="credits_creator_section">Creador</string>
     <string name="devmode_already_active" translatable="true">El mode de desenvolupament ja està activat</string>
     <string name="status_authorizing">Autoritzant…</string>
     <!-- Integrations Screen -->
@@ -1769,7 +1754,6 @@
     <string name="play_on_app">Reprodueix a MegaPlayer</string>
     <string name="re_listen">Reescolta</string>
     <!-- About screen -->
-    <string name="about_play_favorite_song">Vols reproduir la seva cançó preferida?</string>
     <string name="mini_player_subscribe_artist">Subscriu-te a l’artista</string>
     <string name="mini_player_unsubscribe_artist">Cancel·la la subscripció a l’artista</string>
     <string name="subscribed_to_artist">Subscripció a %1$s confirmada</string>
@@ -2050,7 +2034,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Tema, fonts i aspecte del reproductor</string>
     <string name="settings_android_auto_overview">Llistes al cotxe i destinació per afegir ràpidament</string>
-    <string name="settings_about_overview">Col·laboradors, enllaços de la comunitat i llicències</string>
     <string name="settings_supported_links_overview">Tria quins enllaços de YouTube s’obren amb MegaPlayer</string>
     <string name="settings_equalizer_overview">Predefinicions de so, bandes de freqüència i perfils</string>
     <string name="settings_fonts_overview">Selecció i importació de fonts</string>

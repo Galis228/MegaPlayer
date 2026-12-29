@@ -340,23 +340,8 @@
     <string name="bottom_sheet_pane_title">Nedre panel</string>
     <string name="preview">Förhandsvisa</string>
     <string name="about">Om</string>
-    <string name="credits_android_lead">Ledande Android-utvecklare</string>
-    <string name="credits_desktop_lead">Ledande skrivbordsutvecklare</string>
-    <string name="credits_android_developer">Android-utvecklare</string>
-    <string name="credits_desktop_developer">Skrivbordsutvecklare</string>
-    <string name="credits_multiplatform_developer">Multiplatform Utvecklare</string>
-    <string name="credits_macos_developer">macOS-utvecklare</string>
-    <string name="credits_windows_developer">Windows-utvecklare</string>
-    <string name="credits_lyrics_ui_services">Gränssnitt och tjänster för låttexter</string>
-    <string name="credits_android_designer">Android-designer</string>
-    <string name="credits_wearos_designer">WearOS-designer</string>
     <string name="open_website">Öppna hemsida</string>
-    <string name="open_github_profile">Öppna GitHub-profil</string>
-    <string name="sponsor_developer">Stöd utvecklaren</string>
     <string name="credits_license_name">Licens</string>
-    <string name="credits_collaborators_section">Samarbetspartner</string>
-    <string name="credits_leads_section">Projektledare</string>
-    <string name="credits_creator_section">Skapare</string>
     <string name="devmode_already_active" translatable="true">Utvecklarläget är redan aktiverat</string>
     <string name="status_authorizing">Auktoriserar…</string>
     <!-- Integrations Screen -->
@@ -386,10 +371,7 @@
     <string name="settings_updates_title">Uppdateringar</string>
     <string name="settings_updates_available_description">En ny uppdatering för MegaPlayer finns tillgänglig</string>
     <string name="settings_about_title">Om MegaPlayer</string>
-    <string name="metro_easter_egg_enabled">🚇 Välkommen till Metron! Se upp för glappet.</string>
-    <string name="metro_easter_egg_disabled">Metro-läge inaktiverat</string>
     <string name="metro_easter_egg_title">Metro-läge</string>
-    <string name="metro_easter_egg_description">Låt tåget MP14 åka längs uppspelningsfältet. Tågillustration av @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_playback_log_title">Programhändelselogg</string>
     <string name="devtools_playback_log_count">%1$d händelser registrerade</string>
     <string name="devtools_playback_log_cleared">Applikationsloggen rensad</string>
@@ -405,7 +387,6 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Stil</string>
     <string name="appearance_app_icon">Appikon</string>
-    <string name="appearance_app_icon_credit">Alternativa ikoner av Kayé (@thy_k) och Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Använd ett genererat Material-färgschema</string>
     <string name="song_artwork_colors">Färger från låtens omslagsbild</string>
     <string name="song_artwork_colors_description">Åsidosätt appfärger med omslagsbilden för den aktuella låten när den finns tillgänglig</string>
@@ -1616,7 +1597,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Tema, typsnitt och spelarens utseende</string>
     <string name="settings_android_auto_overview">Spellistor i bilen och mål för snabbtillägg</string>
-    <string name="settings_about_overview">Bidragsgivare, gemenskapslänkar och licenser</string>
     <string name="settings_supported_links_overview">Välj vilka YouTube-länkar som öppnas i MegaPlayer</string>
     <string name="settings_equalizer_overview">Ljudförval, frekvensband och profiler</string>
     <string name="settings_fonts_overview">Val och import av typsnitt</string>
