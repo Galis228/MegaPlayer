@@ -560,6 +560,25 @@ internal fun PlayerScreen(
                 ) { Hud(text) }
             }
 
+            if (videoId != null) {
+                val lift =
+                    when {
+                        compact -> if (controlsVisible) 66.dp else 10.dp
+                        else -> if (controlsVisible && !locked) 126.dp else 24.dp
+                    }
+                CaptionsOverlay(
+                    videoId,
+                    player,
+                    fontSize = if (compact) 14.sp else 18.sp,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .then(if (compact) Modifier else Modifier.navigationBarsPadding())
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = lift),
+                )
+            }
+
             // Between the two buttons of the top row, or above the seek bar: clear of the buttons either way.
             val noticeModifier =
                 if (compact) {
@@ -636,6 +655,7 @@ internal fun PlayerScreen(
                             onChapters = { sheet = Sheet.Chapters },
                             onTouched = ::poke,
                             onBack = host::onBack,
+                            onCaptions = { sheet = Sheet.Subtitles },
                             onSettings = { sheet = Sheet.Settings },
                             onFullscreen = host::onFullscreen,
                         )
@@ -668,8 +688,8 @@ internal fun PlayerScreen(
                         BarButton(MegaPlayerIcons.Filled.Speed, "Скорость") { sheet = Sheet.Speed }
                         if (youTube == null) {
                             BarButton(MegaPlayerIcons.Outlined.Equalizer, "Аудиодорожка") { sheet = Sheet.Audio }
-                            BarButton(MegaPlayerIcons.Filled.ClosedCaption, "Субтитры") { sheet = Sheet.Subtitles }
                         }
+                        BarButton(MegaPlayerIcons.Filled.ClosedCaption, "Субтитры") { sheet = Sheet.Subtitles }
                         if (player.mediaItemCount > 1) {
                             BarButton(MegaPlayerIcons.AutoMirrored.Filled.QueueMusic, "Очередь") { sheet = Sheet.Queue }
                         }
@@ -798,11 +818,7 @@ internal fun PlayerScreen(
                 ) {
                     when (sheet) {
                         Sheet.Speed -> {
-                            OptionList(
-                                title = "Скорость",
-                                options = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f).map { "$it×" to it },
-                                selected = speed,
-                            ) {
+                            SpeedOptions(speed) {
                                 player.setPlaybackSpeed(it)
                                 speed = it
                                 sheet = Sheet.None
@@ -810,15 +826,7 @@ internal fun PlayerScreen(
                         }
 
                         Sheet.Quality -> {
-                            val quality = youTube?.let { YouTubeStreams.quality[it.id] }
-                            val chosen = YouTubeStreams.maxHeight(context)
-                            val auto = if (chosen == null) quality?.current?.let { "Авто (сейчас ${it}p)" } else null
-                            OptionList(
-                                title = "Качество",
-                                options = listOf((auto ?: "Авто") to null) + quality?.available.orEmpty().map { "${it}p" to it },
-                                selected = chosen,
-                            ) {
-                                YouTubeStreams.setMaxHeight(context, it)
+                            QualityOptions(videoId) {
                                 YouTubeStreams.audioOnly = false
                                 VideoPlayback.reloadStreams(context)
                                 sheet = Sheet.None
@@ -850,6 +858,10 @@ internal fun PlayerScreen(
                                     sheet = Sheet.None
                                 }
                             }
+                        }
+
+                        Sheet.Subtitles if videoId != null -> {
+                            CaptionOptions(videoId) { sheet = Sheet.None }
                         }
 
                         Sheet.Subtitles -> {
@@ -955,6 +967,7 @@ internal fun PlayerScreen(
                                 val chosen = YouTubeStreams.maxHeight(context)
                                 SheetRow("Качество", chosen?.let { "${it}p" } ?: "Авто") { sheet = Sheet.Quality }
                                 SheetRow("Скорость", "$speed×") { sheet = Sheet.Speed }
+                                SheetRow("Субтитры", captionsTitle(videoId)) { sheet = Sheet.Subtitles }
                                 if (!compact) SheetRow("Масштаб", resizeName(resizeMode), onClick = ::nextResizeMode)
                                 SwitchRow(
                                     "Пропускать рекламу в роликах",
@@ -1076,7 +1089,7 @@ private fun SettingsSheet(
 }
 
 @Composable
-private fun SheetRow(
+internal fun SheetRow(
     title: String,
     value: String,
     onClick: () -> Unit,
@@ -1118,7 +1131,7 @@ private fun SwitchRow(
 }
 
 @Composable
-private fun <T> OptionList(
+internal fun <T> OptionList(
     title: String,
     options: List<Pair<String, T>>,
     selected: T?,
@@ -1327,6 +1340,7 @@ private fun BoxScope.CompactControls(
     onChapters: () -> Unit,
     onTouched: () -> Unit,
     onBack: () -> Unit,
+    onCaptions: () -> Unit,
     onSettings: () -> Unit,
     onFullscreen: () -> Unit,
 ) {
@@ -1339,6 +1353,7 @@ private fun BoxScope.CompactControls(
     ) {
         BarButton(MegaPlayerIcons.Rounded.KeyboardArrowDown, "Свернуть", onClick = onBack)
         Spacer(Modifier.weight(1f))
+        BarButton(MegaPlayerIcons.Filled.ClosedCaption, "Субтитры", onClick = onCaptions)
         BarButton(MegaPlayerIcons.Outlined.Tune, "Качество и скорость", onClick = onSettings)
     }
     if (showButtons) {

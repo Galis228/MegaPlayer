@@ -4,13 +4,17 @@ import android.content.Context
 import android.view.TextureView
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,11 +26,13 @@ import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -37,20 +43,30 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -68,7 +84,17 @@ import coil3.compose.AsyncImage
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.utils.shareText
+import com.megaplayer.android.video.CaptionOptions
+import com.megaplayer.android.video.CaptionsOverlay
 import com.megaplayer.android.video.InAppVideo
+import com.megaplayer.android.video.QualityOptions
+import com.megaplayer.android.video.SheetRow
+import com.megaplayer.android.video.SpeedOptions
+import com.megaplayer.android.video.VideoPlayback
+import com.megaplayer.android.video.VideoSeekState
+import com.megaplayer.android.video.captionsTitle
+import com.megaplayer.android.video.formatDuration
+import com.megaplayer.android.video.quickStartLoadControl
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -158,7 +184,8 @@ private class ShortsPlayback {
 
     /** The video whose picture is on the screen; until then its still is shown. */
     var shownId by mutableStateOf<String?>(null)
-    var progress by mutableFloatStateOf(0f)
+    val seek = VideoSeekState(0L)
+    var speed by mutableFloatStateOf(1f)
 
     /** Paused with a tap, so it does not go on by itself after another page. */
     var pausedByUser by mutableStateOf(false)
@@ -240,6 +267,7 @@ private fun ShortsFeed(
     LaunchedEffect(pager.settledPage) {
         val page = pager.settledPage
         viewModel.shown(page)
+        shorts.getOrNull(page + 1)?.let { YouTubeStreams.prefetch(context, it.id) }
         if (page != player.currentMediaItemIndex && page < player.mediaItemCount) {
             player.seekTo(page, 0L)
             if (player.playbackState == Player.STATE_IDLE) player.prepare()
@@ -254,8 +282,8 @@ private fun ShortsFeed(
     }
     LaunchedEffect(playback.playing) {
         while (playback.playing) {
-            val duration = player.duration
-            playback.progress = if (duration > 0) (player.currentPosition.toFloat() / duration).coerceIn(0f, 1f) else 0f
+            playback.seek.position = player.currentPosition
+            playback.seek.duration = player.duration.coerceAtLeast(0L)
             delay(100)
         }
     }
@@ -338,28 +366,99 @@ private fun ShortPage(
                 }
             }
         }
-        ShortButtons(short, details, actions, Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = bottom + 20.dp))
+        if (active) {
+            CaptionsOverlay(
+                short.id,
+                player,
+                fontSize = 16.sp,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(start = 14.dp, end = 76.dp, bottom = bottom + 150.dp),
+            )
+        }
+        ShortButtons(
+            short,
+            details,
+            actions,
+            player,
+            playback,
+            Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = bottom + 28.dp),
+        )
         ShortInfo(
             short,
             details,
             actions,
-            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 14.dp, end = 76.dp, bottom = bottom + 20.dp),
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 14.dp, end = 76.dp, bottom = bottom + 28.dp),
         )
         if (active) {
-            LinearProgressIndicator(
-                progress = { playback.progress },
-                color = YouTubeRed,
-                trackColor = Color.White.copy(alpha = 0.3f),
-                gapSize = 0.dp,
-                drawStopIndicator = {},
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = bottom)
-                        .fillMaxWidth()
-                        .height(2.dp),
+            playback.seek.scrub?.let {
+                Text(
+                    "${formatDuration(it)} / ${formatDuration(playback.seek.duration)}",
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = bottom + 44.dp)
+                            .background(Color.Black.copy(alpha = 0.7f), CircleShape)
+                            .padding(horizontal = 18.dp, vertical = 8.dp),
+                )
+            }
+            ShortSeekBar(
+                playback.seek,
+                onSeek = {
+                    player.seekTo(it)
+                    playback.seek.position = it
+                },
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottom),
             )
         }
+    }
+}
+
+/** A thin line that grows under a finger. A swipe up or down that starts on it still turns the page. */
+@Composable
+internal fun ShortSeekBar(
+    seek: VideoSeekState,
+    onSeek: (positionMs: Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val seekTo by rememberUpdatedState(onSeek)
+
+    fun positionAt(
+        x: Float,
+        width: Int,
+    ) = (seek.duration * (x / width.coerceAtLeast(1)).coerceIn(0f, 1f).toDouble()).toLong()
+    Canvas(
+        modifier
+            .fillMaxWidth()
+            .height(24.dp)
+            .semantics {
+                contentDescription = "Перемотка"
+                progressBarRangeInfo = ProgressBarRangeInfo(seek.fraction, 0f..1f)
+                setProgress { part ->
+                    seekTo((seek.duration * part.coerceIn(0f, 1f).toDouble()).toLong())
+                    true
+                }
+            }.pointerInput(seek) {
+                detectTapGestures { if (seek.duration > 0) seekTo(positionAt(it.x, size.width)) }
+            }.pointerInput(seek) {
+                detectHorizontalDragGestures(
+                    onDragEnd = {
+                        seek.scrub?.let { seekTo(it) }
+                        seek.scrub = null
+                    },
+                    onDragCancel = { seek.scrub = null },
+                ) { change, _ ->
+                    change.consume()
+                    if (seek.duration > 0) seek.scrub = positionAt(change.position.x, size.width)
+                }
+            },
+    ) {
+        val held = seek.scrub != null
+        val line = (if (held) 5.dp else 2.dp).toPx()
+        val top = size.height - line - if (held) 4.dp.toPx() else 0f
+        drawRect(Color.White.copy(alpha = 0.3f), Offset(0f, top), Size(size.width, line))
+        drawRect(YouTubeRed, Offset(0f, top), Size(size.width * seek.fraction, line))
+        if (held) drawCircle(YouTubeRed, 7.dp.toPx(), Offset(size.width * seek.fraction, top + line / 2))
     }
 }
 
@@ -392,10 +491,13 @@ private fun ShortButtons(
     short: YouTubeShort,
     details: YouTubeShortDetails?,
     actions: YouTubeActions,
+    player: ExoPlayer,
+    playback: ShortsPlayback,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     var commentsOpen by remember(short.id) { mutableStateOf(false) }
+    var settingsOpen by remember(short.id) { mutableStateOf(false) }
     val rating = YouTubeAccount.rating(short.id, details?.rating)
 
     fun rate(chosen: YouTubeRating) =
@@ -414,7 +516,9 @@ private fun ShortButtons(
             RoundButton(YouTubeIcons.Comment, "Комментарии", details.comments) { commentsOpen = true }
         }
         RoundButton(MegaPlayerIcons.Outlined.Share, "Поделиться") { context.shareText(shareUrl(short.id)) }
+        RoundButton(MegaPlayerIcons.Outlined.Tune, "Качество, скорость и субтитры") { settingsOpen = true }
     }
+    if (settingsOpen) ShortSettings(short.id, player, playback) { settingsOpen = false }
     val token = details?.commentsToken
     if (commentsOpen && token != null) {
         CommentsSheet(
@@ -428,6 +532,53 @@ private fun ShortButtons(
             onDismiss = { commentsOpen = false },
             shorts = true,
         )
+    }
+}
+
+private enum class ShortSetting { Quality, Speed, Captions }
+
+@kotlin.OptIn(ExperimentalMaterial3Api::class)
+@OptIn(UnstableApi::class)
+@Composable
+private fun ShortSettings(
+    videoId: String,
+    player: ExoPlayer,
+    playback: ShortsPlayback,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    var opened by remember { mutableStateOf<ShortSetting?>(null) }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        when (opened) {
+            null -> {
+                SheetRow("Качество", YouTubeStreams.maxHeight(context)?.let { "${it}p" } ?: "Авто") { opened = ShortSetting.Quality }
+                SheetRow("Скорость", "${playback.speed}×") { opened = ShortSetting.Speed }
+                SheetRow("Субтитры", captionsTitle(videoId)) { opened = ShortSetting.Captions }
+            }
+
+            ShortSetting.Quality -> {
+                QualityOptions(videoId) {
+                    VideoPlayback.reloadStreams(player)
+                    // The next video may be open already, with the old quality.
+                    val next = player.currentMediaItemIndex + 1
+                    if (next < player.mediaItemCount) player.replaceMediaItem(next, player.getMediaItemAt(next))
+                    onDismiss()
+                }
+            }
+
+            ShortSetting.Speed -> {
+                SpeedOptions(playback.speed) {
+                    player.setPlaybackSpeed(it)
+                    playback.speed = it
+                    onDismiss()
+                }
+            }
+
+            ShortSetting.Captions -> {
+                CaptionOptions(videoId, onDismiss)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
     }
 }
 
@@ -502,6 +653,7 @@ private fun createShortsPlayer(context: Context): ExoPlayer =
     ExoPlayer
         .Builder(context)
         .setMediaSourceFactory(YouTubeMediaSourceFactory(context))
+        .setLoadControl(quickStartLoadControl())
         .setAudioAttributes(
             AudioAttributes
                 .Builder()
@@ -552,7 +704,9 @@ private class ShortsListener(
         reason: Int,
     ) {
         playback.shownId = null
-        playback.progress = 0f
+        playback.seek.position = 0L
+        playback.seek.duration = 0L
+        playback.seek.scrub = null
         playback.failed = false
     }
 

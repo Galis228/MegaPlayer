@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import com.megaplayer.android.youtube.AppSection
 import com.megaplayer.android.youtube.YouTubeIcons
 import com.megaplayer.android.youtube.YouTubeSection
@@ -90,6 +91,12 @@ private val remoteNavigationItems = listOf(Screen.Home, Screen.Search, Screen.Li
 
 /** The menu of the YouTube part; its texts exist in Russian only. */
 private val youTubeNavigationItems = listOf(Screen.Home, Screen.YouTubeSubscriptions, Screen.YouTubeYou)
+
+/** Pages opened from the tabs of YouTube, which keep the menu as the tabs do. */
+internal val NavKey?.isYouTubePage: Boolean
+    get() =
+        this is Screen.YouTubeChannel || this is Screen.YouTubePlaylist || this == Screen.YouTubeWatchHistory ||
+            this == Screen.YouTubePlaylists || this == Screen.YouTubeDownloads || this == Screen.YouTubeNotifications
 
 private val Screen.youTubeTitle: String?
     get() =

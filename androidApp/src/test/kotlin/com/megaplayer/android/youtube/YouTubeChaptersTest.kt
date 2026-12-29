@@ -128,4 +128,16 @@ class YouTubeChaptersTest {
             "onTap":{"watchEndpoint":{"videoId":"x","startTimeSeconds":0}}}},
             {"macroMarkersListItemRenderer":{"title":{"simpleText":"Вторая"},"timeDescription":{"simpleText":"1:02:05"}}}]}}}}]"""
     }
+
+    @Test
+    fun findsTimesInComments() {
+        val text = "Лучшее 2:15 и 1:02:03, счёт 12:99, в 10:00:00 конец"
+        val found = YouTubeChapters.moments(text, 2 * 3_600_000L)
+        assertEquals(listOf("2:15", "1:02:03"), found.map { text.substring(it.start, it.end) })
+        assertEquals(
+            listOf(YouTubeLinkTarget.Moment(135_000L), YouTubeLinkTarget.Moment(3_723_000L)),
+            found.map { it.target },
+        )
+        assertEquals(3, YouTubeChapters.moments(text, null).size)
+    }
 }

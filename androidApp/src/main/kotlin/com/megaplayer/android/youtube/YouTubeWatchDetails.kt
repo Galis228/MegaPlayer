@@ -196,7 +196,14 @@ internal fun WatchDetails(
         WatchPanel(describing, "Описание", onClose = { describing = false }) { DescriptionPanel(video, page, actions, onMoment) }
         WatchPanel(commenting, commentsTitle(page?.commentCount.orEmpty()), onClose = { commenting = false }) {
             page?.commentsToken?.let { token ->
-                CommentsList(video.id, token, actions.onChannel, Modifier.fillMaxSize().navigationBarsPadding().imePadding())
+                CommentsList(
+                    videoId = video.id,
+                    token = token,
+                    onChannel = actions.onChannel,
+                    modifier = Modifier.fillMaxSize().navigationBarsPadding().imePadding(),
+                    onMoment = onMoment,
+                    durationMs = YouTubeChapters.parseTime(video.length),
+                )
             }
         }
     }

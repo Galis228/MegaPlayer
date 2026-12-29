@@ -55,6 +55,11 @@ object YouTubeApi {
             innerTube.next(YouTubeClient.WEB, videoId = videoId)
         }
 
+    internal suspend fun captionTracks(
+        videoId: String,
+        client: YouTubeClient,
+    ): List<YouTubeCaptionTrack> = load(YouTubeCaptions::parseTracks) { innerTube.player(client, videoId) }
+
     suspend fun moreRelated(token: String): YouTubePage =
         load(YouTubeParser::page) {
             innerTube.next(YouTubeClient.WEB, continuation = token)

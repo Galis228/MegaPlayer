@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -39,6 +40,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -184,7 +186,23 @@ internal fun CommentsList(
     onChannel: (id: String, name: String) -> Unit,
     modifier: Modifier = Modifier,
     shorts: Boolean = false,
+    /** Opens a time written in a comment; without it the times are plain text. */
+    onMoment: ((positionMs: Long) -> Unit)? = null,
+    durationMs: Long? = null,
 ) {
+    val open by rememberUpdatedState(onMoment)
+    val linked: (String) -> AnnotatedString =
+        remember(onMoment != null, durationMs) {
+            { text ->
+                if (open == null) {
+                    AnnotatedString(text)
+                } else {
+                    linkedText(text, YouTubeChapters.moments(text, durationMs)) { target, _ ->
+                        if (target is YouTubeLinkTarget.Moment) open?.invoke(target.positionMs)
+                    }
+                }
+            }
+        }
     val viewModel = viewModel(key = "youtube-comments-$videoId") { YouTubeCommentsViewModel(videoId, token, shorts) }
     val listState = rememberLazyListState()
     LaunchedEffect(viewModel) {
@@ -199,12 +217,19 @@ internal fun CommentsList(
         LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 12.dp), modifier = Modifier.weight(1f).fillMaxWidth()) {
             viewModel.main.comments.forEach { comment ->
                 item(key = comment.id) {
-                    CommentRow(comment, viewModel, thread = comment, onChannel = onChannel)
+                    CommentRow(comment, linked, viewModel, thread = comment, onChannel = onChannel)
                     if (comment.repliesToken != null || comment.id in viewModel.replies) RepliesToggle(comment, viewModel)
                 }
                 val replies = viewModel.replies[comment.id] ?: return@forEach
                 items(replies.comments, key = { "${comment.id}/${it.id}" }) { reply ->
-                    CommentRow(reply, viewModel, thread = comment, onChannel = onChannel, modifier = Modifier.padding(start = 48.dp))
+                    CommentRow(
+                        reply,
+                        linked,
+                        viewModel,
+                        thread = comment,
+                        onChannel = onChannel,
+                        modifier = Modifier.padding(start = 48.dp),
+                    )
                 }
                 item(key = "${comment.id}/state") {
                     ThreadState(replies, onLoad = { viewModel.moreReplies(comment) }, more = "Ещё ответы")
@@ -299,6 +324,7 @@ private fun RepliesToggle(
 @Composable
 private fun CommentRow(
     comment: YouTubeComment,
+    linked: (String) -> AnnotatedString,
     viewModel: YouTubeCommentsViewModel,
     thread: YouTubeComment,
     onChannel: (id: String, name: String) -> Unit,
@@ -325,7 +351,7 @@ private fun CommentRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                comment.text,
+                remember(comment.text, linked) { linked(comment.text) },
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = if (expanded) Int.MAX_VALUE else 6,
                 overflow = TextOverflow.Ellipsis,

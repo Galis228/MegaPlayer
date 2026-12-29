@@ -229,6 +229,29 @@ private fun VideoSheetContent(
         }
 
         val canExpand = item?.youTubeVideo != null
+        // What the finger holds has to stay on the screen until it is let go, or the gesture breaks off halfway.
+        var dragging by remember { mutableStateOf(false) }
+
+        fun settle(velocity: Float) {
+            dragging = false
+            if (!InAppVideo.expanded && hidden.value > 0f) {
+                if (velocity > 800f || hidden.value > barHeight / 2) return dismiss()
+                scope.launch { hidden.animateTo(0f) }
+            }
+            val open =
+                when {
+                    velocity > 800f -> false
+                    velocity < -800f -> canExpand
+                    InAppVideo.expanded -> progress.value > 0.75f
+                    else -> progress.value > 0.25f
+                }
+            if (open) {
+                InAppVideo.expand()
+            } else if (InAppVideo.expanded) {
+                minimize()
+            }
+            release = Release(-velocity / barTop())
+        }
         val dragState =
             rememberDraggableState { delta ->
                 scope.launch {
@@ -249,26 +272,11 @@ private fun VideoSheetContent(
             Modifier.draggable(
                 state = dragState,
                 orientation = Orientation.Vertical,
-                onDragStopped = { velocity ->
-                    if (hidden.value > 0f) {
-                        if (velocity > 800f || hidden.value > barHeight / 2) dismiss() else hidden.animateTo(0f)
-                        return@draggable
-                    }
-                    val open =
-                        when {
-                            velocity > 800f -> false
-                            velocity < -800f -> canExpand
-                            InAppVideo.expanded -> progress.value > 0.75f
-                            else -> progress.value > 0.25f
-                        }
-                    if (open) {
-                        InAppVideo.expand()
-                    } else if (InAppVideo.expanded) {
-                        minimize()
-                    }
-                    release = Release(-velocity / barTop())
-                },
+                onDragStarted = { dragging = true },
+                onDragStopped = { settle(it) },
             )
+        // The small window takes the bar away from under the finger.
+        LaunchedEffect(inPip) { if (inPip && dragging) settle(0f) }
 
         if (expanded) {
             // Registered anew each time, so that it stands above the pages opened while the video was in the bar.
@@ -331,7 +339,7 @@ private fun VideoSheetContent(
                             layout(placeable.width, top + height) { placeable.place(0, top) }
                         }.graphicsLayer { translationY = -statusBar * (1f - full()) * (1f - shown()) }
                         // At rest only the bar takes touches: this box reaches below it.
-                        .then(if (atRest || showsFull) Modifier else drag),
+                        .then(if ((atRest || showsFull) && !dragging) Modifier else drag),
                 ) {
                     PlayerScreen(
                         player = player,
@@ -393,7 +401,7 @@ private fun VideoSheetContent(
                 }
             }
             val barPresent by remember { derivedStateOf { progress.value < 0.1f } }
-            if (barPresent && !inPip) {
+            if ((barPresent || dragging) && !inPip) {
                 MiniBar(
                     player = player,
                     item = item,
@@ -409,7 +417,7 @@ private fun VideoSheetContent(
                     modifier =
                         Modifier
                             .graphicsLayer { alpha = 1f - (shown() / 0.1f).coerceAtMost(1f) }
-                            .then(if (expanded) Modifier else drag)
+                            .then(if (expanded && !dragging) Modifier else drag)
                             .windowInsetsPadding(sides),
                 )
             }

@@ -85,9 +85,12 @@ internal object VideoPlayback {
 
     /** Opens the current video again with another quality, or with and without the picture. */
     fun reloadStreams(context: Context) {
-        val player = VideoPlayerHolder.peek() ?: return
-        val item = player.currentMediaItem ?: return
         saveProgress(context)
+        reloadStreams(VideoPlayerHolder.peek() ?: return)
+    }
+
+    fun reloadStreams(player: Player) {
+        val item = player.currentMediaItem ?: return
         val index = player.currentMediaItemIndex
         val position = player.currentPosition
         player.replaceMediaItem(index, item)

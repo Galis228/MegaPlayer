@@ -9,6 +9,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
@@ -29,6 +30,7 @@ object VideoPlayerHolder {
         player ?: ExoPlayer
             .Builder(context.applicationContext)
             .setMediaSourceFactory(YouTubeMediaSourceFactory(context.applicationContext))
+            .setLoadControl(quickStartLoadControl())
             .setRenderersFactory(
                 DefaultRenderersFactory(context.applicationContext)
                     .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
@@ -148,3 +150,15 @@ private class QueueProgressListener(
         if (player.playbackState == Player.STATE_IDLE) player.prepare()
     }
 }
+
+/** Starts with half a second of video instead of a whole one; after a stall it waits for more. */
+@UnstableApi
+internal fun quickStartLoadControl(): DefaultLoadControl =
+    DefaultLoadControl
+        .Builder()
+        .setBufferDurationsMs(
+            DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+            DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
+            500,
+            DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
+        ).build()

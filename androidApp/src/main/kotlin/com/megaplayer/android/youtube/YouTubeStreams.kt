@@ -27,16 +27,23 @@ import com.megaplayer.shared.playback.PlaybackFailureClassifier
 import com.megaplayer.shared.playback.SeekableMediaSource
 import com.megaplayer.shared.settings.MusicVideoQuality
 import com.megaplayer.shared.state.GlobalYouTube
+import com.megaplayer.shared.utils.Logger
 import com.megaplayer.shared.youtube.extraction.models.automaticVideoMaxHeight
 import com.megaplayer.shared.youtube.extraction.models.toContentHints
+import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import com.megaplayer.shared.youtube.playback.PlaybackResource
 import com.megaplayer.shared.youtube.playback.StreamResolver
 import com.metrolist.innertubex.extraction.ContentHints
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
@@ -69,6 +76,40 @@ object YouTubeStreams {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val quality = mutableStateMapOf<String, YouTubeQuality>()
+
+    private val sectionOpen = MutableStateFlow(false)
+    private val anythingOpen = MutableStateFlow(false)
+
+    /** While this holds, what YouTube wants for a video is kept ready; making it anew takes seconds. */
+    val inUse: Flow<Boolean> = combine(sectionOpen, anythingOpen) { section, video -> section || video }
+
+    /** The YouTube part of the app is on the screen, so the next tap probably opens a video. */
+    fun onSectionShown(shown: Boolean) {
+        sectionOpen.value = shown
+        if (!shown) return
+        scope.launch {
+            PlaybackNetworkStateStore.state.first { it.connected }
+            KoinPlatform.getKoin().get<StreamResolver>().prewarm()
+        }
+    }
+
+    /** Looks up the video that probably comes next, so that opening it only has to load it. */
+    fun prefetch(
+        context: Context,
+        videoId: String,
+    ) {
+        val app = context.applicationContext
+        scope.launch {
+            try {
+                KoinPlatform.getKoin().get<StreamResolver>().resolve(videoId, hints(app, videoId, isLive = false))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                // Opening it tries again and tells the user.
+                Logger.d("YouTubeStreams", "Not looked up ahead: ${error::class.simpleName}")
+            }
+        }
+    }
 
     /** Plays without the picture and without downloading it. */
     var audioOnly by mutableStateOf(false)
@@ -129,11 +170,13 @@ object YouTubeStreams {
                 useSongCache = false,
             )
         playing[videoId] = entry
+        anythingOpen.value = true
         scope.launch(Dispatchers.Main) {
             quality[videoId] = YouTubeQuality(resource.availableVideoHeights.distinct().sortedDescending(), resource.videoHeight)
         }
         return OpenedYouTubeVideo(source) {
             playing.remove(videoId, entry)
+            anythingOpen.value = playing.isNotEmpty()
             sources.forEach { it.closePlaybackSource() }
         }
     }

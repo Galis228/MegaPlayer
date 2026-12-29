@@ -8,6 +8,9 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.SeekParameters
 import com.megaplayer.shared.playback.sponsorblock.SponsorBlockClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -29,6 +32,9 @@ object YouTubeSponsorBlock {
         private set
 
     private val wanted = HashSet<Skip>()
+
+    /** The part being left. Skipping it again before it is over would hold the video in place. */
+    private var leaving: Skip? = null
     private var enabledState by mutableStateOf<Boolean?>(null)
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -57,19 +63,25 @@ object YouTubeSponsorBlock {
     }
 
     /** Called a few times a second while [videoId] plays. */
+    @UnstableApi
     fun skip(
         context: Context,
-        player: Player,
+        player: ExoPlayer,
         videoId: String,
     ) {
         if (!enabled(context)) return
         val duration = player.duration.takeIf { it != C.TIME_UNSET } ?: return
         val position = player.currentPosition
-        val segment =
-            segmentAt(segments[videoId].orEmpty(), position, duration)
-                ?.takeIf { Skip(videoId, it) !in wanted } ?: return
-        player.seekTo(segment.last)
-        lastSkip = Skip(videoId, segment)
+        val skip = segmentAt(segments[videoId].orEmpty(), position, duration)?.let { Skip(videoId, it) }
+        if (skip == leaving) return
+        leaving = skip
+        if (skip == null || skip in wanted) return
+        // The nearest key frame, enough for a finger on the bar, may lie before the end of the part.
+        val usual = player.seekParameters
+        player.setSeekParameters(SeekParameters.EXACT)
+        player.seekTo(skip.segment.last.coerceAtMost(duration))
+        player.setSeekParameters(usual)
+        lastSkip = skip
     }
 
     /** Goes back to the skipped part and leaves it alone from now on. */

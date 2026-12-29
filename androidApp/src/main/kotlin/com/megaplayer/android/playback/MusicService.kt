@@ -83,6 +83,7 @@ import com.megaplayer.android.widget.WidgetControls
 import com.megaplayer.android.widget.sampleWidgetProgress
 import com.megaplayer.android.widget.shouldSampleWidgetProgress
 import com.megaplayer.android.widget.widgetScreenInteractive
+import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.shared.BuildConfig
 import com.megaplayer.shared.api.PlaylistPage
 import com.megaplayer.shared.api.musicvideo.MusicVideoResolver
@@ -1773,7 +1774,12 @@ class MusicService :
             )
         }
         serviceScope.launch {
-            releaseIdleTokenProvider(player.wantsPlaybackState, isPlaybackLoading, tokenProvider)
+            releaseIdleTokenProvider(
+                // A YouTube video plays elsewhere but needs the same tokens.
+                combine(player.wantsPlaybackState, YouTubeStreams.inUse) { music, video -> music || video },
+                isPlaybackLoading,
+                tokenProvider,
+            )
         }
         serviceScope.launch(Dispatchers.IO) {
             PlaybackNetworkStateStore.state.first { it.connected }

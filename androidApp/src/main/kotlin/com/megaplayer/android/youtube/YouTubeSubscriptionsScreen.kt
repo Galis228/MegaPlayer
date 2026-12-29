@@ -1,7 +1,10 @@
 package com.megaplayer.android.youtube
 
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +12,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,25 +28,40 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.megaplayer.android.ui.component.AppHeaderState
+import com.megaplayer.android.ui.component.LocalAppHeaderState
 import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.shared.ui.navigation.Screen
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 enum class SubscriptionFilter(
     val title: String,
@@ -112,8 +132,27 @@ fun YouTubeSubscriptionsScreen(
         onPauseOrDispose { }
     }
     val listState = rememberLazyListState()
+    val header = LocalAppHeaderState.current
+    val strip = remember(header) { ChannelStripState(header) }
+    val stripHeight = if (viewModel.channels.isEmpty()) 0.dp else channelStripHeight()
+    strip.height = with(LocalDensity.current) { stripHeight.toPx() }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(listState) {
-        YouTubeSection.scrollToTop.collect { if (it == Screen.YouTubeSubscriptions) listState.animateScrollToItem(0) }
+        YouTubeSection.scrollToTop.collect {
+            if (it != Screen.YouTubeSubscriptions) return@collect
+            launch { strip.show() }
+            listState.animateScrollToItem(0)
+        }
+    }
+    // A refreshed list is at its start without having been scrolled there.
+    LaunchedEffect(viewModel.feed.refreshing) { strip.show() }
+
+    fun choose(channel: YouTubeChannel?) {
+        viewModel.choose(channel)
+        // The other videos are seen from the first one, also when the channel was chosen far down the list.
+        listState.requestScrollToItem(0)
+        scope.launch { strip.show() }
+        scope.launch { header?.show() }
     }
     LoadMoreEffect(listState, viewModel.feed)
     RefreshEffect(listState, viewModel.feed)
@@ -123,57 +162,128 @@ fun YouTubeSubscriptionsScreen(
             Column(Modifier.padding(top = topPadding)) { SignInCard(onLogin) }
             return@Column
         }
-        RefreshableList(listState, onRefresh = {
-            viewModel.update(force = true)
-        }, refreshing = viewModel.feed.refreshing, topPadding = topPadding) {
-            if (viewModel.channels.isNotEmpty()) {
-                item(key = "channels") { ChannelStrip(viewModel.channels, viewModel.channel, viewModel::choose) }
-            }
-            item(key = "filters") {
-                val channel = viewModel.channel
-                if (channel == null) {
-                    PillChips(
-                        titles = SubscriptionFilter.entries.map { it.title },
-                        selected = viewModel.filter.ordinal,
-                        onSelect = { viewModel.filter = SubscriptionFilter.entries[it] },
-                        modifier = Modifier.padding(bottom = 6.dp),
-                    )
-                } else {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 10.dp),
-                    ) {
-                        FilledTonalButton(onClick = { actions.onChannel(channel.id, channel.name) }) { Text("Открыть канал") }
-                        FilledTonalButton(onClick = { viewModel.choose(null) }) { Text("Все каналы") }
+        Box(Modifier.nestedScroll(strip.connection)) {
+            RefreshableList(
+                listState,
+                onRefresh = { viewModel.update(force = true) },
+                refreshing = viewModel.feed.refreshing,
+                topPadding = topPadding + stripHeight,
+            ) {
+                item(key = "filters") {
+                    val channel = viewModel.channel
+                    if (channel == null) {
+                        PillChips(
+                            titles = SubscriptionFilter.entries.map { it.title },
+                            selected = viewModel.filter.ordinal,
+                            onSelect = { viewModel.filter = SubscriptionFilter.entries[it] },
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                    } else {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 10.dp),
+                        ) {
+                            FilledTonalButton(onClick = { actions.onChannel(channel.id, channel.name) }) { Text("Открыть канал") }
+                            FilledTonalButton(onClick = { choose(null) }) { Text("Все каналы") }
+                        }
                     }
                 }
+                feedItems(
+                    viewModel.feed,
+                    actions,
+                    largeVideos = true,
+                    emptyText =
+                        if (viewModel.filter == SubscriptionFilter.All) {
+                            "Новых видео нет. Подпишитесь на каналы, и их видео появятся здесь."
+                        } else {
+                            "Среди загруженных видео таких нет"
+                        },
+                    filter = viewModel.filter.matches,
+                )
             }
-            feedItems(
-                viewModel.feed,
-                actions,
-                largeVideos = true,
-                emptyText =
-                    if (viewModel.filter == SubscriptionFilter.All) {
-                        "Новых видео нет. Подпишитесь на каналы, и их видео появятся здесь."
-                    } else {
-                        "Среди загруженных видео таких нет"
-                    },
-                filter = viewModel.filter.matches,
-            )
+            if (viewModel.channels.isNotEmpty()) {
+                ChannelStrip(
+                    viewModel.channels,
+                    viewModel.channel,
+                    ::choose,
+                    Modifier
+                        .offset { IntOffset(0, topPadding.roundToPx() - strip.shift.roundToInt()) }
+                        .height(stripHeight)
+                        // The list goes on under a finger that starts on the channels.
+                        .scrollable(listState, Orientation.Vertical, reverseDirection = true)
+                        .background(MaterialTheme.colorScheme.surface),
+                )
+            }
         }
     }
 }
+
+/**
+ * Hides the channels while the list goes down and brings them back as soon as it goes up, wherever it is.
+ * They leave after the line with the app's name, under the header, and come back after it.
+ */
+@Stable
+internal class ChannelStripState(
+    private val header: AppHeaderState?,
+) {
+    var height = 0f
+    private var hidden by mutableFloatStateOf(0f)
+    private var scrolled = 0f
+    private val limit get() = height + if (header?.canHide == true) header.limit else 0f
+
+    /** How far above its place the strip is. It never lags behind the header and leaves no gap. */
+    val shift: Float get() = maxOf(hidden, header?.hidden ?: 0f)
+
+    val connection =
+        object : NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                scrolled = if (available.y > 0f) 0f else (scrolled - consumed.y).coerceAtLeast(0f)
+                hidden = (hidden - consumed.y - available.y.coerceAtLeast(0f)).coerceIn(0f, limit)
+                return Offset.Zero
+            }
+
+            override suspend fun onPostFling(
+                consumed: Velocity,
+                available: Velocity,
+            ): Velocity {
+                // Near the start of the list hidden channels would leave a hole.
+                if (hidden > 0f && hidden < limit) moveTo(if (hidden > limit / 2 && scrolled >= limit) limit else 0f)
+                return Velocity.Zero
+            }
+        }
+
+    suspend fun show() {
+        scrolled = 0f
+        if (hidden != 0f) moveTo(0f)
+    }
+
+    private suspend fun moveTo(target: Float) = animate(hidden, target) { value, _ -> hidden = value }
+}
+
+/** Known before the strip is measured, so that the list below does not jump. */
+@Composable
+private fun channelStripHeight(): Dp =
+    82.dp +
+        with(LocalDensity.current) {
+            MaterialTheme.typography.bodySmall.lineHeight
+                .toDp()
+        }
 
 @Composable
 private fun ChannelStrip(
     channels: List<YouTubeChannel>,
     selected: YouTubeChannel?,
     onSelect: (YouTubeChannel) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     LazyRow(
         contentPadding = PaddingValues(horizontal = 8.dp),
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = 6.dp),
     ) {
         items(channels, key = { it.id }) { channel ->
             val current = channel.id == selected?.id

@@ -150,7 +150,7 @@ internal fun DescriptionPanel(
         } else {
             val text =
                 remember(description) {
-                    linkedText(description) { target, label ->
+                    linkedText(description.text, description.links) { target, label ->
                         when (target) {
                             is YouTubeLinkTarget.Web -> context.startActivitySafely(Intent(Intent.ACTION_VIEW, target.url.toUri()))
                             is YouTubeLinkTarget.Moment -> onMoment(target.positionMs)
@@ -164,16 +164,17 @@ internal fun DescriptionPanel(
     }
 }
 
-private fun linkedText(
-    description: YouTubeDescription,
+internal fun linkedText(
+    text: String,
+    links: List<YouTubeLink>,
     onOpen: (target: YouTubeLinkTarget, label: String) -> Unit,
 ): AnnotatedString =
     buildAnnotatedString {
-        append(description.text)
-        description.links.forEach { link ->
+        append(text)
+        links.forEach { link ->
             val style = TextLinkStyles(SpanStyle(color = YouTubeBlue))
             // YouTube puts an icon in front of some names and leaves a dot or a slash in the text for it.
-            val label = description.text.substring(link.start, link.end).trim { it.isWhitespace() || it == '•' || it == '/' }
+            val label = text.substring(link.start, link.end).trim { it.isWhitespace() || it == '•' || it == '/' }
             addLink(LinkAnnotation.Clickable("link", style) { onOpen(link.target, label) }, link.start, link.end)
         }
     }

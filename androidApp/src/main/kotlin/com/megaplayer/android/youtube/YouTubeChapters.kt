@@ -9,6 +9,7 @@ data class YouTubeChapter(
 
 internal object YouTubeChapters {
     private const val TIME = """(?:\d{1,2}:)?\d{1,2}:\d{2}"""
+    private val MOMENT = Regex("""(?<![\d:.,/])$TIME(?![\d:])""")
     private val TIME_FIRST = Regex("""^[^\p{L}\p{N}]*($TIME)(?!\d|:\d)(?:\s*[-–—]\s*$TIME)?[^\p{L}\p{N}]*(.*)$""")
     private val TIME_LAST = Regex("""^(.*?)[\s(\[{:–—-]+($TIME)[)\]}\s.]*$""")
 
@@ -43,6 +44,18 @@ internal object YouTubeChapters {
         }
         return list.takeIf { it.size >= 3 && it.zipWithNext().all { (a, b) -> b.startMs - a.startMs >= 10_000 } }.orEmpty()
     }
+
+    /** The times written in a comment, as links to them. What lies past the end is not a place in the video. */
+    fun moments(
+        text: String,
+        durationMs: Long?,
+    ): List<YouTubeLink> =
+        MOMENT
+            .findAll(text)
+            .mapNotNull { match ->
+                val position = parseTime(match.value)?.takeIf { durationMs == null || it <= durationMs } ?: return@mapNotNull null
+                YouTubeLink(match.range.first, match.range.last + 1, YouTubeLinkTarget.Moment(position))
+            }.toList()
 
     /** "1:02:03" in milliseconds. */
     fun parseTime(text: String): Long? {

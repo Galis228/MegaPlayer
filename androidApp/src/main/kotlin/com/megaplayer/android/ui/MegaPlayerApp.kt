@@ -268,6 +268,7 @@ import com.megaplayer.android.youtube.YouTubePlaylistScreen
 import com.megaplayer.android.youtube.YouTubePlaylistsScreen
 import com.megaplayer.android.youtube.YouTubeSection
 import com.megaplayer.android.youtube.YouTubeShortsScreen
+import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.android.youtube.YouTubeSubscriptionsScreen
 import com.megaplayer.android.youtube.YouTubeWatchHistoryScreen
 import com.megaplayer.android.youtube.YouTubeYouLinks
@@ -921,7 +922,7 @@ fun MegaPlayerApp(
         val shouldShowNavigationBar =
             isAndroidTv ||
                 (
-                    (useDesktopUi || currentRoute in topLevelRoutes) &&
+                    (useDesktopUi || currentRoute in topLevelRoutes || currentRoute.isYouTubePage) &&
                         !(currentRoute == Screen.Search && searchResultsVisible)
                 )
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
@@ -982,6 +983,10 @@ fun MegaPlayerApp(
             }
         }
         LaunchedEffect(section, currentRoute, scrollToTopSequence) { headerState.show() }
+        LifecycleResumeEffect(section != AppSection.Music) {
+            YouTubeStreams.onSectionShown(section != AppSection.Music)
+            onPauseOrDispose { YouTubeStreams.onSectionShown(false) }
+        }
         LaunchedEffect(headerState) { YouTubeSection.scrollToTop.collect { headerState.show() } }
 
         // Tab reselection bypasses nested scroll, so it must also reveal the collapsed top bar.
