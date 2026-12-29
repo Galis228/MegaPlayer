@@ -433,8 +433,9 @@ fun AlbumScreen(
                                 ),
                             trackContainer = { song, content ->
                                 SwipeGestureHandler(
-                                    onSwipeLeft = { playerConnection?.addToQueue(song) },
-                                    onSwipeRight = { playerConnection?.addToQueue(song, playNext = true) },
+                                    song = song,
+                                    onAddToQueue = { playerConnection?.addToQueue(song) },
+                                    onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },
                                     enabled = playerConnection != null && Settings.shared.swipeToSong,
                                     content = content,
                                 )

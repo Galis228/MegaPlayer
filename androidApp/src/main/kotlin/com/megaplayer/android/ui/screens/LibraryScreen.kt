@@ -585,8 +585,9 @@ fun LibraryScreen(
                         }
                         if (item is SongItem || item is AlbumItem || item is ArtistItem || item is PlaylistItem) {
                             SwipeGestureHandler(
-                                onSwipeLeft = { queue(item, playNext = false) },
-                                onSwipeRight = { queue(item, playNext = true) },
+                                song = item as? SongItem,
+                                onAddToQueue = { queue(item, playNext = false) },
+                                onPlayNext = { queue(item, playNext = true) },
                                 enabled =
                                     playerConnection != null &&
                                         Settings.shared.swipeToSong &&

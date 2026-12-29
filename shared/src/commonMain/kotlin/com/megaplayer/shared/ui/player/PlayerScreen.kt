@@ -2231,8 +2231,13 @@ fun PlayerScreen(
                                             if (scrollsPortrait) {
                                                 // Pulling down past the top still collapses the player.
                                                 Modifier
-                                                    .nestedScroll(bottomSheetState.preUpPostDownNestedScrollConnection)
-                                                    .verticalScroll(portraitScroll)
+                                                    .then(
+                                                        if (Settings.shared.playerGestureSwipeDownCollapse) {
+                                                            Modifier.nestedScroll(bottomSheetState.preUpPostDownNestedScrollConnection)
+                                                        } else {
+                                                            Modifier
+                                                        },
+                                                    ).verticalScroll(portraitScroll)
                                                     .height(MinPortraitPlayerHeight)
                                             } else {
                                                 Modifier.fillMaxHeight()
@@ -2723,7 +2728,7 @@ fun PlayerScreen(
                                                                     translationY = direction * (1f - activeLyricsSpace) * centeringOffset
                                                                 }
                                                             }.artworkSeekGestures(
-                                                                seekEnabled = true,
+                                                                seekEnabled = Settings.shared.playerGestureDoubleTapSeek,
                                                                 stepMs = artworkSeekStepMs,
                                                                 onTap =
                                                                     if (isCanvasBackdropVisible && allowArtworkExpansion) {

@@ -275,8 +275,9 @@ private fun SearchPage(
     val itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit = { item, content ->
         if (item is SongItem) {
             SwipeGestureHandler(
-                onSwipeLeft = { playerConnection?.addToQueue(item) },
-                onSwipeRight = { playerConnection?.addToQueue(item, playNext = true) },
+                song = item,
+                onAddToQueue = { playerConnection?.addToQueue(item) },
+                onPlayNext = { playerConnection?.addToQueue(item, playNext = true) },
                 enabled = playerConnection != null && Settings.shared.swipeToSong,
                 content = content,
             )

@@ -326,6 +326,7 @@ import com.megaplayer.shared.ui.components.PlaylistSaveFeedback
 import com.megaplayer.shared.ui.components.PlaylistSnackbarHost
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.SheetDragLimits
 import com.megaplayer.shared.ui.components.UnavailableSongSnackbar
 import com.megaplayer.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.megaplayer.shared.ui.components.rememberBottomSheetState
@@ -859,6 +860,14 @@ fun MegaPlayerApp(
                     ?.let(context::startActivitySafely)
             }
         }
+        val playerDragLimits =
+            remember {
+                SheetDragLimits(
+                    mayExpand = { Settings.shared.miniPlayerSwipeExpand },
+                    mayDismiss = { Settings.shared.miniPlayerSwipeDismiss },
+                    mayCollapse = { Settings.shared.playerGestureSwipeDownCollapse },
+                )
+            }
         val shouldShowNavigationBar =
             isAndroidTv ||
                 (
@@ -1227,6 +1236,21 @@ fun MegaPlayerApp(
                     }
 
                     val isPlayerExpanded = playerBottomSheetState.isExpanded
+                    val swipePage: (Boolean) -> Unit = { forward ->
+                        val settings = Settings.shared
+                        swipeTarget(
+                            section = section,
+                            tab = navigationState.topLevelRoute,
+                            forward = forward,
+                            betweenTabs = settings.swipeBetweenTabs,
+                            betweenSections = settings.swipeBetweenSections,
+                            hideShorts = settings.youtubeHideShortsSection,
+                        )?.let { target ->
+                            hapticManager.perform(HapticEvent.PRESS)
+                            if (target.section != section) YouTubeSection.select(context, target.section)
+                            navigator.navigateToRoot(target.tab)
+                        }
+                    }
                     var lyricsVisible by remember { mutableStateOf(false) }
                     val hasActiveImport by remember {
                         PlaylistImportStatusManager.activeImport
@@ -1764,7 +1788,14 @@ fun MegaPlayerApp(
                                                     modifier =
                                                         Modifier
                                                             .fillMaxSize()
-                                                            .then(
+                                                            .navigationSwipe(
+                                                                enabled =
+                                                                    (Settings.shared.swipeBetweenTabs || Settings.shared.swipeBetweenSections) &&
+                                                                        !usesDirectionalNavigation && !useDesktopUi && !isPlayerExpanded &&
+                                                                        currentRoute == navigationState.topLevelRoute &&
+                                                                        shouldShowNavigationBar,
+                                                                onSwipe = swipePage,
+                                                            ).then(
                                                                 if (!isAndroidTv) {
                                                                     Modifier
                                                                         .focusProperties { canFocus = !isPlayerExpanded }
@@ -1962,6 +1993,7 @@ fun MegaPlayerApp(
 
                         BottomSheet(
                             state = playerBottomSheetState,
+                            dragLimits = playerDragLimits,
                             modifier =
                                 Modifier
                                     .fillMaxSize()
