@@ -225,6 +225,7 @@ import com.megaplayer.shared.ui.components.PlayerControlColors
 import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PlayerPrimaryControls
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.RecoloredTheme
 import com.megaplayer.shared.ui.components.SheetCollapseBackHandler
 import com.megaplayer.shared.ui.components.SleepTimerDialog
 import com.megaplayer.shared.ui.components.SwipeSongPreview
@@ -3360,7 +3361,7 @@ fun PlayerScreen(
                                     }
                                 },
                             ) {
-                                MaterialTheme(colorScheme = playerAppColorScheme) {
+                                RecoloredTheme(colorScheme = playerAppColorScheme) {
                                     val queueBackdropIsDark =
                                         rememberUpdatedState(playerAppColorScheme.surfaceContainerLow.luminance() < 0.5f)
                                     CompositionLocalProvider(
@@ -3469,7 +3470,7 @@ fun PlayerScreen(
                                     playerSafeDrawing().only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
                                 ),
                         ) {
-                            MaterialTheme(colorScheme = playerAppColorScheme) {
+                            RecoloredTheme(colorScheme = playerAppColorScheme) {
                                 CompositionLocalProvider(LocalPlayerAppColorScheme provides playerAppColorScheme) {
                                     BottomSheet(
                                         state = queueSheetState,
@@ -3512,7 +3513,7 @@ fun PlayerScreen(
                         }
                     }
 
-                    MaterialTheme(colorScheme = playerAppColorScheme) {
+                    RecoloredTheme(colorScheme = playerAppColorScheme) {
                         CompositionLocalProvider(LocalPlayerAppColorScheme provides playerAppColorScheme) {
                             PopupVisibility(visible = showPlayerMenu) {
                                 platform.PlayerMenu(

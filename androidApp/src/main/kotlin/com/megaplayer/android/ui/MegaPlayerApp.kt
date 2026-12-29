@@ -329,6 +329,7 @@ import com.megaplayer.shared.ui.components.PlaylistSaveFeedback
 import com.megaplayer.shared.ui.components.PlaylistSnackbarHost
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.RecoloredTheme
 import com.megaplayer.shared.ui.components.UnavailableSongSnackbar
 import com.megaplayer.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.megaplayer.shared.ui.components.rememberBottomSheetState
@@ -2062,7 +2063,7 @@ fun MegaPlayerApp(
                         ) {
                             val playerLifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
                             // The full-screen player keeps the colours of the cover or of the system.
-                            MaterialTheme(colorScheme = LocalPlayerDarkThemeColorScheme.current ?: MaterialTheme.colorScheme) {
+                            RecoloredTheme(colorScheme = LocalPlayerDarkThemeColorScheme.current ?: MaterialTheme.colorScheme) {
                                 PlayerScreen(
                                     isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
                                     showCollapseButton = usesDirectionalNavigation,

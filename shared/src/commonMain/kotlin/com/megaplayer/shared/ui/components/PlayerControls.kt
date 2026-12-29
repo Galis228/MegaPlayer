@@ -281,7 +281,7 @@ fun PlayerControlColors(
     val onAccent = if (darkBackdrop) Color.Black else Color.White
     // Opaque because callers re-alpha container colors.
     val container = accent.copy(alpha = 0.16f).compositeOver(onAccent)
-    MaterialTheme(
+    RecoloredTheme(
         colorScheme =
             if (Settings.shared.monochromePlayerControls) {
                 baseColorScheme.copy(

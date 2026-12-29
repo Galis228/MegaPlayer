@@ -82,6 +82,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.util.UnstableApi
 import com.megaplayer.android.MainActivity
 import com.megaplayer.shared.ui.components.DropdownMenu
+import com.megaplayer.shared.ui.components.RecoloredTheme
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -102,7 +103,7 @@ class VideoLibraryActivity : ComponentActivity() {
                     dark -> darkColorScheme()
                     else -> lightColorScheme()
                 }
-            MaterialTheme(colorScheme = scheme) {
+            RecoloredTheme(colorScheme = scheme) {
                 LibraryScreen(
                     onOpenMusic = {
                         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))

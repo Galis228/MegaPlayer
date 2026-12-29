@@ -12,9 +12,11 @@ import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.material.ripple.RippleAlpha
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.toSize
 import com.megaplayer.shared.settings.PressEffect
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.theme.isMotionReduced
+import com.megaplayer.shared.ui.theme.rememberAppMotionScheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -105,6 +108,15 @@ fun PressFeedbackProvider(content: @Composable () -> Unit) {
         LocalRippleConfiguration provides configuration,
         content = content,
     )
+}
+
+/** Other colours for a part of the app. A plain MaterialTheme would bring back Material's own response to a press. */
+@Composable
+fun RecoloredTheme(
+    colorScheme: ColorScheme,
+    content: @Composable () -> Unit,
+) {
+    MaterialTheme(colorScheme = colorScheme, motionScheme = rememberAppMotionScheme()) { PressFeedbackProvider(content) }
 }
 
 /** Hovering and focus still show; only the wave of a press is gone. */
