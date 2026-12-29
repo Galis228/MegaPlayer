@@ -6,23 +6,15 @@
 package com.megaplayer.android
 
 import android.app.Application
-import android.app.UiModeManager
-import android.app.WallpaperManager
-import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.database.sqlite.SQLiteFullException
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.os.SystemClock
 import android.service.quicksettings.TileService
 import android.util.Log
 import android.webkit.WebView
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
@@ -55,14 +47,6 @@ import com.megaplayer.android.utils.SentryManager
 import com.megaplayer.android.utils.createAppImageLoader
 import com.megaplayer.android.utils.isAndroidCrashReportingAvailable
 import com.megaplayer.android.utils.isAndroidTv
-import com.megaplayer.android.widget.ExpressiveWidgetReceiver
-import com.megaplayer.android.widget.MegaPlayerWidgetManager
-import com.megaplayer.android.widget.MusicWidgetReceiver
-import com.megaplayer.android.widget.PlaylistWidgetReceiver
-import com.megaplayer.android.widget.RecognizerWidgetReceiver
-import com.megaplayer.android.widget.RecognizerWidgets
-import com.megaplayer.android.widget.TurntableWidgetReceiver
-import com.megaplayer.android.widget.WidgetThemeConfig
 import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.api.lastfm.LastFM
 import com.megaplayer.shared.api.lastfm.LastFmGalleryBrowser
@@ -85,7 +69,6 @@ import com.megaplayer.shared.youtube.playback.PlaybackEventLevel
 import com.megaplayer.shared.youtube.playback.PlaybackEventLog
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import com.megaplayer.shared.youtube.strategy.ClientHealthTracker
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -242,86 +225,10 @@ class App :
                     },
                 )
                 restoringBackup = false
-                if (hasPendingRestore) refreshWidgetsAfterRestore()
             } catch (error: Throwable) {
                 recovery.capture(error)
             }
         }
-    }
-
-    private var wallpaperColorsListener: WallpaperManager.OnColorsChangedListener? = null
-    private var widgetThemeObservationStarted = false
-
-    private fun refreshWidgetsAfterRestore() {
-        val manager = AppWidgetManager.getInstance(this) ?: return
-        listOf(
-            MusicWidgetReceiver::class.java,
-            ExpressiveWidgetReceiver::class.java,
-            PlaylistWidgetReceiver::class.java,
-            TurntableWidgetReceiver::class.java,
-            RecognizerWidgetReceiver::class.java,
-        ).forEach { receiver ->
-            val component = ComponentName(this, receiver)
-            val ids = manager.getAppWidgetIds(component)
-            if (ids.isNotEmpty()) {
-                sendBroadcast(
-                    Intent(
-                        AppWidgetManager.ACTION_APPWIDGET_UPDATE,
-                    ).setComponent(component).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids),
-                )
-            }
-        }
-    }
-
-    private fun observeWidgetThemeChanges() {
-        if (widgetThemeObservationStarted) return
-        widgetThemeObservationStarted = true
-        get<CoroutineScope>().launch {
-            snapshotFlow { WidgetThemeConfig.fromSettings() }
-                .distinctUntilChanged()
-                .collectLatest {
-                    refreshInstalledWidgetsTheme()
-                }
-        }
-        // Both registrations wait on system services that can be slow while the app starts.
-        get<CoroutineScope>().launch(Dispatchers.IO) { registerSystemThemeListeners() }
-    }
-
-    private fun registerSystemThemeListeners() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            getSystemService(UiModeManager::class.java)?.addContrastChangeListener(mainExecutor) {
-                get<CoroutineScope>().launch { refreshInstalledWidgetsTheme() }
-            }
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 && wallpaperColorsListener == null) {
-            runCatching {
-                val listener =
-                    WallpaperManager.OnColorsChangedListener { _, _ ->
-                        if (Settings.shared.materialYouEnabled) {
-                            get<CoroutineScope>().launch { refreshInstalledWidgetsTheme() }
-                        }
-                    }
-                WallpaperManager.getInstance(this).addOnColorsChangedListener(listener, Handler(Looper.getMainLooper()))
-                wallpaperColorsListener = listener
-            }.onFailure { error ->
-                Timber.tag(TAG).w(error, "Could not observe wallpaper color changes for widgets")
-            }
-        }
-    }
-
-    private suspend fun refreshInstalledWidgetsTheme() {
-        runCatching {
-            get<MegaPlayerWidgetManager>().refreshWidgetsTheme()
-        }.onFailure { error ->
-            if (error is CancellationException) throw error
-            Timber.tag(TAG).w(error, "Failed to refresh widgets after theme change")
-        }
-    }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        if (!infrastructureReady) return
-        get<CoroutineScope>().launch { refreshInstalledWidgetsTheme() }
     }
 
     private fun prepareSettings() {
@@ -494,12 +401,6 @@ class App :
                 }
             }
         }
-        get<CoroutineScope>().launch {
-            MusicRecognitionService.status.collectLatest {
-                RecognizerWidgets.update(this@App)
-            }
-        }
-        observeWidgetThemeChanges()
         SongMetadataState.bind(get<MusicDatabase>(), get<CoroutineScope>())
         PendingPlaylistAdds.bind(get<MusicDatabase>(), get<CoroutineScope>())
         get<SongDownloadManager>().observeTrackedPlaylists(get<CoroutineScope>())

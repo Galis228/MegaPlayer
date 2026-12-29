@@ -129,7 +129,7 @@ import coil3.compose.AsyncImage
 import com.megaplayer.android.LocalPlaylistAdder
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.recognition.MusicRecognitionService
-import com.megaplayer.android.recognition.RecognitionWidgetService
+import com.megaplayer.android.recognition.RecognitionService
 import com.megaplayer.android.ui.screens.settings.SettingsSubScreen
 import com.megaplayer.android.utils.startActivitySafely
 import com.megaplayer.shared.db.MusicDatabase
@@ -262,13 +262,13 @@ fun RecognitionScreen(
     val mediaProjectionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK && result.data != null) {
-                RecognitionWidgetService.start(
+                RecognitionService.start(
                     context,
                     projectionResultCode = result.resultCode,
                     projectionData = result.data,
                 )
             } else if (hasMicrophone) {
-                RecognitionWidgetService.start(context)
+                RecognitionService.start(context)
             }
         }
 
@@ -277,7 +277,7 @@ fun RecognitionScreen(
     DisposableEffect(Unit) {
         onDispose {
             if (navigator.state.currentRoute != Screen.Recognition || activity?.isChangingConfigurations != true) {
-                RecognitionWidgetService.stopIfActive(context)
+                RecognitionService.stopIfActive(context)
             }
         }
     }
@@ -293,13 +293,13 @@ fun RecognitionScreen(
                             val _ =
                                 runCatching { mediaProjectionLauncher.launch(manager.createScreenCaptureIntent()) }
                                     .onFailure {
-                                        if (hasMicrophone) RecognitionWidgetService.start(context)
+                                        if (hasMicrophone) RecognitionService.start(context)
                                     }
                         } else if (hasMicrophone) {
-                            RecognitionWidgetService.start(context)
+                            RecognitionService.start(context)
                         }
                     } else {
-                        RecognitionWidgetService.start(context)
+                        RecognitionService.start(context)
                     }
                 } else {
                     permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -365,7 +365,7 @@ fun RecognitionScreen(
 
     BackHandler(enabled = status !is RecognitionStatus.Ready) {
         if (status is RecognitionStatus.Listening || status is RecognitionStatus.Processing) {
-            RecognitionWidgetService.stop(context)
+            RecognitionService.stop(context)
         } else {
             MusicRecognitionService.reset()
         }
@@ -407,7 +407,7 @@ fun RecognitionScreen(
                 kind = status.heroKind(canCapture || status is RecognitionStatus.Listening),
                 isListening = status is RecognitionStatus.Listening,
                 onCapture = {
-                    if (status is RecognitionStatus.Listening) RecognitionWidgetService.stop(context) else startRecognition()
+                    if (status is RecognitionStatus.Listening) RecognitionService.stop(context) else startRecognition()
                 },
             )
             AnimatedContent(
@@ -439,7 +439,7 @@ fun RecognitionScreen(
                             RecognitionCaptureFooter(
                                 isListening = current is RecognitionStatus.Listening,
                                 isInternalAudio = isInternalAudio,
-                                onCancel = { RecognitionWidgetService.stop(context) },
+                                onCancel = { RecognitionService.stop(context) },
                             )
                         } else {
                             RecognitionMessageContent(

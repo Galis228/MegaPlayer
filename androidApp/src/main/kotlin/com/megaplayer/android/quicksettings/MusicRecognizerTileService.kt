@@ -49,7 +49,7 @@ class MusicRecognizerTileService : TileService() {
                         else -> R.string.recognize_music
                     },
                 )
-            icon = Icon.createWithResource(this@MusicRecognizerTileService, R.drawable.ic_widget_mic)
+            icon = Icon.createWithResource(this@MusicRecognizerTileService, R.drawable.ic_recognize_mic)
             state = if (busy) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
             updateTile()
         }

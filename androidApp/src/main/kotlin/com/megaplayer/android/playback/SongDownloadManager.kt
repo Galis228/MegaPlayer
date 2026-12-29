@@ -664,9 +664,9 @@ class SongDownloadManager(
             0,
             Intent(context, MainActivity::class.java).apply {
                 if (completed) {
-                    action = MainActivity.ACTION_OPEN_WIDGET_TARGET
-                    putExtra(MainActivity.EXTRA_WIDGET_TARGET_TYPE, "AUTO_PLAYLIST")
-                    putExtra(MainActivity.EXTRA_WIDGET_TARGET_ID, "downloaded")
+                    action = MainActivity.ACTION_OPEN_TARGET
+                    putExtra(MainActivity.EXTRA_OPEN_TARGET_TYPE, "AUTO_PLAYLIST")
+                    putExtra(MainActivity.EXTRA_OPEN_TARGET_ID, "downloaded")
                 } else {
                     action = MainActivity.ACTION_DOWNLOADS
                 }

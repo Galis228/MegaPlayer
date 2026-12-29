@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
-import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
 import android.widget.Toast
@@ -72,8 +71,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -1076,39 +1073,6 @@ class PlayerConnection(
             mixingOrigin = mixingOrigin,
             startVideo = startVideo,
         )
-    }
-
-    private val widgetPlaybackMutex = Mutex()
-
-    suspend fun togglePlayPauseFromWidget() {
-        if (!_isConnected.value) {
-            togglePlayPause()
-            return
-        }
-        widgetPlaybackMutex.withLock {
-            val service = musicService ?: return@withLock
-            val requestId = service.player.latestQueuePlaybackRequestId
-            val commandGeneration = service.playbackCommandGeneration
-            val needsPromotion =
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM &&
-                    !service.player.wantsPlayback &&
-                    service.player.currentPlaybackResource.value != null &&
-                    service.player.playbackStateFlow.value != Player.STATE_IDLE
-            runWidgetPlaybackCommand(
-                needsPromotion = needsPromotion,
-                promote = service::promotePlaybackToForeground,
-                isCurrent = {
-                    musicService === service && service.player.latestQueuePlaybackRequestId == requestId &&
-                        service.playbackCommandGeneration == commandGeneration &&
-                        (
-                            !needsPromotion || (
-                                !service.player.wantsPlayback
-                            )
-                        )
-                },
-                command = ::togglePlayPause,
-            )
-        }
     }
 
     fun play() {

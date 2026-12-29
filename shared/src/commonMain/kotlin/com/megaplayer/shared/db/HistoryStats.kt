@@ -967,14 +967,6 @@ suspend fun MusicDatabase.statisticsSongs(groups: List<HistoryStatGroup>): List<
         }
     }
 
-suspend fun MusicDatabase.historySong(eventId: Long): SongItem? =
-    dao()
-        .historyEventsById(listOf(eventId))
-        .firstOrNull()
-        ?.withHistoricalMetadata()
-        ?.song
-        ?.toSongItem()
-
 private fun visibleHistoryAccountKey(): String =
     GlobalYouTubeRepository.instance.let { repository ->
         if (repository.isHistorySyncEnabled()) repository.playbackReportingAccountKey().orEmpty() else ""

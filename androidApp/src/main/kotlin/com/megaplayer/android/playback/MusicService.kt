@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Intent
-import android.content.res.Configuration
 import android.database.ContentObserver
 import android.graphics.BitmapFactory
 import android.graphics.ColorSpace
@@ -63,14 +62,6 @@ import com.megaplayer.android.models.readPersistPlayerState
 import com.megaplayer.android.models.restorePlayerState
 import com.megaplayer.android.models.writePersistPlayerState
 import com.megaplayer.android.utils.isAndroidTv
-import com.megaplayer.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
-import com.megaplayer.android.widget.MegaPlayerWidgetManager
-import com.megaplayer.android.widget.MusicWidgetReceiver
-import com.megaplayer.android.widget.WIDGET_COMMAND_TOKEN
-import com.megaplayer.android.widget.WidgetControls
-import com.megaplayer.android.widget.sampleWidgetProgress
-import com.megaplayer.android.widget.shouldSampleWidgetProgress
-import com.megaplayer.android.widget.widgetScreenInteractive
 import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.shared.api.PlaylistPage
 import com.megaplayer.shared.api.musicvideo.MusicVideoResolver
@@ -159,7 +150,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -170,7 +160,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.guava.await
@@ -341,7 +330,6 @@ class MusicService :
     private val musicVideoResolver: MusicVideoResolver by inject()
     private val database: MusicDatabase by inject()
     private val playerConnection: PlayerConnection by inject()
-    private val widgetManager: MegaPlayerWidgetManager by inject()
 
     lateinit var player: AndroidPlaybackPlayer
         private set
@@ -738,8 +726,6 @@ class MusicService :
                 savePlaybackState()
             }
         startPlaybackPersistence()
-        startWidgetUpdates()
-        startWidgetProgressUpdates()
         observeSettingsChanges()
 
         running.value = true
@@ -1127,7 +1113,7 @@ class MusicService :
             streamResolver.prewarm()
         }
         serviceScope.launch {
-            observeAndroidScrobbles(player) { song, playing, newPlayback ->
+            observePlaybackSessions(player) { song, playing, newPlayback ->
                 // A repeated song fading into itself is a new occurrence, so its outgoing session is detached too.
                 player.fadingOutSongId.value
                     ?.takeIf { it != song?.id || newPlayback }
@@ -2480,7 +2466,6 @@ class MusicService :
                 }
         }
         super.onStartCommand(intent, flags, startId)
-        if (intent?.action == MusicWidgetReceiver.ACTION_UPDATE_WIDGET) updateWidgetsNow()
         if (intent?.action == ACTION_REFRESH_AUTOMOTIVE_LIBRARY) {
             mediaSession?.let { session ->
                 for (browser in session.getSubscribedControllers(AutomotiveMediaIds.ROOT)) {
@@ -2504,174 +2489,11 @@ class MusicService :
                 )
             }
         }
-        if (intent?.getStringExtra(EXTRA_WIDGET_COMMAND_TOKEN) == WIDGET_COMMAND_TOKEN) {
-            when (intent.action) {
-                MusicWidgetReceiver.ACTION_PLAY_PAUSE -> {
-                    if (media3Player?.playWhenReady == true) media3Player?.pause() else media3Player?.play()
-                }
-
-                MusicWidgetReceiver.ACTION_LIKE -> {
-                    toggleFavorite()
-                }
-
-                MusicWidgetReceiver.ACTION_NEXT -> {
-                    media3Player?.seekToNext()
-                }
-
-                MusicWidgetReceiver.ACTION_PREVIOUS -> {
-                    media3Player?.seekToPrevious()
-                }
-            }
-        }
     }
 
     private fun toggleFavorite() {
         val song = player.currentSong.value ?: return
         SongLikeState.toggleLike(song)
-        updateWidgetsNow()
-    }
-
-    private fun startWidgetUpdates() {
-        serviceScope.launch {
-            combine(
-                combine(
-                    combine(
-                        widgetSongState(player.currentSong, SongLikeState.likedSongsFlow),
-                        player.wantsPlaybackState,
-                    ) { (song, liked), requested -> Triple(song, liked, requested) },
-                    player.queueSnapshots,
-                    _repeatMode,
-                    combine(
-                        player.currentPlaybackResource,
-                        player.playbackInstanceId,
-                        queueCoordinator.playlistPageState,
-                    ) { resource, _, _ -> resource },
-                ) { songState, _, _, _ -> songState },
-                player.isPlaying,
-                player.duration,
-                SongMetadataState.revision,
-                snapshotFlow { Settings.shared.artistNameAliasesJson to Settings.shared.podcastSeekOnSkip },
-            ) { songState, _, _, _, _ -> songState }
-                .collectLatest { (song, liked, requested) -> updateWidgetsSnapshot(song, liked, requested) }
-        }
-    }
-
-    private fun updateWidgetsNow() {
-        serviceScope.launch { updateWidgetsSnapshot() }
-    }
-
-    private suspend fun updateWidgetsSnapshot(
-        currentSong: SongItem? = player.currentSong.value,
-        isLiked: Boolean = currentSong?.let { SongLikeState.isLiked(it.id) } == true,
-        playbackRequested: Boolean = media3Player?.playWhenReady == true,
-    ) {
-        val state =
-            playbackWidgetState(
-                song = currentSong?.let(SongMetadataState::apply),
-                isPlaying = media3Player?.isPlaying == true,
-                isLiked = isLiked,
-                duration = widgetDuration(),
-                currentPosition = media3Player?.currentPosition ?: player.getRealtimePositionMs(),
-                idleTitle = getString(R.string.not_playing),
-                idleArtist = getString(R.string.tap_to_play),
-                unknownArtist = getString(R.string.unknown_artist),
-            )
-        widgetManager.updateWidgets(
-            title = state.title,
-            artist = state.artist,
-            artworkUri = state.artworkUri,
-            isPlaying = state.isPlaying,
-            isLiked = state.isLiked,
-            duration = state.duration,
-            currentPosition = state.currentPosition,
-            songId = currentSong?.id,
-            playbackInstanceId = player.currentPlaybackInstanceId,
-            controls =
-                WidgetControls(
-                    canPlayPause = true,
-                    canPrevious =
-                        currentSong != null &&
-                            canSkipToPrevious(
-                                true,
-                                player.queueSnapshot(),
-                                _repeatMode.value,
-                                currentSong.isLive || player.currentPlaybackResource.value?.isLive == true,
-                            ),
-                    canNext =
-                        canSkipToNext(
-                            true,
-                            player.queueSnapshot(),
-                            _repeatMode.value,
-                            hasPlaylistContinuation = queueCoordinator.playlistPage?.hasMore == true,
-                            podcastSeekActive =
-                                currentSong.canSeekPodcast(
-                                    Settings.shared.podcastSeekOnSkip,
-                                    player.currentPlaybackResource.value?.isLive == true,
-                                ),
-                        ),
-                    canLike = currentSong != null,
-                    playbackRequested = playbackRequested,
-                ),
-        )
-    }
-
-    private fun widgetDuration(): Long =
-        if (player.currentSong.value?.isLive == true || player.currentPlaybackResource.value?.isLive == true) {
-            0
-        } else {
-            media3Player?.duration ?: player.duration.value
-        }
-
-    private fun startWidgetProgressUpdates() {
-        val interactive =
-            widgetScreenInteractive(this)
-                .onEach { if (it) updateWidgetProgressNow() }
-                .stateIn(serviceScope, SharingStarted.Eagerly, false)
-        val playback =
-            combine(
-                player.isPlaying,
-                combine(player.playbackStateFlow, player.currentPlaybackResource) { state, _ -> state },
-                player.currentSong,
-                player.duration,
-            ) { _, _, _, _ ->
-                val session = media3Player
-                Triple(session?.isPlaying == true, session?.playbackState == Player.STATE_READY, player.currentSong.value != null)
-            }
-        val active =
-            combine(playback, interactive, widgetManager.hasProgressWidgets) { (playing, ready, hasSong), screenOn, hasWidget ->
-                shouldSampleWidgetProgress(playing, ready, hasSong, widgetDuration(), screenOn, hasWidget)
-            }
-        serviceScope.launch {
-            sampleWidgetProgress(active) { updateWidgetProgress() }
-        }
-        player.addPlayerListener(
-            object : Player.Listener {
-                override fun onPositionDiscontinuity(
-                    oldPosition: Player.PositionInfo,
-                    newPosition: Player.PositionInfo,
-                    reason: Int,
-                ) {
-                    updateWidgetProgressNow()
-                }
-            },
-        )
-    }
-
-    private fun updateWidgetProgressNow() {
-        serviceScope.launch { updateWidgetProgress() }
-    }
-
-    private suspend fun updateWidgetProgress() {
-        if (!widgetManager.hasProgressWidgets.value) return
-        val song = player.currentSong.value ?: return
-        val duration = widgetDuration()
-        if (duration <= 0) return
-        widgetManager.updateProgress(
-            song.id,
-            player.currentPlaybackInstanceId,
-            duration,
-            media3Player?.currentPosition ?: player.getRealtimePositionMs(),
-        )
     }
 
     private fun updatePodcastProgress() {
@@ -2848,7 +2670,6 @@ class MusicService :
                     resumeMode != ResumeOnOpenMode.NOTHING &&
                     state.playWhenReady &&
                     restoredSongs.getOrNull(restoredQueue.currentIndex) != null
-                updateWidgetsSnapshot()
             }
         } catch (e: CancellationException) {
             throw e
@@ -3206,13 +3027,6 @@ class MusicService :
         PlaybackSnackbarEvents.emit(getString(R.string.playback_error_message, reason))
     }
 
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        if (::player.isInitialized) {
-            updateWidgetsNow()
-        }
-    }
-
     override fun onTaskRemoved(rootIntent: Intent?) {
         // The lifetime observer retains loading playback; Media3 stops non-playing sessions immediately.
         if (!::player.isInitialized) return
@@ -3425,7 +3239,6 @@ class MusicService :
             rating: Rating,
         ): ListenableFuture<SessionResult> {
             val result = setMediaSessionRating(song, rating)
-            if (result == SessionResult.RESULT_SUCCESS) updateWidgetsNow()
             return Futures.immediateFuture(SessionResult(result))
         }
 

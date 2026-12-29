@@ -239,7 +239,6 @@ import com.megaplayer.android.video.VideoMiniPlayerHeight
 import com.megaplayer.android.video.VideoSheet
 import com.megaplayer.android.viewmodels.LibraryViewModel
 import com.megaplayer.android.viewmodels.PlaybackViewModel
-import com.megaplayer.android.widget.PlaylistWidgetReceiver
 import com.megaplayer.android.youtube.AppSection
 import com.megaplayer.android.youtube.OverVideoTheme
 import com.megaplayer.android.youtube.SectionSwitch
@@ -2414,8 +2413,8 @@ sealed class IncomingDestination {
 }
 
 fun Intent.toIncomingDestination(): IncomingDestination? {
-    if (action == MainActivity.ACTION_OPEN_WIDGET_TARGET) {
-        return widgetTargetDestination()
+    if (action == MainActivity.ACTION_OPEN_TARGET) {
+        return openTargetDestination()
     }
 
     val urls =
@@ -2549,32 +2548,9 @@ private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
     return null
 }
 
-fun Intent.widgetTargetDestination(): IncomingDestination? {
-    val id = getStringExtra(MainActivity.EXTRA_WIDGET_TARGET_ID) ?: return null
-    return when (getStringExtra(MainActivity.EXTRA_WIDGET_TARGET_TYPE)) {
-        "ALBUM" -> IncomingDestination.Album(id)
-
-        "ARTIST" -> IncomingDestination.Artist(id)
-
-        "PLAYLIST" -> IncomingDestination.Playlist(id)
-
-        "AUTO_PLAYLIST" -> IncomingDestination.AutoPlaylist(id)
-
-        PlaylistWidgetReceiver.TARGET_TYPE_LOCAL,
-        PlaylistWidgetReceiver.TARGET_TYPE_ONLINE,
-        PlaylistWidgetReceiver.TARGET_TYPE_COLLECTION,
-        -> IncomingDestination.Playlist(id)
-
-        PlaylistWidgetReceiver.TARGET_TYPE_LIKED -> IncomingDestination.AutoPlaylist("liked")
-
-        PlaylistWidgetReceiver.TARGET_TYPE_DOWNLOADED -> IncomingDestination.AutoPlaylist("downloaded")
-
-        PlaylistWidgetReceiver.TARGET_TYPE_TOP -> IncomingDestination.AutoPlaylist("top100")
-
-        "SONG" -> IncomingDestination.PlayVideo(id, null)
-
-        else -> null
-    }
+fun Intent.openTargetDestination(): IncomingDestination? {
+    val id = getStringExtra(MainActivity.EXTRA_OPEN_TARGET_ID) ?: return null
+    return if (getStringExtra(MainActivity.EXTRA_OPEN_TARGET_TYPE) == "AUTO_PLAYLIST") IncomingDestination.AutoPlaylist(id) else null
 }
 
 /** "MYSTERIOUS" was saved when every tab of the menu had been hidden, which is not possible any more. */

@@ -25,7 +25,7 @@ import kotlinx.coroutines.cancel
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicLong
 
-class RecognitionWidgetService : Service() {
+class RecognitionService : Service() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var pendingProjectionResultCode: Int? = null
     private var pendingProjectionData: Intent? = null
@@ -154,7 +154,7 @@ class RecognitionWidgetService : Service() {
                     PendingIntent.getService(
                         this,
                         1,
-                        Intent(this, RecognitionWidgetService::class.java).setAction(ACTION_STOP),
+                        Intent(this, RecognitionService::class.java).setAction(ACTION_STOP),
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                     ),
                 ).setOngoing(true)
@@ -211,7 +211,7 @@ class RecognitionWidgetService : Service() {
             return try {
                 ContextCompat.startForegroundService(
                     context,
-                    Intent(context, RecognitionWidgetService::class.java)
+                    Intent(context, RecognitionService::class.java)
                         .setAction(action)
                         .putExtra(EXTRA_START_TOKEN, token)
                         .apply {
@@ -232,7 +232,7 @@ class RecognitionWidgetService : Service() {
 
         fun stop(context: Context) {
             activeStartToken = 0L
-            context.startService(Intent(context, RecognitionWidgetService::class.java).setAction(ACTION_STOP))
+            context.startService(Intent(context, RecognitionService::class.java).setAction(ACTION_STOP))
             MusicRecognitionService.reset()
         }
 
@@ -246,7 +246,7 @@ class RecognitionWidgetService : Service() {
 
         const val ACTION_STOP = "com.megaplayer.music.recognizer.STOP"
         const val ACTION_START = "com.megaplayer.music.recognizer.START"
-        const val ACTION_TOGGLE = "com.megaplayer.music.widget.recognizer.TOGGLE"
+        const val ACTION_TOGGLE = "com.megaplayer.music.action.TOGGLE_RECOGNITION"
         private const val CHANNEL_ID = "widget_recognition"
         private const val NOTIFICATION_ID = 1500
     }

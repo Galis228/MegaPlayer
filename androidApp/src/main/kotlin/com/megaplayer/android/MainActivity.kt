@@ -127,9 +127,9 @@ class MainActivity : ComponentActivity() {
         const val ACTION_LASTFM = "com.megaplayer.music.action.LASTFM"
         const val ACTION_VIDEO = "com.megaplayer.music.action.VIDEO"
 
-        const val ACTION_OPEN_WIDGET_TARGET = "com.megaplayer.music.action.OPEN_WIDGET_TARGET"
-        const val EXTRA_WIDGET_TARGET_TYPE = "widget_target_type"
-        const val EXTRA_WIDGET_TARGET_ID = "widget_target_id"
+        const val ACTION_OPEN_TARGET = "com.megaplayer.music.action.OPEN_WIDGET_TARGET"
+        const val EXTRA_OPEN_TARGET_TYPE = "widget_target_type"
+        const val EXTRA_OPEN_TARGET_ID = "widget_target_id"
     }
 
     override fun attachBaseContext(newBase: Context) {

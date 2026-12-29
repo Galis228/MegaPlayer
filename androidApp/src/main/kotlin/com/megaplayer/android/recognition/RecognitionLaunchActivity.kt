@@ -14,19 +14,19 @@ class RecognitionLaunchActivity : Activity() {
         // When internal audio capture is needed, defer starting until MainActivity obtains MediaProjection consent.
         val status = MusicRecognitionService.status.value
         val isActive =
-            RecognitionWidgetService.isActiveOrPending ||
+            RecognitionService.isActiveOrPending ||
                 status is RecognitionStatus.Listening ||
                 status is RecognitionStatus.Processing
-        val isStoppingToggle = intent.action == RecognitionWidgetService.ACTION_TOGGLE && RecognitionWidgetService.isActiveOrPending
+        val isStoppingToggle = intent.action == RecognitionService.ACTION_TOGGLE && RecognitionService.isActiveOrPending
         if (MusicRecognitionService.hasRecordPermission(this) &&
             (isStoppingToggle || !MusicRecognitionService.shouldUseInternalAudio(this))
         ) {
-            RecognitionWidgetService.start(
+            RecognitionService.start(
                 this,
-                if (intent.action == RecognitionWidgetService.ACTION_TOGGLE) {
-                    RecognitionWidgetService.ACTION_TOGGLE
+                if (intent.action == RecognitionService.ACTION_TOGGLE) {
+                    RecognitionService.ACTION_TOGGLE
                 } else {
-                    RecognitionWidgetService.ACTION_START
+                    RecognitionService.ACTION_START
                 },
             )
         } else if (MusicRecognitionService.hasRecordPermission(this)) {

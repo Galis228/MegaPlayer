@@ -30,11 +30,7 @@ import com.megaplayer.shared.db.entities.SongEntity
 import com.megaplayer.shared.extensions.reversed
 import com.megaplayer.shared.storage.IOS_QUARANTINED_DOWNLOAD_LOCATION
 import com.megaplayer.shared.utils.containsNormalized
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
 import kotlin.time.Clock
@@ -152,29 +148,6 @@ interface SongDao {
     @Transaction
     @Query("SELECT * FROM song WHERE liked ORDER BY rowId")
     fun likedSongsByRowIdAsc(): Flow<List<Song>>
-
-    @Query("SELECT id, thumbnailUrl FROM song WHERE liked ORDER BY likedDate LIMIT 1")
-    fun likedWidgetSong(): Flow<List<WidgetSong>>
-
-    @Query(
-        "SELECT id, thumbnailUrl FROM song WHERE isDownloaded = 1 AND (isEpisode = 0 OR isEpisode IS NULL) ORDER BY dateDownload LIMIT 1",
-    )
-    fun downloadedWidgetSong(): Flow<List<WidgetSong>>
-
-    @Query(
-        "SELECT songId FROM event WHERE timestamp > 0 GROUP BY songId " +
-            "ORDER BY SUM(CASE WHEN playTimeKnown THEN playTime ELSE 0 END) DESC, COUNT(*) DESC, MAX(timestamp) DESC, songId LIMIT 1",
-    )
-    fun topWidgetSongId(): Flow<String?>
-
-    @Query("SELECT id, thumbnailUrl FROM song WHERE id = :songId")
-    fun widgetSong(songId: String): Flow<List<WidgetSong>>
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    fun topWidgetSong(): Flow<List<WidgetSong>> =
-        topWidgetSongId().distinctUntilChanged().flatMapLatest { songId ->
-            if (songId == null) flowOf(emptyList()) else widgetSong(songId)
-        }
 
     @Transaction
     @Query("SELECT * FROM song WHERE liked ORDER BY likedDate")
@@ -922,7 +895,3 @@ interface SongDao {
     suspend fun delete(albumArtistMap: AlbumArtistMap)
 }
 
-data class WidgetSong(
-    val id: String,
-    val thumbnailUrl: String?,
-)

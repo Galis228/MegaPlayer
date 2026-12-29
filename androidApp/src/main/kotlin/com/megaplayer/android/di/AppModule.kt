@@ -11,8 +11,6 @@ import com.megaplayer.android.playback.AudioCacheManager
 import com.megaplayer.android.playback.ExoPlaybackBenchmarkPlayer
 import com.megaplayer.android.playback.PlayerConnection
 import com.megaplayer.android.playback.SongDownloadManager
-import com.megaplayer.android.widget.MegaPlayerWidgetManager
-import com.megaplayer.android.widget.PlaylistWidgetManager
 import com.megaplayer.shared.api.YouTubeRepository
 import com.megaplayer.shared.api.musicvideo.MusicVideoResolver
 import com.megaplayer.shared.db.MusicDatabase
@@ -83,23 +81,6 @@ fun appModule(beforeDatabaseOpen: () -> Unit) =
             PlayerConnection(
                 context = androidContext(),
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
-            )
-        }
-
-        single<PlaylistWidgetManager> {
-            PlaylistWidgetManager(
-                context = androidContext(),
-                database = get(),
-                applicationScope = get(),
-                imageLoader = get(),
-            )
-        }
-
-        single<MegaPlayerWidgetManager> {
-            MegaPlayerWidgetManager(
-                context = androidContext(),
-                playlistWidgetManager = get(),
-                imageLoader = get(),
             )
         }
 
