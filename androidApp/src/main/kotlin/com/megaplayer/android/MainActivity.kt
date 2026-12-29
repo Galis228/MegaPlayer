@@ -122,7 +122,6 @@ class MainActivity : ComponentActivity() {
         const val ACTION_LOGIN = "com.megaplayer.music.action.LOGIN"
         const val ACTION_BACKUP_RESTORE = "com.megaplayer.music.action.BACKUP_RESTORE"
         const val ACTION_RECOGNITION = "com.megaplayer.music.action.RECOGNITION"
-        const val ACTION_LASTFM = "com.megaplayer.music.action.LASTFM"
         const val ACTION_VIDEO = "com.megaplayer.music.action.VIDEO"
 
         const val ACTION_OPEN_TARGET = "com.megaplayer.music.action.OPEN_WIDGET_TARGET"

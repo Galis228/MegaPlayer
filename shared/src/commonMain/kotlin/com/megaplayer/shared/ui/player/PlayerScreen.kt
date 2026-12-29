@@ -1094,7 +1094,6 @@ fun PlayerScreen(
     onClose: () -> Unit = {},
     onNavigateToAlbum: (String) -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
-    onNavigateToIntegrations: () -> Unit = {},
     onOpenLyricsSettings: (SettingsPageId) -> Unit = {},
     modifier: Modifier = Modifier,
     requestPlayPauseFocus: Boolean = false,

@@ -63,7 +63,6 @@ enum class SettingsPageId {
     DEVTOOLS,
     PLAYBACK_BENCHMARK,
     SUPPORTED_LINKS,
-    SCROBBLING,
     EQUALIZER,
     ANIMATIONS,
     GESTURES,

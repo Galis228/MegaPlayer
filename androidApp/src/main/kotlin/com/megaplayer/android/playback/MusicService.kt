@@ -103,8 +103,6 @@ import com.megaplayer.shared.playback.playbackAudioQuality
 import com.megaplayer.shared.playback.playbackNormalizationGain
 import com.megaplayer.shared.playback.shouldSkipAfterPlaybackFailure
 import com.megaplayer.shared.playback.sponsorblock.observeSponsorBlockSkipping
-import com.megaplayer.shared.scrobble.ScrobbleManager
-import com.megaplayer.shared.scrobble.ScrobbleSessions
 import com.megaplayer.shared.settings.BlockedContent
 import com.megaplayer.shared.settings.MusicVideoQuality
 import com.megaplayer.shared.settings.ResumeOnOpenMode
@@ -342,7 +340,6 @@ class MusicService :
                 _shuffleModeEnabled.value = player.isShuffleEnabled
             }
         }
-    private lateinit var scrobbleManager: ScrobbleManager
 
     private val podcastWriterScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val podcastProgress by lazy {
@@ -626,7 +623,6 @@ class MusicService :
                 scope = serviceScope,
                 awaitLikes = { (application as App).startup.await() },
             )
-        scrobbleManager = ScrobbleManager(serviceScope)
         listeningHistory =
             AndroidListeningHistory(player, serviceScope, getKoin().get<PlayHistoryRepository>()::recordLocalPlay)
         sleepTimerController =
@@ -650,9 +646,6 @@ class MusicService :
         player.startPreloadedNextAtEof = { completedInstance ->
             if (!sleepTimerController.isStopAfterCurrentSong) queueCoordinator.tryStartPreloadedNextAtEof(completedInstance)
         }
-
-        ScrobbleSessions
-            .restorePersistedAccounts()
 
         setupMediaSession()
         observePlaybackEvents()
@@ -986,18 +979,6 @@ class MusicService :
         serviceScope.launch(Dispatchers.IO) {
             PlaybackNetworkStateStore.state.first { it.connected }
             streamResolver.prewarm()
-        }
-        serviceScope.launch {
-            observePlaybackSessions(player) { song, playing, newPlayback ->
-                // A repeated song fading into itself is a new occurrence, so its outgoing session is detached too.
-                player.fadingOutSongId.value
-                    ?.takeIf { it != song?.id || newPlayback }
-                    ?.let { id -> player.fadingOutPlayedSampler(id)?.let { scrobbleManager.detachFadingOutSession(id, it) } }
-                scrobbleManager.onPlayerStateChanged(playing, song, newPlayback)
-            }
-        }
-        serviceScope.launch {
-            player.fadingOutSongId.collect { if (it == null) scrobbleManager.finishFadingOutSession() }
         }
         serviceScope.launch {
             player.isPlaying.collectLatest { isPlaying ->
@@ -2906,8 +2887,6 @@ class MusicService :
         val podcastWrite = flushPodcastProgress()
         if (podcastWrite != null) finalPodcastWrite = podcastWrite
         if (podcastWrite == null) podcastWriterScope.cancel() else podcastWrite.invokeOnCompletion { podcastWriterScope.cancel() }
-        // A fading-out song's scrobble is queued before the scope that would finish it is cancelled.
-        scrobbleManager.finishFadingOutSession()
         listeningHistory.flush()
         isRunning = false
         running.value = false

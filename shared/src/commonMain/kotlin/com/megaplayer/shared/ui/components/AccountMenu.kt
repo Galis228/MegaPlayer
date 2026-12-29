@@ -76,7 +76,6 @@ import com.megaplayer.shared.generated.resources.account_sign_in
 import com.megaplayer.shared.generated.resources.account_user_icon
 import com.megaplayer.shared.generated.resources.action_logout
 import com.megaplayer.shared.generated.resources.cancel
-import com.megaplayer.shared.generated.resources.integrations
 import com.megaplayer.shared.generated.resources.menu_history
 import com.megaplayer.shared.generated.resources.offline_mode
 import com.megaplayer.shared.generated.resources.settings
@@ -107,14 +106,12 @@ fun AccountMenu(
     onTokenLogin: () -> Unit,
     onSwitchChannel: () -> Unit,
     onNavigateToStatistics: (() -> Unit)? = null,
-    onNavigateToIntegrations: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onLogout: (onSuccess: () -> Unit) -> Unit,
     onNavigateToHistory: (() -> Unit)? = null,
     onNavigateToVideos: (() -> Unit)? = null,
     isLoggingOut: Boolean = false,
     showStatistics: Boolean = true,
-    showIntegrations: Boolean = true,
     alignToAnchorEnd: Boolean = false,
     menuMaxWidth: Dp = 360.dp,
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
@@ -185,14 +182,12 @@ fun AccountMenu(
                 onTokenLogin = onTokenLogin,
                 onSwitchChannel = onSwitchChannel,
                 onNavigateToStatistics = onNavigateToStatistics,
-                onNavigateToIntegrations = onNavigateToIntegrations,
                 onNavigateToSettings = onNavigateToSettings,
                 onNavigateToHistory = onNavigateToHistory,
                 onNavigateToVideos = onNavigateToVideos,
                 onLogout = { onLogout(animateDismiss) },
                 isLoggingOut = isLoggingOut,
                 showStatistics = showStatistics,
-                showIntegrations = showIntegrations,
                 modifier = Modifier.padding(14.dp),
                 focusModifier = focusModifier,
                 afterMenuContent = afterMenuContent,
@@ -223,14 +218,12 @@ internal fun AccountMenuContent(
     onTokenLogin: () -> Unit,
     onSwitchChannel: () -> Unit,
     onNavigateToStatistics: (() -> Unit)? = null,
-    onNavigateToIntegrations: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onLogout: () -> Unit,
     onNavigateToHistory: (() -> Unit)? = null,
     onNavigateToVideos: (() -> Unit)? = null,
     isLoggingOut: Boolean = false,
     showStatistics: Boolean = true,
-    showIntegrations: Boolean = true,
     modifier: Modifier = Modifier,
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
     afterMenuContent: (@Composable ColumnScope.((() -> Unit) -> Unit) -> Unit)? = null,
@@ -370,28 +363,13 @@ internal fun AccountMenuContent(
         }
 
         AccountMenuGroup(Modifier.expressiveEntrance(3)) {
-            if (showIntegrations) {
-                SettingsNavigationRow(
-                    title = stringResource(Res.string.integrations),
-                    icon = MegaPlayerIcons.Outlined.Api,
-                    iconSize = 28.dp,
-                    iconTint = colorScheme.primary,
-                    trailingContent = null,
-                    first = true,
-                    last = false,
-                    onClick = {
-                        onDismiss(onNavigateToIntegrations)
-                    },
-                    focusModifier = focusModifier,
-                )
-            }
             SettingsNavigationRow(
                 title = stringResource(Res.string.settings),
                 icon = MegaPlayerIcons.Outlined.Settings,
                 iconSize = 28.dp,
                 iconTint = colorScheme.primary,
                 trailingContent = null,
-                first = !showIntegrations,
+                first = true,
                 last = true,
                 onClick = {
                     onDismiss(onNavigateToSettings)

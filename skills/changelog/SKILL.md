@@ -48,7 +48,7 @@ Full changelog: https://github.com/Galis228/MegaPlayer/compare/vA.B.C...vX.Y.Z
 
 - **Headline.** The one change that reaches the most users: a large feature such as Wrapped, a big fix, or a short note from the team. Keep it under six words.
 - **Highlights.** Two to five changes users notice: major features, big performance gains, new platform support, layout and design overhauls, major fixes.
-- **New features.** Smaller additions users will look for. Name the feature ("Sonosphere and teal.fm scrobbling"), not the work.
+- **New features.** Smaller additions users will look for. Name the feature ("Playlist import from TIDAL"), not the work.
 - **Fixes.** Two to four lines covering broken things users hit ("Cast, DLNA and Sonos playback work again"). Don't list individual bugs.
 - Every Highlights, New features and Fixes line ends with the logins of everyone whose PRs it covers, in parentheses, the biggest contributor first.
 - Sort new contributors by PR number. Join the last with "and". Omit the line when there are none.

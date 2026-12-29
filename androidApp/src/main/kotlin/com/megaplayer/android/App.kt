@@ -35,7 +35,6 @@ import com.megaplayer.android.playback.SoundProof
 import com.megaplayer.android.playlistimport.AndroidPlaylistImportNotifier
 import com.megaplayer.android.quicksettings.MusicRecognizerTileService
 import com.megaplayer.android.recognition.MusicRecognitionService
-import com.megaplayer.android.scrobble.LastFmSessionNotification
 import com.megaplayer.android.ui.GlobalPlaybackNetworkMonitor
 import com.megaplayer.android.update.AppUpdateManager
 import com.megaplayer.android.utils.CrashHandler
@@ -52,7 +51,6 @@ import com.megaplayer.shared.db.checkAndroidDatabaseVersion
 import com.megaplayer.shared.equalizer.EqualizerProfiles
 import com.megaplayer.shared.network.cancelCallsInOfflineMode
 import com.megaplayer.shared.playlist.PendingPlaylistAdds
-import com.megaplayer.shared.scrobble.ScrobbleSessions
 import com.megaplayer.shared.settings.BlockedContent
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.SongLikeState
@@ -258,12 +256,6 @@ class App :
         get<ClientHealthTracker>()
         hadLegacyInstallationAtStartup = legacyInstallation
         onboardingManager = OnboardingManager(this, hadLegacyInstallationAtStartup)
-        if (hadLegacyInstallationAtStartup) {
-            Settings.shared.migrateLegacyV13AccountSettings()
-            // A cold MusicService bind may already have loaded the accounts before the migration ran.
-            ScrobbleSessions.restorePersistedAccounts()
-        }
-        LastFmSessionNotification.register(this)
     }
 
     // A bound controller needs a session before onBind returns. A stalled Keystore must not hold Main indefinitely.
@@ -280,7 +272,7 @@ class App :
     private fun finishInfrastructure() {
         if (infrastructureReady) return
         check(!recovery.isRecovering)
-        LastFM.initialize(SharedBuildConfig.LASTFM_API_KEY, SharedBuildConfig.LASTFM_SECRET)
+        LastFM.initialize(SharedBuildConfig.LASTFM_API_KEY)
         LastFM.renderedPageLoader = LastFmGalleryBrowser::load
         AppLocale.sync(this)
         setPlaybackServicesEnabled(onboardingManager.isComplete)

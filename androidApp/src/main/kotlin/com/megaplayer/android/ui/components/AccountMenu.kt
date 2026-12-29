@@ -18,7 +18,6 @@ fun AccountMenu(
     onNavigateToTokenLogin: () -> Unit,
     onNavigateToSwitchChannel: () -> Unit,
     onNavigateToStatistics: () -> Unit,
-    onNavigateToIntegrations: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToVideos: () -> Unit,
     onLogout: () -> Unit,
@@ -42,7 +41,6 @@ fun AccountMenu(
         onTokenLogin = onNavigateToTokenLogin,
         onSwitchChannel = onNavigateToSwitchChannel,
         onNavigateToStatistics = onNavigateToStatistics,
-        onNavigateToIntegrations = onNavigateToIntegrations,
         onNavigateToSettings = onNavigateToSettings,
         onNavigateToVideos = onNavigateToVideos,
         onLogout = { onSuccess ->

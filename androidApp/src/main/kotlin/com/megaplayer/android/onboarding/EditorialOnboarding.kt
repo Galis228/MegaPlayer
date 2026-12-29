@@ -33,7 +33,6 @@ import coil3.compose.SubcomposeAsyncImage
 import com.megaplayer.android.R
 import com.megaplayer.android.ui.component.Material3SettingsGroup
 import com.megaplayer.android.ui.component.Material3SettingsItem
-import com.megaplayer.shared.api.lastfm.LastFM
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.action_login
 import com.megaplayer.shared.generated.resources.migrated
@@ -50,7 +49,6 @@ import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.onboarding.OnboardingPage
 import com.megaplayer.shared.ui.onboarding.OnboardingPageContent
 import org.jetbrains.compose.resources.stringResource
-import com.megaplayer.shared.BuildConfig as SharedBuildConfig
 import com.megaplayer.shared.ui.onboarding.OnboardingContent as SharedOnboardingContent
 
 @Composable
@@ -189,15 +187,6 @@ private fun OnboardingAccountAvatar(
                 GlobalYouTube.updateCookie(Settings.shared.innerTubeCookie)
                 value = GlobalYouTubeRepository.instance.getAccountInfo()?.thumbnailUrl
                 if (!value.isNullOrBlank()) Settings.shared.accountThumbnail = value.orEmpty()
-            }
-            if (value.isNullOrBlank() && account.fetchLastFmImage && SharedBuildConfig.LASTFM_API_KEY.isNotBlank()) {
-                value =
-                    LastFM
-                        .getUserInfo(GlobalYouTube.client, account.displayName, SharedBuildConfig.LASTFM_API_KEY)
-                        .getOrNull()
-                        ?.image
-                        ?.lastOrNull { it.url.isNotBlank() }
-                        ?.url
             }
         }
     Box(Modifier.size(54.dp)) {
