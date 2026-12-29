@@ -48,6 +48,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.util.UnstableApi
 import com.megaplayer.android.extensions.findActivity
 import com.megaplayer.android.playback.LocalPlayerConnection
+import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.video.VideoWindow
 import com.megaplayer.android.youtube.AppSection
@@ -138,6 +139,7 @@ private fun TopBar(
     browser: TikTokBrowser,
     onSection: (AppSection) -> Unit,
 ) {
+    val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -171,6 +173,20 @@ private fun TopBar(
                     onClick = {
                         menu = false
                         browser.useDesktop(!browser.desktop)
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(if (browser.filtered) "Не закрывать окна TikTok" else "Закрывать окна TikTok") },
+                    onClick = {
+                        menu = false
+                        browser.useFilter(!browser.filtered)
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Отчёт о застревании") },
+                    onClick = {
+                        menu = false
+                        browser.report { context.shareText(it) }
                     },
                 )
             }
