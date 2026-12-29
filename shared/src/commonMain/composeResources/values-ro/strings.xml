@@ -350,23 +350,8 @@
     <string name="bottom_sheet_pane_title">Panou interior</string>
     <string name="preview">Previzualizează</string>
     <string name="about">Despre</string>
-    <string name="credits_android_lead">Dezvoltator Android principal</string>
-    <string name="credits_desktop_lead">Dezvoltator desktop principal</string>
-    <string name="credits_android_developer">Dezvoltator Android</string>
-    <string name="credits_desktop_developer">Dezvoltator desktop</string>
-    <string name="credits_multiplatform_developer">Dezvoltator multiplatformă</string>
-    <string name="credits_macos_developer">Dezvoltator macOS</string>
-    <string name="credits_windows_developer">Dezvoltator Windows</string>
-    <string name="credits_lyrics_ui_services">Interfața utilizator pentru versuri și servicii</string>
-    <string name="credits_android_designer">Designer IU</string>
-    <string name="credits_wearos_designer">Designer WearOS</string>
     <string name="open_website">Deschide website-ul</string>
-    <string name="open_github_profile">Deschide profilul de GitHub</string>
-    <string name="sponsor_developer">Sponsorizează dezvoltatorul</string>
     <string name="credits_license_name">Licență</string>
-    <string name="credits_collaborators_section">Colaboratori</string>
-    <string name="credits_leads_section">Coordonatori</string>
-    <string name="credits_creator_section">Creator</string>
     <string name="devmode_already_active" translatable="true">Modul dezvoltator este deja activat</string>
     <string name="status_authorizing">Se autorizează…</string>
     <!-- Integrations Screen -->
@@ -394,10 +379,7 @@
     <string name="settings_updates_title">Actualizări</string>
     <string name="settings_updates_available_description">Este disponibilă o nouă actualizare pentru MegaPlayer</string>
     <string name="settings_about_title">Despre MegaPlayer</string>
-    <string name="metro_easter_egg_enabled">🚇 Bun venit la metrou! Ai grijă la spațiul dintre tren și peron.</string>
-    <string name="metro_easter_egg_disabled">Mod metrou dezactivat</string>
     <string name="metro_easter_egg_title">Mod metrou</string>
-    <string name="metro_easter_egg_description">Mergi cu trenul MP14 de-a lungul barei de progres a redării. Ilustrația trenului realizată de @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_playback_log_title">Jurnal de evenimente al aplicației</string>
     <string name="devtools_playback_log_count">%1$d evenimente capturate</string>
     <string name="devtools_playback_log_cleared">Jurnalul aplicației a fost șters</string>
@@ -413,7 +395,6 @@
     <string name="appearance_theme">Temă</string>
     <string name="appearance_style">Stil</string>
     <string name="appearance_app_icon">Pictograma aplicației</string>
-    <string name="appearance_app_icon_credit">Pictograme alternative de Kayé (@thy_k) și Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Folosește o schemă de culori generată Material</string>
     <string name="song_artwork_colors">Culori din coperta de album a melodiei</string>
     <string name="song_artwork_colors_description">Înlocuiește culorile aplicației cu cele din coperta de album atunci când sunt disponibile</string>
@@ -2084,7 +2065,6 @@
     <string name="play_on_app">Redă pe MegaPlayer</string>
     <string name="re_listen">Ascultă din nou</string>
     <!-- About screen -->
-    <string name="about_play_favorite_song">Vrei să redai melodia sa preferată?</string>
     <string name="mini_player_subscribe_artist">Abonează-te la artist</string>
     <string name="mini_player_unsubscribe_artist">Dezabonează-te de la artist</string>
     <string name="subscribed_to_artist">Te-ai abonat la %1$s</string>
@@ -2411,7 +2391,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Temă, fonturi și aspectul playerului</string>
     <string name="settings_android_auto_overview">Playlisturi pentru condus și destinația adăugării rapide</string>
-    <string name="settings_about_overview">Contribuitori, linkuri ale comunității și licențe</string>
     <string name="settings_supported_links_overview">Alege ce linkuri YouTube se deschid în MegaPlayer</string>
     <string name="settings_equalizer_overview">Presetări de sunet, benzi de frecvență și profiluri</string>
     <string name="settings_fonts_overview">Selectarea și importarea fonturilor</string>

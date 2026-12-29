@@ -340,23 +340,8 @@
     <string name="bottom_sheet_pane_title">Bottom sheet</string>
     <string name="preview">Sneak peek</string>
     <string name="about">Abowt</string>
-    <string name="credits_android_lead">Lead Android dev</string>
-    <string name="credits_desktop_lead">Lead desktop dev</string>
-    <string name="credits_android_developer">Android dev</string>
-    <string name="credits_desktop_developer">Desktop dev</string>
-    <string name="credits_multiplatform_developer">Multiplatform dev</string>
-    <string name="credits_macos_developer">macOS dev</string>
-    <string name="credits_windows_developer">Windows dev</string>
-    <string name="credits_lyrics_ui_services">Lyricz UI an servicez</string>
-    <string name="credits_android_designer">UI designer</string>
-    <string name="credits_wearos_designer">WearOS designer</string>
     <string name="open_website">Opun website</string>
-    <string name="open_github_profile">Opun GitHub profile</string>
-    <string name="sponsor_developer">Sponsor dev</string>
     <string name="credits_license_name">License</string>
-    <string name="credits_collaborators_section">Collaboratorz</string>
-    <string name="credits_leads_section">Leadz</string>
-    <string name="credits_creator_section">Creator</string>
     <string name="devmode_already_active" translatable="true">Dev moed iz already on</string>
     <string name="status_authorizing">Authorizin…</string>
     <!-- Integrations Screen -->
@@ -386,10 +371,7 @@
     <string name="settings_updates_title">Updaetz</string>
     <string name="settings_updates_available_description">U can haz a noo MegaPlayer updaet</string>
     <string name="settings_about_title">Abowt MegaPlayer</string>
-    <string name="metro_easter_egg_enabled">🚇 Welcum to teh Metro! Watch teh gap.</string>
-    <string name="metro_easter_egg_disabled">Metro moed off</string>
     <string name="metro_easter_egg_title">Metro moed</string>
-    <string name="metro_easter_egg_description">Ride teh MP14 train along teh playback progress bar. Train art by @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_playback_log_title">App event log</string>
     <string name="devtools_playback_log_count">%1$d eventz captured</string>
     <string name="devtools_playback_log_cleared">App log cleared</string>
@@ -405,7 +387,6 @@
     <string name="appearance_theme">Theem</string>
     <string name="appearance_style">Style</string>
     <string name="appearance_app_icon">App icon</string>
-    <string name="appearance_app_icon_credit">Alternate iconz by Kayé (@thy_k) an Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Use a generated Material colur scheme</string>
     <string name="song_artwork_colors">Colurz frum song art</string>
     <string name="song_artwork_colors_description">Use dis song's art colurz instead of app colurz when available</string>
@@ -2020,7 +2001,6 @@
     <string name="play_on_app">Play in MegaPlayer</string>
     <string name="re_listen">Lissen agin</string>
     <!-- About screen -->
-    <string name="about_play_favorite_song">Wanna play deir favrit song?</string>
     <string name="mini_player_subscribe_artist">Subscribe to artist</string>
     <string name="mini_player_unsubscribe_artist">Unsubscribe frum artist</string>
     <string name="subscribed_to_artist">Subscribed to %1$s</string>
@@ -2343,7 +2323,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Theem, fontz an playr lookz</string>
     <string name="settings_android_auto_overview">Drivin playlistz an kwik-add destination</string>
-    <string name="settings_about_overview">Contributorz, community linkz an licensez</string>
     <string name="settings_supported_links_overview">Pick which YouTube linkz opun in MegaPlayer</string>
     <string name="settings_equalizer_overview">Sound presetz, frequency bandz an profilez</string>
     <string name="settings_fonts_overview">Font pickin an font importz</string>

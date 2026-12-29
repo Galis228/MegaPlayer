@@ -353,23 +353,8 @@
     <string name="bottom_sheet_pane_title">Riquadro inferiore</string>
     <string name="preview">Anteprima</string>
     <string name="about">Informazioni</string>
-    <string name="credits_android_lead">Sviluppatore Android principale</string>
-    <string name="credits_desktop_lead">Sviluppatore computer principale</string>
-    <string name="credits_android_developer">Sviluppatore Android</string>
-    <string name="credits_desktop_developer">Sviluppatore computer</string>
-    <string name="credits_multiplatform_developer">Sviluppatore multipiattaforma</string>
-    <string name="credits_macos_developer">Sviluppatore macOS</string>
-    <string name="credits_windows_developer">Sviluppatore Windows</string>
-    <string name="credits_lyrics_ui_services">UI e servizi per i testi</string>
-    <string name="credits_android_designer">Designer UI</string>
-    <string name="credits_wearos_designer">Designer Wear OS</string>
     <string name="open_website">Apri sito web</string>
-    <string name="open_github_profile">Apri profilo GitHub</string>
-    <string name="sponsor_developer">Sostieni lo sviluppatore</string>
     <string name="credits_license_name">Licenza</string>
-    <string name="credits_collaborators_section">Collaboratori</string>
-    <string name="credits_leads_section">Responsabili</string>
-    <string name="credits_creator_section">Creatore</string>
     <string name="devmode_already_active" translatable="true">La modalità sviluppatore è già attiva</string>
     <string name="status_authorizing">Autorizzazione in corso…</string>
     <!-- Integrations Screen -->
@@ -399,10 +384,7 @@
     <string name="settings_updates_title">Aggiornamenti</string>
     <string name="settings_updates_available_description">È disponibile un nuovo aggiornamento di MegaPlayer</string>
     <string name="settings_about_title">Info su MegaPlayer</string>
-    <string name="metro_easter_egg_enabled">🚇 Benvenuto nella Metro! Benvenuti nella Metro! Attenzione al vuoto tra il treno e il marciapiede.</string>
-    <string name="metro_easter_egg_disabled">Modalità Metro disattivata</string>
     <string name="metro_easter_egg_title">Modalità Metro</string>
-    <string name="metro_easter_egg_description">Viaggia sul treno MP14 lungo la barra di avanzamento della riproduzione. Illustrazione di @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_playback_log_title">Log degli eventi dell'app</string>
     <string name="devtools_playback_log_count">%1$d eventi acquisiti</string>
     <string name="devtools_playback_log_cleared">Log dell'app eliminato</string>
@@ -418,7 +400,6 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Stile</string>
     <string name="appearance_app_icon">Icona dell'app</string>
-    <string name="appearance_app_icon_credit">Icone alternative realizzate da Kayé (@thy_k) e Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Usa una combinazione di colori Material generata</string>
     <string name="song_artwork_colors">Colori dalla copertina del brano</string>
     <string name="song_artwork_colors_description">Sostituisci i colori dell'app con quelli della copertina del brano attuale, se disponibile</string>
@@ -2116,7 +2097,6 @@
     <string name="play_on_app">Riproduci su MegaPlayer</string>
     <string name="re_listen">Riascolta</string>
     <!-- About screen -->
-    <string name="about_play_favorite_song">Vuoi riprodurre il suo brano preferito?</string>
     <string name="mini_player_subscribe_artist">Iscriviti all'artista</string>
     <string name="mini_player_unsubscribe_artist">Disiscriviti dall'artista</string>
     <string name="subscribed_to_artist">Ti sei iscritto a %1$s</string>
@@ -2446,7 +2426,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Tema, font e aspetto del lettore</string>
     <string name="settings_android_auto_overview">Playlist in auto e destinazione per le aggiunte rapide</string>
-    <string name="settings_about_overview">Collaboratori, collegamenti della comunità e licenze</string>
     <string name="settings_supported_links_overview">Scegli quali link di YouTube aprire in MegaPlayer</string>
     <string name="settings_equalizer_overview">Preimpostazioni audio, bande di frequenza e profili</string>
     <string name="settings_fonts_overview">Scelta e importazione dei font</string>

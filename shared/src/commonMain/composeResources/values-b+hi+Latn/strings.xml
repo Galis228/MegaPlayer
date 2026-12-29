@@ -258,18 +258,7 @@
     <string name="dismiss">Hataye</string>
     <string name="preview">Pehle se dekhe</string>
     <string name="about">Hum</string>
-    <string name="credits_android_lead">Mukhya Android ka developer</string>
-    <string name="credits_desktop_lead">Mukhya computer app developer</string>
-    <string name="credits_android_developer">Android ke developer</string>
-    <string name="credits_desktop_developer">Computer app ke developer</string>
-    <string name="credits_macos_developer">macOS ke developer</string>
-    <string name="credits_windows_developer">Windows ke developer</string>
-    <string name="credits_lyrics_ui_services">Lyrics ki roop aur sewayein</string>
-    <string name="credits_android_designer">Android ka designer</string>
-    <string name="credits_wearos_designer">WearOS ka designer</string>
     <string name="open_website">Website khole</string>
-    <string name="open_github_profile">Github ki profile khole</string>
-    <string name="sponsor_developer">Developer ki madad kare</string>
     <string name="devmode_already_active" translatable="true">Devmode pehle se hi chaalu hai</string>
     <string name="status_authorizing">Anumati di jaa rahi…</string>
     <!-- Integrations Screen -->
@@ -861,7 +850,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Theme, fonts aur player ka roop</string>
     <string name="settings_android_auto_overview">Car ki playlists aur jaldi jodne ki manzil</string>
-    <string name="settings_about_overview">Yogdan dene wale, samuday ke links aur license</string>
     <string name="settings_supported_links_overview">Chune ki kaun se YouTube links MegaPlayer me khulenge</string>
     <string name="settings_equalizer_overview">Aawaz ke presets, frequency bands aur profiles</string>
     <string name="settings_fonts_overview">Font chunna aur import karna</string>

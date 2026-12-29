@@ -330,19 +330,7 @@
     <string name="dismiss">Afwijzen</string>
     <string name="preview">Voorbeeld</string>
     <string name="about">Over</string>
-    <string name="credits_android_lead">Hoofd Android ontwikkelaar</string>
-    <string name="credits_desktop_lead">Hoofd desktop ontwikkelaar</string>
-    <string name="credits_android_developer">Android-ontwikkelaar</string>
-    <string name="credits_desktop_developer">Desktop ontwikkelaar</string>
-    <string name="credits_multiplatform_developer">Verscheidende platformen ontwikkelaar</string>
-    <string name="credits_macos_developer">macOS-ontwikkelaar</string>
-    <string name="credits_windows_developer">Windows ontwikkelaar</string>
-    <string name="credits_lyrics_ui_services">Tekst UI en services</string>
-    <string name="credits_android_designer">Android ontwerper</string>
-    <string name="credits_wearos_designer">WearOS ontwerper</string>
     <string name="open_website">Open website</string>
-    <string name="open_github_profile">Open GitHub profiel</string>
-    <string name="sponsor_developer">Sponsor ontwikkelaar</string>
     <string name="credits_license_name">Licentie</string>
     <string name="devmode_already_active" translatable="true">Devmode is al actief</string>
     <string name="status_authorizing">Goedkeuren…</string>
@@ -1255,7 +1243,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Thema, lettertypes en weergave van de speler</string>
     <string name="settings_android_auto_overview">Playlists voor in de auto en bestemming voor snel toevoegen</string>
-    <string name="settings_about_overview">Bijdragers, communitylinks en licenties</string>
     <string name="settings_supported_links_overview">Kies welke YouTube-links in MegaPlayer openen</string>
     <string name="settings_equalizer_overview">Geluidsvoorinstellingen, frequentiebanden en profielen</string>
     <string name="settings_fonts_overview">Lettertypes kiezen en importeren</string>

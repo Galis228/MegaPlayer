@@ -372,23 +372,8 @@
     <string name="bottom_sheet_pane_title">اللوحة السفلية</string>
     <string name="preview">معاينة</string>
     <string name="about">حول</string>
-    <string name="credits_android_lead">مطوّر أندرويد الرئيسي</string>
-    <string name="credits_desktop_lead">مطوّر سطح المكتب الرئيسي</string>
-    <string name="credits_android_developer">مطوّر أندرويد</string>
-    <string name="credits_desktop_developer">مطوّر سطح المكتب</string>
-    <string name="credits_multiplatform_developer">مطوّر متعدّد المنصّات</string>
-    <string name="credits_macos_developer">مطوّر macOS</string>
-    <string name="credits_windows_developer">مطوّر Windows</string>
-    <string name="credits_lyrics_ui_services">واجهة الكلمات والخدمات</string>
-    <string name="credits_android_designer">مصمّم الواجهة</string>
-    <string name="credits_wearos_designer">مصمّم WearOS</string>
     <string name="open_website">فتح الموقع</string>
-    <string name="open_github_profile">فتح ملف GitHub</string>
-    <string name="sponsor_developer">دعم المطوّر</string>
     <string name="credits_license_name">الرخصة</string>
-    <string name="credits_collaborators_section">المتعاونون</string>
-    <string name="credits_leads_section">القادة</string>
-    <string name="credits_creator_section">المُنشئ</string>
     <string name="devmode_already_active" translatable="true">وضع المطوّر مفعّل بالفعل</string>
     <string name="status_authorizing">جارٍ التصريح…</string>
     <!-- Integrations Screen -->
@@ -419,10 +404,7 @@
     <string name="settings_updates_title">التحديثات</string>
     <string name="settings_updates_available_description">يتوفّر تحديث جديد لـ MegaPlayer</string>
     <string name="settings_about_title">حول MegaPlayer</string>
-    <string name="metro_easter_egg_enabled">🚇 مرحبًا بك في المترو! احترس من الفجوة.</string>
-    <string name="metro_easter_egg_disabled">وضع المترو متوقف</string>
     <string name="metro_easter_egg_title">وضع المترو</string>
-    <string name="metro_easter_egg_description">اركب قطار MP14 على شريط تقدّم التشغيل. تصميم القطار من @ipsumhh (x.com/ipsumhh).</string>
     <!-- Appearance Settings -->
     <string name="appearance_title">مظهر</string>
     <string name="appearance_theme">سمة</string>
@@ -828,7 +810,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">المظهر والخطوط وشكل المشغل</string>
     <string name="settings_android_auto_overview">قوائم التشغيل في السيارة ووجهة الإضافة السريعة</string>
-    <string name="settings_about_overview">المساهمون وروابط المجتمع والتراخيص</string>
     <string name="settings_supported_links_overview">اختر روابط YouTube التي تُفتح في MegaPlayer</string>
     <string name="settings_equalizer_overview">إعدادات الصوت المسبقة ونطاقات التردد وملفات الضبط</string>
     <string name="settings_fonts_overview">اختيار الخطوط واستيرادها</string>

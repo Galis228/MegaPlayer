@@ -262,12 +262,7 @@
     <string name="dismiss">Balewalain</string>
     <string name="preview">Pasilip</string>
     <string name="about">Tungkol sa</string>
-    <string name="credits_android_lead">Pangunahing Android developer</string>
-    <string name="credits_desktop_lead">Pangunahing desktop developer</string>
-    <string name="credits_lyrics_ui_services">Liriko at mga serbisyo</string>
-    <string name="credits_android_designer">Android designer</string>
     <string name="open_website">Buksan ang website</string>
-    <string name="open_github_profile">Buksan ang GitHub profile</string>
     <string name="credits_license_name">Lisensya</string>
     <string name="devmode_already_active" translatable="true">Devmode ay aktibo na</string>
     <string name="status_authorizing">Nag-a-authorize…</string>
@@ -1413,7 +1408,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Tema, mga font, at hitsura ng player</string>
     <string name="settings_android_auto_overview">Mga playlist sa sasakyan at patutunguhan ng mabilisang pagdagdag</string>
-    <string name="settings_about_overview">Mga nag-ambag, link ng komunidad, at lisensya</string>
     <string name="settings_supported_links_overview">Piliin kung aling mga link ng YouTube ang bubukas sa MegaPlayer</string>
     <string name="settings_equalizer_overview">Mga preset ng tunog, frequency band, at profile</string>
     <string name="settings_fonts_overview">Pagpili at pag-import ng font</string>

@@ -10,7 +10,6 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.os.Build
 import android.telephony.TelephonyManager
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +24,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -43,7 +41,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,7 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -66,7 +62,6 @@ import com.megaplayer.android.locale.AppLocale
 import com.megaplayer.android.utils.IconUtils
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.appearance_app_icon
-import com.megaplayer.shared.generated.resources.appearance_app_icon_credit
 import com.megaplayer.shared.generated.resources.apply
 import com.megaplayer.shared.generated.resources.cancel
 import com.megaplayer.shared.settings.Settings
@@ -111,16 +106,6 @@ fun AppIconSelectorDialog(
         mutableStateOf(currentIcon in availableIcons)
     }
     val gridState = rememberLazyGridState()
-    val isAtEnd by remember {
-        derivedStateOf {
-            gridState.layoutInfo.totalItemsCount > 0 && !gridState.canScrollForward
-        }
-    }
-    val creditAlpha by animateFloatAsState(
-        targetValue = if (isAtEnd) 1f else 0f,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
-        label = "appIconCreditAlpha",
-    )
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -256,22 +241,6 @@ fun AppIconSelectorDialog(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                        }
-                        item(
-                            key = "credit",
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.appearance_app_icon_credit),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 4.dp, bottom = 8.dp)
-                                        .graphicsLayer { alpha = creditAlpha },
-                            )
                         }
                     }
                 }

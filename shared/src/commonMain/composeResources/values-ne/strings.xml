@@ -305,23 +305,8 @@
     <string name="bottom_sheet_pane_title">बटम शिट</string>
     <string name="preview">पूर्वावलोकन</string>
     <string name="about">बारेमा</string>
-    <string name="credits_android_lead">मुख्य Android विकासकर्ता</string>
-    <string name="credits_desktop_lead">मुख्य desktop विकासकर्ता</string>
-    <string name="credits_android_developer">Android विकासकर्ता</string>
-    <string name="credits_desktop_developer">Desktop विकसकर्ता</string>
-    <string name="credits_multiplatform_developer">बहु प्लेटफार्म विकासकर्ता</string>
-    <string name="credits_macos_developer">macOS विकासकर्ता</string>
-    <string name="credits_windows_developer">Windows विकासकर्ता</string>
-    <string name="credits_lyrics_ui_services">लिरिक्स इन्टरफेस र सेवाहरू</string>
-    <string name="credits_android_designer">प्रयोगकर्ता इन्टरफेस डिजाइनर</string>
-    <string name="credits_wearos_designer">WearOS डिजाइनर</string>
     <string name="open_website">वेबसाइट खोल्नुहोस्</string>
-    <string name="open_github_profile">GitHub प्रोफाइल खोल्नुहोस्</string>
-    <string name="sponsor_developer">विकासकर्तालाई प्रायोजन गर्नुहोस्</string>
     <string name="credits_license_name">लाइसेन्स</string>
-    <string name="credits_collaborators_section">सहयोगीहरू</string>
-    <string name="credits_leads_section">प्रमुखहरू</string>
-    <string name="credits_creator_section">निर्माता</string>
     <string name="devmode_already_active" translatable="true">डेभलपर मोड पहिले नै सक्रिय छ</string>
     <string name="status_authorizing">अनुमति दिँदै…</string>
     <!-- Integrations Screen -->

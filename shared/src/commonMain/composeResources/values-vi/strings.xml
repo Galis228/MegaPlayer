@@ -324,23 +324,8 @@
     <string name="bottom_sheet_pane_title">Bảng dưới</string>
     <string name="preview">Xem trước</string>
     <string name="about">Giới thiệu</string>
-    <string name="credits_android_lead">Lập trình viên Android chính</string>
-    <string name="credits_desktop_lead">Lập trình viên desktop chính</string>
-    <string name="credits_android_developer">Lập trình viên Android</string>
-    <string name="credits_desktop_developer">Lập trình viên desktop</string>
-    <string name="credits_multiplatform_developer">Lập trình viên đa nền tảng</string>
-    <string name="credits_macos_developer">Lập trình viên macOS</string>
-    <string name="credits_windows_developer">Lập trình viên Windows</string>
-    <string name="credits_lyrics_ui_services">Giao diện và dịch vụ lời bài hát</string>
-    <string name="credits_android_designer">Nhà thiết kế giao diện</string>
-    <string name="credits_wearos_designer">Nhà thiết kế WearOS</string>
     <string name="open_website">Mở trang web</string>
-    <string name="open_github_profile">Mở trang GitHub</string>
-    <string name="sponsor_developer">Tài trợ cho lập trình viên</string>
     <string name="credits_license_name">Giấy phép</string>
-    <string name="credits_collaborators_section">Cộng tác viên</string>
-    <string name="credits_leads_section">Trưởng nhóm</string>
-    <string name="credits_creator_section">Người tạo</string>
     <string name="devmode_already_active" translatable="true">Chế độ nhà phát triển đã được bật</string>
     <string name="status_authorizing">Đang ủy quyền…</string>
     <!-- Integrations Screen -->
@@ -370,7 +355,6 @@
     <string name="settings_updates_title">Cập nhật</string>
     <string name="settings_updates_available_description">Đã có bản cập nhật MegaPlayer mới</string>
     <string name="settings_about_title">Giới thiệu MegaPlayer</string>
-    <string name="metro_easter_egg_disabled">Chế độ Metro đã tắt</string>
     <string name="metro_easter_egg_title">Chế độ Metro</string>
     <string name="devtools_playback_log_title">Nhật ký hoạt động ứng dụng</string>
     <string name="devtools_playback_log_count">Đã ghi lại %1$d sự kiện</string>
@@ -387,7 +371,6 @@
     <string name="appearance_theme">Chủ đề</string>
     <string name="appearance_style">Kiểu</string>
     <string name="appearance_app_icon">Biểu tượng ứng dụng</string>
-    <string name="appearance_app_icon_credit">Biểu tượng tương tự bởi Kayé (@thy_k) và Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Dùng bảng màu Material được tạo tự động</string>
     <string name="song_artwork_colors">Màu từ ảnh bìa bài hát</string>
     <string name="song_artwork_colors_description">Ghi đè màu ứng dụng bằng ảnh bìa bài hát hiện tại khi có sẵn</string>
@@ -1862,7 +1845,6 @@
     <string name="play_on_app">Phát trong MegaPlayer</string>
     <string name="re_listen">Nghe lại</string>
     <!-- About screen -->
-    <string name="about_play_favorite_song">Bạn có muốn phát bài hát yêu thích của họ không?</string>
     <string name="mini_player_subscribe_artist">Đăng ký nghệ sĩ</string>
     <string name="mini_player_unsubscribe_artist">Hủy đăng ký nghệ sĩ</string>
     <string name="subscribed_to_artist">Đã đăng ký %1$s</string>
@@ -2143,7 +2125,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Giao diện, phông chữ và hình thức trình phát</string>
     <string name="settings_android_auto_overview">Danh sách phát trên xe và đích thêm nhanh</string>
-    <string name="settings_about_overview">Người đóng góp, liên kết cộng đồng và giấy phép</string>
     <string name="settings_supported_links_overview">Chọn các liên kết YouTube sẽ mở bằng MegaPlayer</string>
     <string name="settings_equalizer_overview">Thiết lập âm thanh có sẵn, dải tần và cấu hình</string>
     <string name="settings_fonts_overview">Chọn và nhập phông chữ</string>

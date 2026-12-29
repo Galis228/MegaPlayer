@@ -290,18 +290,7 @@
     <string name="bottom_sheet_pane_title">नीचे की शीट</string>
     <string name="preview">पूर्वावलोकन</string>
     <string name="about">MegaPlayer के बारे में</string>
-    <string name="credits_android_lead">मुख्य एंड्रॉयड डेवलपर</string>
-    <string name="credits_desktop_lead">मुख्य डेस्कटॉप डेवेलपर</string>
-    <string name="credits_android_developer">एंड्राइड डेवलपर</string>
-    <string name="credits_desktop_developer">डेस्कटॉप डेवेलपर</string>
-    <string name="credits_macos_developer">macOS डेवलपर</string>
-    <string name="credits_windows_developer">Windows डेवलपर</string>
-    <string name="credits_lyrics_ui_services">लिरिक्स UI और सेवाएं</string>
-    <string name="credits_android_designer">UI डिज़ाइनर</string>
-    <string name="credits_wearos_designer">WearOS डिज़ाइनर</string>
     <string name="open_website">वेबसाइट खोलें</string>
-    <string name="open_github_profile">GitHub प्रोफ़ाइल खोलें</string>
-    <string name="sponsor_developer">डेवलपर को प्रायोजित करें</string>
     <string name="credits_license_name">लाइसेंस</string>
     <string name="devmode_already_active" translatable="true">Devmode पहले से ही सक्रिय है</string>
     <string name="status_authorizing">अनुमति दे रहा है…</string>
@@ -1135,7 +1124,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">थीम, फ़ॉन्ट और प्लेयर का रूप</string>
     <string name="settings_android_auto_overview">कार की प्लेलिस्ट और झटपट जोड़ने की मंज़िल</string>
-    <string name="settings_about_overview">योगदानकर्ता, समुदाय के लिंक और लाइसेंस</string>
     <string name="settings_supported_links_overview">चुनें कि कौन से YouTube लिंक MegaPlayer में खुलेंगे</string>
     <string name="settings_equalizer_overview">ध्वनि प्रीसेट, फ़्रीक्वेंसी बैंड और प्रोफ़ाइल</string>
     <string name="settings_fonts_overview">फ़ॉन्ट चुनना और आयात करना</string>

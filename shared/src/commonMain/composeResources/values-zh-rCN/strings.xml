@@ -300,21 +300,8 @@
     <string name="dismiss">关闭</string>
     <string name="preview">预览</string>
     <string name="about">关于</string>
-    <string name="credits_android_lead">首席 Android 开发者</string>
-    <string name="credits_desktop_lead">首席桌面开发者</string>
-    <string name="credits_android_developer">Android 开发者</string>
-    <string name="credits_desktop_developer">桌面开发者</string>
-    <string name="credits_multiplatform_developer">多平台开发者</string>
-    <string name="credits_macos_developer">macOS 开发者</string>
-    <string name="credits_windows_developer">Windows 开发者</string>
-    <string name="credits_lyrics_ui_services">歌词界面和服务</string>
-    <string name="credits_android_designer">界面设计师</string>
-    <string name="credits_wearos_designer">WearOS 设计师</string>
     <string name="open_website">打开网站</string>
-    <string name="open_github_profile">打开 GitHub 个人资料</string>
-    <string name="sponsor_developer">赞助开发者</string>
     <string name="credits_license_name">许可</string>
-    <string name="credits_collaborators_section">协作者</string>
     <string name="devmode_already_active" translatable="true">开发者模式已经激活</string>
     <string name="status_authorizing">正在授权…</string>
     <!-- Integrations Screen -->
@@ -1628,7 +1615,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">主题、字体和播放器外观</string>
     <string name="settings_android_auto_overview">车载播放列表和快速添加的目标列表</string>
-    <string name="settings_about_overview">贡献者、社区链接和许可证</string>
     <string name="settings_supported_links_overview">选择哪些 YouTube 链接通过 MegaPlayer 打开</string>
     <string name="settings_equalizer_overview">声音预设、频段和配置文件</string>
     <string name="settings_fonts_overview">字体选择和字体导入</string>

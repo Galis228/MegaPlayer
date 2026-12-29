@@ -282,20 +282,8 @@
     <string name="dismiss">Zatvoriť</string>
     <string name="preview">Náhľad</string>
     <string name="about">Informácie</string>
-    <string name="credits_android_lead">Hlavný vývojár pre Android</string>
-    <string name="credits_desktop_lead">Hlavný vývojár pre desktop</string>
-    <string name="credits_android_developer">Vývojár pre Android</string>
-    <string name="credits_desktop_developer">Vývojár desktopovej verzie</string>
-    <string name="credits_macos_developer">Vývojár pre macOS</string>
-    <string name="credits_windows_developer">Vývojár pre Windows</string>
-    <string name="credits_lyrics_ui_services">Rozhranie a služby textov piesní</string>
-    <string name="credits_android_designer">Dizajnér používateľského rozhrania</string>
-    <string name="credits_wearos_designer">Dizajnér pre WearOS</string>
     <string name="open_website">Otvoriť webovú stránku</string>
-    <string name="open_github_profile">Otvoriť profil na GitHube</string>
-    <string name="sponsor_developer">Podporiť vývojára</string>
     <string name="credits_license_name">Licencia</string>
-    <string name="credits_collaborators_section">Spolupracovníci</string>
     <string name="devmode_already_active" translatable="true">Režim vývojára je už aktívny</string>
     <string name="status_authorizing">Prebieha autorizácia…</string>
     <!-- Integrations Screen -->
@@ -1092,7 +1080,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Motív, písma a vzhľad prehrávača</string>
     <string name="settings_android_auto_overview">Playlisty v aute a cieľ rýchleho pridávania</string>
-    <string name="settings_about_overview">Prispievatelia, odkazy komunity a licencie</string>
     <string name="settings_supported_links_overview">Vyberte, ktoré odkazy YouTube sa majú otvárať v MegaPlayer</string>
     <string name="settings_equalizer_overview">Zvukové predvoľby, frekvenčné pásma a profily</string>
     <string name="settings_fonts_overview">Výber a import písiem</string>

@@ -361,25 +361,9 @@
     <string name="bottom_sheet_pane_title">Нижняя панель</string>
     <string name="preview">Предпросмотр</string>
     <string name="about">Информация</string>
-    <string name="credits_android_lead">Ведущий Android-разработчик</string>
-    <string name="credits_desktop_lead">Ведущий десктоп-разработчик</string>
-    <string name="credits_creator">Создатель исходного проекта</string>
-    <string name="credits_android_developer">Android-разработчик</string>
-    <string name="credits_desktop_developer">Десктоп-разработчик</string>
-    <string name="credits_multiplatform_developer">Мультиплатформенный разработчик</string>
-    <string name="credits_macos_developer">macOS-разработчик</string>
-    <string name="credits_windows_developer">Windows-разработчик</string>
-    <string name="credits_lyrics_ui_services">Интерфейс и сервисы текстов песен</string>
-    <string name="credits_android_designer">UI-дизайнер</string>
-    <string name="credits_wearos_designer">WearOS-дизайнер</string>
     <string name="open_website">Открыть веб-сайт</string>
-    <string name="open_github_profile">Открыть GitHub</string>
-    <string name="sponsor_developer">Спонсировать разработчика</string>
     <string name="credits_license_name">Лицензия</string>
-    <string name="credits_license_desc">MegaPlayer основан на Metrolist и распространяется под лицензией GPL-3.0</string>
-    <string name="credits_collaborators_section">Соавторы</string>
-    <string name="credits_leads_section">Ведущие</string>
-    <string name="credits_creator_section">Создатель</string>
+    <string name="about_origin">MegaPlayer — изменённая версия Metrolist, распространяется по лицензии GPL-3.0. Изменено 28.12.2026. Исходный код: github.com/Galis228/MegaPlayer</string>
     <string name="devmode_already_active" translatable="true">Режим разработчика уже активен</string>
     <string name="status_authorizing">Авторизация…</string>
     <!-- Integrations Screen -->
@@ -409,10 +393,7 @@
     <string name="settings_updates_title">Обновления</string>
     <string name="settings_updates_available_description">Доступно новое обновление MegaPlayer</string>
     <string name="settings_about_title">О MegaPlayer</string>
-    <string name="metro_easter_egg_enabled">🚇 Добро пожаловать в метро! Не прислоняться!</string>
-    <string name="metro_easter_egg_disabled">Режим «Метро» отключён</string>
     <string name="metro_easter_egg_title">Режим «Метро»</string>
-    <string name="metro_easter_egg_description">Прокатитесь на поезде MP14 по шкале воспроизведения. Иллюстрация поезда: @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_playback_log_title">Журнал событий приложения</string>
     <string name="devtools_playback_log_count">Записано событий: %1$d</string>
     <string name="devtools_playback_log_cleared">Журнал приложения очищен</string>
@@ -428,7 +409,6 @@
     <string name="appearance_theme">Тема</string>
     <string name="appearance_style">Стиль</string>
     <string name="appearance_app_icon">Иконка приложения</string>
-    <string name="appearance_app_icon_credit">Альтернативные иконки от Kayé (@thy_k) и Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Использовать сгенерированную цветовую схему Material</string>
     <string name="song_artwork_colors">Цвета из обложки песни</string>
     <string name="song_artwork_colors_description">Переопределить цвета приложения цветами обложки текущей песни, если доступно</string>
@@ -2261,7 +2241,6 @@
     <string name="play_on_app">Воспроизвести в MegaPlayer</string>
     <string name="re_listen">Прослушать ещё раз</string>
     <!-- About screen -->
-    <string name="about_play_favorite_song">Включить любимую песню этого участника?</string>
     <string name="mini_player_subscribe_artist">Подписаться на исполнителя</string>
     <string name="mini_player_unsubscribe_artist">Отписаться от исполнителя</string>
     <string name="subscribed_to_artist">Подписка на %1$s оформлена</string>
@@ -2600,7 +2579,7 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Тема, шрифты и оформление плеера</string>
     <string name="settings_android_auto_overview">Плейлисты в автомобиле и список для быстрого добавления</string>
-    <string name="settings_about_overview">Участники проекта, ссылки сообщества и лицензии</string>
+    <string name="settings_about_summary">Версия, что нового, исходный код и лицензия</string>
     <string name="settings_supported_links_overview">Выберите, какие ссылки YouTube открывать в MegaPlayer</string>
     <string name="settings_equalizer_overview">Звуковые пресеты, полосы частот и профили</string>
     <string name="settings_fonts_overview">Выбор и импорт шрифтов</string>

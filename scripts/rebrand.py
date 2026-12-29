@@ -39,9 +39,8 @@ PROTECTED = [
     r"(?<=<string>)metrolist(?=</string>)",
     r'(?<=scheme: String = ")metrolist(?=")',
     r"(?<=\[')metrolist(?='\])",
-    # Attribution shown on the About screen.
-    r"(?:based on|основан на) Metrolist",
-    r"metrolist-(?=\$deviceId)",
+    # Licence notice shown on the About screen.
+    r"(?:modified version of|изменённая версия) Metrolist",
     # Keys of data already saved on the phone; a new name would lose that data.
     r"metrolist\.settings\.secrets",
     r"metrolist_data_repairs",

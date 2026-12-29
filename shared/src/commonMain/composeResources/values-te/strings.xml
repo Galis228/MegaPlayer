@@ -339,23 +339,8 @@
     <string name="bottom_sheet_pane_title">కిందున్న షీట్</string>
     <string name="preview">పరిదృశ్యం</string>
     <string name="about">గురించి</string>
-    <string name="credits_android_lead">Android కోసం ముఖ్య డెవలపర్</string>
-    <string name="credits_desktop_lead">Desktop ముఖ్య డెవలపర్</string>
-    <string name="credits_android_developer">Android డెవలపర్</string>
-    <string name="credits_desktop_developer">డెస్కటాప్ డెవలపర్</string>
-    <string name="credits_multiplatform_developer">మల్టీప్లాట్‌ఫారమ్ అభివృద్ధిదారు</string>
-    <string name="credits_macos_developer">macOS డెవలపర్</string>
-    <string name="credits_windows_developer">Windows డెవలపర్</string>
-    <string name="credits_lyrics_ui_services">పాట సాహిత్యం కి UI మరియు సేవలు</string>
-    <string name="credits_android_designer">యు.ఐ నిర్మాత</string>
-    <string name="credits_wearos_designer">WearOS నిర్మాత</string>
     <string name="open_website">వెబ్‌సైట్ ని తీయండి</string>
-    <string name="open_github_profile">GitHub ప్రొఫైల్‌ను తీయండి</string>
-    <string name="sponsor_developer">డెవలపర్‌కి మద్దతు ఇవ్వండి</string>
     <string name="credits_license_name">అనుమతి</string>
-    <string name="credits_collaborators_section">సహకారులు</string>
-    <string name="credits_leads_section">నాయకులు</string>
-    <string name="credits_creator_section">సృష్టికర్త</string>
     <string name="devmode_already_active" translatable="true">డెవలపర్ మోడ్ ఇప్పటికే పని చేస్తోంది</string>
     <string name="status_authorizing">అనుమతి ఇస్తున్నాము…</string>
     <!-- Integrations Screen -->
@@ -385,10 +370,7 @@
     <string name="settings_updates_title">తాజాపరచులు</string>
     <string name="settings_updates_available_description">కొత్త MegaPlayer తాజాపరుచు వచ్చింది</string>
     <string name="settings_about_title">MegaPlayer గురించి</string>
-    <string name="metro_easter_egg_enabled">మెట్రోకు స్వాగతం! ఖాళీ ని చూసుకోవడం.</string>
-    <string name="metro_easter_egg_disabled">మెట్రో మోడ్ పని చేయడం లేదు</string>
     <string name="metro_easter_egg_title">మెట్రో మోడ్</string>
-    <string name="metro_easter_egg_description">MP14 రేల్ బండిలో ప్రగతి చూపించే బార్ తో వేల్లండి. రేల్ బండిలో చిత్రం @ipsumhh (x.com/ipsumhh) చేసారు.</string>
     <string name="devtools_playback_log_title">యాప్‌ కార్యక్రమం కోసం నమోదు</string>
     <string name="devtools_playback_log_count">%1$d కార్యక్రమాలు రాసుకున్నాము</string>
     <string name="devtools_playback_log_cleared">యాప్‌ కార్యక్రమం కోసం నమోదును తొలగించాము</string>
@@ -404,7 +386,6 @@
     <string name="appearance_theme">థీమ్</string>
     <string name="appearance_style">శైలి</string>
     <string name="appearance_app_icon">యాప్ కోసం చిహ్నం</string>
-    <string name="appearance_app_icon_credit">ఇతర యాప్ చిత్రాలు Kayé (@thy_k) మరియు Tenzor (@tenzor_kaelith) చేసారు</string>
     <string name="material_you_description">రూపొందించిన మెటీరియల్ రంగు శైలి వాడండి</string>
     <string name="song_artwork_colors">పాట చిత్రాలు నుంచి రంగులు తీసి వాడండి</string>
     <string name="song_artwork_colors_description">కుదిరితే, యాప్ రంగులను ఇప్పుడు వినే పాటను చిత్రాల రంగులు తో అంటే మార్చండి</string>

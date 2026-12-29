@@ -257,17 +257,7 @@
     <string name="explicit_only">فقط نمایش آهنگ‌های دارای محتوای 18+</string>
     <string name="dismiss">صرف‌نظر</string>
     <string name="preview">پیش‌نمایش</string>
-    <string name="credits_android_lead">ارشد برنامه‌نویسی اندروید</string>
-    <string name="credits_desktop_lead">ارشد برنامه‌نویسی کامپیوتر</string>
-    <string name="credits_android_developer">برنامه‌نویس اندروید</string>
-    <string name="credits_desktop_developer">برنامه‌نویس کامپیوتر</string>
-    <string name="credits_macos_developer">برنامه‎‌نویس مَک</string>
-    <string name="credits_windows_developer">برنامه‌نویس ویندوز</string>
-    <string name="credits_lyrics_ui_services">متن ترانه و خدمات</string>
-    <string name="credits_android_designer">طراح رابط کاربری اندروید</string>
-    <string name="credits_wearos_designer">طراح رابط کاربری نسخه ساعت هوشمند</string>
     <string name="open_website">ورود به وبسایت</string>
-    <string name="open_github_profile">ورود به صفحه گیت‌هاب</string>
     <string name="credits_license_name">مجوز</string>
     <string name="devmode_already_active" translatable="true">حالت برنامه‌نویسی از قبل فعال شده است</string>
     <string name="status_authorizing">درحال تایید اعتبار…</string>
@@ -472,7 +462,6 @@
     <string name="song_cache_location_custom_desc">پوشه سفارشی انتخاب‌شده از طریق Storage Access Framework</string>
     <string name="settings_appearance_overview">پوسته، قلم‌ها و ظاهر پخش‌کننده</string>
     <string name="settings_android_auto_overview">فهرست‌های پخش خودرو و مقصد افزودن سریع</string>
-    <string name="settings_about_overview">مشارکت‌کنندگان، پیوندهای انجمن و مجوزها</string>
     <string name="settings_supported_links_overview">انتخاب پیوندهای YouTube که با MegaPlayer باز می‌شوند</string>
     <string name="settings_equalizer_overview">پیش‌تنظیم‌های صدا، باندهای فرکانسی و نمایه‌ها</string>
     <string name="settings_fonts_overview">انتخاب و وارد کردن قلم</string>

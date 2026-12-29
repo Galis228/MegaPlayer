@@ -331,23 +331,8 @@
     <string name="bottom_sheet_pane_title">底下張</string>
     <string name="preview">預覽</string>
     <string name="about">關於</string>
-    <string name="credits_android_lead">Android 開發主管</string>
-    <string name="credits_desktop_lead">桌面開發主管</string>
-    <string name="credits_android_developer">Android 開發人員</string>
-    <string name="credits_desktop_developer">桌面開發人員</string>
-    <string name="credits_multiplatform_developer">跨平台開發人員</string>
-    <string name="credits_macos_developer">macOS 開發人員</string>
-    <string name="credits_windows_developer">Windows 開發人員</string>
-    <string name="credits_lyrics_ui_services">歌詞介面與服務</string>
-    <string name="credits_android_designer">使用者介面設計師</string>
-    <string name="credits_wearos_designer">WearOS 設計師</string>
     <string name="open_website">開啟網站</string>
-    <string name="open_github_profile">開啟GitHub個人資料</string>
-    <string name="sponsor_developer">贊助開發者</string>
     <string name="credits_license_name">授權</string>
-    <string name="credits_collaborators_section">合作者</string>
-    <string name="credits_leads_section">領頭開發人員</string>
-    <string name="credits_creator_section">創作者</string>
     <string name="devmode_already_active" translatable="true">開發模式已啟用</string>
     <string name="status_authorizing">授權中…</string>
     <!-- Integrations Screen -->
@@ -375,10 +360,7 @@
     <string name="settings_updates_title">更新</string>
     <string name="settings_updates_available_description">新的 MegaPlayer 更新可供下載</string>
     <string name="settings_about_title">關於 MegaPlayer</string>
-    <string name="metro_easter_egg_enabled">🚇 歡迎搭乘捷運！請注意月台間的縫隙。</string>
-    <string name="metro_easter_egg_disabled">捷運模式以停用</string>
     <string name="metro_easter_egg_title">捷運模式</string>
-    <string name="metro_easter_egg_description">讓 MP14 列車在你的播放器進度條上行駛。列車貼圖由 @ipsumhh (x.com/ipsumhh) 設計。</string>
     <string name="devtools_playback_log_title">應用程式事件紀錄</string>
     <string name="devtools_playback_log_count">%1$d 事件已被紀錄</string>
     <string name="devtools_playback_log_cleared">應用程式事件紀錄已被清除</string>
@@ -394,7 +376,6 @@
     <string name="appearance_theme">主題</string>
     <string name="appearance_style">樣式</string>
     <string name="appearance_app_icon">應用程式圖示</string>
-    <string name="appearance_app_icon_credit">代替圖示由 Kayé (@thy_k) 與 Tenzor (@tenzor_kaelith) 提供</string>
     <string name="material_you_description">使用自動產生的色彩配置</string>
     <string name="song_artwork_colors">歌曲封面中顏色</string>
     <string name="song_artwork_colors_description">以目前的歌曲封面覆寫應用程式色彩配置</string>
@@ -984,7 +965,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">主題、字型與播放器外觀</string>
     <string name="settings_android_auto_overview">車用播放清單與快速加入的目標清單</string>
-    <string name="settings_about_overview">貢獻者、社群連結與授權條款</string>
     <string name="settings_supported_links_overview">選擇哪些 YouTube 連結透過 MegaPlayer 開啟</string>
     <string name="settings_equalizer_overview">音效預設、頻段與設定檔</string>
     <string name="settings_fonts_overview">字型選擇與字型匯入</string>

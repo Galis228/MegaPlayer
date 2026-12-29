@@ -154,7 +154,6 @@ import com.megaplayer.shared.constants.LyricsShowOriginalLyricsKey
 import com.megaplayer.shared.constants.LyricsSimpMusicEnabledKey
 import com.megaplayer.shared.constants.LyricsYoutubeCaptionsEnabledKey
 import com.megaplayer.shared.constants.LyricsYoutubeMusicEnabledKey
-import com.megaplayer.shared.constants.MetroEasterEggUnlockedKey
 import com.megaplayer.shared.constants.MinimumSongDurationSecondsKey
 import com.megaplayer.shared.constants.MixedPlaylistsJsonKey
 import com.megaplayer.shared.constants.MonochromePlayerControlsKey
@@ -887,7 +886,6 @@ class Settings(
     var playerConfigRemoteSourceUrl by preference(PlayerConfigRemoteSourceUrlKey, "")
     var playerConfigRemoteEtag by preference(PlayerConfigRemoteEtagKey, "")
     var devtoolsUnlocked by preference(DevtoolsUnlockedKey, false)
-    var metroEasterEggUnlocked by preference(MetroEasterEggUnlockedKey, false)
     var devtoolsPlaybackClient by preference(DevtoolsPlaybackClientKey, "AUTO")
     var devtoolsBenchmarkClients by preference(DevtoolsBenchmarkClientsKey, "")
 
@@ -1594,7 +1592,6 @@ class Settings(
                     UpdateInstallMethodKey,
                     AutoInstallUpdatesKey,
                     DevtoolsUnlockedKey,
-                    MetroEasterEggUnlockedKey,
                     DevtoolsPlaybackClientKey,
                     DevtoolsBenchmarkClientsKey,
                     "playbackClientHealthJson",

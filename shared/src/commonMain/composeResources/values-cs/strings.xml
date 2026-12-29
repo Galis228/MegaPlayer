@@ -360,23 +360,8 @@
     <string name="bottom_sheet_pane_title">Spodní panel</string>
     <string name="preview">Náhled</string>
     <string name="about">O aplikaci</string>
-    <string name="credits_android_lead">Hlavní Android vývojář</string>
-    <string name="credits_desktop_lead">Hlavní vývojář desktopové verze</string>
-    <string name="credits_android_developer">Vývojář pro Android</string>
-    <string name="credits_desktop_developer">Vývojář desktopové verze</string>
-    <string name="credits_multiplatform_developer">Multiplatformní vývojář</string>
-    <string name="credits_macos_developer">Vývojář pro macOS</string>
-    <string name="credits_windows_developer">Vývojář pro Windows</string>
-    <string name="credits_lyrics_ui_services">Rozhraní a služby pro text skladeb</string>
-    <string name="credits_android_designer">UI designér</string>
-    <string name="credits_wearos_designer">Vývojář pro WearOS</string>
     <string name="open_website">Otevřít stránku</string>
-    <string name="open_github_profile">Otevřít GitHub profil</string>
-    <string name="sponsor_developer">Podpořit vývojáře</string>
     <string name="credits_license_name">Licence</string>
-    <string name="credits_collaborators_section">Přispěvatelé</string>
-    <string name="credits_leads_section">Hlavní vývojáři</string>
-    <string name="credits_creator_section">Autor</string>
     <string name="devmode_already_active" translatable="true">Vývojářský režim je již aktivní</string>
     <string name="status_authorizing">Probíhá autorizace…</string>
     <!-- Integrations Screen -->
@@ -406,10 +391,7 @@
     <string name="settings_updates_title">Aktualizace</string>
     <string name="settings_updates_available_description">Je dostupná nová aktualizace MegaPlayeru</string>
     <string name="settings_about_title">O aplikaci MegaPlayer</string>
-    <string name="metro_easter_egg_enabled">🚇 Vítejte v metru! Ukončete výstup a nástup, dveře se zavírají.</string>
-    <string name="metro_easter_egg_disabled">Režim metro vypnut</string>
     <string name="metro_easter_egg_title">Režim metro</string>
-    <string name="metro_easter_egg_description">Projeďte se vlakem MP14 po ukazateli průběhu přehrávání. Ilustraci vlaku vytvořil @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_playback_log_title">Protokol událostí aplikace</string>
     <string name="devtools_playback_log_count">Zaznamenáno %1$d událostí</string>
     <string name="devtools_playback_log_cleared">Protokol aplikace byl vymazán</string>
@@ -425,7 +407,6 @@
     <string name="appearance_theme">Motiv</string>
     <string name="appearance_style">Styl</string>
     <string name="appearance_app_icon">Ikona aplikace</string>
-    <string name="appearance_app_icon_credit">Alternativní ikony od Kayé (@thy_k) a Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Použít vygenerované Material barevné schéma</string>
     <string name="song_artwork_colors">Barvy z obalu skladby</string>
     <string name="song_artwork_colors_description">Přepíše barvy aplikace podle obalu aktuální skladby, pokud je k dispozici</string>
@@ -2137,7 +2118,6 @@
     <string name="play_on_app">Přehrát v MegaPlayeru</string>
     <string name="re_listen">Poslechnout znovu</string>
     <!-- About screen -->
-    <string name="about_play_favorite_song">Chcete přehrát jejich oblíbenou skladbu?</string>
     <string name="mini_player_subscribe_artist">Odebírat umělce</string>
     <string name="mini_player_unsubscribe_artist">Zrušit odběr umělce</string>
     <string name="subscribed_to_artist">Odběr interpreta %1$s potvrzen</string>
@@ -2476,7 +2456,6 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Motiv, písma a vzhled přehrávače</string>
     <string name="settings_android_auto_overview">Playlisty při řízení a cíl rychlého přidávání</string>
-    <string name="settings_about_overview">Přispěvatelé, odkazy komunity a licence</string>
     <string name="settings_supported_links_overview">Vyberte, které odkazy YouTube se mají otevírat v MegaPlayeru</string>
     <string name="settings_equalizer_overview">Zvukové předvolby, frekvenční pásma a profily</string>
     <string name="settings_fonts_overview">Výběr a import písem</string>
