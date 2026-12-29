@@ -273,7 +273,14 @@ val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(
 val uploadSentryFiles = sentryAuthToken.isPresent && providers.environmentVariable("SENTRY_DSN").orNull?.isNotBlank() == true
 val appVersion = providers.gradleProperty("appVersion").get()
 // Match the version check in isCrashReportingAvailable. Nightlies never initialize Sentry.
-val includeCrashReporting = '+' !in appVersion
+// Without a DSN it never starts either, so the release does not carry it.
+val hasSentryDsn =
+    providers
+        .gradleProperty("SENTRY_DSN")
+        .orElse(providers.environmentVariable("SENTRY_DSN"))
+        .orNull
+        ?.isNotBlank() == true
+val includeCrashReporting = '+' !in appVersion && hasSentryDsn
 val bundledLanguageXmlFactory =
     XMLInputFactory.newInstance().apply {
         setProperty(XMLInputFactory.SUPPORT_DTD, false)

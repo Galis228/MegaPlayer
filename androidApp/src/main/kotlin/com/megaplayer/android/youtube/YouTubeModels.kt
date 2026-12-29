@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
 /** An entry of a YouTube list: search results, a channel page or related videos. */
+@Serializable
 sealed interface YouTubeItem {
     val id: String
 }
@@ -29,6 +30,7 @@ data class YouTubeVideo(
     val meta: String get() = listOf(views, age).filter(String::isNotBlank).joinToString(" · ")
 }
 
+@Serializable
 data class YouTubeChannel(
     override val id: String,
     val name: String,
@@ -39,6 +41,7 @@ data class YouTubeChannel(
 ) : YouTubeItem
 
 /** A vertical video of the Shorts section. */
+@Serializable
 data class YouTubeShort(
     override val id: String,
     val title: String = "",
@@ -46,6 +49,7 @@ data class YouTubeShort(
     val thumbnail: String? = null,
 ) : YouTubeItem
 
+@Serializable
 data class YouTubePlaylist(
     override val id: String,
     val title: String,
@@ -54,6 +58,7 @@ data class YouTubePlaylist(
     val count: String = "",
 ) : YouTubeItem
 
+@Serializable
 data class YouTubePage(
     val items: List<YouTubeItem> = emptyList(),
     val continuation: String? = null,

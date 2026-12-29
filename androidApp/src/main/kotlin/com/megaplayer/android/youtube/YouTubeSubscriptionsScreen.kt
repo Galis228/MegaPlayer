@@ -114,10 +114,20 @@ class YouTubeSubscriptionsViewModel : ViewModel() {
         val channel = channel
         val more: suspend (String) -> YouTubePage =
             { token -> YouTubeApi.moreBrowse(token).let { if (channel == null) it else it.withChannel(channel) } }
-        val first: suspend () -> YouTubePage =
-            { if (channel == null) YouTubeApi.subscriptionVideos() else YouTubeApi.channel(channel.id).videos }
+        val key = YouTubeAccount.key
+        val first: suspend () -> YouTubePage = {
+            if (channel == null) {
+                YouTubeApi.subscriptionVideos().also {
+                    if (key != null) YouTubeFeedCache.shared.write(YouTubeFeedCache.SUBSCRIPTIONS, key, it)
+                }
+            } else {
+                YouTubeApi.channel(channel.id).videos
+            }
+        }
+        val saved: (suspend () -> YouTubePage?)? =
+            if (key != null && channel == null) ({ YouTubeFeedCache.shared.read(YouTubeFeedCache.SUBSCRIPTIONS, key) }) else null
         // The newest videos come first here, so a refresh keeps the order.
-        if (refresh) feed.refresh(more, first = first) else feed.load(more, first)
+        if (refresh) feed.refresh(more, first = first) else feed.load(more, saved, first)
     }
 }
 
@@ -154,7 +164,12 @@ fun YouTubeSubscriptionsScreen(
         scope.launch { strip.show() }
         scope.launch { header?.show() }
     }
-    LoadMoreEffect(listState, viewModel.feed)
+    val filter = viewModel.filter
+    val matching =
+        remember(filter) {
+            { viewModel.feed.items.count { it is YouTubeVideo && filter.matches(it) } }.takeIf { filter != SubscriptionFilter.All }
+        }
+    LoadMoreEffect(listState, viewModel.feed, matching)
     RefreshEffect(listState, viewModel.feed)
     val topPadding = tabContentTopPadding()
     Column(Modifier.fillMaxSize()) {
@@ -200,6 +215,13 @@ fun YouTubeSubscriptionsScreen(
                         },
                     filter = viewModel.filter.matches,
                 )
+                if (viewModel.filter != SubscriptionFilter.All && viewModel.feed.hasMore && !viewModel.feed.loading) {
+                    item(key = "search_on") {
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                            FilledTonalButton(onClick = viewModel.feed::loadMore) { Text("Искать дальше") }
+                        }
+                    }
+                }
             }
             if (viewModel.channels.isNotEmpty()) {
                 ChannelStrip(
@@ -229,6 +251,9 @@ internal class ChannelStripState(
     var height = 0f
     private var hidden by mutableFloatStateOf(0f)
     private var scrolled = 0f
+
+    /** The latest movement by itself; an earlier one gives way to it and to a finger. */
+    private var move = 0
     private val limit get() = height + if (header?.canHide == true) header.limit else 0f
 
     /** How far above its place the strip is. It never lags behind the header and leaves no gap. */
@@ -241,6 +266,7 @@ internal class ChannelStripState(
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
+                move++
                 scrolled = if (available.y > 0f) 0f else (scrolled - consumed.y).coerceAtLeast(0f)
                 hidden = (hidden - consumed.y - available.y.coerceAtLeast(0f)).coerceIn(0f, limit)
                 return Offset.Zero
@@ -261,7 +287,10 @@ internal class ChannelStripState(
         if (hidden != 0f) moveTo(0f)
     }
 
-    private suspend fun moveTo(target: Float) = animate(hidden, target) { value, _ -> hidden = value }
+    private suspend fun moveTo(target: Float) {
+        val mine = ++move
+        animate(hidden, target) { value, _ -> if (mine == move) hidden = value }
+    }
 }
 
 /** Known before the strip is measured, so that the list below does not jump. */
@@ -312,7 +341,7 @@ private fun ChannelStrip(
                                 .size(16.dp)
                                 .background(colors.surface, CircleShape)
                                 .padding(3.dp)
-                                .background(YouTubeBlue, CircleShape),
+                                .background(linkColor, CircleShape),
                         )
                     }
                 }

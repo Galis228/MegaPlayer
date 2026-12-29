@@ -82,8 +82,8 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
         group("theme", stringResource(Res.string.appearance_theme)) {
-            // The Android app has one dark look for all its sections.
-            if (host.platform != SettingsPlatform.ANDROID) {
+            // Without Material You the Android app has one dark look for all its sections.
+            if (host.platform != SettingsPlatform.ANDROID || settings.materialYouEnabled) {
                 choice(
                     id = "themeMode",
                     title = stringResource(Res.string.theme_mode),

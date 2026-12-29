@@ -121,7 +121,7 @@ class DefaultStreamResolver(
         private const val CACHE_EXPIRY_SAFETY_WINDOW_MS = 10_000L
         private const val MAX_RESOURCE_CACHE_ENTRIES = 64
         private const val DEFAULT_RESOLVE_TIMEOUT_MS = 55_000L
-        private const val DIRECT_AUDIO_TIMEOUT_MS = 5_000L
+        private const val DIRECT_TIMEOUT_MS = 5_000L
 
         private const val PREFERRED_CLIENT_TIMEOUT_MS = 20_000L
 
@@ -866,7 +866,7 @@ class DefaultStreamResolver(
                     }
             }
 
-        suspend fun extractAutomaticAudio(): ExtractedStream? =
+        suspend fun extractAutomatic(): ExtractedStream? =
             coroutineScope {
                 suspend fun attempt(retryHints: ContentHints): Result<ExtractedStream?> =
                     try {
@@ -883,12 +883,12 @@ class DefaultStreamResolver(
                 val direct = async { attempt(extractHints) }
                 var sabr: Deferred<Result<ExtractedStream?>>? = null
                 try {
-                    withTimeoutOrNull(DIRECT_AUDIO_TIMEOUT_MS) { direct.await() }?.let { return@coroutineScope it.getOrThrow() }
+                    withTimeoutOrNull(DIRECT_TIMEOUT_MS) { direct.await() }?.let { return@coroutineScope it.getOrThrow() }
                     PlaybackEventLog.warn(
                         PlaybackEventKind.RESOLVE,
-                        "Direct audio extraction is still pending; also trying SABR before the queue deadline.",
+                        "Direct extraction is still pending; also trying SABR before the queue deadline.",
                         videoId = videoId,
-                        details = mapOf("directWaitMs" to DIRECT_AUDIO_TIMEOUT_MS.toString()),
+                        details = mapOf("directWaitMs" to DIRECT_TIMEOUT_MS.toString()),
                     )
                     sabr = async { attempt(extractHints.copy(sabrFirst = true)) }
                     val pending = mutableListOf(direct, sabr)
@@ -950,10 +950,10 @@ class DefaultStreamResolver(
                 withTimeoutOrNull(PREFERRED_CLIENT_TIMEOUT_MS) {
                     val result =
                         try {
-                            if (!extractHints.wantVideo && !isLive && !extractHints.sabrFirst && extractHints.allowSabr &&
+                            if (!isLive && !extractHints.sabrFirst && extractHints.allowSabr &&
                                 extractHints.playbackClientOverrideId == null
                             ) {
-                                extractAutomaticAudio()
+                                extractAutomatic()
                             } else {
                                 extractPreferred()
                             }

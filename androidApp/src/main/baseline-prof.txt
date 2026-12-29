@@ -1,3 +1,8 @@
+HSPLcom/megaplayer/android/ui/component/**->**(**)**
+HSPLcom/megaplayer/android/video/**->**(**)**
+HSPLcom/megaplayer/android/youtube/**->**(**)**
+Lcom/megaplayer/android/video/**;
+Lcom/megaplayer/android/youtube/**;
 # Home scrolling and player gestures, exercised on the low-end benchmark device.
 # AGP expands these source-level rules and R8 rewrites them for the release DEX.
 # Cold start holds the splash screen until App startup, settings, Koin and the theme are ready.

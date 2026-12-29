@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.megaplayer.android.extensions.findActivity
 import com.megaplayer.android.utils.isAndroidTv
 import com.megaplayer.shared.settings.Settings
@@ -61,6 +62,8 @@ fun MegaPlayerTheme(
     dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
     /** Replaces the chosen colours, for a part of the app with a look of its own. */
     fixedColorScheme: ColorScheme? = null,
+    /** Colours the app like the phone. The player still takes [themeColor], which follows the cover. */
+    wallpaperColors: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -71,14 +74,16 @@ fun MegaPlayerTheme(
     val playerDarkColorScheme =
         if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
 
+    val appColorScheme =
+        if (wallpaperColors && !dynamicColor) rememberAppColorScheme(darkTheme, themeColor, false, true) else baseColorScheme
     val colorScheme =
-        remember(baseColorScheme, fixedColorScheme, pureBlack, darkTheme) {
+        remember(appColorScheme, fixedColorScheme, pureBlack, darkTheme) {
             if (fixedColorScheme != null) {
                 fixedColorScheme
             } else if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
+                appColorScheme.pureBlack()
             } else {
-                baseColorScheme
+                appColorScheme
             }
         }
 
@@ -170,4 +175,13 @@ fun Bitmap.extractThemeColor(): Color = ThemeColorExtractor().extractSeedColor(t
 internal object SystemBarAppearance {
     var imageOwners by mutableIntStateOf(0)
     var playerLightStatusBars by mutableStateOf<Boolean?>(null)
+}
+
+/** Light icons in the status bar while something dark reaches under it, whatever the theme. */
+@Composable
+internal fun DarkStatusBarEffect() {
+    LifecycleResumeEffect(Unit) {
+        SystemBarAppearance.imageOwners++
+        onPauseOrDispose { SystemBarAppearance.imageOwners-- }
+    }
 }

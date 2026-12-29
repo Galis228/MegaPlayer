@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.megaplayer.android.youtube
 
 import androidx.compose.foundation.clickable
@@ -14,11 +16,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -191,13 +194,14 @@ internal fun CommentsList(
     durationMs: Long? = null,
 ) {
     val open by rememberUpdatedState(onMoment)
+    val color = linkColor
     val linked: (String) -> AnnotatedString =
-        remember(onMoment != null, durationMs) {
+        remember(onMoment != null, durationMs, color) {
             { text ->
                 if (open == null) {
                     AnnotatedString(text)
                 } else {
-                    linkedText(text, YouTubeChapters.moments(text, durationMs)) { target, _ ->
+                    linkedText(text, YouTubeChapters.moments(text, durationMs), color) { target, _ ->
                         if (target is YouTubeLinkTarget.Moment) open?.invoke(target.positionMs)
                     }
                 }
@@ -288,7 +292,7 @@ private fun ThreadState(
     when {
         thread.loading -> {
             Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(Modifier.size(28.dp))
+                LoadingIndicator(Modifier.size(28.dp))
             }
         }
 
@@ -300,7 +304,7 @@ private fun ThreadState(
         }
 
         thread.continuation != null && more != null -> {
-            TextButton(onClick = onLoad, modifier = Modifier.padding(start = 96.dp)) { Text(more, color = YouTubeBlue) }
+            TextButton(onClick = onLoad, modifier = Modifier.padding(start = 96.dp)) { Text(more, color = linkColor) }
         }
     }
 }
@@ -317,7 +321,7 @@ private fun RepliesToggle(
             else -> "Показать ответы"
         }
     TextButton(onClick = { viewModel.toggleReplies(comment) }, modifier = Modifier.padding(start = 48.dp)) {
-        Text(title, color = YouTubeBlue)
+        Text(title, color = linkColor)
     }
 }
 
@@ -433,7 +437,7 @@ private fun CommentField(viewModel: YouTubeCommentsViewModel) {
                     viewModel.send(onFailed = { YouTubeAccount.toast(context, "Не удалось отправить. Попробуйте ещё раз.") })
                 },
             ) {
-                if (viewModel.sending) CircularProgressIndicator(Modifier.size(22.dp)) else Icon(YouTubeIcons.Send, "Отправить")
+                if (viewModel.sending) LoadingIndicator(Modifier.size(22.dp)) else Icon(YouTubeIcons.Send, "Отправить")
             }
         }
     }

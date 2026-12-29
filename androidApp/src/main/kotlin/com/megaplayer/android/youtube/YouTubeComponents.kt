@@ -1,6 +1,10 @@
+@file:kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.megaplayer.android.youtube
 
 import androidx.annotation.OptIn
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,13 +36,14 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,6 +79,8 @@ import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.youtube.download.DownloadSheet
+import com.megaplayer.shared.ui.haptics.HapticEvent
+import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Navigator
 import com.megaplayer.shared.ui.navigation.Screen
@@ -91,24 +98,40 @@ fun SectionSwitch(
     // Beyond this size the names stop fitting and would each shrink to a different size.
     val switchDensity = remember(density) { Density(density.density, density.fontScale.coerceAtMost(1.2f)) }
     CompositionLocalProvider(LocalDensity provides switchDensity) {
+        val haptics = rememberMegaPlayerHaptics()
+        // Buttons of one group, as in Material 3: the chosen one is round, the others keep to their neighbours.
         Row(
-            modifier =
-                modifier
-                    .background(background, CircleShape)
-                    .padding(3.dp)
-                    .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = modifier.selectableGroup(),
         ) {
-            AppSection.entries.forEach { section ->
+            AppSection.entries.forEachIndexed { index, section ->
                 val current = section == selected
+                val color by animateColorAsState(
+                    if (current) colors.primary else background,
+                    MaterialTheme.motionScheme.defaultEffectsSpec(),
+                    label = "sectionColor",
+                )
+                val inner by animateDpAsState(
+                    if (current) 24.dp else 8.dp,
+                    MaterialTheme.motionScheme.fastSpatialSpec(),
+                    label = "sectionCorner",
+                )
+                val corner = inner.coerceAtLeast(0.dp)
+                val start = if (index == 0) 24.dp else corner
+                val end = if (index == AppSection.entries.lastIndex) 24.dp else corner
+                val shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end)
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier =
                         Modifier
                             .weight(1f)
-                            .height(42.dp)
-                            .clip(CircleShape)
-                            .background(if (current) colors.primary else Color.Transparent)
-                            .selectable(selected = current, role = Role.Tab) { onSelect(section) },
+                            .height(48.dp)
+                            .clip(shape)
+                            .background(color)
+                            .selectable(selected = current, role = Role.Tab) {
+                                if (!current) haptics.perform(HapticEvent.TOGGLE_ON)
+                                onSelect(section)
+                            },
                 ) {
                     Text(
                         section.title,
@@ -146,12 +169,23 @@ internal fun PillChips(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val haptics = rememberMegaPlayerHaptics()
     LazyRow(
         contentPadding = PaddingValues(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.selectableGroup(),
     ) {
         itemsIndexed(titles) { index, title ->
+            val color by animateColorAsState(
+                if (index == selected) colors.primary else colors.surfaceContainerHigh,
+                MaterialTheme.motionScheme.defaultEffectsSpec(),
+                label = "chipColor",
+            )
+            val corner by animateDpAsState(
+                if (index == selected) 18.dp else 9.dp,
+                MaterialTheme.motionScheme.fastSpatialSpec(),
+                label = "chipCorner",
+            )
             Box(
                 contentAlignment = Alignment.Center,
                 modifier =
@@ -162,7 +196,10 @@ internal fun PillChips(
                             interactionSource = null,
                             indication = null,
                             role = Role.Tab,
-                        ) { onSelect(index) },
+                        ) {
+                            if (index != selected) haptics.perform(HapticEvent.TOGGLE_ON)
+                            onSelect(index)
+                        },
             ) {
                 Text(
                     title,
@@ -170,10 +207,8 @@ internal fun PillChips(
                     style = MaterialTheme.typography.labelLarge,
                     modifier =
                         Modifier
-                            .background(
-                                if (index == selected) colors.primary else colors.surfaceContainerHigh,
-                                RoundedCornerShape(9.dp),
-                            ).padding(horizontal = 13.dp, vertical = 8.dp),
+                            .background(color, RoundedCornerShape(corner.coerceAtLeast(0.dp)))
+                            .padding(horizontal = 13.dp, vertical = 8.dp),
                 )
             }
         }
@@ -582,7 +617,7 @@ internal fun LazyListScope.feedState(
     item(key = if (isEmpty) "feed_empty" else "feed_state") {
         when {
             feed.loading -> {
-                Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
             }
 
             feed.failed -> {
@@ -610,13 +645,19 @@ internal fun LazyListScope.feedState(
         }
     }
 
+private const val MAX_FRUITLESS_PAGES = 3
+
 /** Loads the next page shortly before the end of the list comes into view. */
 @Composable
 internal fun LoadMoreEffect(
     state: LazyListState,
     feed: YouTubeFeed,
+    /** With a filter: how many entries match it. The search for more stops when several pages in a row bring none. */
+    matching: (() -> Int)? = null,
 ) {
-    LaunchedEffect(state, feed) {
+    LaunchedEffect(state, feed, matching) {
+        var before = -1
+        var fruitless = 0
         snapshotFlow {
             val last =
                 state.layoutInfo.visibleItemsInfo
@@ -624,7 +665,16 @@ internal fun LoadMoreEffect(
                     ?.index ?: 0
             // A failed page waits for the button instead of being asked for on every scroll.
             feed.hasMore && !feed.loading && !feed.failed && last >= state.layoutInfo.totalItemsCount - 6
-        }.collect { if (it) feed.loadMore() }
+        }.collect { wanted ->
+            if (!wanted) return@collect
+            if (matching != null) {
+                val now = matching()
+                fruitless = if (now == before) fruitless + 1 else 0
+                before = now
+                if (fruitless >= MAX_FRUITLESS_PAGES) return@collect
+            }
+            feed.loadMore()
+        }
     }
 }
 

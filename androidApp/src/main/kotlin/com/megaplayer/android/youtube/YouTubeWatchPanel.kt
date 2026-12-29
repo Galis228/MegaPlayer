@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -148,9 +149,10 @@ internal fun DescriptionPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
+            val color = linkColor
             val text =
-                remember(description) {
-                    linkedText(description.text, description.links) { target, label ->
+                remember(description, color) {
+                    linkedText(description.text, description.links, color) { target, label ->
                         when (target) {
                             is YouTubeLinkTarget.Web -> context.startActivitySafely(Intent(Intent.ACTION_VIEW, target.url.toUri()))
                             is YouTubeLinkTarget.Moment -> onMoment(target.positionMs)
@@ -167,12 +169,13 @@ internal fun DescriptionPanel(
 internal fun linkedText(
     text: String,
     links: List<YouTubeLink>,
+    color: Color,
     onOpen: (target: YouTubeLinkTarget, label: String) -> Unit,
 ): AnnotatedString =
     buildAnnotatedString {
         append(text)
         links.forEach { link ->
-            val style = TextLinkStyles(SpanStyle(color = YouTubeBlue))
+            val style = TextLinkStyles(SpanStyle(color = color))
             // YouTube puts an icon in front of some names and leaves a dot or a slash in the text for it.
             val label = text.substring(link.start, link.end).trim { it.isWhitespace() || it == '•' || it == '/' }
             addLink(LinkAnnotation.Clickable("link", style) { onOpen(link.target, label) }, link.start, link.end)

@@ -84,10 +84,11 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.megaplayer.android.extensions.findActivity
+import com.megaplayer.android.ui.theme.DarkStatusBarEffect
 import com.megaplayer.android.utils.shareText
+import com.megaplayer.android.youtube.OverVideoTheme
 import com.megaplayer.android.youtube.WatchDetails
 import com.megaplayer.android.youtube.YouTubeActions
-import com.megaplayer.android.youtube.YouTubeColorScheme
 import com.megaplayer.android.youtube.YouTubeRed
 import com.megaplayer.android.youtube.YouTubeSponsorBlock
 import com.megaplayer.android.youtube.YouTubeStreams
@@ -132,10 +133,8 @@ internal fun VideoSheet(
         LaunchedEffect(Unit) { InAppVideo.hide() }
         return
     }
-    MaterialTheme(colorScheme = YouTubeColorScheme) {
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-            VideoSheetContent(activity, player, actions, collapsedBottom, modifier)
-        }
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+        VideoSheetContent(activity, player, actions, collapsedBottom, modifier)
     }
 }
 
@@ -222,9 +221,11 @@ private fun VideoSheetContent(
         fun minimize() = InAppVideo.collapse(activity)
 
         fun dismiss() {
+            val closing = player.currentMediaItem?.mediaId
             scope.launch {
                 hidden.animateTo(barHeight + fullHeight - barTop(), tween(180))
-                InAppVideo.close(activity)
+                // Another video may have been opened while this one was leaving.
+                if (player.currentMediaItem?.mediaId == closing) InAppVideo.close(activity) else hidden.snapTo(0f)
             }
         }
 
@@ -312,7 +313,29 @@ private fun VideoSheetContent(
             }
         val collapsed by remember { derivedStateOf { progress.value == 0f } }
         val atRest = collapsed && !expanded && !inPip
-        val pagePresent = !atRest && !(showsFull && animatedFull.value == 1f) && !inPip
+        // Without this every frame of the way to the full screen would build the page anew.
+        val fullDone by remember { derivedStateOf { animatedFull.value == 1f } }
+        val pagePresent = !atRest && !(showsFull && fullDone) && !inPip
+        val pageActions =
+            remember(activity, actions) {
+                YouTubeActions(
+                    onVideo = { VideoPlayback.playNext(activity, it) },
+                    onChannel = { id, name ->
+                        InAppVideo.collapse(activity)
+                        actions.onChannel(id, name)
+                    },
+                    onPlaylist = {
+                        InAppVideo.collapse(activity)
+                        actions.onPlaylist(it)
+                    },
+                    onShort = {
+                        InAppVideo.close(activity)
+                        actions.onShort(it)
+                    },
+                )
+            }
+        // The black strip above the picture needs light icons in the light theme too.
+        if (expanded) DarkStatusBarEffect()
         val surface = MaterialTheme.colorScheme.surface
         val barColor = MaterialTheme.colorScheme.surfaceContainer
 
@@ -341,46 +364,33 @@ private fun VideoSheetContent(
                         // At rest only the bar takes touches: this box reaches below it.
                         .then(if ((atRest || showsFull) && !dragging) Modifier else drag),
                 ) {
-                    PlayerScreen(
-                        player = player,
-                        host = host,
-                        youTube = item?.youTubeVideo,
-                        chapters = watch.page?.chapters.orEmpty(),
-                        compact = !showsFull,
-                        pictureOnly = !expanded || inPip,
-                        controlsAlpha = { ((shown() - 0.8f) / 0.2f).coerceIn(0f, 1f) },
-                        modifier =
-                            Modifier
-                                .onGloballyPositioned { pictureAt = it }
-                                .graphicsLayer {
-                                    // The picture stays as wide as the screen until the page is almost down.
-                                    val scale = lerp(barHeight / size.height, 1f, (shown() / 0.3f).coerceAtMost(1f))
-                                    transformOrigin = TransformOrigin(0f, 0f)
-                                    scaleX = scale
-                                    scaleY = scale
-                                    translationX = left * (1f - shown())
-                                },
-                    )
+                    OverVideoTheme {
+                        PlayerScreen(
+                            player = player,
+                            host = host,
+                            youTube = item?.youTubeVideo,
+                            chapters = watch.page?.chapters.orEmpty(),
+                            compact = !showsFull,
+                            pictureOnly = !expanded || inPip,
+                            controlsAlpha = { ((shown() - 0.8f) / 0.2f).coerceIn(0f, 1f) },
+                            modifier =
+                                Modifier
+                                    .onGloballyPositioned { pictureAt = it }
+                                    .graphicsLayer {
+                                        // The picture stays as wide as the screen until the page is almost down.
+                                        val scale = lerp(barHeight / size.height, 1f, (shown() / 0.3f).coerceAtMost(1f))
+                                        transformOrigin = TransformOrigin(0f, 0f)
+                                        scaleX = scale
+                                        scaleY = scale
+                                        translationX = left * (1f - shown())
+                                    },
+                        )
+                    }
                 }
                 if (pagePresent) {
                     WatchDetails(
                         viewModel = watch,
-                        actions =
-                            YouTubeActions(
-                                onVideo = { VideoPlayback.playNext(activity, it) },
-                                onChannel = { id, name ->
-                                    minimize()
-                                    actions.onChannel(id, name)
-                                },
-                                onPlaylist = {
-                                    minimize()
-                                    actions.onPlaylist(it)
-                                },
-                                onShort = {
-                                    InAppVideo.close(activity)
-                                    actions.onShort(it)
-                                },
-                            ),
+                        actions = pageActions,
                         audioOnly = YouTubeStreams.audioOnly,
                         onAudioOnly = {
                             YouTubeStreams.audioOnly = !YouTubeStreams.audioOnly
@@ -503,12 +513,12 @@ private fun WindowEffects(
     }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         YouTubeSponsorBlock.forgetSkip()
-        VideoPlayback.setPicture(true)
+        VideoPlayback.onShown(activity)
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         // The player for the phone's videos may have taken over already.
         if (InAppVideo.visible && !activity.isChangingConfigurations) {
-            VideoPlayback.onHidden(activity, currentInPip, YouTubeStreams.audioOnly)
+            VideoPlayback.onHidden(activity, YouTubeStreams.audioOnly)
         }
     }
 }
@@ -536,10 +546,11 @@ private fun MiniBar(
         player.addListener(listener)
         onDispose { player.removeListener(listener) }
     }
-    LaunchedEffect(player) {
+    LaunchedEffect(player, item, playing) {
         while (true) {
             val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0 }
             progress = duration?.let { player.currentPosition.toFloat() / it } ?: 0f
+            if (!playing) break
             delay(500)
         }
     }

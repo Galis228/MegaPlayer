@@ -145,6 +145,13 @@
             </intent-filter>
 
             <intent-filter>
+                <action android:name="com.megaplayer.music.action.YOUTUBE" />
+                <action android:name="com.megaplayer.music.action.SUBSCRIPTIONS" />
+                <action android:name="com.megaplayer.music.action.SHORTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <intent-filter>
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>

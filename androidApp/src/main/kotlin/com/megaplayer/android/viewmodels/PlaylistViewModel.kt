@@ -412,7 +412,8 @@ class PlaylistViewModel(
                 ?.withNavigationThumbnail(thumbnailHint)
                 ?.copy(customThumbnail = customCover)
         val songs = page.songs.preservePlaylistOccurrenceMappings(expectedSongs ?: _songs.value)
-        if (!page.hasMore && !page.isOffline) cachePlaylist(id, playlistInfo, songs)
+        // An unavailable playlist can still look like an empty one, and saving that would wipe the saved songs.
+        if (!page.hasMore && !page.isOffline && page.hasPlaylistHeader) cachePlaylist(id, playlistInfo, songs)
         publishLoadedSongs(songs, data.playlistSuggestions(), page.hasMore, expectedSongs) {
             _playlistInfo.value = playlistInfo
             _page.value = page

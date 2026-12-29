@@ -160,7 +160,7 @@ class ScrobbleManager internal constructor(
                         try {
                             retryPendingScrobbles()
                             retryChanges.tryReceive()
-                            val accounts = currentAccounts()
+                            val accounts = currentAccounts().filterNot(::isHeldForExpiredSession)
                             if (reportingEnabled && PlaybackNetworkStateStore.current.connected && accounts.isNotEmpty()) {
                                 withContext(persistenceDispatcher) { PendingScrobbleStore.all() }
                                     .filter { pending ->

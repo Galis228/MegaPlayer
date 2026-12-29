@@ -154,13 +154,13 @@ class VideoPlayerActivity : ComponentActivity() {
         super.onStart()
         if (takenOver) return
         InAppVideo.hide()
-        VideoPlayback.setPicture(true)
+        VideoPlayback.onShown(this)
         videoWindow.hideBars()
     }
 
     override fun onStop() {
         super.onStop()
-        if (!isFinishing) VideoPlayback.onHidden(this, inPip, audioOnly = false)
+        if (!isFinishing) VideoPlayback.onHidden(this, audioOnly = false)
     }
 
     override fun onDestroy() {
@@ -168,7 +168,7 @@ class VideoPlayerActivity : ComponentActivity() {
         if (isFinishing && !takenOver) {
             VideoPlayback.saveProgress(this)
             // The icon of the app closes the screens above its first one; the video goes on in the small player there.
-            if (closed || !player.isPlaying || !InAppVideo.show()) VideoPlayerHolder.stop(this)
+            if (closed || !player.isGoing || !InAppVideo.show()) VideoPlayerHolder.stop(this)
         }
         super.onDestroy()
     }

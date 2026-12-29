@@ -83,6 +83,9 @@ class AppHeaderState {
     var canHide = false
     private var scrolled = 0f
 
+    /** The latest movement by itself; an earlier one gives way to it and to a finger. */
+    private var move = 0
+
     val connection =
         object : NestedScrollConnection {
             override fun onPostScroll(
@@ -91,6 +94,7 @@ class AppHeaderState {
                 source: NestedScrollSource,
             ): Offset {
                 if (!canHide) return Offset.Zero
+                move++
                 scrolled = if (available.y > 0f) 0f else (scrolled - consumed.y).coerceAtLeast(0f)
                 hidden = (hidden - consumed.y - available.y.coerceAtLeast(0f)).coerceIn(0f, limit)
                 return Offset.Zero
@@ -111,7 +115,10 @@ class AppHeaderState {
         if (hidden != 0f) moveTo(0f)
     }
 
-    private suspend fun moveTo(target: Float) = animate(hidden, target) { value, _ -> hidden = value }
+    private suspend fun moveTo(target: Float) {
+        val mine = ++move
+        animate(hidden, target) { value, _ -> if (mine == move) hidden = value }
+    }
 }
 
 /** Null where a page has no header of the app above it. */

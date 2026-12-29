@@ -118,7 +118,7 @@ class YouTubeDownloadService : Service() {
     private fun notification(): Notification {
         val queue = YouTubeDownloads.all.value.filter { it.active }
         val current = queue.firstOrNull { it.state == DownloadState.Running } ?: queue.firstOrNull()
-        val progress = current?.transfer?.progress
+        val percent = ((current?.transfer?.progress ?: 0f) * 100).toInt().coerceIn(0, 100)
         val builder =
             NotificationCompat
                 .Builder(this, CHANNEL)
@@ -131,7 +131,15 @@ class YouTubeDownloadService : Service() {
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-                .setProgress(100, ((progress ?: 0f) * 100).toInt(), progress == null || progress == 0f)
+                .setStyle(
+                    NotificationCompat
+                        .ProgressStyle()
+                        .setProgress(percent)
+                        .setProgressIndeterminate(percent == 0),
+                )
+                // Android 16 keeps it in the status bar and on the lock screen while it runs.
+                .setRequestPromotedOngoing(true)
+        if (percent > 0) builder.setShortCriticalText("$percent%")
         if (queue.size > 1) builder.setSubText("Ещё в очереди: ${queue.size - 1}")
         if (current != null) builder.addAction(R.drawable.ic_notification_close, "Отменить", cancel(current.id))
         return builder.build()

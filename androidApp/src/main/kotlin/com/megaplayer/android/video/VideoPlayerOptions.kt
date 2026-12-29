@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.megaplayer.android.video
 
 import androidx.compose.foundation.background
@@ -6,7 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,6 +25,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import com.megaplayer.android.youtube.YouTubeAccount
@@ -55,10 +61,15 @@ internal fun CaptionsOverlay(
             YouTubeAccount.toast(context, "Не удалось загрузить субтитры")
         }
     }
-    LaunchedEffect(captions) {
-        while (captions.isNotEmpty()) {
-            shown = YouTubeCaptions.at(captions, player.currentPosition)
-            delay(100)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(captions, lifecycle) {
+        if (captions.isEmpty()) return@LaunchedEffect
+        // Nobody reads them with the screen off.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                shown = YouTubeCaptions.at(captions, player.currentPosition)
+                delay(100)
+            }
         }
     }
     if (shown.isEmpty()) return
@@ -108,7 +119,7 @@ internal fun CaptionOptions(
         }
 
         else -> {
-            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
         }
     }
 }

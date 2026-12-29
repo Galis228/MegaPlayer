@@ -110,19 +110,27 @@ internal object VideoPlayback {
                 .build()
     }
 
+    /** The screen with the video is back. After a long pause the service with the controls in the shade is gone. */
+    fun onShown(context: Context) {
+        val player = VideoPlayerHolder.peek() ?: return
+        setPicture(true)
+        if (player.mediaItemCount == 0) return
+        try {
+            context.startService(Intent(context, VideoPlaybackService::class.java))
+        } catch (_: IllegalStateException) {
+            // The app went to the background again in the same moment; the video itself plays without the service.
+        }
+    }
+
     /** The screen with the video is gone: the sound goes on if that is wanted, otherwise the video waits. */
     fun onHidden(
         context: Context,
-        inPip: Boolean,
         audioOnly: Boolean,
     ) {
         val player = VideoPlayerHolder.peek() ?: return
         saveProgress(context)
-        val goesOn = (VideoSettings.backgroundPlay(context) || audioOnly) && player.isPlaying
-        when {
-            !goesOn -> player.pause()
-            !inPip -> setPicture(false)
-        }
+        val goesOn = (VideoSettings.backgroundPlay(context) || audioOnly) && player.isGoing
+        if (goesOn) setPicture(false) else player.pause()
     }
 
     private fun buildItem(
@@ -202,3 +210,7 @@ internal object VideoPlayback {
         player.playWhenReady = wasPlaying
     }
 }
+
+/** Playing or about to: unlike [Player.isPlaying] this also holds while the video loads. */
+internal val Player.isGoing: Boolean
+    get() = playWhenReady && (playbackState == Player.STATE_BUFFERING || playbackState == Player.STATE_READY)

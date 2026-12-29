@@ -86,8 +86,10 @@ class YouTubeFeed(
     private var more: (suspend (String) -> YouTubePage)? = null
     private var retry: () -> Unit = {}
 
+    /** With [saved] the list from the last time stands there until the new one arrives. */
     fun load(
         more: (suspend (String) -> YouTubePage)? = null,
+        saved: (suspend () -> YouTubePage?)? = null,
         first: suspend () -> YouTubePage,
     ) {
         this.more = more
@@ -97,8 +99,26 @@ class YouTubeFeed(
         hasMore = false
         items = emptyList()
         shorts = emptyList()
-        retry = { load(more, first) }
-        run(first)
+        retry = { load(more, first = first) }
+        if (saved == null) {
+            run(first)
+            return
+        }
+        job?.cancel()
+        loading = true
+        failed = false
+        signedOut = false
+        job =
+            scope.launch {
+                val old = saved()
+                if (old == null || old.items.isEmpty()) {
+                    run(first)
+                } else {
+                    items = old.items
+                    shorts = old.shorts
+                    refresh(more, quiet = true, first = first)
+                }
+            }
     }
 
     /**
@@ -108,10 +128,12 @@ class YouTubeFeed(
     fun refresh(
         more: (suspend (String) -> YouTubePage)? = null,
         seen: SeenVideos? = null,
+        /** Nobody asked for it, so nobody has to know that it brought nothing new. */
+        quiet: Boolean = false,
         first: suspend () -> YouTubePage,
     ) {
         if (items.isEmpty() && shorts.isEmpty()) {
-            load(more, first)
+            load(more, first = first)
             return
         }
         job?.cancel()
@@ -129,10 +151,10 @@ class YouTubeFeed(
                     shorts = seen?.unseenFirst(page.shorts) ?: page.shorts
                     this@YouTubeFeed.more = more
                     continuation = page.continuation
-                    retry = { load(more, first) }
+                    retry = { load(more, first = first) }
                     failed = false
                     signedOut = false
-                    finishRefresh(if (sameStart(old, arranged)) RefreshResult.NothingNew else RefreshResult.Updated)
+                    finishRefresh(if (!quiet && sameStart(old, arranged)) RefreshResult.NothingNew else RefreshResult.Updated)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {

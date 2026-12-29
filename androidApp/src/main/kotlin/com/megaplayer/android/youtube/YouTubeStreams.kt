@@ -21,6 +21,7 @@ import com.megaplayer.android.playback.androidVideoMaxHeight
 import com.megaplayer.android.playback.buildMediaSource
 import com.megaplayer.android.playback.closePlaybackSource
 import com.megaplayer.android.video.ResumeStore
+import com.megaplayer.android.video.isGoing
 import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
@@ -44,6 +45,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
@@ -78,10 +80,10 @@ object YouTubeStreams {
     val quality = mutableStateMapOf<String, YouTubeQuality>()
 
     private val sectionOpen = MutableStateFlow(false)
-    private val anythingOpen = MutableStateFlow(false)
+    private val going = MutableStateFlow<Set<Any>>(emptySet())
 
     /** While this holds, what YouTube wants for a video is kept ready; making it anew takes seconds. */
-    val inUse: Flow<Boolean> = combine(sectionOpen, anythingOpen) { section, video -> section || video }
+    val inUse: Flow<Boolean> = combine(sectionOpen, going) { section, players -> section || players.isNotEmpty() }
 
     /** The YouTube part of the app is on the screen, so the next tap probably opens a video. */
     fun onSectionShown(shown: Boolean) {
@@ -93,15 +95,33 @@ object YouTubeStreams {
         }
     }
 
+    /** A paused video needs nothing kept ready. */
+    internal fun onPlayerGoing(
+        player: Any,
+        isGoing: Boolean,
+    ) = going.update { if (isGoing) it + player else it - player }
+
+    /** What a video was looked up with ahead, and the choices of the user that led to it. */
+    private class Ahead(
+        val chosenHeight: Int?,
+        val audioOnly: Boolean,
+        val hints: ContentHints,
+    )
+
+    private val ahead = ConcurrentHashMap<String, Ahead>()
+
     /** Looks up the video that probably comes next, so that opening it only has to load it. */
     fun prefetch(
         context: Context,
         videoId: String,
     ) {
         val app = context.applicationContext
+        val hints = hints(app, videoId, isLive = false)
+        if (ahead.size > 20) ahead.clear()
+        ahead[videoId] = Ahead(maxHeight(app), audioOnly, hints)
         scope.launch {
             try {
-                KoinPlatform.getKoin().get<StreamResolver>().resolve(videoId, hints(app, videoId, isLive = false))
+                KoinPlatform.getKoin().get<StreamResolver>().resolve(videoId, hints)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -151,7 +171,12 @@ object YouTubeStreams {
             return saved
         }
         val resolver = KoinPlatform.getKoin().get<StreamResolver>()
-        val hints = hints(context, videoId, isLive)
+        // The measured speed changes all the time, and a lookup for another height would start from the beginning.
+        val hints =
+            ahead
+                .remove(videoId)
+                ?.takeIf { !isLive && it.chosenHeight == maxHeight(context) && it.audioOnly == audioOnly }
+                ?.hints ?: hints(context, videoId, isLive)
         val resource =
             if (needsFreshAddress.remove(videoId)) resolver.refresh(videoId, hints) else resolver.resolve(videoId, hints)
         val sources = CopyOnWriteArrayList<SeekableMediaSource>()
@@ -170,13 +195,11 @@ object YouTubeStreams {
                 useSongCache = false,
             )
         playing[videoId] = entry
-        anythingOpen.value = true
         scope.launch(Dispatchers.Main) {
             quality[videoId] = YouTubeQuality(resource.availableVideoHeights.distinct().sortedDescending(), resource.videoHeight)
         }
         return OpenedYouTubeVideo(source) {
             playing.remove(videoId, entry)
-            anythingOpen.value = playing.isNotEmpty()
             sources.forEach { it.closePlaybackSource() }
         }
     }
@@ -323,6 +346,15 @@ internal class YouTubePlaybackListener(
                 val id = item.localConfiguration?.uri?.youTubeVideoId
                 if (index != player.currentMediaItemIndex && id != null && YouTubeStreams.isOpen(id)) player.replaceMediaItem(index, item)
             }
+        }
+    }
+
+    override fun onEvents(
+        player: Player,
+        events: Player.Events,
+    ) {
+        if (events.containsAny(Player.EVENT_PLAYBACK_STATE_CHANGED, Player.EVENT_PLAY_WHEN_READY_CHANGED)) {
+            YouTubeStreams.onPlayerGoing(this, videoId != null && player.isGoing)
         }
     }
 

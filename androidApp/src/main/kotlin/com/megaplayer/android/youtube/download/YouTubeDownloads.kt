@@ -3,6 +3,7 @@ package com.megaplayer.android.youtube.download
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +72,7 @@ object YouTubeDownloads {
 
     /** A short break keeps the service; after a longer one the system wakes the queue when the connection is back. */
     private const val WAIT_MS = 60_000L
+    private const val PROGRESS_INTERVAL_MS = 300L
     private const val MAX_COVER_BYTES = 5_000_000
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -261,6 +263,7 @@ object YouTubeDownloads {
         val id = download.id
         val streams = streams()
         var prepared = false
+        var published = 0L
         val engine =
             DownloadEngine(
                 file = { files.part(id, it) },
@@ -274,7 +277,14 @@ object YouTubeDownloads {
                 connected = connected,
                 awaitConnection = ::awaitConnection,
                 freeBytes = files::freeBytes,
-                onProgress = { transfer -> update(id) { it.copy(transfer = transfer) } },
+                onProgress = { transfer ->
+                    // It comes with every written block, and every screen with downloads is drawn anew after it.
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - published >= PROGRESS_INTERVAL_MS) {
+                        published = now
+                        update(id) { it.copy(transfer = transfer) }
+                    }
+                },
                 onSaved = { transfer -> store(id) { it.copy(transfer = transfer) } },
             )
         store(id) { it.copy(state = DownloadState.Running, error = null) }

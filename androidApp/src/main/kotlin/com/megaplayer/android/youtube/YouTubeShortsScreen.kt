@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.megaplayer.android.youtube
 
 import android.content.Context
@@ -25,9 +27,10 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -83,6 +86,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import coil3.compose.AsyncImage
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.playback.LocalPlayerConnection
+import com.megaplayer.android.ui.theme.DarkStatusBarEffect
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.CaptionOptions
 import com.megaplayer.android.video.CaptionsOverlay
@@ -212,7 +216,15 @@ fun YouTubeShortsScreen(actions: YouTubeActions) {
         }
     }
     BackHandler { actions.onSection(AppSection.YouTube) }
+    DarkStatusBarEffect()
+    OverVideoTheme { ShortsContent(viewModel, actions) }
+}
 
+@Composable
+private fun ShortsContent(
+    viewModel: YouTubeShortsViewModel,
+    actions: YouTubeActions,
+) {
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         when {
             viewModel.shorts.isNotEmpty() -> {
@@ -227,7 +239,7 @@ fun YouTubeShortsScreen(actions: YouTubeActions) {
             }
 
             else -> {
-                CircularProgressIndicator(Modifier.align(Alignment.Center))
+                LoadingIndicator(Modifier.align(Alignment.Center))
             }
         }
     }
@@ -264,10 +276,20 @@ private fun ShortsFeed(
             player.addMediaItems(items)
         }
     }
+    // Also when the next one arrives later than the page is settled, as after a tap on a single short.
+    val next = shorts.getOrNull(pager.settledPage + 1)?.id
+    LaunchedEffect(pager.settledPage, next) {
+        viewModel.shown(pager.settledPage)
+        if (next != null) YouTubeStreams.prefetch(context, next)
+    }
+    // Without a next page there is nothing to swipe to, so nothing else would try again.
+    LaunchedEffect(pager.settledPage, viewModel.failed) {
+        if (!viewModel.failed) return@LaunchedEffect
+        delay(5_000)
+        viewModel.shown(pager.settledPage)
+    }
     LaunchedEffect(pager.settledPage) {
         val page = pager.settledPage
-        viewModel.shown(page)
-        shorts.getOrNull(page + 1)?.let { YouTubeStreams.prefetch(context, it.id) }
         if (page != player.currentMediaItemIndex && page < player.mediaItemCount) {
             player.seekTo(page, 0L)
             if (player.playbackState == Player.STATE_IDLE) player.prepare()
@@ -362,7 +384,7 @@ private fun ShortPage(
                 }
 
                 playback.buffering -> {
-                    CircularProgressIndicator(color = Color.White, modifier = Modifier.align(Alignment.Center))
+                    LoadingIndicator(color = Color.White, modifier = Modifier.align(Alignment.Center))
                 }
             }
         }

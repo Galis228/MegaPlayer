@@ -258,6 +258,7 @@ import com.megaplayer.android.viewmodels.LibraryViewModel
 import com.megaplayer.android.viewmodels.PlaybackViewModel
 import com.megaplayer.android.widget.PlaylistWidgetReceiver
 import com.megaplayer.android.youtube.AppSection
+import com.megaplayer.android.youtube.OverVideoTheme
 import com.megaplayer.android.youtube.SectionSwitch
 import com.megaplayer.android.youtube.YouTubeAccount
 import com.megaplayer.android.youtube.YouTubeChannelScreen
@@ -466,6 +467,8 @@ fun MegaPlayerApp(
     val songArtworkColorsEnabled = materialYouEnabled && Settings.shared.dynamicTheme
 
     Settings.shared.systemInDarkTheme = isSystemInDarkTheme()
+    val usesWallpaperColors = materialYouEnabled && hasDynamicColorSdk
+    val darkTheme = !usesWallpaperColors || Settings.shared.getCurrentThemeIsDark()
     val section = YouTubeSection.current(context)
     val inMusic = section == AppSection.Music
 
@@ -476,6 +479,8 @@ fun MegaPlayerApp(
     }
 
     LaunchedEffect(Unit) {
+        // Only for a badge in the library, so it must not compete with the first screen.
+        delay(20_000)
         withContext(Dispatchers.IO) {
             val _ = runCatching { UploadNotificationState.refreshOnAppOpen(GlobalYouTubeRepository.instance) }
         }
@@ -509,8 +514,7 @@ fun MegaPlayerApp(
             .value
             .takeIf { songArtworkColorsEnabled }
     MegaPlayerTheme(
-        // Every section is dark; the chosen colours are left to the full-screen player and the widgets.
-        darkTheme = true,
+        darkTheme = darkTheme,
         dynamicColor = materialYouEnabled && hasDynamicColorSdk && artworkSeedColor == null,
         themeColor =
             resolveThemeSeedColor(
@@ -520,7 +524,10 @@ fun MegaPlayerApp(
                 artworkSeedColor = artworkSeedColor,
             ),
         themeColorFromArtwork = artworkSeedColor != null,
-        fixedColorScheme = YouTubeColorScheme,
+        // Without Material You every section has YouTube's dark look; the full-screen player keeps the chosen colours.
+        fixedColorScheme = YouTubeColorScheme.takeUnless { usesWallpaperColors },
+        wallpaperColors = usesWallpaperColors,
+        pureBlack = usesWallpaperColors && Settings.shared.isPureBlackTheme(darkTheme),
     ) {
         val appBackground = MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
@@ -665,18 +672,22 @@ fun MegaPlayerApp(
         var updatePrompt by remember { mutableStateOf<GitHubRelease?>(null) }
         var installedReleaseNotes by remember { mutableStateOf<GitHubRelease?>(null) }
         val updateScope = rememberCoroutineScope()
-        val appUpdateState by AppUpdateManager.state.collectAsState()
-        val hasPendingUpdate =
-            when (val state = appUpdateState) {
-                is AppUpdateState.Available,
-                is AppUpdateState.Downloading,
-                is AppUpdateState.Downloaded,
-                -> true
+        val appUpdateState = AppUpdateManager.state.collectAsState()
+        // Not read directly: every percent of a download would recompose the whole app.
+        val hasPendingUpdate by remember {
+            derivedStateOf {
+                when (val state = appUpdateState.value) {
+                    is AppUpdateState.Available,
+                    is AppUpdateState.Downloading,
+                    is AppUpdateState.Downloaded,
+                    -> true
 
-                is AppUpdateState.Error -> state.release != null
+                    is AppUpdateState.Error -> state.release != null
 
-                else -> false
+                    else -> false
+                }
             }
+        }
 
         val latestPendingUpdate by rememberUpdatedState(hasPendingUpdate)
 
@@ -1372,6 +1383,11 @@ fun MegaPlayerApp(
                                 navigator.navigateToRoot(Screen.Home)
                             }
 
+                            is IncomingDestination.Section -> {
+                                YouTubeSection.select(context, destination.section)
+                                navigator.navigateToRoot(destination.tab)
+                            }
+
                             IncomingDestination.Library -> {
                                 navigator.navigateToRoot(Screen.Library)
                             }
@@ -1663,42 +1679,44 @@ fun MegaPlayerApp(
                                                 val isOffline = !playbackNetworkState.connected
                                                 if (showsAppHeader) {
                                                     val actions = rememberYouTubeActions(navigator)
-                                                    AppHeader(
-                                                        section = section,
-                                                        state = headerState,
-                                                        lowWindow = lowWindow,
-                                                        onSection = actions.onSection,
-                                                        onNotifications = actions.onNotifications,
-                                                        onSearch = actions.onSearch,
-                                                        onRecognize =
-                                                            if (inMusic && Settings.shared.voiceSearchEnabled) {
-                                                                {
-                                                                    hapticManager.perform(HapticEvent.LONG_PRESS)
-                                                                    navigator.openRecognition()
-                                                                }
-                                                            } else {
-                                                                null
-                                                            },
-                                                        status =
-                                                            when {
-                                                                isOffline -> {
-                                                                    AppHeaderStatus(stringResource(Res.string.offline_mode))
-                                                                }
-
-                                                                hasPendingUpdate -> {
-                                                                    AppHeaderStatus(
-                                                                        stringResource(Res.string.update_pending),
-                                                                        isWarning = true,
-                                                                    ) {
-                                                                        navigator.navigate(Screen.UpdateDetails)
+                                                    OverVideoTheme(enabled = section == AppSection.Shorts) {
+                                                        AppHeader(
+                                                            section = section,
+                                                            state = headerState,
+                                                            lowWindow = lowWindow,
+                                                            onSection = actions.onSection,
+                                                            onNotifications = actions.onNotifications,
+                                                            onSearch = actions.onSearch,
+                                                            onRecognize =
+                                                                if (inMusic && Settings.shared.voiceSearchEnabled) {
+                                                                    {
+                                                                        hapticManager.perform(HapticEvent.LONG_PRESS)
+                                                                        navigator.openRecognition()
                                                                     }
-                                                                }
-
-                                                                else -> {
+                                                                } else {
                                                                     null
-                                                                }
-                                                            },
-                                                    )
+                                                                },
+                                                            status =
+                                                                when {
+                                                                    isOffline -> {
+                                                                        AppHeaderStatus(stringResource(Res.string.offline_mode))
+                                                                    }
+
+                                                                    hasPendingUpdate -> {
+                                                                        AppHeaderStatus(
+                                                                            stringResource(Res.string.update_pending),
+                                                                            isWarning = true,
+                                                                        ) {
+                                                                            navigator.navigate(Screen.UpdateDetails)
+                                                                        }
+                                                                    }
+
+                                                                    else -> {
+                                                                        null
+                                                                    }
+                                                                },
+                                                        )
+                                                    }
                                                     return@AnimatedVisibility
                                                 }
                                                 // Offline the update cannot be fetched anyway, and the account badge still shows it.
@@ -2511,6 +2529,11 @@ sealed class IncomingDestination {
 
     object Library : IncomingDestination()
 
+    data class Section(
+        val section: AppSection,
+        val tab: Screen = Screen.Home,
+    ) : IncomingDestination()
+
     object Downloads : IncomingDestination()
 
     object CancelAllDownloads : IncomingDestination()
@@ -2616,6 +2639,18 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
         MainActivity.ACTION_LIBRARY -> {
             IncomingDestination.Library
+        }
+
+        MainActivity.ACTION_YOUTUBE -> {
+            IncomingDestination.Section(AppSection.YouTube)
+        }
+
+        MainActivity.ACTION_SUBSCRIPTIONS -> {
+            IncomingDestination.Section(AppSection.YouTube, Screen.YouTubeSubscriptions)
+        }
+
+        MainActivity.ACTION_SHORTS -> {
+            IncomingDestination.Section(AppSection.Shorts)
         }
 
         MainActivity.ACTION_PLAYLIST_IMPORT -> {

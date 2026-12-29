@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.megaplayer.android.video
 
 import android.content.Context
@@ -34,13 +36,14 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -212,6 +215,19 @@ internal fun PlayerScreen(
     fun endScrub() {
         seek.scrub?.let(::seekTo)
         seek.scrub = null
+    }
+
+    // A layout that changes under a finger ends the gesture without telling its handler.
+    DisposableEffect(compact, pictureOnly, locked) {
+        onDispose {
+            seek.swipe = null
+            seek.scrub = null
+            dragMode = DragMode.None
+            if (boosted) {
+                boosted = false
+                player.setPlaybackSpeed(speed)
+            }
+        }
     }
 
     fun nextResizeMode() {
@@ -1255,7 +1271,7 @@ private fun PlayIcon(
     buffering: Boolean,
 ) {
     if (buffering) {
-        CircularProgressIndicator(color = LocalContentColor.current, modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
+        LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(24.dp))
     } else {
         Icon(
             if (isPlaying) MegaPlayerIcons.Rounded.Pause else MegaPlayerIcons.Rounded.PlayArrow,

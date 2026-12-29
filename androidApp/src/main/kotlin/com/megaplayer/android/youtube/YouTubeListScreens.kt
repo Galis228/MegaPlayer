@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.megaplayer.android.youtube
 
 import android.app.Application
@@ -19,10 +21,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -180,7 +183,7 @@ fun YouTubeNotificationsScreen(
 
             notifications == null -> {
                 item {
-                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
                 }
             }
 
@@ -218,7 +221,7 @@ private fun NotificationRow(
             Modifier
                 .padding(top = 18.dp, end = 6.dp)
                 .size(6.dp)
-                .background(if (notification.unread) YouTubeBlue else Color.Transparent, CircleShape),
+                .background(if (notification.unread) linkColor else Color.Transparent, CircleShape),
         )
         Avatar("", notification.avatar, Modifier.size(44.dp))
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {

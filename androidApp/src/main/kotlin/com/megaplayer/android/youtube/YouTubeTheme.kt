@@ -1,17 +1,29 @@
 package com.megaplayer.android.youtube
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import com.megaplayer.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 
 internal val YouTubeRed = Color(0xFFFF0033)
-internal val YouTubeBlue = Color(0xFF3EA6FF)
+private val YouTubeBlue = Color(0xFF3EA6FF)
+
+/** Links and marks of something new: YouTube's blue, or its place in the colours of the wallpaper. */
+internal val linkColor: Color
+    @Composable @ReadOnlyComposable
+    get() = MaterialTheme.colorScheme.tertiary
 
 private val Ink = Color(0xFFF1F1F1)
 private val Night = Color(0xFF0F0F0F)
 private val Chip = Color(0xFF272727)
 private val Muted = Color(0xFFAAAAAA)
 
-/** YouTube's own dark colours, the same in the app's light theme. */
+/** YouTube's own dark colours, for the app without Material You. */
 internal val YouTubeColorScheme =
     darkColorScheme(
         primary = Ink,
@@ -43,3 +55,16 @@ internal val YouTubeColorScheme =
         outline = Color(0xFF717171),
         outlineVariant = Color(0xFF3A3A3A),
     )
+
+/** Dark in every theme, because it lies on a video. */
+@Composable
+internal fun OverVideoTheme(
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    val app = MaterialTheme.colorScheme
+    val scheme = if (!enabled || app.surface.luminance() < 0.5f) app else LocalPlayerDarkThemeColorScheme.current ?: YouTubeColorScheme
+    MaterialTheme(colorScheme = scheme) {
+        CompositionLocalProvider(LocalContentColor provides scheme.onSurface, content = content)
+    }
+}

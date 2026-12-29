@@ -376,6 +376,7 @@ suspend fun MusicDatabase.refreshStoredPlaylist(
     val remoteId = dao().findPlaylistEntity(id)?.browseId ?: id
     val page = loadAndCachePlaylistPage(repository, id)
     check(!page.isOffline) { "Playlist sync requires a connection" }
+    check(page.hasPlaylistHeader) { "Playlist is unavailable" }
     PlaylistChanges.notifyChanged(remoteId)
 }
 
@@ -396,7 +397,8 @@ suspend fun MusicDatabase.loadAndCachePlaylistPage(
     onFirstPage(firstPage)
     val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
     val header = checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem)
-    if (!page.isOffline && shouldCache()) cacheRemotePlaylist(id, header, page.songs)
+    // An unavailable page can still parse into a header, and caching it would wipe the saved songs.
+    if (!page.isOffline && page.hasPlaylistHeader && shouldCache()) cacheRemotePlaylist(id, header, page.songs)
     return page.copy(sections = page.sections + ("header" to listOf(header)))
 }
 

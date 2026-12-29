@@ -16,6 +16,27 @@
     </shortcut>
     <shortcut
         android:enabled="true"
+        android:icon="@drawable/shortcut_subscriptions"
+        android:shortcutId="subscriptions"
+        android:shortcutShortLabel="@string/shortcut_subscriptions">
+        <intent android:action="com.megaplayer.music.action.SUBSCRIPTIONS" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_shorts"
+        android:shortcutId="shorts"
+        android:shortcutShortLabel="@string/shortcut_shorts">
+        <intent android:action="com.megaplayer.music.action.SHORTS" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_youtube"
+        android:shortcutId="youtube"
+        android:shortcutShortLabel="@string/shortcut_youtube">
+        <intent android:action="com.megaplayer.music.action.YOUTUBE" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
         android:icon="@drawable/shortcut_library"
         android:shortcutId="crash_logs"
         android:shortcutShortLabel="@string/crash_logs">

@@ -54,7 +54,8 @@ object YouTubeSponsorBlock {
         videoId: String,
         scope: CoroutineScope,
     ) {
-        if (!enabled(context) || videoId in segments) return
+        // Nothing found may also mean no connection; the client itself remembers the answers of the server.
+        if (!enabled(context) || !segments[videoId].isNullOrEmpty()) return
         scope.launch {
             val found = SponsorBlockClient.shared.videoSegments(videoId)
             if (segments.size > 50) segments.clear()

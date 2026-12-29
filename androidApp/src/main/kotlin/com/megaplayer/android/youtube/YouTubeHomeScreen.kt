@@ -85,9 +85,14 @@ class YouTubeHomeViewModel(
 
     private fun loadRecommended() {
         topic = 0
-        recommended.load(more = YouTubeApi::moreBrowse) {
+        val key = YouTubeAccount.key
+        // Only at the start: a topic left again has to answer with something else than the last start did.
+        val saved: (suspend () -> YouTubePage?)? =
+            if (key != null && topics.isEmpty()) ({ YouTubeFeedCache.shared.read(YouTubeFeedCache.HOME, key) }) else null
+        recommended.load(more = YouTubeApi::moreBrowse, saved = saved) {
             val (page, topics) = YouTubeApi.home()
             this@YouTubeHomeViewModel.topics = topics
+            if (key != null) YouTubeFeedCache.shared.write(YouTubeFeedCache.HOME, key, page)
             page
         }
     }
@@ -99,6 +104,7 @@ class YouTubeHomeViewModel(
             val (page, fresh) = YouTubeApi.home()
             if (chosen == null) {
                 topics = fresh
+                YouTubeAccount.key?.let { YouTubeFeedCache.shared.write(YouTubeFeedCache.HOME, it, page) }
                 return@refresh page
             }
             val index = fresh.indexOfFirst { it.title == chosen.title }
@@ -118,7 +124,11 @@ class YouTubeHomeViewModel(
         val changed = key != account
         account = key
         if (changed) seen.clear()
-        if (key == null) return false
+        if (key == null) {
+            // What the account was offered must not stay on the phone after signing out.
+            viewModelScope.launch { YouTubeFeedCache.shared.clear() }
+            return false
+        }
         if (changed) topics = emptyList()
         if (changed) {
             loadRecommended()
