@@ -83,6 +83,11 @@ val Screen.labelRes: StringResource?
             else -> null
         }
 
+private val musicNavigationItems = listOf(Screen.Home, Screen.Library, Screen.YouTubeYou)
+
+/** With a remote the search is easier to reach here, and the account stays in the bar on top. */
+private val remoteNavigationItems = listOf(Screen.Home, Screen.Search, Screen.Library)
+
 /** The menu of the YouTube part; its texts exist in Russian only. */
 private val youTubeNavigationItems = listOf(Screen.Home, Screen.YouTubeSubscriptions, Screen.YouTubeYou)
 
@@ -135,8 +140,8 @@ fun MegaPlayerNavigationScaffold(
     containerColor: Color,
     onSearchLongClick: () -> Unit,
     modifier: Modifier = Modifier,
-    floatingNavigation: Boolean = false,
-    onFloatingNavigationOccupiedHeightChanged: (Dp) -> Unit = {},
+    /** The search opens from the header, so the menu has room for the "Вы" tab instead. */
+    searchInHeader: Boolean = false,
     selectedItemFocusRequester: FocusRequester = FocusRequester.Default,
     bottomExitFocusRequester: FocusRequester = FocusRequester.Default,
     contentFocusRequester: FocusRequester = FocusRequester.Default,
@@ -146,7 +151,6 @@ fun MegaPlayerNavigationScaffold(
 ) {
     val useDesktopUi = LocalUseDesktopUi.current
     val isTv = LocalIsTv.current
-    val useFloatingNavigation = floatingNavigation && !useDesktopUi && !isTv
     val context = LocalContext.current
     val section = YouTubeSection.current(context)
     val screens =
@@ -154,10 +158,10 @@ fun MegaPlayerNavigationScaffold(
             youTubeNavigationItems
         } else if (useDesktopUi) {
             (visibleSidebarScreens(Settings.shared.sidebarNavItems) + Screen.Search + Screen.Settings).distinct()
-        } else if (useFloatingNavigation) {
-            floatingNavigationItems()
+        } else if (searchInHeader) {
+            musicNavigationItems
         } else {
-            visibleNavigationItems()
+            remoteNavigationItems
         }
     val layoutDirection = LocalLayoutDirection.current
     val selectedScreen =
@@ -213,8 +217,8 @@ fun MegaPlayerNavigationScaffold(
     AdaptiveNavigationScaffold(
         layout = adaptiveLayout,
         items = items,
-        // Shorts and TikTok are chosen on top, no entry of the menu stands for them.
-        selectedKey = selectedScreen.takeIf { !section.immersive },
+        // Shorts, TikTok and the search are chosen on top, no entry of the menu stands for them.
+        selectedKey = selectedScreen.takeIf { !section.immersive && (useDesktopUi || navigationState.topLevelRoute in screens) },
         onSelect = { screen ->
             if (section.immersive) {
                 hapticManager.perform(HapticEvent.PRESS)
@@ -227,16 +231,14 @@ fun MegaPlayerNavigationScaffold(
                 val shouldScrollToTop =
                     navigationState.topLevelRoute == screen &&
                         (screen == Screen.Home || screen == Screen.Library)
-                if (section == AppSection.YouTube && navigationState.currentRoute == screen) YouTubeSection.scrollToTop.tryEmit(screen)
+                if (navigationState.currentRoute == screen) YouTubeSection.scrollToTop.tryEmit(screen)
                 navigator.navigate(screen)
                 if (shouldScrollToTop) onScrollToTop(screen)
             }
         },
         modifier = modifier.background(containerColor),
         navigationVisible = navigationVisible,
-        floatingNavigation = useFloatingNavigation,
-        onFloatingNavigationOccupiedHeightChanged = onFloatingNavigationOccupiedHeightChanged,
-        floatingSeparateKey = Screen.Search.takeIf { it in screens },
+        labelledBar = true,
         navigationSuiteType = navigationSuiteType,
         navigationSuiteColors =
             NavigationSuiteDefaults.colors(
@@ -277,22 +279,6 @@ fun MegaPlayerNavigationScaffold(
         content = { content() },
     )
 }
-
-private fun floatingNavigationItems(): List<Screen> =
-    buildList {
-        if (Settings.shared.showBottomNavHome) add(Screen.Home)
-        if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
-        if (Settings.shared.showBottomNavSearch) add(Screen.Search)
-        if (isEmpty()) add(Screen.EasterEgg)
-    }
-
-private fun visibleNavigationItems(): List<Screen> =
-    buildList {
-        if (Settings.shared.showBottomNavHome) add(Screen.Home)
-        if (Settings.shared.showBottomNavSearch) add(Screen.Search)
-        if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
-        if (isEmpty()) add(Screen.EasterEgg)
-    }
 
 private fun Modifier.navigationLongPress(
     onLongPress: () -> Unit,

@@ -84,13 +84,14 @@ fun MegaPlayerTheme(
 
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
+    val animatedPlayerColorScheme = animateColorScheme(playerDarkColorScheme, motionScheme)
     val background = colorScheme.surface.toArgb()
     DisposableEffect(context, background) {
         context.findActivity()?.window?.setBackgroundDrawable(background.toDrawable())
         onDispose { }
     }
 
-    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme) {
+    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides animatedPlayerColorScheme) {
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
             typography = getAppTypography(),

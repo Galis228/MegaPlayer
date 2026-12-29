@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,8 +22,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -43,7 +45,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.SeeAllButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Screen
 import kotlinx.coroutines.Dispatchers
@@ -118,8 +122,7 @@ fun YouTubeYouScreen(
     }
     val signedIn = YouTubeAccount.isSignedIn
     Column(Modifier.fillMaxSize()) {
-        YouTubeTopBar(AppSection.YouTube, actions)
-        RefreshableList(listState, onRefresh = viewModel::update) {
+        RefreshableList(listState, onRefresh = viewModel::update, topPadding = tabContentTopPadding()) {
             item(key = "account") {
                 if (signedIn) AccountHeader(links) else SignInCard(links.onLogin)
                 if (viewModel.signedOut) {
@@ -166,24 +169,30 @@ fun YouTubeYouScreen(
                     }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     SponsorBlockLine(YouTubeSponsorBlock.enabled(context)) { YouTubeSponsorBlock.setEnabled(context, it) }
-                    Line(MegaPlayerIcons.Outlined.SmartDisplay, "Видео с телефона", links.onPhoneVideos)
-                    Line(MegaPlayerIcons.Outlined.Settings, "Настройки", links.onSettings)
+                    PhoneVideosAndSettings(links)
                 }
             }
         }
     }
 }
 
+/** The end of the "Вы" tab, the same in music and in YouTube. */
 @Composable
-private fun AccountHeader(links: YouTubeYouLinks) {
+internal fun PhoneVideosAndSettings(links: YouTubeYouLinks) {
+    Line(MegaPlayerIcons.Outlined.SmartDisplay, "Видео с телефона", onClick = links.onPhoneVideos)
+    Line(MegaPlayerIcons.Outlined.Settings, "Настройки", onClick = links.onSettings)
+}
+
+@Composable
+internal fun AccountHeader(links: YouTubeYouLinks) {
     var leaving by remember { mutableStateOf(false) }
     val settings = Settings.shared
     val name = settings.accountName.ifBlank { "Ваш аккаунт" }
     Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(name, settings.accountThumbnail.ifBlank { null }, Modifier.size(72.dp))
+            Avatar(name, settings.accountThumbnail.ifBlank { null }, Modifier.size(64.dp))
             Column(Modifier.padding(start = 16.dp)) {
-                Text(name, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val detail = settings.accountChannelHandle.ifBlank { settings.accountEmail }
                 if (detail.isNotBlank()) {
                     Text(
@@ -196,7 +205,11 @@ private fun AccountHeader(links: YouTubeYouLinks) {
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(top = 12.dp),
+        ) {
             FilledTonalButton(onClick = links.onSwitchAccount) { Text("Сменить аккаунт") }
             FilledTonalButton(onClick = { leaving = true }) { Text("Выйти") }
         }
@@ -205,7 +218,7 @@ private fun AccountHeader(links: YouTubeYouLinks) {
         AlertDialog(
             onDismissRequest = { leaving = false },
             title = { Text("Выйти из аккаунта?") },
-            text = { Text("Вход общий, поэтому вы выйдете и в музыке.") },
+            text = { Text("Вход общий для музыки и YouTube. Скачанное останется на телефоне.") },
             confirmButton = {
                 TextButton(onClick = {
                     leaving = false
@@ -218,18 +231,18 @@ private fun AccountHeader(links: YouTubeYouLinks) {
 }
 
 @Composable
-private fun ShelfTitle(
+internal fun ShelfTitle(
     title: String,
     onAll: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 12.dp, top = 8.dp)) {
         SectionTitle(title, Modifier.weight(1f))
-        OutlinedButton(onClick = onAll) { Text("Все", color = MaterialTheme.colorScheme.onSurface) }
+        SeeAllButton(onAll)
     }
 }
 
 @Composable
-private fun SmallCard(
+internal fun SmallCard(
     title: String,
     details: String,
     picture: String?,
@@ -259,9 +272,11 @@ private fun SmallCard(
 }
 
 @Composable
-private fun Line(
+internal fun Line(
     icon: ImageVector,
     title: String,
+    note: String? = null,
+    color: Color = LocalContentColor.current,
     onClick: () -> Unit,
 ) {
     Row(
@@ -273,8 +288,13 @@ private fun Line(
                 .heightIn(min = 52.dp)
                 .padding(horizontal = 16.dp),
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
-        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 18.dp))
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(24.dp))
+        Column(Modifier.padding(start = 18.dp)) {
+            Text(title, color = color, style = MaterialTheme.typography.bodyLarge)
+            if (note != null) {
+                Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 

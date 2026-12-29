@@ -8,6 +8,7 @@ package com.megaplayer.shared.constants
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Density
@@ -16,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.megaplayer.shared.settings.GridItemSize
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.theme.LocalYouTubeLook
+import com.megaplayer.shared.ui.theme.shelfEdgePadding
 
 val MiniPlayerHeight = 64.dp
 val ModernMiniPlayerHeight = 66.dp
@@ -61,7 +64,7 @@ val GridCaptionSafeSpace = 8.dp
 fun gridCaptionHeight(largeText: Boolean): Dp =
     with(LocalDensity.current) {
         val titleStyle = if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
-        val subtitleLineHeight = if (largeText) 16.sp else 12.sp
+        val subtitleLineHeight = if (largeText || LocalYouTubeLook.current) 16.sp else 12.sp
         4.dp + titleStyle.lineHeight.toDp() + subtitleLineHeight.toDp() + GridCaptionSafeSpace
     }
 
@@ -73,12 +76,18 @@ val WideNavigationRailCollapsedWidth = 96.dp
 val GridItemSize.thumbnailHeight: Dp
     get() = if (this == GridItemSize.BIG) GridThumbnailHeight else SmallGridThumbnailHeight
 
+/** The space between two covers in a grid. The YouTube look has no inset inside the cell that would add to it. */
+@Composable
+@ReadOnlyComposable
+fun gridTileGap(): Dp = if (LocalYouTubeLook.current) 12.dp else GridTileSpacing
+
 fun gridTileSize(
     availableWidth: Dp,
     size: GridItemSize,
+    gap: Dp = GridTileSpacing,
 ): Dp {
     val columns = gridTileColumns(availableWidth, size)
-    return ((availableWidth - GridTileSpacing * (columns - 1)) / columns).coerceAtLeast(0.dp)
+    return ((availableWidth - gap * (columns - 1)) / columns).coerceAtLeast(0.dp)
 }
 
 fun gridTileColumns(
@@ -92,7 +101,7 @@ fun currentGridThumbnailHeight(): Dp {
     val windowWidthPx = LocalWindowInfo.current.containerSize.width
     if (windowWidthPx <= 0) return size.thumbnailHeight
     val windowWidth = with(LocalDensity.current) { windowWidthPx.toDp() }
-    return gridTileSize(windowWidth - GridScreenPadding * 2, size)
+    return gridTileSize(windowWidth - shelfEdgePadding() * 2, size, gridTileGap())
 }
 
 data class TileGridCells(

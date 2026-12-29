@@ -38,10 +38,13 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -78,6 +81,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -292,6 +297,8 @@ fun <T> AdaptiveNavigationScaffold(
     modifier: Modifier = Modifier,
     navigationVisible: Boolean = true,
     floatingNavigation: Boolean = false,
+    /** The names of the items below their icons in the bar at the bottom. */
+    labelledBar: Boolean = false,
     floatingSeparateKey: T? = null,
     onFloatingNavigationHeightChanged: (Dp) -> Unit = {},
     onFloatingNavigationOccupiedHeightChanged: (Dp) -> Unit = {},
@@ -419,6 +426,7 @@ fun <T> AdaptiveNavigationScaffold(
                         containerColor = containerColor,
                         itemModifier = itemModifier,
                         navigationSuiteType = navigationSuiteType,
+                        labelled = labelledBar,
                     )
                 }
             }
@@ -605,6 +613,7 @@ private fun <T> ColumnScope.SlimNavigationBar(
     containerColor: Color,
     itemModifier: @Composable (T) -> Modifier,
     navigationSuiteType: NavigationSuiteType,
+    labelled: Boolean,
 ) {
     AnimatedVisibility(
         visible = navigationVisible,
@@ -619,6 +628,10 @@ private fun <T> ColumnScope.SlimNavigationBar(
                 shrinkTowards = Alignment.Bottom,
             ),
     ) {
+        if (labelled) {
+            LabelledNavigationBar(items, selectedKey, onSelect, containerColor, itemModifier)
+            return@AnimatedVisibility
+        }
         SlimNavigationBarContent(
             items = items,
             selectedKey = selectedKey,
@@ -627,6 +640,57 @@ private fun <T> ColumnScope.SlimNavigationBar(
             itemModifier = itemModifier,
             isCompact = navigationSuiteType == NavigationSuiteType.ShortNavigationBarCompact,
         )
+    }
+}
+
+@Composable
+private fun <T> LabelledNavigationBar(
+    items: List<AdaptiveNavigationItem<T>>,
+    selectedKey: T?,
+    onSelect: (T) -> Unit,
+    containerColor: Color,
+    itemModifier: @Composable (T) -> Modifier,
+) {
+    Column(Modifier.background(containerColor).windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 60.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            items.forEach { item ->
+                val selected = item.key == selectedKey
+                val color = MaterialTheme.colorScheme.onSurface
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier =
+                        itemModifier(item.key)
+                            .weight(1f, fill = false)
+                            .width(200.dp)
+                            .heightIn(min = 60.dp)
+                            .selectable(selected = selected, role = Role.Tab) { onSelect(item.key) }
+                            .padding(vertical = 4.dp),
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier =
+                            Modifier
+                                .size(56.dp, 30.dp)
+                                .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, CircleShape),
+                    ) {
+                        Icon(if (selected) item.selectedIcon else item.icon, contentDescription = null, tint = color)
+                    }
+                    Text(
+                        item.label,
+                        color = color,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
     }
 }
 

@@ -43,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,10 +60,12 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.util.UnstableApi
@@ -80,69 +83,44 @@ fun SectionSwitch(
     selected: AppSection,
     onSelect: (AppSection) -> Unit,
     modifier: Modifier = Modifier,
+    background: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(
-        modifier =
-            modifier
-                .background(colors.surfaceContainerHigh, CircleShape)
-                .padding(3.dp)
-                .selectableGroup(),
-    ) {
-        AppSection.entries.forEach { section ->
-            val current = section == selected
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .height(42.dp)
-                        .clip(CircleShape)
-                        .background(if (current) colors.primary else Color.Transparent)
-                        .selectable(selected = current, role = Role.Tab) { onSelect(section) },
-            ) {
-                Text(
-                    section.title,
-                    color = if (current) colors.onPrimary else colors.onSurface,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    softWrap = false,
-                    // Four names are tight on a narrow phone or with large letters.
-                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.titleSmall.fontSize),
-                    modifier = Modifier.padding(horizontal = 5.dp),
-                )
-            }
-        }
-    }
-}
-
-/** The switch with the bell and the search, on top of every page of the YouTube part. */
-@Composable
-internal fun YouTubeTopBar(
-    selected: AppSection,
-    actions: YouTubeActions,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            modifier
-                .statusBarsPadding()
-                .fillMaxWidth()
-                .height(60.dp)
-                .padding(start = 12.dp, end = 4.dp),
-    ) {
-        SectionSwitch(selected, actions.onSection, Modifier.weight(1f).widthIn(max = 420.dp))
-        IconButton(onClick = actions.onNotifications, modifier = Modifier.padding(start = 2.dp)) {
-            val unseen = YouTubeAccount.unseenNotifications
-            BadgedBox(badge = {
-                if (unseen > 0) {
-                    Badge(containerColor = YouTubeRed, contentColor = Color.White) { Text(if (unseen > 99) "99+" else "$unseen") }
+    val density = LocalDensity.current
+    // Beyond this size the four names stop fitting and would each shrink to a different size.
+    val switchDensity = remember(density) { Density(density.density, density.fontScale.coerceAtMost(1.2f)) }
+    CompositionLocalProvider(LocalDensity provides switchDensity) {
+        Row(
+            modifier =
+                modifier
+                    .background(background, CircleShape)
+                    .padding(3.dp)
+                    .selectableGroup(),
+        ) {
+            AppSection.entries.forEach { section ->
+                val current = section == selected
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .height(42.dp)
+                            .clip(CircleShape)
+                            .background(if (current) colors.primary else Color.Transparent)
+                            .selectable(selected = current, role = Role.Tab) { onSelect(section) },
+                ) {
+                    Text(
+                        section.title,
+                        color = if (current) colors.onPrimary else colors.onSurface,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        softWrap = false,
+                        // Four names are tight on a narrow phone.
+                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.titleSmall.fontSize),
+                        modifier = Modifier.padding(horizontal = 5.dp),
+                    )
                 }
-            }) { Icon(MegaPlayerIcons.Outlined.NotificationsNone, "Уведомления", tint = MaterialTheme.colorScheme.onSurface) }
-        }
-        IconButton(onClick = actions.onSearch) {
-            Icon(MegaPlayerIcons.Outlined.Search, "Поиск", tint = MaterialTheme.colorScheme.onSurface)
+            }
         }
     }
 }

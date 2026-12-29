@@ -8,6 +8,8 @@ package com.megaplayer.shared.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Shapes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -52,4 +54,6 @@ object ComponentShapes {
 
 fun gridCellShape(): RoundedCornerShape = EnhancedThumbnailShape
 
-fun gridCellInset(): Dp = 4.dp
+@Composable
+@ReadOnlyComposable
+fun gridCellInset(): Dp = if (LocalYouTubeLook.current) 0.dp else 4.dp

@@ -39,6 +39,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.shared.ui.navigation.Screen
 import kotlinx.coroutines.launch
 
@@ -113,13 +114,13 @@ fun YouTubeSubscriptionsScreen(
         YouTubeSection.scrollToTop.collect { if (it == Screen.YouTubeSubscriptions) listState.animateScrollToItem(0) }
     }
     LoadMoreEffect(listState, viewModel.feed)
+    val topPadding = tabContentTopPadding()
     Column(Modifier.fillMaxSize()) {
-        YouTubeTopBar(AppSection.YouTube, actions)
         if (!YouTubeAccount.isSignedIn) {
-            SignInCard(onLogin)
+            Column(Modifier.padding(top = topPadding)) { SignInCard(onLogin) }
             return@Column
         }
-        RefreshableList(listState, onRefresh = { viewModel.update(force = true) }) {
+        RefreshableList(listState, onRefresh = { viewModel.update(force = true) }, topPadding = topPadding) {
             if (viewModel.channels.isNotEmpty()) {
                 item(key = "channels") { ChannelStrip(viewModel.channels, viewModel.channel, viewModel::choose) }
             }
@@ -215,14 +216,18 @@ private fun ChannelStrip(
 
 /** Stands in for the pages that only an account has. */
 @Composable
-internal fun SignInCard(onLogin: () -> Unit) {
+internal fun SignInCard(
+    onLogin: () -> Unit,
+    title: String = "Войдите, чтобы увидеть свой YouTube",
+    text: String = "Подписки, рекомендации, история и плейлисты появятся здесь. Вход общий с музыкой.",
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 44.dp),
     ) {
-        Text("Войдите, чтобы увидеть свой YouTube", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
-            "Подписки, рекомендации, история и плейлисты появятся здесь. Вход общий с музыкой.",
+            text,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 10.dp, bottom = 20.dp),

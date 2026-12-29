@@ -29,6 +29,7 @@ import com.megaplayer.shared.generated.resources.more_options
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.YTItem
 import com.megaplayer.shared.ui.LocalIsTv
+import com.megaplayer.shared.ui.theme.shelfEdgePadding
 import com.megaplayer.shared.ui.tv.tvCarouselItem
 import com.megaplayer.shared.ui.utils.carouselScroll
 import com.megaplayer.shared.ui.utils.rememberGalleryFlingBehavior
@@ -42,7 +43,7 @@ fun VideoShelf(
     modifier: Modifier = Modifier,
     menuActionLabel: String = stringResource(Res.string.more_options),
     isWide: Boolean = false,
-    contentPadding: PaddingValues = PaddingValues(horizontal = if (isWide) 24.dp else 16.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = shelfEdgePadding(isWide)),
     currentSongId: State<String?> = remember { mutableStateOf(null) },
     isPlaying: State<Boolean> = remember { mutableStateOf(false) },
     isItemEnabled: (YTItem) -> Boolean = { true },

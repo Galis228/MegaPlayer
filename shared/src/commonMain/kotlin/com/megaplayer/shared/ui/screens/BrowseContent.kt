@@ -58,6 +58,7 @@ import com.megaplayer.shared.constants.GridRowSpacing
 import com.megaplayer.shared.constants.GridTileSpacing
 import com.megaplayer.shared.constants.SectionGridCells
 import com.megaplayer.shared.constants.currentGridCells
+import com.megaplayer.shared.constants.gridTileGap
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.back
 import com.megaplayer.shared.generated.resources.browse
@@ -82,6 +83,7 @@ import com.megaplayer.shared.ui.components.YTListItem
 import com.megaplayer.shared.ui.components.images.ImageLoadingPlaceholder
 import com.megaplayer.shared.ui.components.rememberItemPlayback
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
+import com.megaplayer.shared.ui.theme.shelfEdgePadding
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.DragScrollableGrid
 import com.megaplayer.shared.ui.utils.desktopArrowScroll
@@ -199,12 +201,12 @@ fun BrowseContent(
                     modifier = Modifier.fillMaxSize().semantics { contentDescription = loadingLabel }.then(contentFocus),
                     contentPadding =
                         PaddingValues(
-                            start = padding.calculateLeftPadding(layoutDirection) + 16.dp,
+                            start = padding.calculateLeftPadding(layoutDirection) + shelfEdgePadding(),
                             top = padding.calculateTopPadding(),
-                            end = padding.calculateRightPadding(layoutDirection) + 16.dp,
+                            end = padding.calculateRightPadding(layoutDirection) + shelfEdgePadding(),
                             bottom = padding.calculateBottomPadding(),
                         ),
-                    horizontalArrangement = Arrangement.spacedBy(GridTileSpacing),
+                    horizontalArrangement = Arrangement.spacedBy(gridTileGap()),
                     verticalArrangement = Arrangement.spacedBy(GridRowSpacing),
                     userScrollEnabled = false,
                 ) {
@@ -283,12 +285,12 @@ fun BrowseContent(
                                 .then(contentFocus),
                         contentPadding =
                             PaddingValues(
-                                start = padding.calculateLeftPadding(layoutDirection) + if (categoriesOnly) 0.dp else 16.dp,
+                                start = padding.calculateLeftPadding(layoutDirection) + if (categoriesOnly) 0.dp else shelfEdgePadding(),
                                 top = padding.calculateTopPadding(),
-                                end = padding.calculateRightPadding(layoutDirection) + if (categoriesOnly) 0.dp else 16.dp,
+                                end = padding.calculateRightPadding(layoutDirection) + if (categoriesOnly) 0.dp else shelfEdgePadding(),
                                 bottom = padding.calculateBottomPadding(),
                             ),
-                        horizontalArrangement = Arrangement.spacedBy(GridTileSpacing),
+                        horizontalArrangement = Arrangement.spacedBy(gridTileGap()),
                         verticalArrangement = Arrangement.spacedBy(if (categoriesOnly) categorySpacing else GridRowSpacing),
                     ) {
                         if (headerContent != null) {

@@ -82,10 +82,9 @@ import com.megaplayer.shared.constants.CarouselItemCornerRadius
 import com.megaplayer.shared.constants.CarouselItemSize
 import com.megaplayer.shared.constants.CarouselItemSpacing
 import com.megaplayer.shared.constants.GridCaptionSafeSpace
-import com.megaplayer.shared.constants.GridScreenPadding
-import com.megaplayer.shared.constants.GridTileSpacing
 import com.megaplayer.shared.constants.currentGridThumbnailHeight
 import com.megaplayer.shared.constants.gridCaptionHeight
+import com.megaplayer.shared.constants.gridTileGap
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.artist_play_all
 import com.megaplayer.shared.generated.resources.refreshing
@@ -119,6 +118,9 @@ import com.megaplayer.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.megaplayer.shared.ui.navigation.ContentMaxWidth
 import com.megaplayer.shared.ui.navigation.prefersHorizontalShelves
 import com.megaplayer.shared.ui.navigation.widthBreakpoint
+import com.megaplayer.shared.ui.theme.LocalYouTubeLook
+import com.megaplayer.shared.ui.theme.shelfEdgePadding
+import com.megaplayer.shared.ui.theme.songRowEdgePadding
 import com.megaplayer.shared.ui.tv.tvCarouselItem
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.carouselScroll
@@ -130,6 +132,8 @@ import com.megaplayer.shared.viewmodels.HomePaginationTrigger
 import com.megaplayer.shared.viewmodels.HomeViewModel.HomeUiState
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import org.jetbrains.compose.resources.stringResource
+
+private val YouTubeLookTileSize = 140.dp
 
 enum class HomeShelfStyle {
     CAROUSEL,
@@ -459,14 +463,19 @@ fun LazyListScope.renderHomeShelves(
                         Modifier
                             .widthIn(max = ContentMaxWidth)
                             .fillMaxWidth()
-                            .padding(horizontal = if (isWide) 24.dp else 16.dp)
+                            .padding(horizontal = shelfEdgePadding(isWide))
                             .padding(top = 16.dp, bottom = 8.dp),
                     ) {
                         HorizontalDivider()
                         Spacer(Modifier.height(16.dp))
                         Text(
                             title,
-                            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
+                            style =
+                                if (LocalYouTubeLook.current) {
+                                    MaterialTheme.typography.headlineSmall
+                                } else {
+                                    MaterialTheme.typography.headlineLarge
+                                }.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -513,7 +522,7 @@ fun LazyListScope.renderHomeShelves(
                         ).padding(bottom = if (index == shelf.items.lastIndex) 16.dp else 0.dp),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp)) {
+                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = songRowEdgePadding(isWide))) {
                         HomeListItem(
                             item,
                             onItemClick,
@@ -728,7 +737,7 @@ private fun HomeShelfHeader(
         thumbnailUrl = shelf.thumbnail,
         isArtistEndpoint = shelf.headerArtistId != null,
         artworkSeed = shelf.headerArtistId.orEmpty(),
-        modifier = Modifier.padding(horizontal = if (isWide) 24.dp else 16.dp),
+        modifier = Modifier.padding(horizontal = shelfEdgePadding(isWide)),
         onClick =
             if (shelf.items.isNotEmpty() || shelf.headerAction == HomeShelfHeaderAction.BROWSE || isLibraryAlbums) {
                 when (shelf.headerNavigationAction(onLocalShelfClick != null)) {
@@ -765,7 +774,7 @@ private fun HomeShelfHeader(
             },
         isWide = isWide,
     )
-    Spacer(Modifier.height(10.dp))
+    Spacer(Modifier.height(if (LocalYouTubeLook.current) 6.dp else 10.dp))
 }
 
 @Composable
@@ -779,6 +788,31 @@ private fun HomeCarouselShelf(
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean = false,
 ) {
+    if (LocalYouTubeLook.current) {
+        val rowState = rememberLazyListState()
+        LazyRow(
+            state = rowState,
+            contentPadding = PaddingValues(horizontal = shelfEdgePadding(isWide)),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            itemsIndexed(shelf.items, key = { index, item -> item.homeKey(shelf.key, index) }) { _, item ->
+                CarouselItem(
+                    item,
+                    YouTubeLookTileSize,
+                    YouTubeLookTileSize,
+                    isWide,
+                    isItemEnabled,
+                    onItemClick,
+                    onItemLongClick,
+                    onArtistClick,
+                    currentSongId,
+                    isPlaying,
+                )
+            }
+        }
+        return
+    }
     val imageSize = CarouselItemSize
     val state = rememberCarouselState { shelf.items.size }
     DesktopHorizontalScrollControls(state) {
@@ -793,7 +827,7 @@ private fun HomeCarouselShelf(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = if (isWide) 24.dp else 16.dp)
+                    .padding(horizontal = shelfEdgePadding(isWide))
                     .clip(RoundedCornerShape(CarouselItemCornerRadius))
                     .carouselScroll(state, carouselFling),
         ) { index ->
@@ -893,9 +927,9 @@ private fun HomeGridShelf(
         } else {
             with(LocalDensity.current) {
                 val titleLineHeight = MaterialTheme.typography.bodyMedium.lineHeight
-                val subtitleLineHeight = MaterialTheme.typography.labelSmall.lineHeight
+                val subtitleLineHeight = MaterialTheme.typography.bodySmall.lineHeight
                 maxOf(
-                    48.dp,
+                    if (LocalYouTubeLook.current) 56.dp else 48.dp,
                     titleLineHeight.toDp() + subtitleLineHeight.toDp() + 8.dp,
                 )
             }
@@ -916,8 +950,9 @@ private fun HomeGridShelf(
             rows,
             itemWidth,
             rowHeight,
-            if (useCards) (if (isWide) 10.dp else GridTileSpacing) else 18.dp,
+            if (useCards) (if (isWide) 10.dp else gridTileGap()) else 18.dp,
             isWide = isWide,
+            songRows = !useCards,
         ) { _, item ->
             if (useCards) {
                 CarouselItem(
@@ -1003,7 +1038,7 @@ private fun HomeSpeedDialShelf(
     isWide: Boolean = false,
     contentWidth: Dp? = null,
 ) {
-    val horizontalPadding = if (isWide) 24.dp else 16.dp
+    val horizontalPadding = shelfEdgePadding(isWide)
     val gridState = rememberLazyGridState()
     DesktopHorizontalScrollControls(gridState) {
         SpeedDialGrid(
@@ -1056,9 +1091,11 @@ private fun HomeGallery(
     pageSpacing: Dp,
     rowSpacing: Dp = 8.dp,
     isWide: Boolean,
+    songRows: Boolean = false,
     content: @Composable (Int, YTItem) -> Unit,
 ) {
     val pageCount = (shelf.items.size + rows - 1) / rows
+    val youTubeLook = LocalYouTubeLook.current
     val effectiveRowHeight =
         if (Settings.shared.multilineSongTitles &&
             shelf.items.any { it is SongItem && !it.isPodcast }
@@ -1068,7 +1105,7 @@ private fun HomeGallery(
             val multilineCaptionHeight =
                 with(LocalDensity.current) {
                     val titleStyle = if (isWide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
-                    val subtitleLineHeight = if (isWide) 16.sp else 12.sp
+                    val subtitleLineHeight = if (isWide || youTubeLook) 16.sp else 12.sp
                     titleStyle.lineHeight.toDp() * 3 + subtitleLineHeight.toDp() + 4.dp + GridCaptionSafeSpace
                 }
             rowHeight.coerceAtLeast(artworkHeight + multilineCaptionHeight)
@@ -1077,7 +1114,7 @@ private fun HomeGallery(
         }
     val galleryModifier =
         Modifier.fillMaxWidth().height(effectiveRowHeight * rows + rowSpacing * (rows - 1)).clipToBounds()
-    val contentPadding = PaddingValues(horizontal = if (isWide) 24.dp else GridScreenPadding)
+    val contentPadding = PaddingValues(horizontal = if (songRows) songRowEdgePadding(isWide) else shelfEdgePadding(isWide))
     val pageContent: @Composable (Int) -> Unit = { page ->
         Column(Modifier.width(itemWidth), verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
             repeat(rows) { row ->
@@ -1169,7 +1206,7 @@ private fun HomeListShelf(
     isWide: Boolean = false,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = songRowEdgePadding(isWide)),
         verticalArrangement = Arrangement.spacedBy(if (isWide) 8.dp else 4.dp),
     ) {
         shelf.items.forEach { item ->

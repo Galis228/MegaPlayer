@@ -89,14 +89,17 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
         group("theme", stringResource(Res.string.appearance_theme)) {
-            choice(
-                id = "themeMode",
-                title = stringResource(Res.string.theme_mode),
-                valueLabel = themeChoices.first { it.id == selectedThemeMode.name }.label,
-                choices = themeChoices,
-                selectedChoiceId = selectedThemeMode.name,
-            ) { id ->
-                settings.themeMode = ThemeMode.valueOf(id)
+            // The Android app has one dark look for all its sections.
+            if (host.platform != SettingsPlatform.ANDROID) {
+                choice(
+                    id = "themeMode",
+                    title = stringResource(Res.string.theme_mode),
+                    valueLabel = themeChoices.first { it.id == selectedThemeMode.name }.label,
+                    choices = themeChoices,
+                    selectedChoiceId = selectedThemeMode.name,
+                ) { id ->
+                    settings.themeMode = ThemeMode.valueOf(id)
+                }
             }
             val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
             if (appIconChoices.isNotEmpty()) {
@@ -438,38 +441,50 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 ) { settings.playVideosInMiniPlayer = it }
             }
             group("tabs", stringResource(Res.string.appearance_navigation_tabs)) {
-                switch(
-                    id = "showHomeTab",
-                    title = stringResource(Res.string.appearance_show_home_tab),
-                    checked = settings.showBottomNavHome,
-                ) {
-                    settings.showBottomNavHome = it
-                    settings.defaultOpenTab =
-                        normalizeDefaultOpenTab(settings.defaultOpenTab, it, settings.showBottomNavSearch, settings.showBottomNavLibrary)
-                }
-                switch(
-                    id = "showSearchTab",
-                    title = stringResource(Res.string.appearance_show_search_tab),
-                    checked = settings.showBottomNavSearch,
-                ) {
-                    settings.showBottomNavSearch = it
-                    settings.defaultOpenTab =
-                        normalizeDefaultOpenTab(settings.defaultOpenTab, settings.showBottomNavHome, it, settings.showBottomNavLibrary)
-                }
-                switch(
-                    id = "showLibraryTab",
-                    title = stringResource(Res.string.appearance_show_library_tab),
-                    checked = settings.showBottomNavLibrary,
-                ) {
-                    settings.showBottomNavLibrary = it
-                    settings.defaultOpenTab =
-                        normalizeDefaultOpenTab(settings.defaultOpenTab, settings.showBottomNavHome, settings.showBottomNavSearch, it)
+                // On Android the tabs are fixed.
+                val fixedTabs = host.platform == SettingsPlatform.ANDROID
+                val showHome = fixedTabs || settings.showBottomNavHome
+                val showSearch = fixedTabs || settings.showBottomNavSearch
+                val showLibrary = fixedTabs || settings.showBottomNavLibrary
+                if (!fixedTabs) {
+                    switch(
+                        id = "showHomeTab",
+                        title = stringResource(Res.string.appearance_show_home_tab),
+                        checked = settings.showBottomNavHome,
+                    ) {
+                        settings.showBottomNavHome = it
+                        settings.defaultOpenTab =
+                            normalizeDefaultOpenTab(
+                                settings.defaultOpenTab,
+                                it,
+                                settings.showBottomNavSearch,
+                                settings.showBottomNavLibrary,
+                            )
+                    }
+                    switch(
+                        id = "showSearchTab",
+                        title = stringResource(Res.string.appearance_show_search_tab),
+                        checked = settings.showBottomNavSearch,
+                    ) {
+                        settings.showBottomNavSearch = it
+                        settings.defaultOpenTab =
+                            normalizeDefaultOpenTab(settings.defaultOpenTab, settings.showBottomNavHome, it, settings.showBottomNavLibrary)
+                    }
+                    switch(
+                        id = "showLibraryTab",
+                        title = stringResource(Res.string.appearance_show_library_tab),
+                        checked = settings.showBottomNavLibrary,
+                    ) {
+                        settings.showBottomNavLibrary = it
+                        settings.defaultOpenTab =
+                            normalizeDefaultOpenTab(settings.defaultOpenTab, settings.showBottomNavHome, settings.showBottomNavSearch, it)
+                    }
                 }
                 val tabChoices =
                     buildList {
-                        if (settings.showBottomNavHome) add(SettingsChoice("HOME", stringResource(Res.string.home)))
-                        if (settings.showBottomNavSearch) add(SettingsChoice("SEARCH", stringResource(Res.string.search)))
-                        if (settings.showBottomNavLibrary) {
+                        if (showHome) add(SettingsChoice("HOME", stringResource(Res.string.home)))
+                        if (showSearch) add(SettingsChoice("SEARCH", stringResource(Res.string.search)))
+                        if (showLibrary) {
                             add(SettingsChoice("LIBRARY", stringResource(Res.string.library)))
                             if (host.platform == SettingsPlatform.ANDROID) {
                                 add(SettingsChoice("TRACKS", stringResource(Res.string.tracks)))
@@ -488,9 +503,9 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 val normalized =
                     normalizeDefaultOpenTab(
                         settings.defaultOpenTab,
-                        settings.showBottomNavHome,
-                        settings.showBottomNavSearch,
-                        settings.showBottomNavLibrary,
+                        showHome,
+                        showSearch,
+                        showLibrary,
                         settings.hidePodcasts,
                     )
                 choice(
@@ -501,26 +516,20 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     selectedChoiceId = normalized,
                     description = stringResource(Res.string.settings_initial_tab_summary),
                 ) { settings.updateDefaultOpenTab(it) }
-                switch(
-                    id = "slimNavigation",
-                    title = stringResource(Res.string.appearance_slim_bottom_nav),
-                    description = stringResource(Res.string.appearance_slim_bottom_nav_description),
-                    checked = settings.slimNavBar,
-                    enabled = !settings.floatingNavBar,
-                ) { settings.slimNavBar = it }
-                switch(
-                    id = "floatingNavigation",
-                    title = stringResource(Res.string.appearance_floating_bottom_nav),
-                    description = stringResource(Res.string.appearance_floating_bottom_nav_description),
-                    checked = settings.floatingNavBar,
-                ) { settings.floatingNavBar = it }
-                if (host.platform == SettingsPlatform.ANDROID) {
+                if (!fixedTabs) {
                     switch(
-                        id = "floatingTopBar",
-                        title = stringResource(Res.string.appearance_floating_top_bar),
-                        description = stringResource(Res.string.appearance_floating_top_bar_description),
-                        checked = settings.floatingTopBar,
-                    ) { settings.floatingTopBar = it }
+                        id = "slimNavigation",
+                        title = stringResource(Res.string.appearance_slim_bottom_nav),
+                        description = stringResource(Res.string.appearance_slim_bottom_nav_description),
+                        checked = settings.slimNavBar,
+                        enabled = !settings.floatingNavBar,
+                    ) { settings.slimNavBar = it }
+                    switch(
+                        id = "floatingNavigation",
+                        title = stringResource(Res.string.appearance_floating_bottom_nav),
+                        description = stringResource(Res.string.appearance_floating_bottom_nav_description),
+                        checked = settings.floatingNavBar,
+                    ) { settings.floatingNavBar = it }
                 }
                 if (host.platform == SettingsPlatform.ANDROID) {
                     switch(

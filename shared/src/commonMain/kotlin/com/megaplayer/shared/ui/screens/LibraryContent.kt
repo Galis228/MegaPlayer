@@ -67,6 +67,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -81,9 +82,9 @@ import com.megaplayer.shared.constants.AlbumFilter
 import com.megaplayer.shared.constants.ArtistFilter
 import com.megaplayer.shared.constants.GridRowSpacing
 import com.megaplayer.shared.constants.GridScreenPadding
-import com.megaplayer.shared.constants.GridTileSpacing
 import com.megaplayer.shared.constants.currentGridCells
 import com.megaplayer.shared.constants.gridTileColumns
+import com.megaplayer.shared.constants.gridTileGap
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.display_density
 import com.megaplayer.shared.generated.resources.filter_downloaded
@@ -159,6 +160,8 @@ import com.megaplayer.shared.ui.navigation.blockInput
 import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.player.staticConnectedLeadingButtonShapes
 import com.megaplayer.shared.ui.player.staticConnectedTrailingButtonShapes
+import com.megaplayer.shared.ui.theme.LocalYouTubeLook
+import com.megaplayer.shared.ui.theme.shelfEdgePadding
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.DragScrollableGrid
 import com.megaplayer.shared.ui.utils.desktopArrowScroll
@@ -521,6 +524,7 @@ fun LibraryContent(
             haptics.perform(HapticEvent.DRAG_SNAP)
             if (persist) onManualOrderChange(reorderOrder)
         }
+        val youTubeLook = LocalYouTubeLook.current
         val sizedGrid = isGridView && useGridItemSize && pinchColumns == 0
         val gridGap = if (isGridView) (14 - (if (pinchColumns > 0) pinchColumns else gridColumns) * 2).dp else 8.dp
         val currentLayout =
@@ -533,8 +537,8 @@ fun LibraryContent(
                 } else {
                     LibraryGridCells(gridColumns)
                 },
-                horizontalGap = if (sizedGrid) GridTileSpacing else gridGap,
-                verticalGap = if (sizedGrid) GridRowSpacing else gridGap,
+                horizontalGap = if (sizedGrid) gridTileGap() else gridGap,
+                verticalGap = if (sizedGrid) (if (youTubeLook) 16.dp else GridRowSpacing) else gridGap,
             )
         val retainedScrollState = scrollState
         val motionScheme = MaterialTheme.motionScheme
@@ -547,6 +551,7 @@ fun LibraryContent(
                 transitionSpec = { fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec()) },
             ) { layout ->
                 val isGridView = layout.isGrid
+                val autoPlaylistTiles = isGridView && !youTubeLook
                 // Covers move to their new cell on the spatial spring while the rest of each item crossfades.
                 // Skip shared-element registration during normal scrolling so LazyVerticalGrid avoids per-item lookahead overhead.
                 val sharedArtwork: @Composable (String) -> Modifier = { key ->
@@ -597,8 +602,8 @@ fun LibraryContent(
                         contentPadding =
                             PaddingValues(
                                 top = topPadding,
-                                start = 16.dp,
-                                end = 16.dp,
+                                start = shelfEdgePadding(),
+                                end = shelfEdgePadding(),
                                 bottom = bottomPadding + extraBottomPadding,
                             ),
                         horizontalArrangement = Arrangement.spacedBy(layout.horizontalGap),
@@ -659,7 +664,7 @@ fun LibraryContent(
                             count = searchedAutoPlaylists.size,
                             key = { "auto_${searchedAutoPlaylists[it].type}" },
                             contentType = { "auto_playlist" },
-                            span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
+                            span = { GridItemSpan(if (autoPlaylistTiles) 1 else maxLineSpan) },
                         ) { index ->
                             val playlist = searchedAutoPlaylists[index]
                             Box(Modifier.animateItem()) {
@@ -671,10 +676,10 @@ fun LibraryContent(
                                         subtitle = playlist.subtitle,
                                     ),
                                     null,
-                                    isGridView,
+                                    autoPlaylistTiles,
                                     { onAutoPlaylistClick(playlist.type) },
                                 ) {
-                                    AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"))
+                                    AutoPlaylistItem(playlist, autoPlaylistTiles, sharedArtwork("auto_${playlist.type}"))
                                 }
                             }
                         }
@@ -853,8 +858,8 @@ private fun LibraryHeader(
             selectedOption = visibleFilter,
             onSelectionChange = onFilterChange,
             label = { text.filterLabels.getValue(it) },
-            modifier = Modifier.padding(top = 1.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp),
+            modifier = if (LocalYouTubeLook.current) Modifier.bleed(shelfEdgePadding()) else Modifier.padding(top = 1.dp),
+            contentPadding = PaddingValues(horizontal = if (LocalYouTubeLook.current) shelfEdgePadding() else 2.dp),
             trailingContent = {
                 if (selectedFilter == LibraryFilter.ALBUMS) {
                     AlbumFilter.entries.forEach { filter ->
@@ -1463,3 +1468,11 @@ private data class LibraryGridCells(
         return with(cells) { calculateCrossAxisCellSizes(availableSize, spacing) }
     }
 }
+
+/** Lets a row scroll up to the edges of the screen from inside the grid's own [edge] padding. */
+private fun Modifier.bleed(edge: Dp) =
+    layout { measurable, constraints ->
+        val extra = edge.roundToPx()
+        val row = measurable.measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth + extra * 2))
+        layout(constraints.maxWidth, row.height) { row.place(-extra, 0) }
+    }

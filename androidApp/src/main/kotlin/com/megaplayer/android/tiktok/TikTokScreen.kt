@@ -16,9 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -48,10 +46,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.util.UnstableApi
 import com.megaplayer.android.extensions.findActivity
 import com.megaplayer.android.playback.LocalPlayerConnection
+import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.video.VideoWindow
 import com.megaplayer.android.youtube.AppSection
-import com.megaplayer.android.youtube.SectionSwitch
 import com.megaplayer.android.youtube.YouTubeSection
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 
@@ -75,7 +73,11 @@ fun TikTokScreen(onSection: (AppSection) -> Unit) {
         }
     }
     DisposableEffect(browser, context) {
-        onDispose { browser.detach(context) }
+        TikTokHeader.browser = browser
+        onDispose {
+            if (TikTokHeader.browser === browser) TikTokHeader.browser = null
+            browser.detach(context)
+        }
     }
     // Also stops the sound when the phone is locked or a page of the app opens above.
     LifecycleResumeEffect(browser) {
@@ -88,8 +90,7 @@ fun TikTokScreen(onSection: (AppSection) -> Unit) {
     // The app marks the space of the system bar as used, which holds only for pages with its own menu below.
     val bottom = WindowInsets.navigationBars.union(WindowInsets.ime).asPaddingValues()
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        Column(Modifier.fillMaxSize().padding(bottom = bottom.calculateBottomPadding())) {
-            TopBar(browser, onSection)
+        Column(Modifier.fillMaxSize().padding(top = tabContentTopPadding(), bottom = bottom.calculateBottomPadding())) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 WebPage(browser.view)
                 if (browser.progress < 1f && !browser.failed) {
@@ -133,47 +134,32 @@ private fun WebPage(
     }
 }
 
+/** What the header of the app shows for the open site. */
+internal object TikTokHeader {
+    var browser by mutableStateOf<TikTokBrowser?>(null)
+
+    /** A video of the site covers the whole screen, the header too. */
+    val isFullscreen: Boolean get() = browser?.fullscreen != null
+}
+
 @Composable
-private fun TopBar(
-    browser: TikTokBrowser,
-    onSection: (AppSection) -> Unit,
-) {
+internal fun TikTokMenu() {
     var menu by remember { mutableStateOf(false) }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            Modifier
-                .statusBarsPadding()
-                .fillMaxWidth()
-                .height(60.dp)
-                .padding(start = 12.dp, end = 4.dp),
-    ) {
-        SectionSwitch(AppSection.TikTok, onSection, Modifier.weight(1f).widthIn(max = 480.dp))
-        Box {
-            IconButton(onClick = { menu = true }) { Icon(MegaPlayerIcons.Rounded.MoreVert, "Меню TikTok", tint = Color.White) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(
-                    text = { Text("В начало ленты") },
-                    onClick = {
-                        menu = false
-                        browser.openStart()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text("Обновить страницу") },
-                    onClick = {
-                        menu = false
-                        browser.reload()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(if (browser.desktop) "Версия для телефона" else "Версия для компьютера") },
-                    onClick = {
-                        menu = false
-                        browser.useDesktop(!browser.desktop)
-                    },
-                )
-            }
+
+    @Composable
+    fun entry(
+        title: String,
+        action: TikTokBrowser.() -> Unit,
+    ) = DropdownMenuItem(text = { Text(title) }, onClick = {
+        menu = false
+        TikTokHeader.browser?.action()
+    })
+    Box {
+        IconButton(onClick = { menu = true }) { Icon(MegaPlayerIcons.Rounded.MoreVert, "Меню TikTok", tint = Color.White) }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            entry("В начало ленты") { openStart() }
+            entry("Обновить страницу") { reload() }
+            entry(if (TikTokHeader.browser?.desktop == true) "Версия для телефона" else "Версия для компьютера") { useDesktop(!desktop) }
         }
     }
 }

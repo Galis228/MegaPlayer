@@ -184,16 +184,22 @@ import com.megaplayer.android.playback.SongDownloadManager
 import com.megaplayer.android.playback.isRunnable
 import com.megaplayer.android.playback.resolveIncomingPlaybackSong
 import com.megaplayer.android.playback.voiceSearchRequest
+import com.megaplayer.android.tiktok.TikTokHeader
 import com.megaplayer.android.tiktok.TikTokLinks
+import com.megaplayer.android.tiktok.TikTokMenu
 import com.megaplayer.android.tiktok.TikTokScreen
-import com.megaplayer.android.ui.component.FloatingTopAppBar
+import com.megaplayer.android.ui.component.AppHeader
+import com.megaplayer.android.ui.component.AppHeaderState
+import com.megaplayer.android.ui.component.AppHeaderStatus
+import com.megaplayer.android.ui.component.LocalTabTopBarHeight
+import com.megaplayer.android.ui.component.LocalUsesAppHeader
 import com.megaplayer.android.ui.component.TabTopBarHeight
-import com.megaplayer.android.ui.component.TopBarIconButton
-import com.megaplayer.android.ui.component.floatingBarCircle
+import com.megaplayer.android.ui.component.appHeaderHeight
 import com.megaplayer.android.ui.components.AccountMenu
 import com.megaplayer.android.ui.components.DesktopCaptionBar
 import com.megaplayer.android.ui.components.DesktopMiniPlayerHeight
 import com.megaplayer.android.ui.components.MiniPlayer
+import com.megaplayer.android.ui.components.MiniPlayerHeight
 import com.megaplayer.android.ui.components.calculateMiniPlayerInsets
 import com.megaplayer.android.ui.components.calculateNavigationContentInset
 import com.megaplayer.android.ui.components.shouldUseDesktopCaption
@@ -211,6 +217,8 @@ import com.megaplayer.android.ui.screens.HomeSectionScreen
 import com.megaplayer.android.ui.screens.IntegrationsScreen
 import com.megaplayer.android.ui.screens.LibraryScreen
 import com.megaplayer.android.ui.screens.LoginScreen
+import com.megaplayer.android.ui.screens.MusicYouLinks
+import com.megaplayer.android.ui.screens.MusicYouScreen
 import com.megaplayer.android.ui.screens.PlaylistScreen
 import com.megaplayer.android.ui.screens.PodcastScreen
 import com.megaplayer.android.ui.screens.RecognitionHistoryScreen
@@ -373,7 +381,6 @@ import com.megaplayer.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.megaplayer.shared.ui.navigation.DesktopContentMaxWidth
 import com.megaplayer.shared.ui.navigation.LocalAlbumArtworkSource
 import com.megaplayer.shared.ui.navigation.LocalContentObscured
-import com.megaplayer.shared.ui.navigation.LocalFloatingNavBar
 import com.megaplayer.shared.ui.navigation.LocalNavVisibilityScope
 import com.megaplayer.shared.ui.navigation.LocalNavigationContainerState
 import com.megaplayer.shared.ui.navigation.LocalNavigator
@@ -396,6 +403,8 @@ import com.megaplayer.shared.ui.player.PlayerScreen
 import com.megaplayer.shared.ui.screens.pageKey
 import com.megaplayer.shared.ui.screens.toHomeSection
 import com.megaplayer.shared.ui.settings.SettingsPageId
+import com.megaplayer.shared.ui.theme.LocalPlayerDarkThemeColorScheme
+import com.megaplayer.shared.ui.theme.LocalYouTubeLook
 import com.megaplayer.shared.ui.theme.resolveThemeSeedColor
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.LocalMouseScrollFactors
@@ -461,8 +470,6 @@ fun MegaPlayerApp(
     Settings.shared.systemInDarkTheme = isSystemInDarkTheme()
     val section = YouTubeSection.current(context)
     val inMusic = section == AppSection.Music
-    val darkTheme = Settings.shared.getCurrentThemeIsDark() || !inMusic
-    val pureBlack = inMusic && Settings.shared.isPureBlackTheme(darkTheme)
 
     val coroutineScope = rememberCoroutineScope()
     LaunchedEffect(authManager) {
@@ -504,7 +511,8 @@ fun MegaPlayerApp(
             .value
             .takeIf { songArtworkColorsEnabled }
     MegaPlayerTheme(
-        darkTheme = darkTheme,
+        // Every section is dark; the chosen colours are left to the full-screen player and the widgets.
+        darkTheme = true,
         dynamicColor = materialYouEnabled && hasDynamicColorSdk && artworkSeedColor == null,
         themeColor =
             resolveThemeSeedColor(
@@ -514,10 +522,9 @@ fun MegaPlayerApp(
                 artworkSeedColor = artworkSeedColor,
             ),
         themeColorFromArtwork = artworkSeedColor != null,
-        pureBlack = pureBlack,
-        fixedColorScheme = YouTubeColorScheme.takeUnless { inMusic },
+        fixedColorScheme = YouTubeColorScheme,
     ) {
-        val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
+        val appBackground = MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         val playerBackgroundOpaque = MaterialTheme.colorScheme.surfaceContainer.alpha == 1f
         val deviceConnectState by AndroidDeviceConnect.manager.state.collectAsState()
@@ -545,7 +552,7 @@ fun MegaPlayerApp(
                 rememberNavigationState(
                     startRoute = initialStartRoute,
                     topLevelRoutes = topLevelRoutes,
-                    initialDestination = remember { if (inMusic) defaultOpenTabScreen(Settings.shared.defaultOpenTab) else Screen.Home },
+                    initialDestination = remember { if (inMusic) defaultOpenTabScreen(savedStartupTab()) else Screen.Home },
                 )
             }
 
@@ -561,7 +568,7 @@ fun MegaPlayerApp(
                     if (!inMusic) YouTubeSection.select(context, AppSection.Music)
                 }
 
-                Screen.YouTubeSubscriptions, Screen.YouTubeYou -> {
+                Screen.YouTubeSubscriptions -> {
                     if (inMusic) navigator.navigateToRoot(Screen.Home)
                 }
 
@@ -672,6 +679,8 @@ fun MegaPlayerApp(
 
                 else -> false
             }
+
+        val latestPendingUpdate by rememberUpdatedState(hasPendingUpdate)
 
         LaunchedEffect(Unit) {
             if (!App.claimStartupUpdateCheck()) return@LaunchedEffect
@@ -889,7 +898,7 @@ fun MegaPlayerApp(
             currentAdaptiveLayout(
                 adaptiveFormFactor,
                 forceBottomNavBar = Settings.shared.forceBottomNavBar,
-                slimNavBar = Settings.shared.slimNavBar,
+                slimNavBar = true,
             ).withPointerInput(useDesktopLayout)
         val useDesktopUi = adaptiveLayout.formFactor == AdaptiveFormFactor.DESKTOP
         val useDesktopMiniPlayer =
@@ -923,10 +932,6 @@ fun MegaPlayerApp(
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
-        // Hiding navigation must not move the retained lookahead tree between scaffolds.
-        val useFloatingNavBar =
-            Settings.shared.floatingNavBar && !useDesktopUi && !usesDirectionalNavigation &&
-                navigationSuiteType.isNavigationBar
         val density = LocalDensity.current
         // Only compact-height layouts hide the mini player for the IME; avoid observing IME frames on standard phones.
         val isCompactHeight = adaptiveLayout.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT
@@ -949,11 +954,23 @@ fun MegaPlayerApp(
         val shouldRenderVideoBar = shouldShowVideoBar && !shouldHideMiniPlayerForIme
         val shouldRenderBar = shouldRenderMiniPlayer || shouldRenderVideoBar
 
+        // A remote or a mouse keeps the bar it had in music; the other sections have the same header everywhere.
+        val usesAppHeader = !usesDirectionalNavigation && !useDesktopUi && !hasDesktopCaption
+        val showsAppHeader = usesAppHeader || !inMusic
+        val lowWindow = adaptiveLayout.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT
         val topLevelScreens = remember { setOf(Screen.Home, Screen.Library, Screen.EasterEgg) }
+        val headerScreens = remember { topLevelScreens + setOf(Screen.YouTubeSubscriptions, Screen.YouTubeYou) }
         val shouldShowTopBar =
-            inMusic && navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
+            if (showsAppHeader) {
+                navigationState.topLevelRoute in headerScreens && currentRoute in headerScreens &&
+                    !(section == AppSection.TikTok && TikTokHeader.isFullscreen)
+            } else {
+                navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
+            }
+        val headerState = remember { AppHeaderState() }
+        // Without the account button nothing else tells the splash screen that the header is complete.
+        SideEffect { if (showsAppHeader) startupPresentation?.avatarReady = true }
 
-        val useFloatingTopBar = Settings.shared.floatingTopBar && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
@@ -971,6 +988,8 @@ fun MegaPlayerApp(
                 topAppBarScrollBehavior.state.resetHeightOffset()
             }
         }
+        LaunchedEffect(section, currentRoute, scrollToTopSequence) { headerState.show() }
+        LaunchedEffect(headerState) { YouTubeSection.scrollToTop.collect { headerState.show() } }
 
         // Tab reselection bypasses nested scroll, so it must also reveal the collapsed top bar.
         LaunchedEffect(scrollToTopSequence) {
@@ -983,8 +1002,7 @@ fun MegaPlayerApp(
         // Reserve navigation space while system bars return from immersive playback.
         val stableNavigationBars = WindowInsets.navigationBarsIgnoringVisibility
         val navigationBarBottomPadding = derivedInset(stableNavigationBars) { stableNavigationBars.getBottom(this).toDp() }
-        var navigationBarContentInset by remember(navigationSuiteType, useFloatingNavBar, density) { mutableStateOf(0.dp) }
-        var floatingNavBarHeight by remember(navigationSuiteType, useFloatingNavBar, density) { mutableStateOf(0.dp) }
+        var navigationBarContentInset by remember(navigationSuiteType, density) { mutableStateOf(0.dp) }
         val systemBars = WindowInsets.systemBars
         val displayCutout = WindowInsets.displayCutout
         val mandatoryGestures = WindowInsets.mandatorySystemGestures
@@ -1004,59 +1022,32 @@ fun MegaPlayerApp(
                 label = "navigationVisibility",
             )
         val hasBottomNavigation = navigationSuiteType.isNavigationBar
-        val isExpressiveMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopMiniPlayer
-        val isModernMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopMiniPlayer
-        val musicBarBottomSpacing =
-            when {
-                isExpressiveMiniPlayer -> ModernMiniPlayerBottomSpacing
-                isModernMiniPlayer -> ModernMiniPlayerBottomSpacing
-                else -> 0.dp
-            }
-        val miniPlayerBottomSpacing = if (shouldRenderVideoBar) 0.dp else musicBarBottomSpacing
-        val hiddenMiniPlayerBottomOffset = safeBottomPadding + miniPlayerBottomSpacing
-        val navigationBottomInset =
-            when {
-                !hasBottomNavigation -> 0.dp
-                useFloatingNavBar -> floatingNavBarHeight
-                else -> navigationBarContentInset
-            }
-        val navigationConsumesSpace = hasBottomNavigation && !useFloatingNavBar
-        val miniPlayerHeight =
-            if (useDesktopMiniPlayer) {
-                DesktopMiniPlayerHeight
-            } else if (isExpressiveMiniPlayer) {
-                expressiveMiniPlayerHeight()
-            } else if (isModernMiniPlayer) {
-                modernMiniPlayerHeight(LocalDensity.current)
-            } else {
-                classicMiniPlayerHeight()
-            }
+        val navigationBottomInset = if (hasBottomNavigation) navigationBarContentInset else 0.dp
+        val miniPlayerHeight = if (useDesktopMiniPlayer) DesktopMiniPlayerHeight else MiniPlayerHeight
         val barHeight = if (shouldRenderVideoBar) VideoMiniPlayerHeight else miniPlayerHeight
         val miniPlayerInsets =
             calculateMiniPlayerInsets(
                 systemBottomInset = if (shouldRenderBar) safeBottomPadding else navigationBarBottomPadding,
                 navigationBottomInset = navigationBottomInset,
-                navigationConsumesSpace = navigationConsumesSpace,
+                navigationConsumesSpace = hasBottomNavigation,
                 playerHeight = if (shouldRenderBar) barHeight else 0.dp,
-                playerBottomSpacing = if (shouldRenderBar) miniPlayerBottomSpacing else 0.dp,
+                playerBottomSpacing = 0.dp,
             )
         // The song's sheet keeps its place under a collapsed video, otherwise it would count as half open.
         val miniPlayerCollapsedBound =
             if (!hasMedia || shouldHideMiniPlayerForIme) {
                 0.dp
             } else {
-                miniPlayerHeight + maxOf(safeBottomPadding, navigationBottomInset) + musicBarBottomSpacing
+                miniPlayerHeight + maxOf(safeBottomPadding, navigationBottomInset)
             }
 
         val hiddenMiniPlayerContentInset =
             if (shouldRenderBar) {
-                barHeight + hiddenMiniPlayerBottomOffset
+                barHeight + safeBottomPadding
             } else {
                 navigationBarBottomPadding
             }
-        val floatingContentInset = if (useFloatingNavBar && shouldShowNavigationBar) floatingNavBarHeight else 0.dp
-        val visibleMiniPlayerContentInset =
-            (if (shouldRenderBar) barHeight + miniPlayerBottomSpacing else 0.dp) + floatingContentInset
+        val visibleMiniPlayerContentInset = if (shouldRenderBar) barHeight else 0.dp
         val miniPlayerTargetContentInset =
             maxOf(
                 if (hasBottomNavigation && shouldShowNavigationBar) {
@@ -1077,8 +1068,8 @@ fun MegaPlayerApp(
             maxOf(animatedInset, miniPlayerInsets.contentBottomInset)
         }
         val floatingActionsMinInset =
-            maxOf(navigationBottomInset, hiddenMiniPlayerBottomOffset) -
-                if (navigationConsumesSpace) navigationBottomInset else 0.dp
+            maxOf(navigationBottomInset, safeBottomPadding) -
+                if (hasBottomNavigation) navigationBottomInset else 0.dp
         val miniPlayerRailPadding = {
             if (
                 adaptiveFormFactor == AdaptiveFormFactor.TOUCH &&
@@ -1128,6 +1119,9 @@ fun MegaPlayerApp(
             LocalContextMenuAnchor provides menuAnchor,
             LocalMouseScrollFactors provides rememberMouseScrollFactors(),
             LocalPlaylistAdder provides addToPlaylist,
+            LocalYouTubeLook provides true,
+            LocalUsesAppHeader provides usesAppHeader,
+            LocalTabTopBarHeight provides if (showsAppHeader) appHeaderHeight(lowWindow) else TabTopBarHeight,
         ) {
             val appAccountButton: @Composable (Modifier) -> Unit = { buttonModifier ->
                 val accountName = authManager.accountName
@@ -1190,7 +1184,7 @@ fun MegaPlayerApp(
             ) {
                 DesktopCaptionBar(
                     enabled = hasDesktopCaption,
-                    darkTheme = darkTheme,
+                    darkTheme = true,
                     color = appBackground,
                 ) {
                     val captionSize = with(LocalDensity.current) { captionHeight.toDp() }
@@ -1569,7 +1563,6 @@ fun MegaPlayerApp(
                             }
                         CompositionLocalProvider(
                             LocalContentObscured provides contentObscured,
-                            LocalFloatingNavBar provides useFloatingNavBar,
                             LocalPlayerExpanded provides isPlayerExpanded,
                             LocalPlayerExpandedOrExpanding provides isPlayerExpandedOrExpanding,
                             LocalImmersiveContent provides immersiveContent,
@@ -1580,12 +1573,9 @@ fun MegaPlayerApp(
                                 adaptiveLayout = adaptiveLayout,
                                 navigationSuiteType = navigationSuiteType,
                                 navigationVisible = shouldShowNavigationBar,
-                                containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
+                                containerColor = MaterialTheme.colorScheme.surface,
                                 onSearchLongClick = { navigator.openRecognition() },
-                                floatingNavigation = useFloatingNavBar,
-                                onFloatingNavigationOccupiedHeightChanged = {
-                                    floatingNavBarHeight = it
-                                },
+                                searchInHeader = usesAppHeader,
                                 selectedItemFocusRequester = selectedRailFocusRequester,
                                 bottomExitFocusRequester =
                                     if (shouldRenderMiniPlayer) {
@@ -1630,7 +1620,7 @@ fun MegaPlayerApp(
                                     Modifier
                                         .fillMaxSize()
                                         .onSizeChanged { size ->
-                                            if (hasBottomNavigation && !useFloatingNavBar) {
+                                            if (hasBottomNavigation) {
                                                 navigationBarContentInset =
                                                     calculateNavigationContentInset(maxHeight, with(density) { size.height.toDp() })
                                             }
@@ -1683,13 +1673,54 @@ fun MegaPlayerApp(
                                                 exit = if (navigationMotion.enabled) fadeOut(topBarEffectsSpec) else ExitTransition.None,
                                             ) {
                                                 val isOffline = !playbackNetworkState.connected
+                                                if (showsAppHeader) {
+                                                    val actions = rememberYouTubeActions(navigator)
+                                                    AppHeader(
+                                                        section = section,
+                                                        state = headerState,
+                                                        lowWindow = lowWindow,
+                                                        onSection = actions.onSection,
+                                                        onNotifications = actions.onNotifications,
+                                                        onSearch = actions.onSearch,
+                                                        onRecognize =
+                                                            if (inMusic && Settings.shared.voiceSearchEnabled) {
+                                                                {
+                                                                    hapticManager.perform(HapticEvent.LONG_PRESS)
+                                                                    navigator.openRecognition()
+                                                                }
+                                                            } else {
+                                                                null
+                                                            },
+                                                        status =
+                                                            when {
+                                                                isOffline -> {
+                                                                    AppHeaderStatus(stringResource(Res.string.offline_mode))
+                                                                }
+
+                                                                hasPendingUpdate -> {
+                                                                    AppHeaderStatus(
+                                                                        stringResource(Res.string.update_pending),
+                                                                        isWarning = true,
+                                                                    ) {
+                                                                        navigator.navigate(Screen.UpdateDetails)
+                                                                    }
+                                                                }
+
+                                                                else -> {
+                                                                    null
+                                                                }
+                                                            },
+                                                        menu = if (section == AppSection.TikTok) ({ TikTokMenu() }) else null,
+                                                    )
+                                                    return@AnimatedVisibility
+                                                }
                                                 // Offline the update cannot be fetched anyway, and the account badge still shows it.
                                                 val showUpdateWarning =
                                                     hasPendingUpdate && displayedTopBarRoute == Screen.Home && !isOffline
                                                 // On phones the status text needs the space the app name would take.
                                                 val showAppName =
                                                     adaptiveLayout.widthBreakpoint != AdaptiveWidthBreakpoint.COMPACT ||
-                                                        !(showUpdateWarning || (isOffline && useFloatingTopBar))
+                                                        !showUpdateWarning
                                                 val topBarTitle: @Composable () -> Unit = {
                                                     AppTitleWithUpdateWarning(
                                                         title = {
@@ -1736,8 +1767,7 @@ fun MegaPlayerApp(
                                                     if (displayedTopBarRoute in setOf(Screen.Home, Screen.Library) &&
                                                         Screen.History !in railScreens
                                                     ) {
-                                                        TopBarIconButton(
-                                                            floating = useFloatingTopBar,
+                                                        IconButton(
                                                             onClick = { navigator.navigate(Screen.History) },
                                                             modifier =
                                                                 Modifier.tvFocusHighlight(
@@ -1756,13 +1786,11 @@ fun MegaPlayerApp(
                                                     if (displayedTopBarRoute == Screen.Library) {
                                                         LibraryDownloadsTopBarAction(
                                                             downloadManager = downloadManager,
-                                                            floating = useFloatingTopBar,
                                                             onClick = { navigator.navigate(Screen.Downloads) },
                                                         )
                                                     }
                                                     if (Settings.shared.devtoolsUnlocked) {
-                                                        TopBarIconButton(
-                                                            floating = useFloatingTopBar,
+                                                        IconButton(
                                                             onClick = { navigator.navigate(Screen.Devtools) },
                                                             modifier =
                                                                 Modifier.tvFocusHighlight(
@@ -1779,8 +1807,7 @@ fun MegaPlayerApp(
                                                         }
                                                     }
                                                     if (Settings.shared.listenTogetherEnabled && Screen.ListenTogether !in railScreens) {
-                                                        TopBarIconButton(
-                                                            floating = useFloatingTopBar,
+                                                        IconButton(
                                                             onClick = { navigator.navigate(Screen.ListenTogether) },
                                                             modifier =
                                                                 Modifier.tvFocusHighlight(
@@ -1797,49 +1824,39 @@ fun MegaPlayerApp(
                                                         }
                                                     }
                                                     if (!hasDesktopCaption) {
-                                                        appAccountButton(if (useFloatingTopBar) Modifier.floatingBarCircle() else Modifier)
+                                                        appAccountButton(Modifier)
                                                     }
                                                 }
-                                                if (useFloatingTopBar) {
-                                                    FloatingTopAppBar(
-                                                        title = topBarTitle,
-                                                        subtitle = topBarSubtitle,
-                                                        actions = topBarActions,
-                                                    )
-                                                } else {
-                                                    TopAppBar(
-                                                        expandedHeight = TabTopBarHeight,
-                                                        navigationIcon = {
-                                                        },
-                                                        title = topBarTitle,
-                                                        subtitle = topBarSubtitle,
-                                                        actions = topBarActions,
-                                                        scrollBehavior = topAppBarScrollBehavior,
-                                                        colors =
-                                                            TopAppBarDefaults.topAppBarColors(
-                                                                containerColor =
-                                                                    if (pureBlack) {
-                                                                        Color.Black
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
-                                                                    },
-                                                                scrolledContainerColor =
-                                                                    if (pureBlack) {
-                                                                        Color.Black
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
-                                                                    },
-                                                                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                                                actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            ),
-                                                    )
-                                                }
+                                                TopAppBar(
+                                                    expandedHeight = TabTopBarHeight,
+                                                    navigationIcon = {
+                                                    },
+                                                    title = topBarTitle,
+                                                    subtitle = topBarSubtitle,
+                                                    actions = topBarActions,
+                                                    scrollBehavior = topAppBarScrollBehavior,
+                                                    colors =
+                                                        TopAppBarDefaults.topAppBarColors(
+                                                            containerColor =
+                                                                MaterialTheme.colorScheme.surfaceContainer,
+                                                            scrolledContainerColor =
+                                                                MaterialTheme.colorScheme.surfaceContainer,
+                                                            titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                                            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        ),
+                                                )
                                             }
                                         },
                                         modifier =
                                             Modifier
-                                                .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+                                                .nestedScroll(
+                                                    if (showsAppHeader) {
+                                                        headerState.connection
+                                                    } else {
+                                                        topAppBarScrollBehavior.nestedScrollConnection
+                                                    },
+                                                ),
                                     ) { _ ->
                                         // Top-level tabs apply tabContentTopPadding() directly; consuming scaffoldPadding strips
                                         // status-bar insets from exiting detail screens during back transitions.
@@ -1920,6 +1937,7 @@ fun MegaPlayerApp(
                                                                     navigator.navigateToRoot(Screen.Search)
                                                                 },
                                                                 onSignOut = signOut,
+                                                                hasPendingUpdate = { latestPendingUpdate },
                                                             )
                                                         }
                                                     CompositionLocalProvider(LocalHostDefaultProvider provides routeHostDefaults) {
@@ -2060,7 +2078,7 @@ fun MegaPlayerApp(
                                     .fillMaxSize()
                                     .drawWithContent {
                                         val bottomInset =
-                                            if (navigationConsumesSpace && playerBottomSheetState.progress <= 0f) {
+                                            if (hasBottomNavigation && playerBottomSheetState.progress <= 0f) {
                                                 navigationBottomInset.toPx()
                                             } else {
                                                 0f
@@ -2128,6 +2146,7 @@ fun MegaPlayerApp(
                                             focusPlayPauseOnPlayerExpand = true
                                             playerBottomSheetState.expandSoft()
                                         },
+                                        onClose = { playerBottomSheetState.dismiss(playerConnection.prepareDismissal()) },
                                         bottomSheetState = playerBottomSheetState,
                                         cardFocusRequester = miniPlayerFocusRequester,
                                         modifier =
@@ -2158,52 +2177,55 @@ fun MegaPlayerApp(
                             },
                         ) {
                             val playerLifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
-                            PlayerScreen(
-                                isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
-                                showCollapseButton = usesDirectionalNavigation,
-                                supportsLandscapeLyricsExpansion = !usesDirectionalNavigation,
-                                supportsLandscapeOverlayControls = !usesDirectionalNavigation,
-                                viewModel = playerViewModel,
-                                bottomSheetState = playerBottomSheetState,
-                                requestPlayPauseFocus = focusPlayPauseOnPlayerExpand,
-                                onPlayPauseFocusRequested = { focusPlayPauseOnPlayerExpand = false },
-                                onLyricsVisibleChange = { lyricsVisible = it },
-                                onOpenLyricsSettings = { page ->
-                                    playerBottomSheetState.collapseSoft()
-                                    lyricsSettingsOpenId += 1
-                                    navigator.navigate(
-                                        Screen.SettingsPage(
-                                            page = page,
-                                            launchId = lyricsSettingsOpenId,
-                                        ),
-                                    )
-                                },
-                                onClose = {
-                                    playerBottomSheetState.collapseSoft()
-                                    if (usesDirectionalNavigation) {
-                                        coroutineScope.launch {
-                                            delay(250.milliseconds)
-                                            val _ = runCatching { miniPlayerFocusRequester.requestFocus() }
+                            // The full-screen player keeps the colours of the cover or of the system.
+                            MaterialTheme(colorScheme = LocalPlayerDarkThemeColorScheme.current ?: MaterialTheme.colorScheme) {
+                                PlayerScreen(
+                                    isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
+                                    showCollapseButton = usesDirectionalNavigation,
+                                    supportsLandscapeLyricsExpansion = !usesDirectionalNavigation,
+                                    supportsLandscapeOverlayControls = !usesDirectionalNavigation,
+                                    viewModel = playerViewModel,
+                                    bottomSheetState = playerBottomSheetState,
+                                    requestPlayPauseFocus = focusPlayPauseOnPlayerExpand,
+                                    onPlayPauseFocusRequested = { focusPlayPauseOnPlayerExpand = false },
+                                    onLyricsVisibleChange = { lyricsVisible = it },
+                                    onOpenLyricsSettings = { page ->
+                                        playerBottomSheetState.collapseSoft()
+                                        lyricsSettingsOpenId += 1
+                                        navigator.navigate(
+                                            Screen.SettingsPage(
+                                                page = page,
+                                                launchId = lyricsSettingsOpenId,
+                                            ),
+                                        )
+                                    },
+                                    onClose = {
+                                        playerBottomSheetState.collapseSoft()
+                                        if (usesDirectionalNavigation) {
+                                            coroutineScope.launch {
+                                                delay(250.milliseconds)
+                                                val _ = runCatching { miniPlayerFocusRequester.requestFocus() }
+                                            }
                                         }
-                                    }
-                                },
-                                onNavigateToAlbum = { albumId ->
-                                    playerBottomSheetState.collapseSoft()
-                                    navigator.navigate(Screen.Album(albumId))
-                                },
-                                onNavigateToArtist = { artistId ->
-                                    playerBottomSheetState.collapseSoft()
-                                    navigator.navigate(Screen.Artist(artistId))
-                                },
-                                onNavigateToListenTogether = {
-                                    playerBottomSheetState.collapseSoft()
-                                    navigator.navigate(Screen.ListenTogether)
-                                },
-                                onNavigateToIntegrations = {
-                                    playerBottomSheetState.collapseSoft()
-                                    navigator.navigate(Screen.Integrations)
-                                },
-                            )
+                                    },
+                                    onNavigateToAlbum = { albumId ->
+                                        playerBottomSheetState.collapseSoft()
+                                        navigator.navigate(Screen.Album(albumId))
+                                    },
+                                    onNavigateToArtist = { artistId ->
+                                        playerBottomSheetState.collapseSoft()
+                                        navigator.navigate(Screen.Artist(artistId))
+                                    },
+                                    onNavigateToListenTogether = {
+                                        playerBottomSheetState.collapseSoft()
+                                        navigator.navigate(Screen.ListenTogether)
+                                    },
+                                    onNavigateToIntegrations = {
+                                        playerBottomSheetState.collapseSoft()
+                                        navigator.navigate(Screen.Integrations)
+                                    },
+                                )
+                            }
                         }
                     }
 
@@ -2748,23 +2770,16 @@ fun Intent.widgetTargetDestination(): IncomingDestination? {
 
 fun String.sanitizeRoomCode(): String = filter { it.isLetterOrDigit() }.uppercase().take(8)
 
-fun resolveAndPersistStartupScreen(): Screen {
-    val default =
-        when {
-            Settings.shared.defaultOpenTab == "MYSTERIOUS" -> {
-                Screen.EasterEgg
-            }
+/** "MYSTERIOUS" was saved when every tab of the menu had been hidden, which is not possible any more. */
+private fun savedStartupTab(): String = Settings.shared.defaultOpenTab.takeUnless { it == "MYSTERIOUS" } ?: "HOME"
 
-            else -> {
-                when (defaultOpenTabRoot(Settings.shared.defaultOpenTab)) {
-                    "SEARCH" -> Screen.Search
-                    "LIBRARY" -> Screen.Library
-                    else -> Screen.Home
-                }
-            }
-        }
+fun resolveAndPersistStartupScreen(): Screen {
     Settings.shared.isExpanded = false
-    return default
+    return when (defaultOpenTabRoot(savedStartupTab())) {
+        "SEARCH" -> Screen.Search
+        "LIBRARY" -> Screen.Library
+        else -> Screen.Home
+    }
 }
 
 fun NavKey.isVisibleNavigationScreen(): Boolean =
@@ -2788,6 +2803,7 @@ fun getEntryProvider(
     onSearchResultsVisible: (Boolean) -> Unit = {},
     onSearchInApp: (String) -> Unit = {},
     onSignOut: () -> Unit = {},
+    hasPendingUpdate: () -> Boolean = { false },
 ): (NavKey) -> NavEntry<NavKey> =
     entryProvider<NavKey> {
         entry<Screen.Home>(metadata = navTabMetadata) {
@@ -2814,13 +2830,18 @@ fun getEntryProvider(
                 }
             }
             HomeScreen(
-                topContent = {
-                    SectionSwitch(
-                        selected = AppSection.Music,
-                        onSelect = { YouTubeSection.select(context, it) },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                },
+                topContent =
+                    if (LocalUsesAppHeader.current) {
+                        null
+                    } else {
+                        {
+                            SectionSwitch(
+                                selected = AppSection.Music,
+                                onSelect = { YouTubeSection.select(context, it) },
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            )
+                        }
+                    },
                 floatingActionsBottomInset = floatingActionsBottomInset,
                 onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
@@ -2912,18 +2933,36 @@ fun getEntryProvider(
 
         entry<Screen.YouTubeYou>(metadata = navTabMetadata) {
             val context = LocalContext.current
-            YouTubeYouScreen(
-                actions = rememberYouTubeActions(navigator),
+            val inMusic = YouTubeSection.current(context) == AppSection.Music
+            val links =
+                YouTubeYouLinks(
+                    onLogin = { navigator.navigate(Screen.Login) },
+                    onSwitchAccount = { navigator.navigate(Screen.SwitchChannel) },
+                    onSignOut = onSignOut,
+                    onHistory = { navigator.navigate(if (inMusic) Screen.History else Screen.YouTubeWatchHistory) },
+                    onPlaylists = { navigator.navigate(Screen.YouTubePlaylists) },
+                    onPhoneVideos = { context.startActivitySafely(Intent(context, VideoLibraryActivity::class.java)) },
+                    onSettings = { navigator.navigate(Screen.Settings) },
+                )
+            if (!inMusic) {
+                YouTubeYouScreen(rememberYouTubeActions(navigator), links)
+                return@entry
+            }
+            MusicYouScreen(
                 links =
-                    YouTubeYouLinks(
-                        onLogin = { navigator.navigate(Screen.Login) },
-                        onSwitchAccount = { navigator.navigate(Screen.SwitchChannel) },
-                        onSignOut = onSignOut,
-                        onHistory = { navigator.navigate(Screen.YouTubeWatchHistory) },
-                        onPlaylists = { navigator.navigate(Screen.YouTubePlaylists) },
-                        onPhoneVideos = { context.startActivitySafely(Intent(context, VideoLibraryActivity::class.java)) },
-                        onSettings = { navigator.navigate(Screen.Settings) },
+                    MusicYouLinks(
+                        account = links,
+                        onTokenLogin = { navigator.navigate(Screen.TokenLogin) },
+                        onUpdate = { navigator.navigate(Screen.UpdateDetails) },
+                        onStatistics = { navigator.navigate(Screen.Statistics) },
+                        onListenTogether = { navigator.navigate(Screen.ListenTogether) },
+                        onDownloads = { navigator.navigate(Screen.Downloads) },
+                        onImport = { navigator.navigate(Screen.PlaylistImport) },
+                        onIntegrations = { navigator.navigate(Screen.Integrations) },
+                        onDevtools = { navigator.navigate(Screen.Devtools) },
                     ),
+                hasPendingUpdate = hasPendingUpdate(),
+                isDownloading = isDownloading(koinInject<SongDownloadManager>()),
             )
         }
 
@@ -3353,19 +3392,22 @@ private fun MegaPlayerKeepScreenOnEffect(
 }
 
 @Composable
-private fun LibraryDownloadsTopBarAction(
-    downloadManager: SongDownloadManager,
-    floating: Boolean,
-    onClick: () -> Unit,
-) {
-    val hasRunnableDownloads by remember(downloadManager) {
+private fun isDownloading(downloadManager: SongDownloadManager): Boolean {
+    val running by remember(downloadManager) {
         downloadManager.requests
             .map { requests -> requests.any { it.state.isRunnable } }
             .distinctUntilChanged()
     }.collectAsState(initial = false)
-    if (hasRunnableDownloads) {
-        TopBarIconButton(
-            floating = floating,
+    return running
+}
+
+@Composable
+private fun LibraryDownloadsTopBarAction(
+    downloadManager: SongDownloadManager,
+    onClick: () -> Unit,
+) {
+    if (isDownloading(downloadManager)) {
+        IconButton(
             onClick = onClick,
         ) {
             Icon(

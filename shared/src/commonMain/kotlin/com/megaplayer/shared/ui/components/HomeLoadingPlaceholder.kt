@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.constants.GridThumbnailHeight
 import com.megaplayer.shared.constants.GridTileSpacing
 import com.megaplayer.shared.constants.currentGridThumbnailHeight
+import com.megaplayer.shared.constants.gridTileGap
 import com.megaplayer.shared.constants.speedDialLayout
 import com.megaplayer.shared.constants.thumbnailHeight
 import com.megaplayer.shared.generated.resources.Res
@@ -46,6 +47,8 @@ import com.megaplayer.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.megaplayer.shared.ui.navigation.ContentMaxWidth
 import com.megaplayer.shared.ui.navigation.prefersHorizontalShelves
 import com.megaplayer.shared.ui.navigation.widthBreakpoint
+import com.megaplayer.shared.ui.theme.LocalYouTubeLook
+import com.megaplayer.shared.ui.theme.shelfEdgePadding
 import org.jetbrains.compose.resources.stringResource
 
 private val ChipWidths = listOf(72.dp, 96.dp, 64.dp, 88.dp, 76.dp, 104.dp, 68.dp)
@@ -67,7 +70,7 @@ fun HomeLoadingPlaceholder(
         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
         // Inside Home's list the height is unbounded, so Home passes its own choice.
         val isLandscape = horizontalShelves ?: prefersHorizontalShelves(maxWidth, maxHeight)
-        val horizontalPadding = if (isWide) 24.dp else 16.dp
+        val horizontalPadding = shelfEdgePadding(isWide)
         val tile = currentGridThumbnailHeight()
         val tileShape = RoundedCornerShape(12.dp)
         val availableWidth = maxWidth.coerceAtMost(ContentMaxWidth) - horizontalPadding * 2
@@ -91,7 +94,7 @@ fun HomeLoadingPlaceholder(
                         .height(48.dp)
                         .clipToBounds()
                         .wrapContentWidth(Alignment.Start, unbounded = true)
-                        .padding(start = 18.dp),
+                        .padding(start = if (LocalYouTubeLook.current) 12.dp else 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -125,7 +128,7 @@ fun HomeLoadingPlaceholder(
                     ShelfTitlePlaceholder(isWide)
                     Row(
                         modifier = Modifier.fillMaxWidth().clipToBounds().wrapContentWidth(Alignment.Start, unbounded = true),
-                        horizontalArrangement = Arrangement.spacedBy(if (isWide) 12.dp else GridTileSpacing),
+                        horizontalArrangement = Arrangement.spacedBy(if (isWide) 12.dp else gridTileGap()),
                     ) {
                         repeat(carouselCount) { CarouselItemPlaceholder(tile, tileShape) }
                     }

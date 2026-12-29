@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.LocalStartupPresentation
 import com.megaplayer.android.playback.LocalPlayerConnection
+import com.megaplayer.android.ui.component.LocalUsesAppHeader
 import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.android.ui.components.handleItemClick
 import com.megaplayer.android.ui.menu.MediaMenuBottomSheet
@@ -135,7 +136,7 @@ fun HomeScreen(
     onNavigateToLibrary: (LibraryFilterType?) -> Unit = {},
     floatingActionsBottomInset: State<Dp>,
     scrollToTopEvents: Flow<Long> = emptyFlow(),
-    topContent: @Composable () -> Unit = {},
+    topContent: (@Composable () -> Unit)? = null,
     viewModel: HomeViewModel = koinViewModel<HomeViewModel>(),
 ) {
     val playerNotReadyText = stringResource(Res.string.player_not_ready)
@@ -348,7 +349,7 @@ fun HomeScreen(
                     .then(layoutTrackModifier)
                     .focusRestorer(),
             header = { horizontalShelves ->
-                item(key = "home_top") { topContent() }
+                if (topContent != null) item(key = "home_top") { topContent() }
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(
@@ -398,7 +399,7 @@ fun HomeScreen(
                                 selectedOption = selectedChip,
                                 onSelectionChange = viewModel.shared::toggleChip,
                                 label = { it.title },
-                                modifier = Modifier.padding(top = 1.dp),
+                                modifier = if (LocalUsesAppHeader.current) Modifier else Modifier.padding(top = 1.dp),
                             )
                         }
                         item(key = "wrapped_card") {

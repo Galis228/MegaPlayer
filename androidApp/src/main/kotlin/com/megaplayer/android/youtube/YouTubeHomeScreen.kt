@@ -3,8 +3,10 @@ package com.megaplayer.android.youtube
 import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -29,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -36,6 +39,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.LocalStartupPresentation
+import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.android.video.ResumeState
 import com.megaplayer.shared.ui.navigation.Screen
 import kotlinx.coroutines.Dispatchers
@@ -150,11 +154,14 @@ fun YouTubeHomeScreen(
     val signedIn = YouTubeAccount.isSignedIn
     LoadMoreEffect(listState, viewModel.recommended)
     Column(Modifier.fillMaxSize()) {
-        YouTubeTopBar(AppSection.YouTube, actions)
-        if (signedIn && viewModel.topics.isNotEmpty()) {
-            PillChips(listOf("Все") + viewModel.topics.map { it.title }, viewModel.topic, viewModel::chooseTopic)
-        }
-        RefreshableList(listState, onRefresh = { viewModel.update(force = true) }) {
+        RefreshableList(listState, onRefresh = { viewModel.update(force = true) }, topPadding = tabContentTopPadding()) {
+            item(key = "topics") {
+                // The list keeps its place by its first entry, so the entry is there before the topics are known.
+                Spacer(Modifier.height(1.dp))
+                if (signedIn && viewModel.topics.isNotEmpty()) {
+                    PillChips(listOf("Все") + viewModel.topics.map { it.title }, viewModel.topic, viewModel::chooseTopic)
+                }
+            }
             if (signedIn) {
                 feedItems(
                     viewModel.recommended,
@@ -204,6 +211,7 @@ fun YouTubeHomeScreen(
 internal fun RefreshableList(
     state: LazyListState,
     onRefresh: () -> Unit,
+    topPadding: Dp = 0.dp,
     content: LazyListScope.() -> Unit,
 ) {
     val pull = rememberPullToRefreshState()
@@ -213,13 +221,17 @@ internal fun RefreshableList(
         onRefresh = onRefresh,
         state = pull,
         indicator = {
-            PullToRefreshDefaults.Indicator(state = pull, isRefreshing = false, modifier = Modifier.align(Alignment.TopCenter))
+            PullToRefreshDefaults.Indicator(
+                state = pull,
+                isRefreshing = false,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = topPadding),
+            )
         },
         modifier = Modifier.fillMaxSize(),
     ) {
         LazyColumn(
             state = state,
-            contentPadding = PaddingValues(bottom = LocalMiniPlayerBottomInset.current + 16.dp),
+            contentPadding = PaddingValues(top = topPadding, bottom = LocalMiniPlayerBottomInset.current + 16.dp),
             modifier = Modifier.fillMaxSize(),
             content = content,
         )

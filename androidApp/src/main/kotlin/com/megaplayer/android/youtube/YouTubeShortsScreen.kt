@@ -203,11 +203,6 @@ fun YouTubeShortsScreen(actions: YouTubeActions) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
             }
         }
-        YouTubeTopBar(
-            AppSection.Shorts,
-            actions,
-            Modifier.background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent))),
-        )
     }
 }
 

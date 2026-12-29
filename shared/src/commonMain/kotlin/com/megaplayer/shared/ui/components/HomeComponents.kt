@@ -5,6 +5,7 @@ package com.megaplayer.shared.ui.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,16 +31,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import com.megaplayer.shared.generated.resources.Res
+import com.megaplayer.shared.generated.resources.filter_all
 import com.megaplayer.shared.generated.resources.see_all
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
+import com.megaplayer.shared.ui.theme.LocalYouTubeLook
 import com.megaplayer.shared.ui.utils.artistArtworkShape
 import org.jetbrains.compose.resources.stringResource
 
@@ -89,7 +94,13 @@ fun SectionTitle(
     onShuffleClick: (() -> Unit)? = null,
     isWide: Boolean = false,
 ) {
-    val titleStyle = if (isWide) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.headlineSmallEmphasized
+    val youTubeLook = LocalYouTubeLook.current
+    val titleStyle =
+        when {
+            youTubeLook -> MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+            isWide -> MaterialTheme.typography.headlineMediumEmphasized
+            else -> MaterialTheme.typography.headlineSmallEmphasized
+        }
     val rowHeight = if (isWide || label != null) 60.dp else 50.dp
 
     Row(
@@ -146,11 +157,13 @@ fun SectionTitle(
                 style = titleStyle,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.primary,
+                color = if (youTubeLook) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
             )
         }
 
-        if (onClick != null) {
+        if (onClick != null && youTubeLook) {
+            SeeAllButton(onClick, Modifier.padding(start = 8.dp).clearAndSetSemantics { })
+        } else if (onClick != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (showSeeAllLabel && seeAllLabel != null) {
                     Text(
@@ -183,6 +196,26 @@ fun SectionTitle(
                 isWide = isWide,
             )
         }
+    }
+}
+
+/** The "Все" button at the end of a shelf's title. */
+@Composable
+fun SeeAllButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        modifier = modifier.heightIn(min = 36.dp),
+    ) {
+        Text(
+            stringResource(Res.string.filter_all),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+        )
     }
 }
 

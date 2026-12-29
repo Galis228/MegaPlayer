@@ -131,6 +131,7 @@ import com.megaplayer.shared.ui.navigation.AlbumArtworkSource
 import com.megaplayer.shared.ui.navigation.navigationPageSource
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.navigation.rememberAlbumArtworkSource
+import com.megaplayer.shared.ui.theme.LocalYouTubeLook
 import com.megaplayer.shared.ui.theme.gridCellInset
 import com.megaplayer.shared.ui.theme.gridCellShape
 import com.megaplayer.shared.ui.tv.tvCaptionInset
@@ -342,7 +343,7 @@ fun SongListItem(
     val contentColor = colors.content
     val subtitleColor = colors.subtitle
     val linkColor = colors.link
-    val artworkShape = animatedCurrentSongArtworkShape(isCurrent, gridCellShape())
+    val artworkShape = animatedCurrentSongArtworkShape(isCurrent, listArtworkShape())
     val artworkRotation = rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
     val numberedArtwork = index != null && !showThumbnail && leadingContent == null
     Row(
@@ -407,8 +408,10 @@ fun SongListItem(
             Box(
                 modifier =
                     Modifier
-                        .squareArtworkSlot(if (numberedArtwork) 36.dp else 48.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                        .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
+                        .squareArtworkSlot(
+                            if (numberedArtwork) 36.dp else listArtworkSize(),
+                            if (isCurrent) 1f else song.previewAspectRatio,
+                        ).then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
@@ -553,12 +556,13 @@ fun YTGridItem(
     val pageArtwork = artwork ?: rememberAlbumArtworkSource(item, onClick)
     val onMenuClick = onShowMenu?.let { show -> { show(item) } } ?: onLongClick
     val baseLabelSmall = MaterialTheme.typography.labelSmall
+    val youTubeLook = LocalYouTubeLook.current
     val subtitleStyle =
-        remember(baseLabelSmall, largeText) {
+        remember(baseLabelSmall, largeText, youTubeLook) {
             baseLabelSmall.copy(
-                fontSize = if (largeText) 12.sp else 10.sp,
-                lineHeight = if (largeText) 16.sp else 12.sp,
-                fontWeight = FontWeight.Medium,
+                fontSize = if (largeText || youTubeLook) 12.sp else 10.sp,
+                lineHeight = if (largeText || youTubeLook) 16.sp else 12.sp,
+                fontWeight = if (youTubeLook) FontWeight.Normal else FontWeight.Medium,
             )
         }
     val artworkCornerRadius = if (carouselItemDrawInfo == null) 12.dp else CarouselItemCornerRadius
@@ -883,7 +887,7 @@ fun YTListItem(
         val shape =
             animatedCurrentSongArtworkShape(
                 currentSong,
-                if (item is ArtistItem) artistArtworkShape(item.id) else gridCellShape(),
+                if (item is ArtistItem) artistArtworkShape(item.id) else listArtworkShape(),
             )
         val artworkRotation = rememberCurrentSongArtworkRotation(currentSong, isPlaying)
         val hasRotation by remember(currentSong, artworkRotation) { derivedStateOf { currentSong || artworkRotation.value != 0f } }
@@ -892,7 +896,7 @@ fun YTListItem(
             modifier =
                 Modifier
                     .then(pageArtwork?.modifier(12.dp, includePageSource = false) ?: Modifier)
-                    .squareArtworkSlot(48.dp, if (currentSong) 1f else item.thumbnailAspectRatio)
+                    .squareArtworkSlot(listArtworkSize(), if (currentSong) 1f else item.thumbnailAspectRatio)
                     .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                     .clip(shape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
@@ -925,7 +929,7 @@ fun YTListItem(
         Column(modifier = Modifier.weight(1f)) {
             ListItemTitle(
                 text = displayedSong?.title ?: item.displayTitle,
-                style = MaterialTheme.typography.bodyMedium,
+                style = listTitleStyle(),
                 fontWeight = FontWeight.Medium,
                 color = contentColor,
                 maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
@@ -937,7 +941,7 @@ fun YTListItem(
                 ItemStatusBadges(displayedSong ?: item)
 
                 if (item is SongItem || item is AlbumItem) {
-                    val subtitleStyle = MaterialTheme.typography.labelSmall
+                    val subtitleStyle = listSubtitleStyle()
                     if (item is SongItem) {
                         SongSubtitle(
                             displayedSong ?: item,
@@ -1015,7 +1019,7 @@ fun YTListItem(
                     if (subtitle.isNotEmpty()) {
                         Text(
                             text = subtitle,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = listSubtitleStyle(),
                             color = subtitleColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -1236,12 +1240,12 @@ fun ListCard(
         Artwork(
             thumbnail,
             icon,
-            modifier = Modifier.squareArtworkSlot(48.dp, artworkAspectRatio).then(artworkModifier),
+            modifier = Modifier.squareArtworkSlot(listArtworkSize(), artworkAspectRatio).then(artworkModifier),
             iconSize = 24.dp,
             cover = cover,
             localArtwork = localArtwork,
             cornerRadius = ThumbnailCornerRadius,
-            shape = artistId?.let { artistArtworkShape(it) } ?: gridCellShape(),
+            shape = artistId?.let { artistArtworkShape(it) } ?: listArtworkShape(),
             iconModifier = iconModifier,
             overlay = artworkOverlay,
             isPlaylistArtwork = isPlaylistArtwork,
@@ -1252,7 +1256,7 @@ fun ListCard(
         Column(Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 17.sp),
+                style = if (LocalYouTubeLook.current) listTitleStyle() else MaterialTheme.typography.bodyMedium.copy(lineHeight = 17.sp),
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1271,6 +1275,24 @@ fun ListCard(
 }
 
 @Composable
+private fun listArtworkSize(): Dp = if (LocalYouTubeLook.current) 52.dp else 48.dp
+
+@Composable
+private fun listArtworkShape(): Shape = if (LocalYouTubeLook.current) RoundedCornerShape(8.dp) else gridCellShape()
+
+@Composable
+private fun listTitleStyle(): TextStyle =
+    if (LocalYouTubeLook.current) {
+        MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 20.sp)
+    } else {
+        MaterialTheme.typography.bodyMedium
+    }
+
+@Composable
+private fun listSubtitleStyle(): TextStyle =
+    if (LocalYouTubeLook.current) MaterialTheme.typography.bodySmall else MaterialTheme.typography.labelSmall
+
+@Composable
 private fun CardSubtitle(
     subtitle: String,
     modifier: Modifier,
@@ -1278,7 +1300,7 @@ private fun CardSubtitle(
 ) {
     Text(
         subtitle,
-        style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
+        style = if (LocalYouTubeLook.current) listSubtitleStyle() else MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
