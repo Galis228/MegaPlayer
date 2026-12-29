@@ -16,13 +16,12 @@ internal fun youTubeVideoUri(videoId: String): Uri = Uri.parse("$SCHEME://watch/
 
 internal val Uri.youTubeVideoId: String? get() = lastPathSegment?.takeIf { scheme == SCHEME }
 
-/** What was watched and searched for, kept only on this phone. */
+/** What was watched, kept only on this phone. */
 object YouTubeHistory {
     private const val PREFS = "youtube_history"
     private const val WATCHED = "watched"
     private const val QUERIES = "queries"
     private const val MAX_WATCHED = 100
-    private const val MAX_QUERIES = 12
 
     private val json = Json { ignoreUnknownKeys = true }
     private val videos = ListSerializer(YouTubeVideo.serializer())
@@ -69,21 +68,11 @@ object YouTubeHistory {
             ResumeStore.get(context, uri)?.takeIf { it.durationMs > 0 }?.let { video to it }
         }
 
-    fun queries(context: Context): List<String> =
-        runCatching { json.decodeFromString(strings, prefs(context).getString(QUERIES, null) ?: "[]") }.getOrDefault(emptyList())
-
-    fun addQuery(
-        context: Context,
-        query: String,
-    ) = saveQueries(context, (listOf(query) + queries(context).filterNot { it.equals(query, ignoreCase = true) }).take(MAX_QUERIES))
-
-    fun removeQuery(
-        context: Context,
-        query: String,
-    ) = saveQueries(context, queries(context) - query)
-
-    private fun saveQueries(
-        context: Context,
-        queries: List<String>,
-    ) = prefs(context).edit { putString(QUERIES, json.encodeToString(strings, queries)) }
+    /** The queries saved before the search became common with the music; they are given out once. */
+    fun takeQueries(context: Context): List<String> {
+        val prefs = prefs(context)
+        val saved = prefs.getString(QUERIES, null) ?: return emptyList()
+        prefs.edit { remove(QUERIES) }
+        return runCatching { json.decodeFromString(strings, saved) }.getOrDefault(emptyList())
+    }
 }

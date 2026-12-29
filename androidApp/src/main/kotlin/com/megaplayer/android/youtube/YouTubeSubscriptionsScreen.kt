@@ -76,9 +76,10 @@ class YouTubeSubscriptionsViewModel : ViewModel() {
             channel = null
             channels = emptyList()
         }
+        val changed = key != account
         account = key
         if (key == null) return
-        load()
+        load(refresh = !changed)
         viewModelScope.launch { runCatching { YouTubeApi.subscriptions() }.onSuccess { channels = it } }
     }
 
@@ -88,13 +89,14 @@ class YouTubeSubscriptionsViewModel : ViewModel() {
         load()
     }
 
-    private fun load() {
+    private fun load(refresh: Boolean = false) {
         val channel = channel
-        if (channel == null) {
-            feed.load(more = YouTubeApi::moreBrowse) { YouTubeApi.subscriptionVideos() }
-        } else {
-            feed.load(more = { YouTubeApi.moreBrowse(it).withChannel(channel) }) { YouTubeApi.channel(channel.id).videos }
-        }
+        val more: suspend (String) -> YouTubePage =
+            { token -> YouTubeApi.moreBrowse(token).let { if (channel == null) it else it.withChannel(channel) } }
+        val first: suspend () -> YouTubePage =
+            { if (channel == null) YouTubeApi.subscriptionVideos() else YouTubeApi.channel(channel.id).videos }
+        // The newest videos come first here, so a refresh keeps the order.
+        if (refresh) feed.refresh(more, first = first) else feed.load(more, first)
     }
 }
 
@@ -113,13 +115,14 @@ fun YouTubeSubscriptionsScreen(
         YouTubeSection.scrollToTop.collect { if (it == Screen.YouTubeSubscriptions) listState.animateScrollToItem(0) }
     }
     LoadMoreEffect(listState, viewModel.feed)
+    RefreshEffect(listState, viewModel.feed)
     Column(Modifier.fillMaxSize()) {
         YouTubeTopBar(AppSection.YouTube, actions)
         if (!YouTubeAccount.isSignedIn) {
             SignInCard(onLogin)
             return@Column
         }
-        RefreshableList(listState, onRefresh = { viewModel.update(force = true) }) {
+        RefreshableList(listState, onRefresh = { viewModel.update(force = true) }, refreshing = viewModel.feed.refreshing) {
             if (viewModel.channels.isNotEmpty()) {
                 item(key = "channels") { ChannelStrip(viewModel.channels, viewModel.channel, viewModel::choose) }
             }

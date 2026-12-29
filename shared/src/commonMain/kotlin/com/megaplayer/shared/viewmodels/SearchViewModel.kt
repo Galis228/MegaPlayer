@@ -179,6 +179,15 @@ class SearchViewModel(
         search(recordSearchHistory = !Settings.shared.pauseSearchHistory)
     }
 
+    /** Takes a query that is searched somewhere else first: it joins the history and waits here for [searchQuery]. */
+    fun holdQuery(query: String) {
+        onQueryChange(query)
+        suggestionLoader.stop()
+        musicLinkPreviewJob?.cancel()
+        _uiState.update { it.copy(searchSuggestions = null) }
+        addSearchHistory(query)
+    }
+
     fun search(recordSearchHistory: Boolean = false) {
         val currentQuery = _uiState.value.query
         if (currentQuery.isEmpty()) return
@@ -454,10 +463,10 @@ class SearchViewModel(
         historySyncJob?.cancel()
         removedRemoteSearchQueries.remove(query.lowercase())
         searchHistoryRevisions[query] = ++nextSearchHistoryRevision
-        persistSearchHistory((listOf(query) + localSearchHistory.filterNot { it == query }).take(10))
+        persistSearchHistory((listOf(query) + localSearchHistory.filterNot { it.equals(query, ignoreCase = true) }).take(10))
         _uiState.update { state ->
             val currentHistory = state.searchHistory.toMutableList()
-            currentHistory.remove(query)
+            currentHistory.removeAll { it.equals(query, ignoreCase = true) }
             currentHistory.add(0, query)
             if (currentHistory.size > 10) {
                 currentHistory.removeAt(currentHistory.size - 1)
@@ -467,6 +476,13 @@ class SearchViewModel(
                 remoteSearchHistoryFeedbackTokens = state.remoteSearchHistoryFeedbackTokens - query,
             )
         }
+    }
+
+    /** Adds queries that were kept apart until now. Neither list knows its dates, so they take turns. */
+    fun mergeSearchHistory(queries: List<String>) {
+        if (queries.isEmpty()) return
+        persistSearchHistory(mergedSearchHistory(localSearchHistory, queries))
+        _uiState.update { it.copy(searchHistory = mergedSearchHistory(it.searchHistory, queries)) }
     }
 
     fun searchFromHistory(query: String) = searchQuery(query)
@@ -842,6 +858,15 @@ fun isCurrentSearchRequest(
     state.query == query &&
         state.selectedFilter == filter &&
         state.isQuerySubmitted == submitted
+
+internal fun mergedSearchHistory(
+    first: List<String>,
+    second: List<String>,
+): List<String> =
+    (0 until maxOf(first.size, second.size))
+        .flatMap { listOfNotNull(first.getOrNull(it), second.getOrNull(it)) }
+        .distinctBy(String::lowercase)
+        .take(10)
 
 /** Waits for a link typed by hand to be complete. */
 private val MUSIC_LINK_PREVIEW_DELAY = 300.milliseconds

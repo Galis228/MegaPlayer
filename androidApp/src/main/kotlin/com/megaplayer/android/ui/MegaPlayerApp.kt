@@ -261,7 +261,6 @@ import com.megaplayer.android.youtube.YouTubeHomeScreen
 import com.megaplayer.android.youtube.YouTubeNotificationsScreen
 import com.megaplayer.android.youtube.YouTubePlaylistScreen
 import com.megaplayer.android.youtube.YouTubePlaylistsScreen
-import com.megaplayer.android.youtube.YouTubeSearchScreen
 import com.megaplayer.android.youtube.YouTubeSection
 import com.megaplayer.android.youtube.YouTubeShortsScreen
 import com.megaplayer.android.youtube.YouTubeSubscriptionsScreen
@@ -2962,17 +2961,6 @@ fun getEntryProvider(
         }
 
         entry<Screen.Search>(metadata = navTabMetadata) {
-            val context = LocalContext.current
-            if (YouTubeSection.current(context) != AppSection.Music) {
-                YouTubeSearchScreen(
-                    actions = rememberYouTubeActions(navigator),
-                    onBack = { navigator.navigateToRoot(Screen.Home) },
-                    onSearchMusic = { query ->
-                        if (query.isEmpty()) YouTubeSection.select(context, AppSection.Music) else onSearchInApp(query)
-                    },
-                )
-                return@entry
-            }
             SearchScreen(
                 navigator = navigator,
                 floatingActionsBottomInset = floatingActionsBottomInset,

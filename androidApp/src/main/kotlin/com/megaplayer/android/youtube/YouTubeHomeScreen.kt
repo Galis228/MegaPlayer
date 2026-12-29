@@ -24,7 +24,9 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -64,6 +66,12 @@ class YouTubeHomeViewModel(
         private set
     private var account: String? = null
 
+    /** What was on screen lately, so that a refresh begins with something else. */
+    val seen = SeenVideos()
+
+    /** Counts the refreshes without an account: each one starts from other watched videos. */
+    private var round = 0
+
     fun chooseTopic(index: Int) {
         topic = index
         val token = topics.getOrNull(index - 1)?.token
@@ -79,14 +87,39 @@ class YouTubeHomeViewModel(
         }
     }
 
+    /** The chosen topic stays. Its address comes from a new home page, because the old one leads to the same videos. */
+    private fun refreshRecommended() {
+        val chosen = topics.getOrNull(topic - 1)
+        recommended.refresh(more = YouTubeApi::moreBrowse, seen = seen) {
+            val (page, fresh) = YouTubeApi.home()
+            if (chosen == null) {
+                topics = fresh
+                return@refresh page
+            }
+            val index = fresh.indexOfFirst { it.title == chosen.title }
+            val loaded = YouTubeApi.moreBrowse((fresh.getOrNull(index) ?: chosen).token)
+            // A topic that YouTube no longer offers is kept with its old neighbours.
+            if (index >= 0) {
+                topics = fresh
+                topic = index + 1
+            }
+            loaded
+        }
+    }
+
     /** Recommendations stay as they are until pulled down or until the account changes. */
     private fun updateAccount(force: Boolean): Boolean {
         val key = YouTubeAccount.key
         val changed = key != account
         account = key
+        if (changed) seen.clear()
         if (key == null) return false
         if (changed) topics = emptyList()
-        if (changed || force) loadRecommended()
+        if (changed) {
+            loadRecommended()
+        } else if (force) {
+            refreshRecommended()
+        }
         YouTubeAccount.refreshNotifications()
         return true
     }
@@ -101,25 +134,61 @@ class YouTubeHomeViewModel(
                 withContext(Dispatchers.IO) { YouTubeHistory.watched(app) to YouTubeHistory.unfinished(app).take(3) }
             unfinished = stopped
             hasHistory = watched.isNotEmpty()
-            val latest = watched.take(3).map { it.id }
+            val ids = watched.map { it.id }
+            val latest = ids.take(SEEDS)
             if (latest.isEmpty() || (!force && latest.toSet() == basedOn.toSet())) return@launch
+            round = if (force && latest.toSet() == basedOn.toSet()) round + 1 else 0
             basedOn = latest
-            val seen = watched.mapTo(HashSet()) { it.id }
-            similar.load { similarTo(latest, seen) }
+            val seeds = seeds(ids, round)
+            val known = ids.toSet()
+            similar.refresh(more = { moreSimilar(it, known) }, seen = seen) { similarTo(seeds, known) }
         }
     }
 
     private suspend fun similarTo(
-        latest: List<String>,
-        seen: Set<String>,
+        seeds: List<String>,
+        watched: Set<String>,
     ): YouTubePage =
         coroutineScope {
-            val answers = latest.map { id -> async { runCatching { YouTubeApi.watch(id).related.items } } }.map { it.await() }
+            val answers = seeds.map { id -> async { runCatching { YouTubeApi.watch(id).related } } }.map { it.await() }
             // One video may have been deleted; only a failure of all of them means there is no connection.
             if (answers.all { it.isFailure }) throw checkNotNull(answers.first().exceptionOrNull())
-            YouTubePage(interleave(answers.map { it.getOrDefault(emptyList()) }).filter { it is YouTubeVideo && it.id !in seen })
+            join(answers.mapNotNull { it.getOrNull() }, watched)
+        }
+
+    /** [tokens] are the continuations of several lists at once, put together by [join]. */
+    private suspend fun moreSimilar(
+        tokens: String,
+        watched: Set<String>,
+    ): YouTubePage =
+        coroutineScope {
+            val answers =
+                tokens.split(' ').map { token -> async { runCatching { YouTubeApi.moreRelated(token) } } }.map { it.await() }
+            if (answers.all { it.isFailure }) throw checkNotNull(answers.first().exceptionOrNull())
+            join(answers.mapNotNull { it.getOrNull() }, watched)
         }
 }
+
+private const val SEEDS = 3
+
+/** The watched videos whose neighbours are shown: the latest ones first, then others with every refresh. */
+internal fun seeds(
+    watched: List<String>,
+    round: Int,
+): List<String> {
+    if (watched.isEmpty()) return emptyList()
+    return List(minOf(SEEDS, watched.size)) { watched[(round * SEEDS + it) % watched.size] }
+}
+
+/** One list out of the lists of several videos, without what was already watched. */
+internal fun join(
+    pages: List<YouTubePage>,
+    watched: Set<String>,
+): YouTubePage =
+    YouTubePage(
+        items = interleave(pages.map { it.items }).filter { it is YouTubeVideo && it.id !in watched },
+        continuation = pages.mapNotNull { it.continuation }.joinToString(" ").ifEmpty { null },
+    )
 
 /** Takes one entry from each list in turn, without repeats. */
 internal fun interleave(lists: List<List<YouTubeItem>>): List<YouTubeItem> =
@@ -148,13 +217,16 @@ fun YouTubeHomeScreen(
         YouTubeSection.scrollToTop.collect { if (it == Screen.Home) listState.animateScrollToItem(0) }
     }
     val signedIn = YouTubeAccount.isSignedIn
-    LoadMoreEffect(listState, viewModel.recommended)
+    val feed = if (signedIn) viewModel.recommended else viewModel.similar
+    LoadMoreEffect(listState, feed)
+    RefreshEffect(listState, feed)
+    SeenEffect(listState, viewModel.seen)
     Column(Modifier.fillMaxSize()) {
         YouTubeTopBar(AppSection.YouTube, actions)
         if (signedIn && viewModel.topics.isNotEmpty()) {
             PillChips(listOf("Все") + viewModel.topics.map { it.title }, viewModel.topic, viewModel::chooseTopic)
         }
-        RefreshableList(listState, onRefresh = { viewModel.update(force = true) }) {
+        RefreshableList(listState, onRefresh = { viewModel.update(force = true) }, refreshing = feed.refreshing) {
             if (signedIn) {
                 feedItems(
                     viewModel.recommended,
@@ -198,22 +270,63 @@ fun YouTubeHomeScreen(
     }
 }
 
+/** Notes the entries that came into view at least by half. */
+@Composable
+private fun SeenEffect(
+    state: LazyListState,
+    seen: SeenVideos,
+) {
+    LaunchedEffect(state, seen) {
+        snapshotFlow {
+            val layout = state.layoutInfo
+            layout.visibleItemsInfo
+                .filter { it.offset + it.size / 2 in layout.viewportStartOffset..layout.viewportEndOffset }
+                .mapNotNull { (it.key as? String)?.substringAfter(':', "")?.ifEmpty { null } }
+        }.collect { it.forEach(seen::add) }
+    }
+}
+
+/** After a refresh shows the start of the new list, or says why the old one is still there. */
+@Composable
+internal fun RefreshEffect(
+    state: LazyListState,
+    feed: YouTubeFeed,
+) {
+    val context = LocalContext.current
+    // Read here and not in the effect: that is what makes the effect run again.
+    val refreshes = feed.refreshes
+    var handled by remember(feed) { mutableIntStateOf(refreshes) }
+    // Before the new entries are laid out: otherwise the list would follow the old first entry down.
+    SideEffect {
+        if (handled == refreshes) return@SideEffect
+        handled = refreshes
+        if (feed.refreshResult == RefreshResult.Updated || feed.refreshResult == RefreshResult.NothingNew) state.requestScrollToItem(0)
+        when (feed.refreshResult) {
+            RefreshResult.Updated -> Unit
+            RefreshResult.NothingNew -> YouTubeAccount.toast(context, "Нового пока нет")
+            RefreshResult.Failed -> YouTubeAccount.toast(context, "Не удалось обновить. Проверьте интернет.")
+            RefreshResult.SignedOut -> YouTubeAccount.toast(context, "YouTube не узнал ваш аккаунт. Выйдите и войдите заново.")
+        }
+    }
+}
+
 /** A list that loads again when pulled down. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RefreshableList(
     state: LazyListState,
     onRefresh: () -> Unit,
+    refreshing: Boolean,
     content: LazyListScope.() -> Unit,
 ) {
     val pull = rememberPullToRefreshState()
     PullToRefreshBox(
-        // The list shows its own progress, so the indicator hides as soon as the finger is lifted.
-        isRefreshing = false,
+        // An empty list shows its own progress, the indicator is for the one that stays on screen.
+        isRefreshing = refreshing,
         onRefresh = onRefresh,
         state = pull,
         indicator = {
-            PullToRefreshDefaults.Indicator(state = pull, isRefreshing = false, modifier = Modifier.align(Alignment.TopCenter))
+            PullToRefreshDefaults.Indicator(state = pull, isRefreshing = refreshing, modifier = Modifier.align(Alignment.TopCenter))
         },
         modifier = Modifier.fillMaxSize(),
     ) {
