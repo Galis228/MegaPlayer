@@ -212,7 +212,6 @@ import com.megaplayer.android.ui.screens.SearchScreen
 import com.megaplayer.android.ui.screens.SettingsScreen
 import com.megaplayer.android.ui.screens.openRecognition
 import com.megaplayer.android.ui.screens.settings.AndroidAboutScreen
-import com.megaplayer.android.ui.screens.settings.AndroidAutoScreen
 import com.megaplayer.android.ui.screens.settings.AndroidWrappedScreen
 import com.megaplayer.android.ui.screens.settings.BackupRestoreScreen
 import com.megaplayer.android.ui.screens.settings.DevtoolsSettingsScreen
@@ -230,7 +229,6 @@ import com.megaplayer.android.ui.utils.resetHeightOffset
 import com.megaplayer.android.update.AppUpdateManager
 import com.megaplayer.android.update.AppUpdateState
 import com.megaplayer.android.update.GitHubRelease
-import com.megaplayer.android.utils.isAndroidAutomotive
 import com.megaplayer.android.utils.isAndroidTv
 import com.megaplayer.android.utils.startActivitySafely
 import com.megaplayer.android.video.InAppVideo
@@ -820,10 +818,8 @@ fun MegaPlayerApp(
 
         var searchResultsVisible by rememberSaveable { mutableStateOf(false) }
         val isAndroidTv = remember(context) { context.isAndroidTv() }
-        val isAutomotive = remember(context) { context.isAndroidAutomotive() }
         val adaptiveFormFactor =
             when {
-                isAutomotive -> AdaptiveFormFactor.AUTOMOTIVE
                 isAndroidTv -> AdaptiveFormFactor.TELEVISION
                 else -> AdaptiveFormFactor.TOUCH
             }
@@ -865,7 +861,7 @@ fun MegaPlayerApp(
                     (useDesktopUi || currentRoute in topLevelRoutes || currentRoute.isYouTubePage) &&
                         !(currentRoute == Screen.Search && searchResultsVisible)
                 )
-        val usesDirectionalNavigation = isAndroidTv || isAutomotive
+        val usesDirectionalNavigation = isAndroidTv
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
         val density = LocalDensity.current
@@ -2982,10 +2978,6 @@ fun getEntryProvider(
 
         entry<Screen.PlaylistImport>(metadata = navTabMetadata) {
             PlaylistImportScreen(onNavigateBack = { navigator.goBack() })
-        }
-
-        entry<Screen.AndroidAuto>(metadata = navTabMetadata) {
-            AndroidAutoScreen(onNavigateBack = { navigator.goBack() })
         }
 
         entry<Screen.Settings>(metadata = navTabMetadata) {

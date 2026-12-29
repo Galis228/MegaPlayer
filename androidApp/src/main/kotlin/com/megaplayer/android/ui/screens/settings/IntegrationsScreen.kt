@@ -40,7 +40,6 @@ fun IntegrationsScreen(
                 onOpenUrl = { url -> val _ = runCatching { uriHandler.openUri(url) } },
                 onCopyText = { label, text -> context.copyToClipboard(label, text, copiedMessage) },
                 onMessage = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() },
-                carLightsSettings = carLightsSettings(),
             ),
     )
 }

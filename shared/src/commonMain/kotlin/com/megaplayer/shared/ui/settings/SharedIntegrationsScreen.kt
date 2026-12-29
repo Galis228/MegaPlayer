@@ -73,7 +73,6 @@ data class SharedIntegrationsHost(
     val onCopyText: (String, String) -> Unit = { _, _ -> },
     val onShareText: ((String) -> Unit)? = null,
     val onMessage: (String) -> Unit = {},
-    val carLightsSettings: List<SettingsGroupRegistration>? = null,
 )
 
 private var ScrobbleProvider.scrobbleEnabled: Boolean
@@ -272,33 +271,9 @@ private fun buildIntegrationsRegistry(
         }
     }
 
-    host.carLightsSettings?.let { carLightsGroups ->
-        builder.page(
-            SettingsPageId.CAR_LIGHTS,
-            stringResource(Res.string.car_lights_title),
-            stringResource(Res.string.settings_car_lights_overview),
-            MegaPlayerIcons.Outlined.DirectionsCar,
-            SettingsTone.ORANGE,
-            searchTerms =
-                listOf(
-                    stringResource(Res.string.car_lights_enable),
-                    stringResource(Res.string.car_lights_auto_connect),
-                    stringResource(Res.string.car_lights_search),
-                    stringResource(Res.string.car_lights_zone_central),
-                    stringResource(Res.string.car_lights_zone_doors),
-                    stringResource(Res.string.car_lights_zone_rear),
-                    stringResource(Res.string.car_lights_vivid),
-                ),
-        ) {
-            groups(carLightsGroups)
-        }
-    }
     builder.rootGroup(
         stringResource(Res.string.integrations),
-        *listOfNotNull(
-            SettingsPageId.SCROBBLING,
-            SettingsPageId.CAR_LIGHTS.takeIf { host.carLightsSettings != null },
-        ).toTypedArray(),
+        SettingsPageId.SCROBBLING,
     )
     return builder.build()
 }

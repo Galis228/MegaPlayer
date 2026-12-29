@@ -24,11 +24,6 @@ import com.megaplayer.shared.constants.AiSlopBlocklistUpdatedAtKey
 import com.megaplayer.shared.constants.AlbumFilter
 import com.megaplayer.shared.constants.AlbumFilterKey
 import com.megaplayer.shared.constants.AndroidActiveFontIdKey
-import com.megaplayer.shared.constants.AndroidAutoPinnedPlaylistPlaybackModeKey
-import com.megaplayer.shared.constants.AndroidAutoPinnedPlaylistsJsonKey
-import com.megaplayer.shared.constants.AndroidAutoSongPlaybackModeKey
-import com.megaplayer.shared.constants.AndroidAutoTargetPlaylistKey
-import com.megaplayer.shared.constants.AndroidAutoVoiceSearchNameConflictKey
 import com.megaplayer.shared.constants.AndroidCustomFontFileKey
 import com.megaplayer.shared.constants.AndroidCustomFontNameKey
 import com.megaplayer.shared.constants.AndroidLastStorageAuditKey
@@ -67,14 +62,6 @@ import com.megaplayer.shared.constants.CachedSongsCustomOrderKey
 import com.megaplayer.shared.constants.CanvasCacheSizeKey
 import com.megaplayer.shared.constants.CanvasContentOrderKey
 import com.megaplayer.shared.constants.CanvasEnabledSourcesKey
-import com.megaplayer.shared.constants.CarLightsAutoConnectKey
-import com.megaplayer.shared.constants.CarLightsCentralRoleKey
-import com.megaplayer.shared.constants.CarLightsDeviceAddressKey
-import com.megaplayer.shared.constants.CarLightsDeviceNameKey
-import com.megaplayer.shared.constants.CarLightsDoorsRoleKey
-import com.megaplayer.shared.constants.CarLightsEnabledKey
-import com.megaplayer.shared.constants.CarLightsRearRoleKey
-import com.megaplayer.shared.constants.CarLightsVividKey
 import com.megaplayer.shared.constants.ClassicRecommendationsKey
 import com.megaplayer.shared.constants.CollectionCoversKey
 import com.megaplayer.shared.constants.DatabaseLikesRecoveryVersionKey
@@ -518,28 +505,6 @@ class Settings(
     var useLegacyShuffle by preference(UseLegacyShuffleKey, true)
     var rememberShuffleAndRepeat by preference(true)
     var shuffleEnabled by preference(false)
-    var androidAutoTargetPlaylist by preference(AndroidAutoTargetPlaylistKey, "")
-    var androidAutoPinnedPlaylistsJson by preference(AndroidAutoPinnedPlaylistsJsonKey, "[]")
-    var androidAutoPinnedPlaylistPlaybackMode by preference(
-        AndroidAutoPinnedPlaylistPlaybackModeKey,
-        AutomotivePinnedPlaylistPlaybackMode.IN_ORDER,
-    )
-    var androidAutoSongPlaybackMode by preference(
-        AndroidAutoSongPlaybackModeKey,
-        AutomotiveSongPlaybackMode.QUEUE,
-    )
-    var androidAutoVoiceSearchNameConflict by preference(
-        AndroidAutoVoiceSearchNameConflictKey,
-        AutomotiveVoiceSearchNameConflict.PREFER_SONG,
-    )
-    var carLightsEnabled by preference(CarLightsEnabledKey, false)
-    var carLightsAutoConnect by preference(CarLightsAutoConnectKey, true)
-    var carLightsDeviceAddress by preference(CarLightsDeviceAddressKey, "")
-    var carLightsDeviceName by preference(CarLightsDeviceNameKey, "")
-    var carLightsCentralRole by preference(CarLightsCentralRoleKey, CarLightRole.PRIMARY)
-    var carLightsDoorsRole by preference(CarLightsDoorsRoleKey, CarLightRole.SECONDARY)
-    var carLightsRearRole by preference(CarLightsRearRoleKey, CarLightRole.TERTIARY)
-    var carLightsVivid by preference(CarLightsVividKey, true)
     var crossfadeEnabled by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
@@ -1665,8 +1630,8 @@ class Settings(
                     MixedPlaylistsJsonKey,
                     AutomixMobileDataKey,
                     OfflineModeKey,
-                    CarLightsDeviceAddressKey,
-                    CarLightsDeviceNameKey,
+                    "carLightsDeviceAddress",
+                    "carLightsDeviceName",
                     AudioOffloadFailedBuildKey,
                     PlayAlongsideOtherAppsKey,
                     "knownUploadIdsJson",

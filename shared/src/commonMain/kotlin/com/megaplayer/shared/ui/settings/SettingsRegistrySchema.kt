@@ -23,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
@@ -47,8 +46,6 @@ enum class SettingsPageId {
     CONTENT_HOME,
     LYRICS,
     PRIVACY,
-    ANDROID_AUTO,
-    CAR_LIGHTS,
     FONTS,
     PLAYER_STYLE,
     PLAYER_ARTWORK,
@@ -145,7 +142,6 @@ data class SharedSettingsHost(
     val crashReportingAvailable: Boolean = isCrashReportingAvailable(),
     val onClearSearchHistory: (() -> Unit)? = null,
     val onSwitchYouTubeChannel: (() -> Unit)? = null,
-    val customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit> = emptyMap(),
     val pageContent: @Composable (SettingsPageId, onBack: () -> Unit, onNavigate: (SettingsPageId) -> Unit) -> Unit = { _, _, _ -> },
     // Pages that support a pull-to-refresh gesture; the callback runs that page's refresh action.
     val refreshablePages: Set<SettingsPageId> = emptySet(),
@@ -254,13 +250,6 @@ enum class SettingsTone {
     PURPLE,
     ROSE,
     NEUTRAL,
-}
-
-@Composable
-fun buildSettingsGroups(content: @Composable SettingsPageRegistryBuilder.() -> Unit): List<SettingsGroupRegistration> {
-    val builder = SettingsPageRegistryBuilder()
-    builder.content()
-    return builder.build()
 }
 
 class SettingsPageRegistryBuilder internal constructor() {

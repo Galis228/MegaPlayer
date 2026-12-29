@@ -33,26 +33,12 @@ private fun Context.isUndeclaredTvBox(): Boolean =
         packageManager.hasSystemFeature(PackageManager.FEATURE_ETHERNET) &&
         !packageManager.hasSystemFeature(PackageManager.FEATURE_PC) &&
         !packageManager.hasSystemFeature(FEATURE_CHROME_OS) &&
-        !isAndroidAutomotive() &&
         !hasBattery()
 
 private fun Context.hasBattery(): Boolean =
     ContextCompat
         .registerReceiver(this, null, IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
         ?.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true) ?: true
-
-internal fun isAndroidAutomotive(
-    hasAutomotiveFeature: Boolean,
-    currentModeType: Int?,
-): Boolean = hasAutomotiveFeature || currentModeType == Configuration.UI_MODE_TYPE_CAR
-
-fun Context.isAndroidAutomotive(): Boolean {
-    val uiModeManager = getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
-    return isAndroidAutomotive(
-        hasAutomotiveFeature = packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE),
-        currentModeType = uiModeManager?.currentModeType,
-    )
-}
 
 fun Context.startActivitySafely(intent: Intent): Boolean = launchActivitySafely { startActivity(intent) }
 
