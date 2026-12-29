@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.megaplayer.shared.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -257,6 +259,7 @@ internal fun SettingsGroupRegistryBuilder.dataExtras(host: SharedSettingsHost) {
         choice(
             id = "autoBackupFrequency",
             title = stringResource(Res.string.automatic_backup_frequency),
+            description = stringResource(Res.string.automatic_backup_location),
             choices =
                 AutoBackupFrequency.entries.map { frequency ->
                     SettingsChoice(

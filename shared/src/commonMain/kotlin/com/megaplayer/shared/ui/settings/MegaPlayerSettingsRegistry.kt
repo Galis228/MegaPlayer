@@ -115,8 +115,8 @@ fun rememberMegaPlayerSettingsRegistry(
 
                     SettingsPageId.UPDATES -> {
                         listOf(
-                            Res.string.updates_auto_check,
-                            Res.string.updates_notifications,
+                            Res.string.updates_nightly_builds,
+                            Res.string.updates_install_method,
                             Res.string.updates_changelogs,
                             Res.string.updates_check,
                         )
