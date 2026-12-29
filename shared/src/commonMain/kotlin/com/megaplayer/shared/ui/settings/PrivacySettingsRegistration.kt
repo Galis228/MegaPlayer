@@ -54,12 +54,12 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
     val settings = Settings.shared
     var pendingRestore by remember { mutableStateOf<RestoreRequest?>(null) }
     page(
-        id = SettingsPageId.PRIVACY,
-        title = stringResource(Res.string.privacy_settings_title),
-        subtitle = stringResource(Res.string.settings_privacy_description),
-        icon = MegaPlayerIcons.Outlined.Security,
+        id = SettingsPageId.DATA,
+        title = stringResource(Res.string.settings_section_data),
+        icon = MegaPlayerIcons.Outlined.Storage,
         tone = SettingsTone.CYAN,
     ) {
+        group("extras", "") { dataExtras(host) }
         group("history", stringResource(Res.string.history)) {
             switch("pauseListenHistory", stringResource(Res.string.pause_listen_history), checked = settings.pauseListenHistory) {
                 settings.pauseListenHistory = it
@@ -166,6 +166,14 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                 }
             }
         }
+    }
+    page(
+        id = SettingsPageId.HIDDEN_CONTENT,
+        title = stringResource(Res.string.settings_hidden_content),
+        subtitle = stringResource(Res.string.settings_hidden_content_description),
+        icon = MegaPlayerIcons.Filled.VisibilityOff,
+        tone = SettingsTone.CYAN,
+    ) {
         group("blocklists", stringResource(Res.string.privacy_blocklists)) {
             if (SettingsPageId.BLOCKED_SONGS in host.availablePages) {
                 navigation(

@@ -57,8 +57,7 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
         )
     page(
         id = SettingsPageId.LYRICS,
-        title = stringResource(Res.string.lyrics_settings_title),
-        subtitle = stringResource(Res.string.settings_lyrics_description),
+        title = stringResource(Res.string.settings_section_lyrics),
         icon = MegaPlayerIcons.Outlined.Lyrics,
         tone = SettingsTone.ROSE,
     ) {
@@ -223,6 +222,14 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                     checked = settings.lyricsPlusLighter,
                 ) { settings.lyricsPlusLighter = it }
             }
+        }
+        group("translations", stringResource(Res.string.lyrics_settings_title)) {
+            switch(
+                id = "lyricsShowTranslations",
+                title = stringResource(Res.string.settings_lyrics_show_translations),
+                description = stringResource(Res.string.settings_lyrics_show_translations_description),
+                checked = settings.lyricsShowTranslations,
+            ) { settings.lyricsShowTranslations = it }
         }
         group("lyricsAdvanced", stringResource(Res.string.lyrics_settings_title)) {
             if (SettingsPageId.LYRICS_SOURCES in host.availablePages) {

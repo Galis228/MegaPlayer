@@ -56,10 +56,9 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             )
         }
     page(
-        id = SettingsPageId.PLAYER,
-        title = stringResource(Res.string.player_settings_title),
-        subtitle = stringResource(Res.string.settings_player_audio_description),
-        icon = MegaPlayerIcons.Outlined.PlayArrow,
+        id = SettingsPageId.SOUND,
+        title = stringResource(Res.string.settings_section_sound),
+        icon = MegaPlayerIcons.Outlined.GraphicEq,
         tone = SettingsTone.ROSE,
     ) {
 
@@ -75,12 +74,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.audioQuality = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
-            switch(
-                id = "sponsorBlockEnabled",
-                title = stringResource(Res.string.sponsorblock_podcasts),
-                description = stringResource(Res.string.sponsorblock_podcasts_description),
-                checked = settings.sponsorBlockEnabled,
-            ) { settings.sponsorBlockEnabled = it }
             switch(
                 id = "skipSilence",
                 title = stringResource(Res.string.skip_silence),
@@ -127,28 +120,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.auto_skip_next_on_error_desc),
                 checked = settings.autoSkipNextOnError,
             ) { settings.autoSkipNextOnError = it }
-            inlineSlider(
-                id = "seekDuration",
-                title = stringResource(Res.string.seek_duration),
-                description =
-                    stringResource(
-                        when (host.platform) {
-                            SettingsPlatform.ANDROID -> Res.string.seek_duration_description_android
-                            SettingsPlatform.IOS -> Res.string.seek_duration_description_skip_controls
-                        },
-                    ),
-                valueLabel = stringResource(Res.string.settings_seconds_value, settings.seekDurationSeconds),
-                value = settings.seekDurationSeconds.toFloat(),
-                defaultValue = settings.defaultValue(settings::seekDurationSeconds).toFloat(),
-                range = 5f..30f,
-                steps = 4,
-            ) { settings.seekDurationSeconds = it.roundToInt() }
-            switch(
-                id = "seekExtraSeconds",
-                title = stringResource(Res.string.seek_seconds_addup),
-                description = stringResource(Res.string.seek_seconds_addup_desc),
-                checked = settings.seekExtraSeconds,
-            ) { settings.seekExtraSeconds = it }
             switch(
                 id = "varispeed",
                 title = stringResource(Res.string.varispeed),
@@ -343,6 +314,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 }
             }
         }
+        group("extras", "") { soundExtras(host) }
         if (Automix.isSupported) {
             group("mix", mixingTitle()) {
                 info("mixAbout", stringResource(Res.string.settings_mix_about), stringResource(Res.string.settings_mix_about_desc))

@@ -59,10 +59,9 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
     }
     val soundProofDescription = stringResource(Res.string.skip_soundproof_artists_desc)
     page(
-        id = SettingsPageId.CONTENT,
-        title = stringResource(Res.string.settings_content_title),
-        subtitle = stringResource(Res.string.settings_content_description),
-        icon = MegaPlayerIcons.Outlined.Language,
+        id = SettingsPageId.LIBRARY,
+        title = stringResource(Res.string.settings_section_library),
+        icon = MegaPlayerIcons.Outlined.Home,
         tone = SettingsTone.ROSE,
     ) {
         host.onSwitchYouTubeChannel?.let { switchChannel ->
@@ -194,7 +193,7 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                 BlockedContent.contentFiltersChanged()
                 host.onSettingChanged(SettingsChangeEffect.CONTENT, null)
             }
-            slider(
+            inlineSlider(
                 id = "minimumDuration",
                 title = stringResource(Res.string.minimum_song_duration),
                 description =
@@ -206,9 +205,9 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                 enabled = settings.hideShortSongs,
                 valueLabel = stringResource(Res.string.settings_seconds_value, settings.minimumSongDurationSeconds),
                 value = settings.minimumSongDurationSeconds.toFloat(),
+                defaultValue = settings.defaultValue(settings::minimumSongDurationSeconds).toFloat(),
                 range = 15f..180f,
                 steps = 10,
-                valueFormatter = { stringResource(Res.string.settings_seconds_value, it.roundToInt()) },
             ) {
                 settings.minimumSongDurationSeconds = it.roundToInt()
                 BlockedContent.contentFiltersChanged()
@@ -329,14 +328,7 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                 description = stringResource(Res.string.settings_home_sections_selected_only_description),
                 checked = settings.showOnlySelectedHomeSections,
             ) { settings.showOnlySelectedHomeSections = it }
-            host.homeSections.forEach { section ->
-                switch(
-                    id = "homeSection:${section.id}",
-                    title = section.title,
-                    description = section.description,
-                    checked = section.visible,
-                ) { visible -> host.onHomeSectionVisibilityChanged(section.preferenceKey, visible) }
-            }
         }
+        group("extras", "") { libraryExtras(host) }
     }
 }

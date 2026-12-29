@@ -21,7 +21,9 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -77,6 +79,9 @@ enum class SettingsPageId {
     VIDEO,
     CAPTIONS,
     LIBRARY,
+    HIDDEN_CONTENT,
+    DATA,
+    APPLICATION,
 }
 
 enum class SettingsChangeEffect {
@@ -116,6 +121,12 @@ data class SettingsHostAction(
 data class SharedSettingsHost(
     val platform: SettingsPlatform,
     val onClose: () -> Unit,
+    // Controls that need Android services: downloads for the data section, updates for the app section.
+    val downloadSettings: (@Composable SettingsGroupRegistryBuilder.() -> Unit)? = null,
+    val updateSettings: (@Composable SettingsGroupRegistryBuilder.() -> Unit)? = null,
+    val onOpenAccount: (() -> Unit)? = null,
+    val onOpenPlaylistImport: (() -> Unit)? = null,
+    val onOpenStatistics: (() -> Unit)? = null,
     val onOpenArtist: (String) -> Unit = {},
     val title: String? = null,
     val bottomContentPadding: Dp = 0.dp,
@@ -207,6 +218,8 @@ data class SettingsItemRegistration(
     val onSliderChanged: ((Float) -> Unit)? = null,
     val onTextChanged: ((String) -> Unit)? = null,
     val customContent: (@Composable (onSettingValueChanged: () -> Unit) -> Unit)? = null,
+    // Other words people look for this setting by.
+    val searchTerms: List<String> = emptyList(),
 )
 
 data class SettingsGroupRegistration(
@@ -216,7 +229,16 @@ data class SettingsGroupRegistration(
     val items: List<SettingsItemRegistration>,
     val enabled: Boolean = true,
     val footer: String? = null,
+    // The tab of the page that shows this group; null shows it on every tab.
+    val tab: String? = null,
 )
+
+/** Tabs that split a long page. The selection lives here, so the preview of the page can follow it. */
+class SettingsPageTabs(
+    val choices: List<SettingsChoice>,
+) {
+    var selected by mutableStateOf(choices.first().id)
+}
 
 data class SettingsPageRegistration(
     val id: SettingsPageId,
@@ -229,6 +251,7 @@ data class SettingsPageRegistration(
     val searchTerms: List<String> = emptyList(),
     // Live example pinned above the controls. It reads Settings itself, so it follows every change.
     val preview: (@Composable (Modifier) -> Unit)? = null,
+    val tabs: SettingsPageTabs? = null,
 )
 
 data class SettingsRootGroupRegistration(
@@ -273,9 +296,10 @@ class SettingsPageRegistryBuilder internal constructor() {
         description: String? = null,
         enabled: Boolean = true,
         footer: String? = null,
+        tab: String? = null,
         content: @Composable SettingsGroupRegistryBuilder.() -> Unit,
     ) {
-        val builder = SettingsGroupRegistryBuilder(id, title, description, enabled, footer)
+        val builder = SettingsGroupRegistryBuilder(id, title, description, enabled, footer, tab)
         builder.content()
         groups += builder.build()
     }
@@ -293,6 +317,7 @@ class SettingsGroupRegistryBuilder internal constructor(
     private val description: String?,
     private val enabled: Boolean,
     private val footer: String?,
+    private val tab: String? = null,
 ) {
     private val items = mutableListOf<SettingsItemRegistration>()
 
@@ -487,6 +512,7 @@ class SettingsGroupRegistryBuilder internal constructor(
         title: String,
         description: String? = null,
         enabled: Boolean = true,
+        searchTerms: List<String> = emptyList(),
         content: @Composable (onSettingValueChanged: () -> Unit) -> Unit,
     ) {
         items +=
@@ -497,6 +523,7 @@ class SettingsGroupRegistryBuilder internal constructor(
                 control = SettingsControl.CUSTOM,
                 enabled = enabled,
                 customContent = content,
+                searchTerms = searchTerms,
             )
     }
 
@@ -504,7 +531,7 @@ class SettingsGroupRegistryBuilder internal constructor(
         items.addAll(registrations)
     }
 
-    internal fun build() = SettingsGroupRegistration(id, title, description, items.toList(), enabled, footer)
+    internal fun build() = SettingsGroupRegistration(id, title, description, items.toList(), enabled, footer, tab)
 }
 
 internal class SettingsUiRegistryBuilder {
@@ -520,13 +547,23 @@ internal class SettingsUiRegistryBuilder {
         tone: SettingsTone,
         searchTerms: List<String> = emptyList(),
         preview: (@Composable (Modifier) -> Unit)? = null,
+        tabs: SettingsPageTabs? = null,
         content: @Composable SettingsPageRegistryBuilder.() -> Unit,
     ) {
         val builder = SettingsPageRegistryBuilder()
         builder.content()
-        val groups = builder.build()
-        val orderedGroups = remember(id, groups) { groups.prioritized(id) }
-        pages += SettingsPageRegistration(id, title, subtitle, icon, tone, orderedGroups, searchTerms = searchTerms, preview = preview)
+        pages +=
+            SettingsPageRegistration(
+                id = id,
+                title = title,
+                subtitle = subtitle,
+                icon = icon,
+                tone = tone,
+                groups = builder.build(),
+                searchTerms = searchTerms,
+                preview = preview,
+                tabs = tabs,
+            )
     }
 
     fun customPage(

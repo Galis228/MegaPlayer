@@ -11,7 +11,6 @@
 
 package com.megaplayer.shared.ui.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
@@ -76,24 +75,21 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
     val selectedPalette = paletteChoices.first { it.id == settings.themePaletteStyle.name }.label
     page(
         id = SettingsPageId.APPEARANCE,
-        title = stringResource(Res.string.appearance_title),
+        title = stringResource(Res.string.settings_section_appearance),
         icon = MegaPlayerIcons.Outlined.Palette,
         tone = SettingsTone.ORANGE,
-        subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
         group("theme", stringResource(Res.string.appearance_theme)) {
             // Without Material You the Android app has one dark look for all its sections.
-            if (host.platform != SettingsPlatform.ANDROID || settings.materialYouEnabled) {
-                choice(
-                    id = "themeMode",
-                    title = stringResource(Res.string.theme_mode),
-                    valueLabel = themeChoices.first { it.id == selectedThemeMode.name }.label,
-                    choices = themeChoices,
-                    selectedChoiceId = selectedThemeMode.name,
-                ) { id ->
-                    settings.themeMode = ThemeMode.valueOf(id)
-                }
-            }
+            val fixedDarkLook = host.platform == SettingsPlatform.ANDROID && !settings.materialYouEnabled
+            choice(
+                id = "themeMode",
+                title = stringResource(Res.string.theme_mode),
+                description = if (fixedDarkLook) stringResource(Res.string.settings_theme_needs_material_you) else null,
+                choices = themeChoices,
+                selectedChoiceId = selectedThemeMode.name,
+                enabled = !fixedDarkLook,
+            ) { settings.themeMode = ThemeMode.valueOf(it) }
             val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
             if (appIconChoices.isNotEmpty()) {
                 val selectedIconLabel =
@@ -236,30 +232,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             }
         }
         group("playerAppearance", stringResource(Res.string.appearance_player)) {
-            if (SettingsPageId.PLAYER_STYLE in host.availablePages) {
-                navigation(
-                    id = "playerStyle",
-                    title = stringResource(Res.string.appearance_player_style),
-                    destination = SettingsPageId.PLAYER_STYLE,
-                    description = stringResource(Res.string.appearance_player_style_description),
-                )
-            }
-            if (SettingsPageId.PLAYER_ARTWORK in host.availablePages) {
-                navigation(
-                    id = "playerArtwork",
-                    title = stringResource(Res.string.artwork),
-                    destination = SettingsPageId.PLAYER_ARTWORK,
-                    description = stringResource(Res.string.settings_artwork_overview),
-                )
-            }
-            if (SettingsPageId.MINI_PLAYER_STYLE in host.availablePages) {
-                navigation(
-                    id = "miniPlayerStyle",
-                    title = stringResource(Res.string.appearance_mini_player),
-                    destination = SettingsPageId.MINI_PLAYER_STYLE,
-                    description = stringResource(Res.string.settings_mini_player_overview),
-                )
-            }
             switch(
                 id = "playVideosInMiniPlayer",
                 title = stringResource(Res.string.appearance_play_videos_in_mini_player),
@@ -274,6 +246,16 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 enabled = settings.musicVideoPlaybackEnabled,
                 checked = settings.playVideosInMiniPlayer,
             ) { settings.playVideosInMiniPlayer = it }
+        }
+        if (host.platform == SettingsPlatform.ANDROID) {
+            group("header", stringResource(Res.string.display_settings)) {
+                switch(
+                    id = "hideHeaderOnScroll",
+                    title = stringResource(Res.string.settings_hide_header),
+                    description = stringResource(Res.string.settings_hide_header_description),
+                    checked = settings.hideHeaderOnScroll,
+                ) { settings.hideHeaderOnScroll = it }
+            }
         }
         group("tabs", stringResource(Res.string.appearance_navigation_tabs)) {
             // On Android the tabs are fixed.
@@ -381,50 +363,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 ) { settings.voiceSearchEnabled = it }
             }
         }
-        group("gestures", stringResource(Res.string.song_gestures)) {
-            // Applies to both the player artwork swipe and the mini player swipe.
-            inlineSlider(
-                id = "swipeSensitivity",
-                title = stringResource(Res.string.appearance_mini_player_swipe_sensitivity),
-                valueLabel = "${settings.swipeSensitivity.roundToInt()}${stringResource(Res.string.percent_symbol)}",
-                value = settings.swipeSensitivity,
-                defaultValue = settings.defaultValue(settings::swipeSensitivity),
-                range = 0f..100f,
-                steps = 99,
-                description = stringResource(Res.string.settings_swipe_sensitivity_summary),
-            ) { settings.swipeSensitivity = it }
-            switch(
-                id = "swipeThumbnail",
-                title = stringResource(Res.string.appearance_enable_swipe_to_change_track),
-                checked = settings.swipeThumbnail,
-            ) { settings.swipeThumbnail = it }
-            switch(
-                id = "swipeToSong",
-                title = stringResource(Res.string.appearance_swipe_song_gesture),
-                description = stringResource(Res.string.appearance_swipe_song_gesture_description),
-                checked = settings.swipeToSong,
-            ) { settings.swipeToSong = it }
-            switch(
-                id = "swipeToRemoveSong",
-                title = stringResource(Res.string.appearance_swipe_song_gesture_playlists),
-                description = stringResource(Res.string.appearance_swipe_song_gesture_playlists_description),
-                checked = settings.swipeToRemoveSong,
-            ) { settings.swipeToRemoveSong = it }
-            switch(
-                id = "swipeToRemoveFromQueue",
-                title = stringResource(Res.string.appearance_swipe_song_gesture_queue),
-                description = stringResource(Res.string.appearance_swipe_song_gesture_queue_description),
-                checked = settings.swipeToRemoveFromQueue,
-            ) { settings.swipeToRemoveFromQueue = it }
-        }
-        group("misc", stringResource(Res.string.appearance_misc)) {
-            switch(
-                id = "haptics",
-                title = stringResource(Res.string.appearance_enable_haptic_feedback),
-                description = stringResource(Res.string.appearance_enable_haptic_feedback_description),
-                checked = settings.enableHapticFeedback,
-            ) { settings.enableHapticFeedback = it }
-        }
     }
 
     if (SettingsPageId.FONTS in host.availablePages && (host.fontPrimaryActions.isNotEmpty() || host.fontDownloadActions.isNotEmpty())) {
@@ -466,149 +404,146 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         }
     }
 
-    if (SettingsPageId.PLAYER_STYLE in host.availablePages) {
-        val thumbnailChoices =
-            listOf(
-                SettingsChoice(PlayerThumbnailStyle.COMPACT.name, stringResource(Res.string.compact_rounded)),
-                SettingsChoice(PlayerThumbnailStyle.FULLSCREEN.name, stringResource(Res.string.full_screen)),
-            )
-        val selectedThumbnailStyle =
-            settings.playerThumbnailStyle.takeIf { style -> thumbnailChoices.any { it.id == style.name } }
-                ?: PlayerThumbnailStyle.COMPACT
-        val playerTypeChoices =
-            listOf(
-                SettingsChoice(PlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
-                SettingsChoice(PlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
-                SettingsChoice(PlayerType.CLASSIC.name, stringResource(Res.string.player_type_classic)),
-            )
-        val selectedPlayerType = settings.playerType
-        val playerBackgroundChoices =
-            buildList {
-                add(SettingsChoice(PlayerBackgroundStyle.BLURRED_ARTWORK.name, stringResource(Res.string.blurred_artwork)))
-                add(SettingsChoice(PlayerBackgroundStyle.SOLID.name, stringResource(Res.string.settings_solid)))
-                add(SettingsChoice(PlayerBackgroundStyle.GRADIENT.name, stringResource(Res.string.gradient)))
-                add(SettingsChoice(PlayerBackgroundStyle.ANIMATED_GRADIENT.name, stringResource(Res.string.animated_gradient)))
-                add(SettingsChoice(PlayerBackgroundStyle.LIQUID.name, stringResource(Res.string.liquid)))
-            }
-        val selectedBackground = settings.playerBackgroundStyle
-        val selectedSliderStyle =
-            when (settings.sliderStyle) {
-                SliderStyle.LINEAR -> SliderStyle.SLIM
-                SliderStyle.LINEAR_WAVY -> SliderStyle.WAVY
-                else -> settings.sliderStyle
-            }
-        val sliderChoices = sliderStyleChoices()
-        page(
-            id = SettingsPageId.PLAYER_STYLE,
-            title = stringResource(Res.string.appearance_player_style),
-            subtitle = stringResource(Res.string.appearance_player_style_description),
-            icon = MegaPlayerIcons.Outlined.Tune,
-            tone = SettingsTone.ROSE,
-        ) {
-            group("layout", stringResource(Res.string.layout)) {
-                switch(
-                    id = "showPlayerCollapseButton",
-                    title = stringResource(Res.string.show_player_collapse_button),
-                    checked = settings.showPlayerCollapseButton,
-                ) { settings.showPlayerCollapseButton = it }
-                if (host.platform != SettingsPlatform.IOS) videoPlaybackSettings(host)
-                switch(
-                    id = "showPlayerVideoButton",
-                    title = stringResource(Res.string.show_player_video_button),
-                    checked = settings.showPlayerVideoButton,
-                    enabled = settings.musicVideoPlaybackEnabled,
-                    description = stringResource(Res.string.settings_player_control_summary),
-                ) { settings.showPlayerVideoButton = it }
+    val thumbnailChoices =
+        listOf(
+            SettingsChoice(PlayerThumbnailStyle.COMPACT.name, stringResource(Res.string.compact_rounded)),
+            SettingsChoice(PlayerThumbnailStyle.FULLSCREEN.name, stringResource(Res.string.full_screen)),
+        )
+    val selectedThumbnailStyle =
+        settings.playerThumbnailStyle.takeIf { style -> thumbnailChoices.any { it.id == style.name } }
+            ?: PlayerThumbnailStyle.COMPACT
+    val playerTypeChoices =
+        listOf(
+            SettingsChoice(PlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
+            SettingsChoice(PlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
+            SettingsChoice(PlayerType.CLASSIC.name, stringResource(Res.string.player_type_classic)),
+        )
+    val selectedPlayerType = settings.playerType
+    val playerBackgroundChoices =
+        buildList {
+            add(SettingsChoice(PlayerBackgroundStyle.BLURRED_ARTWORK.name, stringResource(Res.string.blurred_artwork)))
+            add(SettingsChoice(PlayerBackgroundStyle.SOLID.name, stringResource(Res.string.settings_solid)))
+            add(SettingsChoice(PlayerBackgroundStyle.GRADIENT.name, stringResource(Res.string.gradient)))
+            add(SettingsChoice(PlayerBackgroundStyle.ANIMATED_GRADIENT.name, stringResource(Res.string.animated_gradient)))
+            add(SettingsChoice(PlayerBackgroundStyle.LIQUID.name, stringResource(Res.string.liquid)))
+        }
+    val selectedBackground = settings.playerBackgroundStyle
+    val selectedSliderStyle =
+        when (settings.sliderStyle) {
+            SliderStyle.LINEAR -> SliderStyle.SLIM
+            SliderStyle.LINEAR_WAVY -> SliderStyle.WAVY
+            else -> settings.sliderStyle
+        }
+    val sliderChoices = sliderStyleChoices()
+    page(
+        id = SettingsPageId.PLAYER,
+        title = stringResource(Res.string.appearance_player),
+        icon = MegaPlayerIcons.Outlined.MusicNote,
+        tone = SettingsTone.ROSE,
+    ) {
+        group("layout", stringResource(Res.string.layout)) {
+            switch(
+                id = "showPlayerCollapseButton",
+                title = stringResource(Res.string.show_player_collapse_button),
+                checked = settings.showPlayerCollapseButton,
+            ) { settings.showPlayerCollapseButton = it }
+            if (host.platform != SettingsPlatform.IOS) videoPlaybackSettings(host)
+            switch(
+                id = "showPlayerVideoButton",
+                title = stringResource(Res.string.show_player_video_button),
+                checked = settings.showPlayerVideoButton,
+                enabled = settings.musicVideoPlaybackEnabled,
+                description = stringResource(Res.string.settings_player_control_summary),
+            ) { settings.showPlayerVideoButton = it }
 
-                choice(
-                    id = "playerThumbnailStyle",
-                    title = stringResource(Res.string.player_thumbnail_style),
-                    valueLabel = thumbnailChoices.first { it.id == selectedThumbnailStyle.name }.label,
-                    choices = thumbnailChoices,
-                    selectedChoiceId = selectedThumbnailStyle.name,
-                    description = stringResource(Res.string.settings_thumbnail_shape_summary),
-                ) { selected ->
-                    val style = PlayerThumbnailStyle.valueOf(selected)
-                    settings.playerThumbnailStyle = style
+            choice(
+                id = "playerThumbnailStyle",
+                title = stringResource(Res.string.player_thumbnail_style),
+                valueLabel = thumbnailChoices.first { it.id == selectedThumbnailStyle.name }.label,
+                choices = thumbnailChoices,
+                selectedChoiceId = selectedThumbnailStyle.name,
+                description = stringResource(Res.string.settings_thumbnail_shape_summary),
+            ) { selected ->
+                val style = PlayerThumbnailStyle.valueOf(selected)
+                settings.playerThumbnailStyle = style
+            }
+            choice(
+                id = "playerType",
+                title = stringResource(Res.string.player_type),
+                description = stringResource(Res.string.settings_player_layout_summary),
+                valueLabel =
+                    playerTypeChoices.firstOrNull { it.id == selectedPlayerType.name }?.label ?: playerTypeChoices.first().label,
+                choices = playerTypeChoices,
+                selectedChoiceId = selectedPlayerType.name,
+            ) {
+                val type = PlayerType.valueOf(it)
+                settings.playerType = type
+                if (type == PlayerType.CLASSIC) {
+                    settings.monochromePlayerControls = true
                 }
-                choice(
-                    id = "playerType",
-                    title = stringResource(Res.string.player_type),
-                    description = stringResource(Res.string.settings_player_layout_summary),
-                    valueLabel =
-                        playerTypeChoices.firstOrNull { it.id == selectedPlayerType.name }?.label ?: playerTypeChoices.first().label,
-                    choices = playerTypeChoices,
-                    selectedChoiceId = selectedPlayerType.name,
-                ) {
-                    val type = PlayerType.valueOf(it)
-                    settings.playerType = type
-                    if (type == PlayerType.CLASSIC) {
-                        settings.monochromePlayerControls = true
+            }
+            switch(
+                id = "playerActionsAtBottom",
+                title = stringResource(Res.string.player_actions_at_bottom),
+                description = stringResource(Res.string.player_actions_at_bottom_description),
+                checked = settings.playerActionsAtBottom,
+                enabled = selectedPlayerType != PlayerType.CLASSIC,
+            ) { settings.playerActionsAtBottom = it }
+            switch(
+                id = "immersivePlayer",
+                title = stringResource(Res.string.immersive_player),
+                description = stringResource(Res.string.immersive_player_description),
+                checked = settings.immersivePlayer,
+            ) { settings.immersivePlayer = it }
+            if (selectedPlayerType == PlayerType.MODERN) {
+                switch(
+                    id = "roundedPlayButton",
+                    title = stringResource(Res.string.use_rounded_rect_play_button),
+                    checked = settings.useRoundedRectPlayButton,
+                ) { settings.useRoundedRectPlayButton = it }
+            }
+            switch(
+                id = "monochromePlayerControls",
+                title = stringResource(Res.string.monochrome_player_controls),
+                description = stringResource(Res.string.monochrome_player_controls_description),
+                checked = settings.monochromePlayerControls,
+            ) { settings.monochromePlayerControls = it }
+        }
+        group("background", stringResource(Res.string.background)) {
+            choice(
+                id = "playerBackground",
+                title = stringResource(Res.string.player_background_style),
+                valueLabel = playerBackgroundChoices.first { it.id == selectedBackground.name }.label,
+                choices = playerBackgroundChoices,
+                selectedChoiceId = selectedBackground.name,
+            ) { settings.playerBackgroundStyle = PlayerBackgroundStyle.valueOf(it) }
+        }
+        group("progress", stringResource(Res.string.progress_bar)) {
+            choice(
+                id = "sliderStyle",
+                title = stringResource(Res.string.slider_style),
+                valueLabel = sliderChoices.firstOrNull { it.id == selectedSliderStyle.name }?.label ?: sliderChoices.first().label,
+                choices = sliderChoices,
+                selectedChoiceId = selectedSliderStyle.name,
+            ) { selected ->
+                val newStyle =
+                    when (SliderStyle.valueOf(selected)) {
+                        SliderStyle.WAVY -> SliderStyle.LINEAR_WAVY
+                        SliderStyle.SLIM -> SliderStyle.LINEAR
+                        else -> SliderStyle.valueOf(selected)
                     }
-                }
-                switch(
-                    id = "playerActionsAtBottom",
-                    title = stringResource(Res.string.player_actions_at_bottom),
-                    description = stringResource(Res.string.player_actions_at_bottom_description),
-                    checked = settings.playerActionsAtBottom,
-                    enabled = selectedPlayerType != PlayerType.CLASSIC,
-                ) { settings.playerActionsAtBottom = it }
-                switch(
-                    id = "immersivePlayer",
-                    title = stringResource(Res.string.immersive_player),
-                    description = stringResource(Res.string.immersive_player_description),
-                    checked = settings.immersivePlayer,
-                ) { settings.immersivePlayer = it }
-                if (selectedPlayerType == PlayerType.MODERN) {
-                    switch(
-                        id = "roundedPlayButton",
-                        title = stringResource(Res.string.use_rounded_rect_play_button),
-                        checked = settings.useRoundedRectPlayButton,
-                    ) { settings.useRoundedRectPlayButton = it }
-                }
-                switch(
-                    id = "monochromePlayerControls",
-                    title = stringResource(Res.string.monochrome_player_controls),
-                    description = stringResource(Res.string.monochrome_player_controls_description),
-                    checked = settings.monochromePlayerControls,
-                ) { settings.monochromePlayerControls = it }
+                settings.sliderStyle = newStyle
             }
-            group("background", stringResource(Res.string.background)) {
-                choice(
-                    id = "playerBackground",
-                    title = stringResource(Res.string.player_background_style),
-                    valueLabel = playerBackgroundChoices.first { it.id == selectedBackground.name }.label,
-                    choices = playerBackgroundChoices,
-                    selectedChoiceId = selectedBackground.name,
-                ) { settings.playerBackgroundStyle = PlayerBackgroundStyle.valueOf(it) }
-            }
-            group("progress", stringResource(Res.string.progress_bar)) {
-                choice(
-                    id = "sliderStyle",
-                    title = stringResource(Res.string.slider_style),
-                    valueLabel = sliderChoices.firstOrNull { it.id == selectedSliderStyle.name }?.label ?: sliderChoices.first().label,
-                    choices = sliderChoices,
-                    selectedChoiceId = selectedSliderStyle.name,
-                ) { selected ->
-                    val newStyle =
-                        when (SliderStyle.valueOf(selected)) {
-                            SliderStyle.WAVY -> SliderStyle.LINEAR_WAVY
-                            SliderStyle.SLIM -> SliderStyle.LINEAR
-                            else -> SliderStyle.valueOf(selected)
-                        }
-                    settings.sliderStyle = newStyle
-                }
-                inlineSlider(
-                    id = "sliderThickness",
-                    enabled = !selectedSliderStyle.isStock && selectedSliderStyle != SliderStyle.METRO,
-                    title = stringResource(Res.string.slider_track_thickness),
-                    valueLabel = settings.sliderTrackThicknessDp.roundToInt().toString(),
-                    value = settings.sliderTrackThicknessDp.coerceIn(2f, 10f),
-                    defaultValue = settings.defaultValue(settings::sliderTrackThicknessDp),
-                    range = 2f..10f,
-                    steps = 7,
-                ) { settings.sliderTrackThicknessDp = it.roundToInt().toFloat() }
-            }
+            inlineSlider(
+                id = "sliderThickness",
+                enabled = !selectedSliderStyle.isStock && selectedSliderStyle != SliderStyle.METRO,
+                title = stringResource(Res.string.slider_track_thickness),
+                valueLabel = settings.sliderTrackThicknessDp.roundToInt().toString(),
+                value = settings.sliderTrackThicknessDp.coerceIn(2f, 10f),
+                defaultValue = settings.defaultValue(settings::sliderTrackThicknessDp),
+                range = 2f..10f,
+                steps = 7,
+            ) { settings.sliderTrackThicknessDp = it.roundToInt().toFloat() }
         }
     }
 
@@ -783,13 +718,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         title = stringResource(Res.string.mini_player_cookie_artwork),
                         checked = settings.expressiveMiniPlayerCookieArtwork,
                     ) { settings.expressiveMiniPlayerCookieArtwork = it }
-                    if (settings.expressiveMiniPlayerCookieArtwork) {
-                        switch(
-                            id = "expressiveMiniPlayerShapeMotion",
-                            title = stringResource(Res.string.mini_player_shape_motion),
-                            checked = settings.expressiveMiniPlayerShapeMotion,
-                        ) { settings.expressiveMiniPlayerShapeMotion = it }
-                    }
                     switch(
                         id = "showExpressiveMiniPlayerProgress",
                         title = stringResource(Res.string.mini_player_progress_overlay),

@@ -330,9 +330,9 @@ class Settings(
         }
     }
 
-    private val sleepTimerDefaultMinutes by preference(SleepTimerDefaultMinutesKey, 15)
-    private val sleepTimerDefaultFinishCurrentSong by preference(SleepTimerDefaultFinishCurrentSongKey, false)
-    private val sleepTimerDefaultFadeOut by preference(SleepTimerDefaultFadeOutKey, false)
+    var sleepTimerDefaultMinutes by preference(SleepTimerDefaultMinutesKey, 15)
+    var sleepTimerDefaultFinishCurrentSong by preference(SleepTimerDefaultFinishCurrentSongKey, false)
+    var sleepTimerDefaultFadeOut by preference(SleepTimerDefaultFadeOutKey, false)
 
     val sleepTimerDefaults: SleepTimerDefaults
         get() =
