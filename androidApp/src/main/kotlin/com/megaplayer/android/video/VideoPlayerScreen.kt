@@ -8,7 +8,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -46,16 +45,15 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,7 +67,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -80,6 +77,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -97,10 +95,13 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import com.megaplayer.android.R
-import com.megaplayer.android.youtube.YouTubeRed
+import com.megaplayer.android.youtube.YouTubeChapter
 import com.megaplayer.android.youtube.YouTubeSponsorBlock
+import com.megaplayer.android.youtube.YouTubeStoryboards
 import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.android.youtube.YouTubeVideo
+import com.megaplayer.android.youtube.download.YouTubeDownloads
+import com.megaplayer.android.youtube.within
 import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.playback.PlaybackFailureCategory
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
@@ -110,9 +111,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private val SponsorGreen = Color(0xFF00D400)
-
-private enum class Sheet { None, Speed, Quality, Audio, Subtitles, Sleep, Settings, Queue }
+private enum class Sheet { None, Speed, Quality, Audio, Subtitles, Sleep, Settings, Queue, Chapters }
 
 private enum class DragMode { None, Seek, Brightness, Volume }
 
@@ -145,6 +144,7 @@ internal fun PlayerScreen(
     youTube: YouTubeVideo?,
     compact: Boolean,
     modifier: Modifier = Modifier,
+    chapters: List<YouTubeChapter> = emptyList(),
     pictureOnly: Boolean = false,
     controlsAlpha: () -> Float = { 1f },
 ) {
@@ -154,9 +154,7 @@ internal fun PlayerScreen(
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
 
     var isPlaying by remember { mutableStateOf(player.isPlaying) }
-    var position by remember { mutableLongStateOf(player.currentPosition) }
-    var duration by remember { mutableLongStateOf(0L) }
-    var buffered by remember { mutableLongStateOf(0L) }
+    val seek = remember(player) { VideoSeekState(player.currentPosition) }
     var title by remember {
         mutableStateOf(
             player.mediaMetadata.title
@@ -179,15 +177,41 @@ internal fun PlayerScreen(
 
     var dragMode by remember { mutableStateOf(DragMode.None) }
     var dragValue by remember { mutableFloatStateOf(0f) }
-    var seekTarget by remember { mutableLongStateOf(0L) }
     var flash by remember { mutableStateOf<String?>(null) }
     var flashSide by remember { mutableIntStateOf(0) }
     var boosted by remember { mutableStateOf(false) }
-    var scrubbing by remember { mutableStateOf<Float?>(null) }
     val step = VideoSettings.seekStepSec(context)
+
+    val videoId = youTube?.id
+    val shownChapters = remember(chapters, seek.duration) { chapters.within(seek.duration) }
+    val pastStart by remember(seek) { derivedStateOf { seek.position > 3_000 } }
+
+    // Set by the first sign that somebody is about to seek: until then a video costs no traffic for its frames.
+    var framesWanted by remember(videoId) { mutableStateOf(false) }
+    val board = videoId?.let { YouTubeStoryboards.boards[it] }
+    val frames = remember(board) { board?.let { StoryboardFrames(it, context) } }
+    val previewing by remember(seek, frames) { derivedStateOf { frames != null && seek.target != null } }
+    val besidePreview = Modifier.graphicsLayer { alpha = if (previewing) 0f else 1f }
 
     fun poke() {
         lastInteraction = System.currentTimeMillis()
+    }
+
+    fun scrub(position: Long) {
+        poke()
+        framesWanted = true
+        seek.scrub = position
+    }
+
+    fun seekTo(position: Long) {
+        player.seekTo(position)
+        // The next look at the player is a moment away; without this the bar would jump back until then.
+        seek.position = position
+    }
+
+    fun endScrub() {
+        seek.scrub?.let(::seekTo)
+        seek.scrub = null
     }
 
     fun nextResizeMode() {
@@ -272,21 +296,27 @@ internal fun PlayerScreen(
     LaunchedEffect(player) {
         var lastSave = 0L
         while (true) {
-            position = player.currentPosition
-            buffered = player.bufferedPosition
-            duration = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
+            seek.position = player.currentPosition
+            seek.duration = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
             val now = System.currentTimeMillis()
             if (now - lastSave > 5_000 && player.isPlaying) {
                 VideoPlayback.saveProgress(context)
                 lastSave = now
             }
-            if (controlsVisible && isPlaying && sheet == Sheet.None && scrubbing == null &&
+            if (controlsVisible && isPlaying && sheet == Sheet.None && seek.scrub == null &&
                 now - lastInteraction > 3_500
             ) {
                 controlsVisible = false
             }
             delay(250)
         }
+    }
+
+    LaunchedEffect(videoId, framesWanted) {
+        if (framesWanted && videoId != null && !youTube.isLive) YouTubeStoryboards.load(videoId)
+    }
+    LaunchedEffect(frames, framesWanted) {
+        if (framesWanted) frames?.follow { seek.target ?: seek.position.takeIf { controlsVisible } }
     }
 
     LaunchedEffect(VideoPlayback.resumedFrom) {
@@ -355,7 +385,7 @@ internal fun PlayerScreen(
 
         if (youTube != null && YouTubeStreams.audioOnly) {
             AsyncImage(
-                youTube.thumbnail,
+                YouTubeDownloads.cover(youTube.id) ?: youTube.thumbnail,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize().background(Color.Black),
@@ -373,6 +403,7 @@ internal fun PlayerScreen(
                             onTap = {
                                 poke()
                                 controlsVisible = !controlsVisible
+                                if (controlsVisible) framesWanted = true
                             },
                             onDoubleTap = { offset ->
                                 if (locked) return@detectTapGestures
@@ -424,10 +455,14 @@ internal fun PlayerScreen(
                             dragMode = DragMode.None
                         }
                         val onDragEnd = {
-                            if (dragMode == DragMode.Seek) player.seekTo(seekTarget)
+                            seek.swipe?.let(::seekTo)
+                            seek.swipe = null
                             dragMode = DragMode.None
                         }
-                        val onDragCancel = { dragMode = DragMode.None }
+                        val onDragCancel = {
+                            seek.swipe = null
+                            dragMode = DragMode.None
+                        }
                         val onDrag = { change: PointerInputChange, amount: Offset ->
                             change.consume()
                             accX += amount.x
@@ -458,10 +493,11 @@ internal fun PlayerScreen(
                             when (dragMode) {
                                 DragMode.Seek -> {
                                     // A full-width swipe covers 90 s, or the whole video if it is shorter.
-                                    val span = minOf(90_000L, duration.takeIf { it > 0 } ?: 90_000L)
-                                    seekTarget =
+                                    val span = minOf(90_000L, seek.duration.takeIf { it > 0 } ?: 90_000L)
+                                    framesWanted = true
+                                    seek.swipe =
                                         (startPosition + (accX / size.width * span).toLong())
-                                            .coerceIn(0L, duration.takeIf { it > 0 } ?: Long.MAX_VALUE)
+                                            .coerceIn(0L, seek.duration.takeIf { it > 0 } ?: Long.MAX_VALUE)
                                 }
 
                                 DragMode.Brightness -> {
@@ -501,14 +537,6 @@ internal fun PlayerScreen(
 
             // Gesture feedback.
             when (dragMode) {
-                DragMode.Seek -> {
-                    Hud(
-                        "${formatDuration(seekTarget)} / ${formatDuration(duration)}",
-                        sub = (if (seekTarget >= position) "+" else "−") + formatDuration(abs(seekTarget - position)),
-                        modifier = Modifier.align(Alignment.Center),
-                    )
-                }
-
                 DragMode.Brightness -> {
                     Hud("Яркость ${(dragValue * 100).roundToInt()}%", progress = dragValue, modifier = Modifier.align(Alignment.Center))
                 }
@@ -517,7 +545,7 @@ internal fun PlayerScreen(
                     Hud("Громкость ${(dragValue * 100).roundToInt()}%", progress = dragValue, modifier = Modifier.align(Alignment.Center))
                 }
 
-                DragMode.None -> {
+                DragMode.Seek, DragMode.None -> {
                     Unit
                 }
             }
@@ -537,7 +565,11 @@ internal fun PlayerScreen(
                 if (compact) {
                     Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
                 } else {
-                    Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 24.dp, bottom = 108.dp)
+                    Modifier
+                        .align(
+                            Alignment.BottomStart,
+                        ).navigationBarsPadding()
+                        .padding(start = 24.dp, bottom = if (shownChapters.isEmpty()) 108.dp else 126.dp)
                 }
             val resumedFrom = VideoPlayback.resumedFrom
             if (skip != null) {
@@ -582,20 +614,26 @@ internal fun PlayerScreen(
                             player = player,
                             isPlaying = isPlaying,
                             buffering = buffering,
-                            hasPrevious = hasPrev || position > 3_000,
+                            hasPrevious = hasPrev || pastStart,
                             hasNext = hasNext,
                             showButtons = error == null,
-                            position = scrubbing?.toLong() ?: position,
-                            duration = duration,
-                            videoId = youTube?.id,
-                            onScrub = {
-                                poke()
-                                scrubbing = it
+                            seek = seek,
+                            chapters = shownChapters,
+                            besidePreview = besidePreview,
+                            seekBar = { modifier ->
+                                SeekSlider(
+                                    seek = seek,
+                                    chapters = shownChapters,
+                                    frames = frames,
+                                    videoId = videoId,
+                                    compact = true,
+                                    onScrub = ::scrub,
+                                    onScrubbed = ::endScrub,
+                                    onSeek = ::seekTo,
+                                    modifier = modifier,
+                                )
                             },
-                            onScrubbed = {
-                                scrubbing?.let { player.seekTo(it.toLong()) }
-                                scrubbing = null
-                            },
+                            onChapters = { sheet = Sheet.Chapters },
                             onTouched = ::poke,
                             onBack = host::onBack,
                             onSettings = { sheet = Sheet.Settings },
@@ -610,6 +648,7 @@ internal fun PlayerScreen(
                             Modifier
                                 .align(Alignment.TopCenter)
                                 .fillMaxWidth()
+                                .then(besidePreview)
                                 .statusBarsPadding()
                                 .padding(horizontal = 8.dp, vertical = 8.dp),
                     ) {
@@ -642,9 +681,9 @@ internal fun PlayerScreen(
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(20.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.align(Alignment.Center),
+                            modifier = Modifier.align(Alignment.Center).then(besidePreview),
                         ) {
-                            CenterButton(MegaPlayerIcons.Rounded.SkipPrevious, "Предыдущее", enabled = hasPrev || position > 3_000) {
+                            CenterButton(MegaPlayerIcons.Rounded.SkipPrevious, "Предыдущее", enabled = hasPrev || pastStart) {
                                 poke()
                                 player.seekToPrevious()
                             }
@@ -678,25 +717,22 @@ internal fun PlayerScreen(
                             .navigationBarsPadding()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                     ) {
-                        val shown = scrubbing?.toLong() ?: position
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(formatDuration(shown), color = Color.White, fontSize = 13.sp)
-                            Spacer(Modifier.weight(1f))
-                            if (speed != 1f) Text("$speed×  ", color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
-                            Text("−" + formatDuration(duration - shown), color = Color.White, fontSize = 13.sp)
-                        }
+                        TimeRow(
+                            seek = seek,
+                            chapters = shownChapters,
+                            speed = speed,
+                            onChapters = { sheet = Sheet.Chapters },
+                            modifier = Modifier.graphicsLayer { alpha = if (previewing && seek.scrub != null) 0f else 1f },
+                        )
                         SeekSlider(
-                            position = shown,
-                            duration = duration,
-                            videoId = youTube?.id,
-                            onScrub = {
-                                poke()
-                                scrubbing = it
-                            },
-                            onScrubbed = {
-                                scrubbing?.let { player.seekTo(it.toLong()) }
-                                scrubbing = null
-                            },
+                            seek = seek,
+                            chapters = shownChapters,
+                            frames = frames,
+                            videoId = videoId,
+                            compact = false,
+                            onScrub = ::scrub,
+                            onScrubbed = ::endScrub,
+                            onSeek = ::seekTo,
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             BarButton(MegaPlayerIcons.Rounded.LockOpen, "Заблокировать экран") {
@@ -739,6 +775,9 @@ internal fun PlayerScreen(
                     }
                 }
             }
+
+            // Above the controls, whose dimming would spoil the frame.
+            if (dragMode == DragMode.Seek) SwipeSeekHud(seek, frames, shownChapters, compact, Modifier.align(Alignment.Center))
 
             if (sheet != Sheet.None) {
                 ModalBottomSheet(
@@ -899,6 +938,15 @@ internal fun PlayerScreen(
                                         )
                                     }
                                 }
+                            }
+                        }
+
+                        Sheet.Chapters -> {
+                            LaunchedEffect(Unit) { if (shownChapters.any { it.thumbnail == null }) framesWanted = true }
+                            ChapterList(shownChapters, seek, frames) {
+                                seekTo(it.startMs)
+                                sheet = Sheet.None
+                                poke()
                             }
                         }
 
@@ -1204,47 +1252,41 @@ private fun PlayIcon(
     }
 }
 
-/** The seek bar. Green marks on it are the parts that SponsorBlock skips. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The time under a finger or of the picture, the chapter and what is left. */
 @Composable
-private fun SeekSlider(
-    position: Long,
-    duration: Long,
-    videoId: String?,
-    onScrub: (Float) -> Unit,
-    onScrubbed: () -> Unit,
+private fun TimeRow(
+    seek: VideoSeekState,
+    chapters: List<YouTubeChapter>,
+    speed: Float,
+    onChapters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    val marks =
-        if (videoId != null && duration > 0 && YouTubeSponsorBlock.enabled(context)) {
-            YouTubeSponsorBlock.segments[videoId].orEmpty().filter { it.last <= duration + 1_000 }
-        } else {
-            emptyList()
-        }
-    val accent = if (videoId != null) YouTubeRed else MaterialTheme.colorScheme.primary
-    val length = duration.coerceAtLeast(1).toFloat()
-    val played = (position / length).coerceIn(0f, 1f)
-    val state = rememberSliderState(value = played)
-    state.value = played
-    Slider(
-        state = state,
-        onValueChange = { onScrub(it * length) },
-        onValueChangeFinished = onScrubbed,
-        thumb = { Box(Modifier.size(14.dp).background(accent, CircleShape)) },
-        track = {
-            Canvas(Modifier.fillMaxWidth().height(3.dp)) {
-                drawRect(Color.White.copy(alpha = 0.3f))
-                drawRect(accent, size = Size(size.width * played, size.height))
-                marks.forEach { mark ->
-                    val from = size.width * (mark.first / length).coerceIn(0f, 1f)
-                    val to = size.width * (mark.last / length).coerceIn(0f, 1f)
-                    drawRect(SponsorGreen, Offset(from, 0f), Size((to - from).coerceAtLeast(2.dp.toPx()), size.height))
-                }
-            }
-        },
-        modifier = modifier.height(28.dp),
-    )
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(formatDuration(seek.shown), color = Color.White, fontSize = 13.sp)
+        ChapterButton(chapters, seek, onChapters, Modifier.weight(1f))
+        if (speed != 1f) Text("$speed×  ", color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
+        Text("−" + formatDuration(seek.duration - seek.shown), color = Color.White, fontSize = 13.sp)
+    }
+}
+
+@Composable
+private fun SwipeSeekHud(
+    seek: VideoSeekState,
+    frames: StoryboardFrames?,
+    chapters: List<YouTubeChapter>,
+    compact: Boolean,
+    modifier: Modifier,
+) {
+    if (frames != null) {
+        val bounds = if (compact) DpSize(170.dp, 96.dp) else DpSize(240.dp, 135.dp)
+        SeekPreview(seek, frames, chapters, bounds, modifier, showChange = true)
+    } else {
+        Hud(
+            "${formatDuration(seek.shown)} / ${formatDuration(seek.duration)}",
+            sub = signedDuration(seek.shown - seek.position),
+            modifier = modifier,
+        )
+    }
 }
 
 /** A line over the video that can be answered with one button. */
@@ -1278,17 +1320,23 @@ private fun BoxScope.CompactControls(
     hasPrevious: Boolean,
     hasNext: Boolean,
     showButtons: Boolean,
-    position: Long,
-    duration: Long,
-    videoId: String?,
-    onScrub: (Float) -> Unit,
-    onScrubbed: () -> Unit,
+    seek: VideoSeekState,
+    chapters: List<YouTubeChapter>,
+    besidePreview: Modifier,
+    seekBar: @Composable (Modifier) -> Unit,
+    onChapters: () -> Unit,
     onTouched: () -> Unit,
     onBack: () -> Unit,
     onSettings: () -> Unit,
     onFullscreen: () -> Unit,
 ) {
-    Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(4.dp)) {
+    Row(
+        Modifier
+            .align(Alignment.TopCenter)
+            .fillMaxWidth()
+            .then(besidePreview)
+            .padding(4.dp),
+    ) {
         BarButton(MegaPlayerIcons.Rounded.KeyboardArrowDown, "Свернуть", onClick = onBack)
         Spacer(Modifier.weight(1f))
         BarButton(MegaPlayerIcons.Outlined.Tune, "Качество и скорость", onClick = onSettings)
@@ -1297,7 +1345,7 @@ private fun BoxScope.CompactControls(
         Row(
             horizontalArrangement = Arrangement.spacedBy(28.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier.align(Alignment.Center).then(besidePreview),
         ) {
             CenterButton(MegaPlayerIcons.Rounded.SkipPrevious, "Предыдущее", enabled = hasPrevious) {
                 onTouched()
@@ -1317,17 +1365,21 @@ private fun BoxScope.CompactControls(
         }
     }
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 12.dp, end = 4.dp)) {
-            Text(
-                "${formatDuration(position)} / ${formatDuration(duration)}",
-                color = Color.White,
-                fontSize = 12.sp,
-                modifier = Modifier.weight(1f),
-            )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.then(besidePreview).padding(start = 12.dp, end = 4.dp),
+        ) {
+            CompactTime(seek)
+            ChapterButton(chapters, seek, onChapters, Modifier.weight(1f))
             BarButton(MegaPlayerIcons.Filled.Fullscreen, "На весь экран", onClick = onFullscreen)
         }
-        SeekSlider(position, duration, videoId, onScrub, onScrubbed, Modifier.padding(horizontal = 8.dp))
+        seekBar(Modifier.padding(horizontal = 8.dp))
     }
+}
+
+@Composable
+private fun CompactTime(seek: VideoSeekState) {
+    Text("${formatDuration(seek.shown)} / ${formatDuration(seek.duration)}", color = Color.White, fontSize = 12.sp)
 }
 
 private fun youTubeFailure(error: PlaybackException): String =

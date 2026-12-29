@@ -61,6 +61,7 @@ internal object YouTubeParser {
                 count["shortViewCount"].text().ifBlank { count["viewCount"].text() }
             }
         val age = primary["relativeDateText"].text().ifBlank { primary["dateText"].text() }
+        val description = description(root, results["results"], primary)
         return YouTubeWatchPage(
             title = primary["title"].text(),
             meta = listOf(views, age).filter(String::isNotBlank).joinToString(" · "),
@@ -89,8 +90,50 @@ internal object YouTubeParser {
                     .firstOrNull { it["panelIdentifier"].string() == "engagement-panel-comments-section" }
                     .first("contextualInfo")
                     .text(),
-            description = description(root, results["results"], primary),
+            description = description,
+            chapters = chapters(root).ifEmpty { YouTubeChapters.fromDescription(description.text) },
         )
+    }
+
+    /** The author's parts of the video, or the ones YouTube found itself: first from the seek bar, then from the panel with the list. */
+    private fun chapters(root: JsonObject): List<YouTubeChapter> {
+        val markers = root["playerOverlays"].first("markersMap") as? JsonArray
+        val onBar =
+            CHAPTER_MARKERS
+                .firstNotNullOfOrNull { key -> markers?.firstOrNull { it["key"].string() == key } }
+                .all("chapterRenderer")
+                .mapNotNull { chapter ->
+                    YouTubeChapter(
+                        title = chapter["title"].text().ifBlank { return@mapNotNull null },
+                        startMs = chapter["timeRangeStartMillis"].string()?.toLongOrNull() ?: return@mapNotNull null,
+                        thumbnail = chapter["thumbnail"]["thumbnails"].image(),
+                    )
+                }
+        if (onBar.size > 1) return onBar
+        val panels = root["engagementPanels"].all("engagementPanelSectionListRenderer")
+        return CHAPTER_PANELS
+            .firstNotNullOfOrNull { id -> panels.firstOrNull { it["panelIdentifier"].string() == id || it["targetId"].string() == id } }
+            .all("macroMarkersListItemRenderer")
+            .mapNotNull { chapter ->
+                val seconds = chapter["onTap"].first("startTimeSeconds").string()?.toLongOrNull()
+                YouTubeChapter(
+                    title = chapter["title"].text().ifBlank { return@mapNotNull null },
+                    startMs =
+                        seconds?.times(
+                            1000,
+                        ) ?: YouTubeChapters.parseTime(chapter["timeDescription"].text()) ?: return@mapNotNull null,
+                    thumbnail = chapter["thumbnail"]["thumbnails"].image(),
+                )
+            }.distinctBy { it.startMs }
+            .takeIf { it.size > 1 }
+            .orEmpty()
+    }
+
+    /** The small frames shown while seeking, from the answer that also has the streams. Live streams have another kind. */
+    fun storyboard(root: JsonObject): YouTubeStoryboard? {
+        val spec = root["storyboards"]["playerStoryboardSpecRenderer"]["spec"].string() ?: return null
+        val seconds = root["videoDetails"]["lengthSeconds"].string()?.toLongOrNull() ?: 0
+        return YouTubeStoryboard.parse(spec, seconds * 1000)
     }
 
     private fun description(
@@ -553,6 +596,9 @@ internal object YouTubeParser {
     }
 
     private const val MAX_IMAGE_WIDTH = 1300
+    private val CHAPTER_MARKERS = listOf("DESCRIPTION_CHAPTERS", "AUTO_CHAPTERS")
+    private val CHAPTER_PANELS =
+        listOf("engagement-panel-macro-markers-description-chapters", "engagement-panel-macro-markers-auto-chapters")
     private val LENGTH = Regex("""\d+(:\d{2})+""")
 }
 

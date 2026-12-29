@@ -134,6 +134,9 @@ sealed class Screen : NavKey {
     data object YouTubePlaylists : Screen()
 
     @Serializable
+    data object YouTubeDownloads : Screen()
+
+    @Serializable
     data object YouTubeNotifications : Screen()
 
     @Serializable

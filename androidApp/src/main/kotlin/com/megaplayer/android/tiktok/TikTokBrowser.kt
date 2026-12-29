@@ -6,7 +6,9 @@ import android.content.Intent
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.os.Build
 import android.os.Message
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -24,7 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
+import com.megaplayer.android.BuildConfig
 import com.megaplayer.android.utils.startActivitySafely
+import org.json.JSONTokener
 
 /** Keeps the page of TikTok while other sections are open. */
 internal class TikTokViewModel : ViewModel() {
@@ -69,6 +73,10 @@ internal class TikTokBrowser(
     var desktop by mutableStateOf(prefs.getBoolean(DESKTOP, false))
         private set
 
+    /** Whether offers to open the app of TikTok are closed; off to see whether the feed gets stuck because of that. */
+    var filtered by mutableStateOf(prefs.getBoolean(FILTERED, true))
+        private set
+
     var view by mutableStateOf(createMain())
         private set
     private var paused = false
@@ -104,7 +112,25 @@ internal class TikTokBrowser(
         desktop = on
         prefs.edit { putBoolean(DESKTOP, on) }
         view.settings.userAgentString = userAgent()
+        view.settings.setZoom()
         openStart()
+    }
+
+    fun useFilter(on: Boolean) {
+        filtered = on
+        prefs.edit { putBoolean(FILTERED, on) }
+        openStart()
+    }
+
+    /** What the page looks like and what happened to the last swipes, to find out why the feed got stuck. */
+    fun report(onReady: (String) -> Unit) {
+        view.evaluateJavascript(TikTokPage.report) { answer ->
+            val page = runCatching { JSONTokener(answer).nextValue() as String }.getOrDefault("no answer")
+            onReady(
+                "MegaPlayer ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, ${Build.MODEL}\n" +
+                    "${view.settings.userAgentString}\nfilter=$filtered desktop=$desktop\n$page",
+            )
+        }
     }
 
     /** Handles "back" inside the page. False when there is nowhere to go. */
@@ -169,11 +195,17 @@ internal class TikTokBrowser(
         context.baseContext.startActivitySafely(Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE))
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun createMain(): WebView =
         create().apply {
             settings.setSupportMultipleWindows(true)
             webViewClient = MainClient()
             webChromeClient = MainChrome()
+            // The app around must not take a swipe away halfway, the feed would stop between two videos.
+            setOnTouchListener { touched, event ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) touched.parent?.requestDisallowInterceptTouchEvent(true)
+                false
+            }
         }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -191,11 +223,17 @@ internal class TikTokBrowser(
                 allowContentAccess = false
                 useWideViewPort = true
                 loadWithOverviewMode = true
-                builtInZoomControls = true
-                displayZoomControls = false
+                setZoom()
                 userAgentString = userAgent()
             }
         }
+
+    /** On the site for phones a slip of a second finger would move the page itself and tear the swipe. */
+    private fun WebSettings.setZoom() {
+        setSupportZoom(desktop)
+        builtInZoomControls = desktop
+        displayZoomControls = false
+    }
 
     private fun userAgent(): String {
         val phone = WebSettings.getDefaultUserAgent(context)
@@ -264,6 +302,10 @@ internal class TikTokBrowser(
             favicon: Bitmap?,
         ) {
             failed = false
+            if (url != null && TikTokLinks.isTikTok(url)) {
+                view.evaluateJavascript(TikTokPage.watch, null)
+                if (filtered) view.evaluateJavascript(TikTokPage.prepare, null)
+            }
         }
 
         override fun onPageCommitVisible(
@@ -283,7 +325,10 @@ internal class TikTokBrowser(
             view: WebView,
             url: String?,
         ) {
-            if (url != null && TikTokLinks.isTikTok(url)) view.evaluateJavascript(TikTokPage.clean, null)
+            if (url != null && TikTokLinks.isTikTok(url)) {
+                view.evaluateJavascript(TikTokPage.watch, null)
+                if (filtered) view.evaluateJavascript(TikTokPage.clean, null)
+            }
             // It finished loading after another section was opened.
             if (paused) view.evaluateJavascript(TikTokPage.pause, null)
         }
@@ -410,6 +455,7 @@ internal class TikTokBrowser(
 
     private companion object {
         const val DESKTOP = "desktop"
+        const val FILTERED = "filtered"
         val frameSchemes = setOf("https", "http", "about", "blob", "data")
     }
 }

@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +44,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Screen
@@ -125,6 +127,7 @@ class YouTubeYouLinks(
     val onSignOut: () -> Unit,
     val onHistory: () -> Unit,
     val onPlaylists: () -> Unit,
+    val onDownloads: () -> Unit,
     val onPhoneVideos: () -> Unit,
     val onSettings: () -> Unit,
 )
@@ -186,6 +189,9 @@ fun YouTubeYouScreen(
             }
             item(key = "links") {
                 Column(Modifier.padding(top = 12.dp)) {
+                    val downloads by YouTubeDownloads.all.collectAsState()
+                    val count = if (downloads.isEmpty()) "" else " · ${downloads.size}"
+                    Line(MegaPlayerIcons.Outlined.Download, "Скачанные видео$count", links.onDownloads)
                     if (signedIn) {
                         Line(MegaPlayerIcons.Outlined.History, "Посмотреть позже") {
                             actions.onPlaylist(YouTubePlaylist("WL", "Посмотреть позже"))

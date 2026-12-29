@@ -335,6 +335,12 @@
             android:foregroundServiceType="dataSync"
             android:stopWithTask="false" />
 
+        <service
+            android:name="com.megaplayer.android.youtube.download.YouTubeDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"
+            android:stopWithTask="false" />
+
         <activity
             android:name="com.megaplayer.android.video.VideoLibraryActivity"
             android:exported="true"
