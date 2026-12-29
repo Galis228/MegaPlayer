@@ -217,7 +217,11 @@ internal fun SettingsUiRegistryBuilder.registerVideoSettings(host: SharedSetting
                         SettingsChoice(StartSection.SHORTS.name, "Shorts").takeIf { !shortsHidden },
                     ),
                 // Without its section the app opens YouTube instead.
-                selected = settings.startSection.takeUnless { shortsHidden && it == StartSection.SHORTS }?.name ?: StartSection.YOUTUBE.name,
+                selected =
+                    settings.startSection
+                        .takeUnless {
+                            shortsHidden && it == StartSection.SHORTS
+                        }?.name ?: StartSection.YOUTUBE.name,
             ) { settings.startSection = StartSection.valueOf(it) }
             valueChoice(
                 id = "youtubeStartTab",

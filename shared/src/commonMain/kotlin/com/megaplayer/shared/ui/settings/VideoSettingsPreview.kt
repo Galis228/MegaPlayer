@@ -71,7 +71,10 @@ private val sampleParts =
 
 /** A drawn picture instead of a real video: sky, sun and hills. */
 internal fun DrawScope.drawSampleScene(size: Size = this.size) {
-    drawRect(Brush.verticalGradient(0f to Color(0xFF27405F), 0.38f to Color(0xFF7B86A0), 0.6f to Color(0xFFD7A884), endY = size.height), size = size)
+    drawRect(
+        Brush.verticalGradient(0f to Color(0xFF27405F), 0.38f to Color(0xFF7B86A0), 0.6f to Color(0xFFD7A884), endY = size.height),
+        size = size,
+    )
     drawCircle(Color(0xFFFFDFAE), size.height * 0.1f, Offset(size.width * 0.68f, size.height * 0.45f))
 
     fun hills(
@@ -109,7 +112,13 @@ internal fun VideoSettingsPreview(modifier: Modifier = Modifier) {
     val auto = stringResource(Res.string.audio_quality_auto)
     val chosen = if (settings.youtubeSponsorBlock) chosenSponsorBlockCategories() else emptySet()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.fillMaxWidth().height(126.dp).clip(RoundedCornerShape(16.dp)).background(Color.Black)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(126.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.Black),
+        ) {
             val resize = settings.videoResizeMode
             Canvas(Modifier.fillMaxSize()) {
                 val left = if (resize == VideoResizeMode.FIT) size.width * 0.21f else 0f
@@ -131,25 +140,41 @@ internal fun VideoSettingsPreview(modifier: Modifier = Modifier) {
             )
             val notice =
                 when {
-                    chosen.isEmpty() -> null
+                    chosen.isEmpty() -> {
+                        null
+                    }
 
-                    settings.sponsorBlockAction == SponsorBlockAction.BUTTON -> Res.string.settings_video_preview_skip
+                    settings.sponsorBlockAction == SponsorBlockAction.BUTTON -> {
+                        Res.string.settings_video_preview_skip
+                    }
 
                     settings.sponsorBlockAction == SponsorBlockAction.AUTO && settings.sponsorBlockUndoSeconds > 0 -> {
                         Res.string.settings_video_preview_skipped
                     }
 
-                    else -> null
+                    else -> {
+                        null
+                    }
                 }
             notice?.let { PreviewPill(stringResource(it), Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 20.dp)) }
             val shown = if (settings.sponsorBlockShowOnBar) sampleParts.filter { it.first in chosen } else emptyList()
             Canvas(
-                Modifier.align(Alignment.BottomCenter).padding(horizontal = 10.dp, vertical = 8.dp).fillMaxWidth().height(6.dp).clip(CircleShape),
+                Modifier
+                    .align(
+                        Alignment.BottomCenter,
+                    ).padding(horizontal = 10.dp, vertical = 8.dp)
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(CircleShape),
             ) {
                 drawRect(Color.White.copy(alpha = 0.3f))
                 drawRect(Color(0xFFFF0033), size = Size(size.width * 0.1f, size.height))
                 shown.forEach { (category, start, length) ->
-                    drawRect(sponsorBlockColor(category), Offset(size.width * start / 100, 0f), Size(size.width * length / 100, size.height))
+                    drawRect(
+                        sponsorBlockColor(category),
+                        Offset(size.width * start / 100, 0f),
+                        Size(size.width * length / 100, size.height),
+                    )
                 }
             }
         }

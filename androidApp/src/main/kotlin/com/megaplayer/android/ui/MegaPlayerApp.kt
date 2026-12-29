@@ -3169,5 +3169,4 @@ private fun LibraryDownloadsTopBarAction(
 val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mutableStateOf(false) }
 
 // The local intent stays true while buffering.
-private fun PlayerConnection.playbackActive() =
-    combine(wantsPlaybackState, isPlaying) { wants, playing -> wants || playing }
+private fun PlayerConnection.playbackActive() = combine(wantsPlaybackState, isPlaying) { wants, playing -> wants || playing }

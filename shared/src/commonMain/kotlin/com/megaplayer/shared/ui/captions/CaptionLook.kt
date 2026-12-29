@@ -54,7 +54,10 @@ fun rememberCaptionLook(): CaptionLook {
     val text = Color(settings.captionsTextColor.toInt())
     return CaptionLook(
         textColor = text,
-        background = Color(settings.captionsBackgroundColor.toInt()).copy(alpha = settings.captionsBackgroundOpacity.coerceIn(0, 100) / 100f),
+        background =
+            Color(
+                settings.captionsBackgroundColor.toInt(),
+            ).copy(alpha = settings.captionsBackgroundOpacity.coerceIn(0, 100) / 100f),
         edge = settings.captionsEdge,
         edgeColor = if (text.luminance() > 0.2f) Color.Black else Color.White,
         font = captionFont(settings.captionsFont),

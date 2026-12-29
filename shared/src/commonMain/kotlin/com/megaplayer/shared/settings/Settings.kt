@@ -1217,8 +1217,10 @@ class Settings(
 
     // Of the videos on the phone: Date, Name, Size or Length.
     var videoLibrarySort by preference("Date")
+
     // For YouTube videos; sponsorBlockEnabled is for podcasts.
     var youtubeSponsorBlock by preference(true)
+
     // SponsorBlock category ids, comma-separated.
     var sponsorBlockCategories by preference("sponsor,selfpromo,interaction")
     var sponsorBlockAction by preference(SponsorBlockAction.AUTO)
@@ -1233,8 +1235,10 @@ class Settings(
     var youtubeShowComments by preference(true)
 
     var captionsDefaultOn by preference(false)
+
     // A language code, or LAST for the language picked last in the player.
     var captionsPreferredLanguage by preference("LAST")
+
     // A language code, NONE, or ANY.
     var captionsFallbackLanguage by preference("NONE")
     var captionsAllowAutomatic by preference(true)

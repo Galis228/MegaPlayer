@@ -49,11 +49,18 @@ internal fun CaptionSettingsPreview(modifier: Modifier = Modifier) {
     // The frame is smaller than a screen, so the distance is too.
     val offset = (10 + (settings.captionsOffsetDp - 24) * 0.6f).coerceAtLeast(2f).dp
     Box(
-        modifier.fillMaxWidth().heightIn(max = 210.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)).background(Color.Black),
+        modifier
+            .fillMaxWidth()
+            .heightIn(max = 210.dp)
+            .aspectRatio(16f / 9f)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.Black),
     ) {
         Canvas(Modifier.fillMaxSize()) { drawSampleScene() }
         PreviewPill(
-            stringResource(if (settings.captionsDefaultOn) Res.string.settings_captions_preview_on else Res.string.settings_captions_preview_off),
+            stringResource(
+                if (settings.captionsDefaultOn) Res.string.settings_captions_preview_on else Res.string.settings_captions_preview_off,
+            ),
             Modifier.align(if (top) Alignment.BottomStart else Alignment.TopStart).padding(8.dp),
         )
         CaptionText(
@@ -73,13 +80,21 @@ internal fun CaptionSettingsPreview(modifier: Modifier = Modifier) {
 @Composable
 private fun sampleLines(language: String): List<String> =
     when (language) {
-        "ru" -> listOf("Мы выехали ещё до рассвета,", "чтобы встретить солнце в горах.")
+        "ru" -> {
+            listOf("Мы выехали ещё до рассвета,", "чтобы встретить солнце в горах.")
+        }
 
-        "uk" -> listOf("Ми виїхали ще до світанку,", "щоб зустріти сонце в горах.")
+        "uk" -> {
+            listOf("Ми виїхали ще до світанку,", "щоб зустріти сонце в горах.")
+        }
 
-        "en" -> listOf("We left before dawn", "to meet the sun in the mountains.")
+        "en" -> {
+            listOf("We left before dawn", "to meet the sun in the mountains.")
+        }
 
-        "ja" -> listOf("夜明け前に出発して", "山で朝日を迎えた。")
+        "ja" -> {
+            listOf("夜明け前に出発して", "山で朝日を迎えた。")
+        }
 
         else -> {
             listOf(
