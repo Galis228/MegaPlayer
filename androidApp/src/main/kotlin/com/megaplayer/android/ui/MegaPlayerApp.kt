@@ -1194,7 +1194,7 @@ fun MegaPlayerApp(
             ) {
                 DesktopCaptionBar(
                     enabled = hasDesktopCaption,
-                    darkTheme = true,
+                    darkTheme = darkTheme,
                     color = appBackground,
                 ) {
                     val captionSize = with(LocalDensity.current) { captionHeight.toDp() }
