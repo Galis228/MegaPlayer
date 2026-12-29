@@ -18,8 +18,8 @@ import com.megaplayer.shared.auth.requestDelegatedSessionResolution
 import com.megaplayer.shared.auth.supportedYouTubeAuthCredential
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.db.entities.toSongItem
-import com.megaplayer.shared.deviceconnect.DeviceCrypto
-import com.megaplayer.shared.deviceconnect.toBase64
+import com.megaplayer.shared.crypto.DeviceCrypto
+import com.megaplayer.shared.crypto.toBase64
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.moveSelection
 import com.megaplayer.shared.settings.BlockedContent

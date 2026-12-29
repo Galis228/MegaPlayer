@@ -46,9 +46,6 @@ fun rememberWrappedSoundtrack(
     val scope = rememberCoroutineScope()
     val currentSongs by rememberUpdatedState(chapterSongs)
     val soundtrack = remember(controller) { WrappedSoundtrack(controller, { currentSongs }, scope) }
-    LaunchedEffect(soundtrack, controller) {
-        controller.wrappedSoundtrackAllowed.collect { soundtrack.setAllowed(it) }
-    }
     LaunchedEffect(soundtrack, controller, soundtrack.enabled) {
         val updates = if (soundtrack.enabled) controller.state else controller.presentationState
         updates.collect { soundtrack.onPlaybackChanged(it) }
@@ -78,11 +75,10 @@ class WrappedSoundtrack internal constructor(
         private set
     var failed by mutableStateOf(false)
         private set
-    private var allowed by mutableStateOf(false)
     private var playback by mutableStateOf(controller.state.value)
     val available: Boolean
         get() =
-            allowed && controller.playbackVolume != null && (if (enabled) sessionSongs else songs()).isNotEmpty() &&
+            controller.playbackVolume != null && (if (enabled) sessionSongs else songs()).isNotEmpty() &&
                 !playback.isLoading && !playback.isReconnecting &&
                 !playback.isVideoResolving && !playback.sleepTimerState.isActive && !playback.sleepTimerState.stopAfterCurrentSong
 
@@ -112,11 +108,6 @@ class WrappedSoundtrack internal constructor(
     private var pendingSelection: Job? = null
     private var songIndex = 0
     private var sessionId = 0L
-
-    internal fun setAllowed(value: Boolean) {
-        allowed = value
-        if (!value && enabled) stop(resume = false)
-    }
 
     internal fun onPlaybackChanged(value: PlaybackUiState) {
         playback = value

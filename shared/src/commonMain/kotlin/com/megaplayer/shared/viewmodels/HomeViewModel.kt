@@ -9,7 +9,7 @@ import com.megaplayer.shared.db.entities.toSongItem
 import com.megaplayer.shared.db.entities.withoutHistoryArtistPlaceholder
 import com.megaplayer.shared.db.historyChanges
 import com.megaplayer.shared.db.refreshSpeedDialArtwork
-import com.megaplayer.shared.deviceconnect.DeviceCrypto
+import com.megaplayer.shared.crypto.DeviceCrypto
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.albums
 import com.megaplayer.shared.generated.resources.filter_featured_playlists

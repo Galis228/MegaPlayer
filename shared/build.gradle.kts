@@ -278,8 +278,6 @@ kotlin {
                 api(libs.room.runtime)
                 implementation(libs.coil.network.okhttp)
                 implementation(libs.ktor.client.okhttp)
-                implementation(libs.ktor.server.cio)
-                implementation(libs.ktor.server.websockets)
                 implementation(libs.timber)
 
                 implementation(libs.media3.exoplayer)

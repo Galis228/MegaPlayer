@@ -3,13 +3,10 @@ package com.megaplayer.android.playback
 import android.os.SystemClock
 import androidx.compose.runtime.snapshotFlow
 import androidx.media3.common.Player
-import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
 import com.megaplayer.shared.api.musicvideo.CounterpartPositionMap
 import com.megaplayer.shared.api.musicvideo.MusicTrackResult
 import com.megaplayer.shared.api.musicvideo.MusicVideoResolver
 import com.megaplayer.shared.api.musicvideo.MusicVideoResult
-import com.megaplayer.shared.deviceconnect.DcPlaybackAction
-import com.megaplayer.shared.deviceconnect.DcPlaybackCommand
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.music_track_unavailable
 import com.megaplayer.shared.generated.resources.music_video_not_found
@@ -238,13 +235,11 @@ internal class AndroidVideoModeController(
 
     fun toggleVideoMode() {
         if (!Settings.shared.musicVideoPlaybackEnabled || _isVideoModeResolving.value) return
-        val sync = AndroidDeviceConnect.manager.remote
         player.currentSong.value ?: return
         setVideoMode(!_isVideoViewerVisible.value)
     }
 
     fun setVideoMode(wantVideo: Boolean) {
-        if (AndroidDeviceConnect.manager.remote.isFollowing) return
         if (wantVideo && !Settings.shared.musicVideoPlaybackEnabled) return
         if (!wantVideo && _isVideoModeResolving.value && !_isVideoModeActive.value) {
             clearVideoMode(resetViewerPreference = true)
@@ -266,10 +261,6 @@ internal class AndroidVideoModeController(
     private fun requestVideoMode(wantVideo: Boolean) {
         if (wantVideo && !Settings.shared.musicVideoPlaybackEnabled) return
         val sourceSong = player.currentSong.value ?: return
-        val sync = AndroidDeviceConnect.manager.remote
-        val syncSessionId = sync.state.value.sessionId
-        val syncQueueRevision = sync.queueRevision
-        val syncTrackRevision = sync.trackRevision
         val wasVideoModeActive = _isVideoModeActive.value
         if (sourceSong.id.startsWith("local_")) {
             Timber.tag(MUSIC_VIDEO_TAG).d(
@@ -424,9 +415,6 @@ internal class AndroidVideoModeController(
                     }
 
                     if (!isCurrentVideoModeTarget(target, generation)) return@launch
-                    if (playbackSong.id != sourceSong.id && sync.isActive) {
-                        metadataDeferred?.await()?.let { resolved -> playbackSong = resolved }
-                    }
                     if (playbackSong.id != sourceSong.id) {
                         playbackSong =
                             playbackSong.copy(
@@ -435,25 +423,10 @@ internal class AndroidVideoModeController(
                                 playlistOccurrenceId = sourceSong.playlistOccurrenceIdentity(),
                             )
                     }
-                    if (playbackSong.id != sourceSong.id &&
-                        sync.intercept(
-                            DcPlaybackCommand(
-                                DcPlaybackAction.REPLACE_CURRENT,
-                                songs = listOf(playbackSong),
-                                positionMs = positionMap?.mapPosition(player.getRealtimePositionMs()) ?: player.getRealtimePositionMs(),
-                                expectedTrackRevision = syncTrackRevision,
-                            ),
-                            expectedQueueRevision = syncQueueRevision,
-                            expectedSessionId = syncSessionId,
-                        )
-                    ) {
-                        return@launch
-                    }
 
                     fun canCommit(): Boolean =
                         (!wantVideo || Settings.shared.musicVideoPlaybackEnabled) &&
-                            isCurrentVideoModeTarget(target, generation) &&
-                            (playbackSong.id == sourceSong.id || (!sync.isActive))
+                            isCurrentVideoModeTarget(target, generation)
 
                     if (!canCommit()) return@launch
                     val result = fetchPlaybackResource(playbackSong, wantVideo)

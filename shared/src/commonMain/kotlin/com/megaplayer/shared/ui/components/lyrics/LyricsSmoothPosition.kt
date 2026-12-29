@@ -45,8 +45,6 @@ fun rememberSmoothLyricsPositionState(
     frameInterval: Duration = DEFAULT_LYRICS_FRAME_INTERVAL,
     playbackSpeed: Float = Settings.shared.playbackSpeed,
     maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
-    isBuffering: Boolean = false,
     enabled: Boolean = true,
     positionReader: (() -> Long)? = null,
     compensateDisplayLatency: Boolean = true,
@@ -57,20 +55,20 @@ fun rememberSmoothLyricsPositionState(
     val useFrameClock = frameInterval <= DEFAULT_LYRICS_FRAME_INTERVAL
     val presentationLead =
         rememberLyricsPresentationLeadProvider(
-            active = compensateDisplayLatency && enabled && isPlaying && !isBuffering && !isCasting,
+            active = compensateDisplayLatency && enabled && isPlaying,
             continuous = useFrameClock,
         )
-    val effectiveSpeed = if (isCasting) 1f else playbackSpeed
+    val effectiveSpeed = playbackSpeed
     val smoothPosition =
         remember(songId, positionFlow, enabled) {
             val initialRaw =
-                if (enabled && visibility.value && !isCasting) {
+                if (enabled && visibility.value) {
                     positionReader?.invoke() ?: positionFlow.value
                 } else {
                     positionFlow.value
                 }
             val initialLead =
-                if (compensateDisplayLatency && enabled && visibility.value && isPlaying && !isBuffering && !isCasting) {
+                if (compensateDisplayLatency && enabled && visibility.value && isPlaying) {
                     scaledDisplayLeadMs(presentationLead.leadMs(), effectiveSpeed)
                 } else {
                     0L
@@ -83,8 +81,6 @@ fun rememberSmoothLyricsPositionState(
         positionFlow,
         enabled,
         isPlaying,
-        isCasting,
-        isBuffering,
         songId,
         frameInterval,
         boundedMaxPosition,
@@ -95,15 +91,13 @@ fun rememberSmoothLyricsPositionState(
         compensateDisplayLatency,
         presentationLead,
     ) {
-        val effectiveReader = if (hasLiveReader && !isCasting) ({ readPosition?.invoke() ?: positionFlow.value }) else null
+        val effectiveReader = if (hasLiveReader) ({ readPosition?.invoke() ?: positionFlow.value }) else null
         if (!useFrameClock) {
             smoothLyricsPositions(
                 positionFlow = positionFlow,
                 isPlaying = isPlaying,
                 playbackSpeed = playbackSpeed,
                 maxPosition = boundedMaxPosition,
-                isCasting = isCasting,
-                isBuffering = isBuffering,
                 enabled = enabled,
                 visibility = visibility,
                 frameInterval = frameInterval,
@@ -115,8 +109,8 @@ fun rememberSmoothLyricsPositionState(
         }
 
         val discontinuityToleranceMs =
-            if (isCasting) CAST_PLAYBACK_DISCONTINUITY_TOLERANCE_MS else DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
-        val shouldInterpolate = isPlaying && !isBuffering
+            DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
+        val shouldInterpolate = isPlaying
         val timeSource = TimeSource.Monotonic
         visibility.collectLatest { shown ->
             if (!shown) return@collectLatest
@@ -129,7 +123,7 @@ fun rememberSmoothLyricsPositionState(
             }
             val clock = LyricsPositionClock(effectiveSpeed, boundedMaxPosition, timeSource, discontinuityToleranceMs)
             val initialLeadMs =
-                if (compensateDisplayLatency && !isCasting) {
+                if (compensateDisplayLatency) {
                     scaledDisplayLeadMs(presentationLead.leadMs(), effectiveSpeed)
                 } else {
                     0L
@@ -142,7 +136,7 @@ fun rememberSmoothLyricsPositionState(
                     launch {
                         positionFlow.collect { sample ->
                             val leadMs =
-                                if (compensateDisplayLatency && !isCasting) {
+                                if (compensateDisplayLatency) {
                                     scaledDisplayLeadMs(presentationLead.leadMs(), effectiveSpeed)
                                 } else {
                                     0L
@@ -156,7 +150,7 @@ fun rememberSmoothLyricsPositionState(
                 while (true) {
                     withFrameNanos { frameTimeNanos ->
                         val leadMs =
-                            if (compensateDisplayLatency && !isCasting) {
+                            if (compensateDisplayLatency) {
                                 scaledDisplayLeadMs(presentationLead.leadMs(frameTimeNanos), effectiveSpeed)
                             } else {
                                 0L
@@ -197,8 +191,6 @@ internal fun smoothLyricsPositions(
     playbackSpeed: Float,
     visibility: StateFlow<Boolean>,
     maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
-    isBuffering: Boolean = false,
     enabled: Boolean = true,
     frameInterval: Duration = DEFAULT_LYRICS_FRAME_INTERVAL,
     positionReader: (() -> Long)? = null,
@@ -208,11 +200,11 @@ internal fun smoothLyricsPositions(
     tickOrigin: TimeMark = playbackAnimationOrigin,
 ): Flow<Long> =
     channelFlow {
-        val effectiveReader = if (isCasting) null else positionReader
-        val effectiveSpeed = if (isCasting) 1f else playbackSpeed
+        val effectiveReader = positionReader
+        val effectiveSpeed = playbackSpeed
         val discontinuityToleranceMs =
-            if (isCasting) CAST_PLAYBACK_DISCONTINUITY_TOLERANCE_MS else DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
-        val shouldInterpolate = isPlaying && !isBuffering
+            DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
+        val shouldInterpolate = isPlaying
         visibility.collectLatest { shown ->
             if (!shown) return@collectLatest
             if (!enabled || !shouldInterpolate) {
@@ -344,8 +336,6 @@ fun rememberSmoothLyricsPositionState(
     frameInterval: Duration = DEFAULT_LYRICS_FRAME_INTERVAL,
     playbackSpeed: Float = Settings.shared.playbackSpeed,
     maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
-    isBuffering: Boolean = false,
     enabled: Boolean = true,
     compensateDisplayLatency: Boolean = true,
 ): LongState {
@@ -361,8 +351,6 @@ fun rememberSmoothLyricsPositionState(
         frameInterval = frameInterval,
         playbackSpeed = playbackSpeed,
         maxPosition = maxPosition,
-        isCasting = isCasting,
-        isBuffering = isBuffering,
         enabled = enabled,
         compensateDisplayLatency = compensateDisplayLatency,
     )
@@ -390,7 +378,6 @@ internal fun advanceSmoothPlaybackPosition(
         .coerceIn(0.0, maxPosition.coerceAtLeast(0L).toDouble())
 
 internal const val DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS = 300L
-internal const val CAST_PLAYBACK_DISCONTINUITY_TOLERANCE_MS = 1_500L
 
 internal fun isPlaybackPositionDiscontinuity(
     previousPositionMs: Long,

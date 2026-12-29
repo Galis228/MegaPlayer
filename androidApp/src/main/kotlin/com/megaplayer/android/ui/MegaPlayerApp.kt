@@ -163,10 +163,8 @@ import com.megaplayer.android.LocalPlayerExpandedOrExpanding
 import com.megaplayer.android.LocalPlaylistAdder
 import com.megaplayer.android.LocalStartupPresentation
 import com.megaplayer.android.MainActivity
-import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
 import com.megaplayer.android.extensions.findActivity
 import com.megaplayer.android.locale.AppLocale
-import com.megaplayer.android.playback.AndroidApiDownloads
 import com.megaplayer.android.playback.AndroidPlaybackController
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.playback.PlayerConnection
@@ -266,7 +264,6 @@ import com.megaplayer.shared.auth.YouTubeSessionState
 import com.megaplayer.shared.constants.WideNavigationRailCollapsedWidth
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.db.isHistoryPlaylistId
-import com.megaplayer.shared.deviceconnect.DeviceConnectPairingHost
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.action_login
 import com.megaplayer.shared.generated.resources.action_not_now
@@ -305,7 +302,6 @@ import com.megaplayer.shared.playback.PlaybackSnackbarEvents
 import com.megaplayer.shared.playlist.PlaylistCollaboration
 import com.megaplayer.shared.playlistimport.PlaylistImportProgressCard
 import com.megaplayer.shared.playlistimport.PlaylistImportStatusManager
-import com.megaplayer.shared.remoteapi.RemoteApiHost
 import com.megaplayer.shared.scrobble.ScrobbleSessions
 import com.megaplayer.shared.settings.ResumeOnOpenMode
 import com.megaplayer.shared.settings.Settings
@@ -331,7 +327,6 @@ import com.megaplayer.shared.ui.components.PlaylistSaveFeedback
 import com.megaplayer.shared.ui.components.PlaylistSnackbarHost
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
-import com.megaplayer.shared.ui.components.SendspinPairingHost
 import com.megaplayer.shared.ui.components.UnavailableSongSnackbar
 import com.megaplayer.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.megaplayer.shared.ui.components.rememberBottomSheetState
@@ -502,13 +497,6 @@ fun MegaPlayerApp(
         val appBackground = MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         val playerBackgroundOpaque = MaterialTheme.colorScheme.surfaceContainer.alpha == 1f
-        val deviceConnectState by AndroidDeviceConnect.manager.state.collectAsState()
-        SendspinPairingHost()
-        DeviceConnectPairingHost(
-            state = deviceConnectState,
-            onApprovePairing = AndroidDeviceConnect.manager::approvePairing,
-            onRejectPairing = AndroidDeviceConnect.manager::rejectPairing,
-        )
         val musicStartRoute = remember { resolveAndPersistStartupScreen() }
         val initialStartRoute = remember { if (inMusic) musicStartRoute else Screen.Home }
         val topLevelRoutes =
@@ -552,7 +540,6 @@ fun MegaPlayerApp(
                 }
 
                 else -> {
-                    Unit
                 }
             }
         }
@@ -782,12 +769,6 @@ fun MegaPlayerApp(
         val playerViewModel: PlayerViewModel = koinInject()
         val downloadManager: SongDownloadManager = koinInject()
         val database: MusicDatabase = koinInject()
-        RemoteApiHost(
-            database,
-            playbackController,
-            remember(database, downloadManager) { AndroidApiDownloads(database, downloadManager) },
-            koinInject(),
-        )
         val downloadedSongIds by
             remember(database) {
                 database.observeDownloadedSongIds().distinctUntilChanged().map { ids ->
@@ -2645,7 +2626,6 @@ fun getEntryProvider(
                 }
 
                 AppSection.Music -> {
-                    Unit
                 }
             }
             HomeScreen(
@@ -3200,6 +3180,6 @@ private fun LibraryDownloadsTopBarAction(
 
 val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mutableStateOf(false) }
 
-// The local intent stays true while buffering, and a Cast session holds the install even while paused because installing ends it.
+// The local intent stays true while buffering.
 private fun PlayerConnection.playbackActive() =
-    combine(wantsPlaybackState, isPlaying, castState) { wants, playing, cast -> wants || playing || cast.isConnected }
+    combine(wantsPlaybackState, isPlaying) { wants, playing -> wants || playing }

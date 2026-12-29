@@ -2,7 +2,6 @@ package com.megaplayer.android.playback
 
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
-import com.megaplayer.shared.deviceconnect.DcLocalPlaybackState
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.playback.MusicQueueSnapshot
 import com.megaplayer.shared.playback.MusicQueueState
@@ -96,8 +95,6 @@ interface AndroidPlaybackPlayer {
         startPlaying: Boolean = true,
     )
 
-    fun setControllerPlayback(playback: DcLocalPlaybackState?)
-
     fun pause()
 
     fun resume()
@@ -161,7 +158,6 @@ interface AndroidPlaybackPlayer {
         startPositionMs: Long = 0L,
         preparePlayback: Boolean = startPlaying,
         recommendationsSongsOnly: Boolean = false,
-        castAutoplay: Boolean? = null,
     )
 
     fun insertQueueItems(
@@ -294,7 +290,6 @@ interface AndroidPlaybackPlayer {
         playWhenReadyProvider: (() -> Boolean)? = null,
         replaceInForeground: Boolean = false,
         freshAudioSession: Boolean = false,
-        stageQueueReplacement: Boolean = false,
         seekSource: PlaybackSeekSource? = null,
     ): Boolean
 

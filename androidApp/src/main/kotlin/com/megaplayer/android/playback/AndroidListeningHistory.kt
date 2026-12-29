@@ -2,7 +2,6 @@ package com.megaplayer.android.playback
 
 import android.os.SystemClock
 import androidx.compose.runtime.snapshotFlow
-import com.megaplayer.shared.cast.CastState
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.playback.ListeningHistoryClock
 import com.megaplayer.shared.settings.Settings
@@ -13,15 +12,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal class AndroidListeningHistory(
     private val player: AndroidPlaybackPlayer,
-    private val castState: StateFlow<CastState>,
     private val scope: CoroutineScope,
     private val recordPlay: suspend (SongItem, Long) -> Unit,
     private val nowMs: () -> Long = SystemClock::elapsedRealtime,
@@ -36,58 +31,17 @@ internal class AndroidListeningHistory(
     private var tailSong: SongItem? = null
     private var tailClock: ListeningHistoryClock? = null
     private var listeningIsPlaying: Boolean = false
-    private var continuedRequestId: Long? = null
-
-    private val reportingEnabledState = MutableStateFlow(true)
-    val reportingEnabled = reportingEnabledState.asStateFlow()
-
-    @Volatile
-    var enabled = true
-        private set
-
-    // Device Connect toggles reporting off the main thread, so no toggle can land on a clock mid-handoff.
-    @Synchronized
-    fun setEnabled(value: Boolean) {
-        if (enabled == value) return
-        enabled = value
-        reportingEnabledState.value = value
-        if (!value) {
-            tailSong = null
-            tailClock = null
-            listeningSongId = null
-            lastListeningSong = null
-            listeningClock.reset()
-            listeningIsPlaying = false
-        } else {
-            val song = player.currentSong.value
-            listeningSongId = song?.id
-            lastListeningSong = song
-            listeningClock.reset()
-            listeningIsPlaying = isPlaybackActive(player, castState)
-            listeningClock.update(listeningIsPlaying, Settings.shared.pauseListenHistory)
-        }
-    }
 
     fun start() {
         scope.launch {
             snapshotFlow { Settings.shared.pauseListenHistory }.collect(::onHistoryPausedChanged)
         }
         scope.launch {
-            observeAndroidScrobbles(
-                player,
-                castState,
-                continuesPlayback = { it != null && it == continuedRequestId },
-                onState = ::onPlaybackState,
-            )
+            observePlaybackSessions(player, ::onPlaybackState)
         }
         scope.launch {
             player.fadingOutSongId.collect(::onFadingOutSongChanged)
         }
-    }
-
-    // A route change that reissues the current song keeps its session, so one play is not recorded twice.
-    fun continueSessionOnRequest(requestId: Long) {
-        continuedRequestId = requestId
     }
 
     @Synchronized
@@ -96,7 +50,6 @@ internal class AndroidListeningHistory(
         playing: Boolean,
         newPlayback: Boolean,
     ) {
-        if (!enabled) return
         if (newPlayback || song?.id != listeningSongId) {
             val outgoing = lastListeningSong
             val tailPlayedMs = outgoing?.takeIf { tailSong == null }?.let { player.fadingOutPlayedSampler(it.id) }
@@ -118,7 +71,7 @@ internal class AndroidListeningHistory(
 
     @Synchronized
     internal fun onHistoryPausedChanged(paused: Boolean) {
-        listeningClock.update(enabled && listeningIsPlaying, paused)
+        listeningClock.update(listeningIsPlaying, paused)
         tailClock?.setHistoryPaused(paused)
     }
 
@@ -149,7 +102,7 @@ internal class AndroidListeningHistory(
         song: SongItem?,
         playTime: Long,
     ) {
-        if (song != null && enabled && !Settings.shared.pauseListenHistory && playTime >= Settings.shared.historyDuration * 1000L) {
+        if (song != null && !Settings.shared.pauseListenHistory && playTime >= Settings.shared.historyDuration * 1000L) {
             val previousWrite = pendingWrite
             pendingWrite =
                 writerScope.launch {

@@ -1,6 +1,6 @@
 package com.megaplayer.shared.playback.sponsorblock
 
-import com.megaplayer.shared.deviceconnect.DeviceCrypto
+import com.megaplayer.shared.crypto.DeviceCrypto
 import com.megaplayer.shared.model.MusicVideoType
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.parseMusicVideoType

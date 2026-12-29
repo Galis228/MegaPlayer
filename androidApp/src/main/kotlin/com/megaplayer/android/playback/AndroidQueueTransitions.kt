@@ -3,7 +3,6 @@ package com.megaplayer.android.playback
 import android.os.SystemClock
 import androidx.compose.runtime.snapshotFlow
 import androidx.media3.common.Player
-import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
 import com.megaplayer.shared.api.musicvideo.MusicVideoResolver
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.canSwitchToAudioTrack
@@ -72,7 +71,6 @@ internal class AndroidQueueTransitions(
     private val audioCacheManager: AudioCacheManager,
     private val musicVideoResolver: MusicVideoResolver,
     private val queue: AndroidQueueCoordinator,
-    private val isCasting: () -> Boolean,
     private val fetchPlaybackResource: suspend (SongItem, Boolean, Boolean) -> PlaybackResource?,
     private val onPreloadFailure: suspend (PlaybackResource, SongItem, Boolean, Throwable) -> Unit,
     private val onAdvance: suspend () -> Unit,
@@ -461,8 +459,6 @@ internal class AndroidQueueTransitions(
 
     fun scheduleNextTrackPreload(trigger: NextTrackPreloadTrigger) {
         if (trigger.invalidationGeneration != nextTrackPreloadInvalidation.value) return
-        if (isCasting() && player.mixingOrigin?.let(MixedPlaylists::isMixed) == true) return
-        if (AndroidDeviceConnect.manager.remote.isFollowing) return
         val nextVideoId = trigger.nextVideoId ?: return
         val preloadToken = nextTrackPreloadToken
         if (
@@ -534,8 +530,6 @@ internal class AndroidQueueTransitions(
                     canSwapToAudioCounterpart(
                         videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
                         networkConnected = PlaybackNetworkStateStore.current.connected,
-                        // The shared queue must keep its track IDs, so a session target plays each entry as queued.
-                        remotePlaybackActive = AndroidDeviceConnect.manager.remote.isActive,
                         mixed = player.isMixing(sourceSong),
                     ),
                 isCounterpartAllowed = { !BlockedContent.isBlocked(it) && !SoundProof.matches(it) },
@@ -675,7 +669,7 @@ internal class AndroidQueueTransitions(
     private fun isMixing(
         outgoing: SongItem?,
         incoming: SongItem,
-    ): Boolean = player.isMixingPair(outgoing, incoming) && !isCasting()
+    ): Boolean = player.isMixingPair(outgoing, incoming)
 
     /** Forgets the armed splice; the player drops the splice itself with its preload. */
     private fun endAutomix(disarmReason: String? = null) {
@@ -699,7 +693,6 @@ internal class AndroidQueueTransitions(
         ) {
             return
         }
-        if (AndroidDeviceConnect.manager.remote.isFollowing) return
         val upcoming =
             upcomingPreCacheSongs(
                 queue = player.songQueue.value,
@@ -755,12 +748,6 @@ internal class AndroidQueueTransitions(
             scope.launch(Dispatchers.IO) { onPreloadFailure(resource, song, wantVideo, error) }
         }
 
-    fun invalidateMixForCast() {
-        if (armedAutomix != null || (!isCrossfading && player.mixingOrigin?.let(MixedPlaylists::isMixed) == true)) {
-            cancelNextTrackPreload(reason = "Cast ownership changed")
-        }
-    }
-
     fun cancelNextTrackPreload(
         resetAttempt: Boolean = true,
         reason: String = "the queue or playback changed",
@@ -783,7 +770,6 @@ internal class AndroidQueueTransitions(
     }
 
     fun startAndroidCrossfade() {
-        if (AndroidDeviceConnect.manager.remote.isFollowing) return
         val token = nextTrackPreloadToken ?: return
         val resource = nextTrackPreloadResource ?: return
         val expectedInstanceId = nextTrackPreloadExpectedInstanceId
@@ -869,11 +855,6 @@ internal class AndroidQueueTransitions(
                     }
                 crossfadeFramesActive = true
                 runCrossfadeFrames(playbackActive) {
-                    if (AndroidDeviceConnect.manager.remote.isFollowing) {
-                        cancelAndroidCrossfade()
-                        cancelNextTrackPreload()
-                        return@launch
-                    }
                     if (!isPreloadedPlaybackModeCurrent() || !player.isPreloadedPlaybackActive(token)) {
                         val advanceAfterAbort = crossfadeCompletionGuard.takeConsumedCompletion()
                         player.setTransitionVolume(100f)
@@ -1081,8 +1062,7 @@ internal class AndroidQueueTransitions(
     fun consumePreloadedNext(completedPlaybackInstanceId: Long): Boolean {
         val token = nextTrackPreloadToken ?: return false
         val resource = nextTrackPreloadResource ?: return false
-        if (!isPreloadedPlaybackModeCurrent() || nextTrackPreloadExpectedInstanceId != completedPlaybackInstanceId ||
-            AndroidDeviceConnect.manager.remote.isFollowing
+        if (!isPreloadedPlaybackModeCurrent() || nextTrackPreloadExpectedInstanceId != completedPlaybackInstanceId
         ) {
             cancelNextTrackPreload()
             return false
@@ -1133,8 +1113,7 @@ internal class AndroidQueueTransitions(
         nextSong: SongItem,
         wantVideo: Boolean,
     ): Boolean =
-        !AndroidDeviceConnect.manager.remote.isFollowing &&
-            sessionId == queue.queueSessionId &&
+        sessionId == queue.queueSessionId &&
             trigger.invalidationGeneration == nextTrackPreloadInvalidation.value &&
             player.currentPlaybackInstanceId == trigger.currentPlaybackInstanceId &&
             player.currentPlaybackResource.value?.videoId == currentVideoId &&

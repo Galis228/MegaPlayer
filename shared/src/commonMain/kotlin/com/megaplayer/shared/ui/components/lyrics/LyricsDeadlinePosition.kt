@@ -67,11 +67,9 @@ private suspend fun collectDeadlineLyricsPositions(
     deadlines: List<Long>,
     initial: LyricsDeadlinePosition,
     isPlaying: Boolean,
-    isCasting: Boolean,
     playbackSpeed: Float,
     timingOffsetMs: Int,
     visibility: StateFlow<Boolean>,
-    isBuffering: Boolean,
     timeSource: TimeSource,
     anchor: LyricsPlaybackAnchor,
     positionReader: (() -> Long)?,
@@ -79,13 +77,13 @@ private suspend fun collectDeadlineLyricsPositions(
     awaitFrame: (suspend ((Long) -> Long?) -> Long?)?,
     onPosition: (LyricsDeadlinePosition) -> Unit,
 ) {
-    val effectiveReader = if (isCasting) null else positionReader
-    val effectiveSpeed = if (isCasting) 1f else playbackSpeed
+    val effectiveReader = positionReader
+    val effectiveSpeed = playbackSpeed
     val discontinuityToleranceMs =
-        if (isCasting) CAST_PLAYBACK_DISCONTINUITY_TOLERANCE_MS else DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
-    val shouldInterpolate = isPlaying && !isBuffering
+        DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
+    val shouldInterpolate = isPlaying
     val leadMsFor: (Long) -> Long = { frameTimeNanos ->
-        if (shouldInterpolate && !isCasting) {
+        if (shouldInterpolate) {
             scaledDisplayLeadMs(displayLeadMs(frameTimeNanos), effectiveSpeed)
         } else {
             0L
@@ -188,29 +186,27 @@ internal fun rememberDeadlineLyricsPositionState(
     isPlaying: Boolean,
     songId: String?,
     timingOffsetMs: Int,
-    isCasting: Boolean,
     enabled: Boolean,
-    isBuffering: Boolean = false,
     playbackSpeed: Float = Settings.shared.playbackSpeed,
     positionReader: (() -> Long)? = null,
 ): State<LyricsDeadlinePosition> {
     val visibility = LocalVisualWorkActive.current
     val presentationLead =
         rememberLyricsPresentationLeadProvider(
-            active = enabled && isPlaying && !isBuffering && !isCasting,
+            active = enabled && isPlaying,
             continuous = false,
         )
-    val effectiveSpeed = if (isCasting) 1f else playbackSpeed
+    val effectiveSpeed = playbackSpeed
     val position =
         remember(songId, positionFlow, enabled) {
             val initialRaw =
-                if (enabled && visibility.value && !isCasting) {
+                if (enabled && visibility.value) {
                     positionReader?.invoke() ?: positionFlow.value
                 } else {
                     positionFlow.value
                 }
             val initialLead =
-                if (enabled && visibility.value && isPlaying && !isBuffering && !isCasting) {
+                if (enabled && visibility.value && isPlaying) {
                     scaledDisplayLeadMs(presentationLead.leadMs(), effectiveSpeed)
                 } else {
                     0L
@@ -221,7 +217,7 @@ internal fun rememberDeadlineLyricsPositionState(
         remember(songId) {
             LyricsPlaybackAnchor(
                 positionFlow.value.coerceAtLeast(0L),
-                isPlaying && !isBuffering,
+                isPlaying,
                 effectiveSpeed,
                 TimeSource.Monotonic,
             )
@@ -233,10 +229,8 @@ internal fun rememberDeadlineLyricsPositionState(
         deadlines,
         enabled,
         isPlaying,
-        isBuffering,
         songId,
         timingOffsetMs,
-        isCasting,
         playbackSpeed,
         visibility,
         hasLiveReader,
@@ -256,14 +250,12 @@ internal fun rememberDeadlineLyricsPositionState(
             deadlines = deadlines,
             initial = position.value,
             isPlaying = isPlaying,
-            isCasting = isCasting,
             playbackSpeed = playbackSpeed,
             timingOffsetMs = timingOffsetMs,
             visibility = visibility,
-            isBuffering = isBuffering,
             timeSource = TimeSource.Monotonic,
             anchor = anchor,
-            positionReader = if (hasLiveReader && !isCasting) ({ readPosition?.invoke() ?: positionFlow.value }) else null,
+            positionReader = if (hasLiveReader) ({ readPosition?.invoke() ?: positionFlow.value }) else null,
             displayLeadMs = presentationLead::leadMs,
             awaitFrame = { block -> withFrameNanos(block) },
             onPosition = { position.value = it },
@@ -292,12 +284,10 @@ fun rememberCaptionLyricsPositionState(
     isPlaying: Boolean,
     songId: String?,
     timingOffsetMs: Int,
-    isCasting: Boolean,
     currentPositionFlow: StateFlow<Long>? = null,
     positionReader: (() -> Long)? = null,
     currentPosition: Long = 0L,
     enabled: Boolean = true,
-    isBuffering: Boolean = false,
     finalLineDurationMs: Long? = null,
     playbackSpeed: Float = Settings.shared.playbackSpeed,
 ): State<Long> {
@@ -321,8 +311,6 @@ fun rememberCaptionLyricsPositionState(
                 positionReader = positionReader,
                 isPlaying = isPlaying,
                 songId = songId,
-                isCasting = isCasting,
-                isBuffering = isBuffering,
                 enabled = clockEnabled,
             )
         return remember(position, effectiveOffsetMs) {
@@ -337,9 +325,7 @@ fun rememberCaptionLyricsPositionState(
             isPlaying = isPlaying,
             songId = songId,
             timingOffsetMs = effectiveOffsetMs,
-            isCasting = isCasting,
             enabled = clockEnabled,
-            isBuffering = isBuffering,
             playbackSpeed = playbackSpeed,
             positionReader = positionReader,
         )

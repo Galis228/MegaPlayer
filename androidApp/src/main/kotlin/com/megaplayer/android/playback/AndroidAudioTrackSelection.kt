@@ -93,19 +93,6 @@ internal fun fallbackToOriginalAudioSelection(
         AndroidAudioTrackSelection(it, sourcePositionMs.coerceAtLeast(0L), cachedAudio?.takeIf { resource -> resource.videoId == it.id })
     }
 
-internal fun canCommitAudioTrackSelection(
-    sourceSongId: String,
-    selectedSongId: String,
-    deviceConnectActive: Boolean,
-): Boolean = sourceSongId == selectedSongId || !deviceConnectActive
-
-// A staged remote load prepares before the queue is replaced, so the old queue's current item is not the requested song.
-internal fun selectionQueueSong(
-    stagedQueueReplacement: Boolean,
-    sourceSong: SongItem,
-    currentQueueSong: () -> SongItem?,
-): SongItem? = if (stagedQueueReplacement) sourceSong else currentQueueSong()
-
 internal fun mergeSelectedQueueSong(
     selectedSong: SongItem,
     sourceSongAtSelection: SongItem,

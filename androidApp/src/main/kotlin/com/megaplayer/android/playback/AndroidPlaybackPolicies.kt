@@ -10,7 +10,6 @@ import com.megaplayer.shared.api.PlaylistPage
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.isPodcast
 import com.megaplayer.shared.model.isVideoSong
-import com.megaplayer.shared.model.withDownloadsPlayable
 import com.megaplayer.shared.playback.MusicQueue
 import com.megaplayer.shared.playback.MusicQueueSnapshot
 import com.megaplayer.shared.playback.PlaybackCrossfadeState
@@ -41,7 +40,7 @@ internal const val CROSSFADE_UPDATE_INTERVAL_MS = 16L
 internal typealias AndroidCrossfadeState = PlaybackCrossfadeState<SongItem>
 
 internal const val QUEUE_AUTO_LOAD_LIMIT = 2
-internal const val REPORTING_TAG = "DeviceConnectReporting"
+internal const val REPORTING_TAG = "PlaybackReporting"
 private const val ANDROID_AUTO_VIDEO_MAX_HEIGHT = 720
 
 internal suspend fun releaseIdleTokenProvider(
@@ -237,10 +236,9 @@ internal fun shouldRequestQueueVideo(
 internal fun canSwapToAudioCounterpart(
     videoPlaybackEnabled: Boolean,
     networkConnected: Boolean,
-    remotePlaybackActive: Boolean = false,
     // Mix saves beats and transition times for the playlist's own recording, which can differ in length from the album track.
     mixed: Boolean = false,
-): Boolean = videoPlaybackEnabled && networkConnected && !remotePlaybackActive && !mixed
+): Boolean = videoPlaybackEnabled && networkConnected && !mixed
 
 internal fun isQueuePlaybackModeCurrent(
     song: SongItem,
@@ -262,94 +260,6 @@ internal fun shouldResolveMusicTrackCounterpart(
     wantVideo: Boolean,
     videoPlaybackEnabled: Boolean,
 ): Boolean = sourceIsVideoSong && !wantVideo && videoPlaybackEnabled
-
-internal enum class CastQueueReplacementResult {
-    REMOTE,
-    LOCAL,
-    STALE,
-}
-
-internal class CastDisconnectSuppression {
-    private var explicitDisconnectInProgress = false
-    private var explicitDisconnectPending = false
-    private var replacementPending = false
-
-    fun beginExplicitDisconnect() {
-        explicitDisconnectInProgress = true
-        explicitDisconnectPending = false
-    }
-
-    fun finishExplicitDisconnect(disconnected: Boolean) {
-        if (!explicitDisconnectInProgress) return
-        explicitDisconnectInProgress = false
-        explicitDisconnectPending = disconnected
-    }
-
-    fun beginReplacement() {
-        replacementPending = true
-    }
-
-    fun cancelReplacement() {
-        replacementPending = false
-    }
-
-    fun finishReplacement(disconnected: Boolean) {
-        if (!replacementPending) return
-        replacementPending = false
-        if (disconnected) explicitDisconnectPending = true
-    }
-
-    fun onConnectionState(isConnected: Boolean): Boolean {
-        if (isConnected) {
-            if (!explicitDisconnectInProgress && !replacementPending) explicitDisconnectPending = false
-            return false
-        }
-        val suppress = explicitDisconnectInProgress || explicitDisconnectPending || replacementPending
-        explicitDisconnectInProgress = false
-        explicitDisconnectPending = false
-        replacementPending = false
-        return suppress
-    }
-}
-
-internal suspend fun routeCastQueueReplacement(
-    suppression: CastDisconnectSuppression,
-    isCurrentRequest: () -> Boolean,
-    isConnected: () -> Boolean,
-    replace: suspend () -> Boolean,
-    disconnect: suspend () -> Unit,
-    onFailure: (Exception) -> Unit = {},
-): CastQueueReplacementResult {
-    if (!isCurrentRequest()) return CastQueueReplacementResult.STALE
-    suppression.beginReplacement()
-    val replaced =
-        try {
-            replace()
-        } catch (error: CancellationException) {
-            suppression.cancelReplacement()
-            throw error
-        } catch (error: Exception) {
-            onFailure(error)
-            false
-        }
-    val connected = isConnected()
-    suppression.finishReplacement(disconnected = !connected)
-    if (!isCurrentRequest()) return CastQueueReplacementResult.STALE
-    if (replaced && connected) return CastQueueReplacementResult.REMOTE
-    if (connected) {
-        suppression.beginExplicitDisconnect()
-        try {
-            disconnect()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            onFailure(error)
-        } finally {
-            suppression.finishExplicitDisconnect(disconnected = !isConnected())
-        }
-    }
-    return if (isCurrentRequest()) CastQueueReplacementResult.LOCAL else CastQueueReplacementResult.STALE
-}
 
 internal fun shouldActivateQueueVideoMode(
     videoRequested: Boolean,
@@ -727,8 +637,3 @@ internal fun generatedQueueIndicesToRemoveForRepeat(
             !(preserveAutoMix && queue[it].queueSourceTitle.isAutoMixQueueSource())
     }
 
-internal fun downloadedAlbumQueueSongs(
-    songs: List<SongItem>,
-    downloadedSongIds: Set<String>,
-    remotePlayback: Boolean,
-): List<SongItem> = if (remotePlayback) songs else songs.withDownloadsPlayable(downloadedSongIds)

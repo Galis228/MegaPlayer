@@ -70,8 +70,6 @@ enum class SettingsPageId {
     PLAYBACK_BENCHMARK,
     SUPPORTED_LINKS,
     SCROBBLING,
-    DEVICE_CONNECT,
-    REMOTE_API,
     EQUALIZER,
 }
 

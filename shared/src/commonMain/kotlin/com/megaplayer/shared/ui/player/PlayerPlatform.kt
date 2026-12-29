@@ -26,7 +26,6 @@ data class PlayerArtworkCrossfade(
 @Stable
 interface PlayerPlatform {
     val supportsVideoPlayback: Boolean
-    val supportsCasting: Boolean
 
     fun canvasCacheKey(
         songId: String,
@@ -35,16 +34,10 @@ interface PlayerPlatform {
     ): String? = null
 
     @Composable
-    fun isDeviceConnectActive(): Boolean
-
-    @Composable
     fun isTouchExplorationEnabled(): Boolean
 
     @Composable
     fun artworkCrossfade(currentSongId: String?): PlayerArtworkCrossfade
-
-    @Composable
-    fun rememberCastDialogLauncher(onShowCastDialog: () -> Unit): () -> Unit
 
     /** Whether hiding the system bars removes them, so the immersive player may lay out as if they were gone. */
     @Composable
@@ -113,12 +106,6 @@ interface PlayerPlatform {
         onDismiss: () -> Unit,
         onShowLyricsOffset: () -> Unit,
         onOpenLyricsSettings: (SettingsPageId) -> Unit,
-    )
-
-    @Composable
-    fun DeviceConnectSheet(
-        onDismiss: () -> Unit,
-        onNavigateToIntegrations: () -> Unit,
     )
 
     @Composable

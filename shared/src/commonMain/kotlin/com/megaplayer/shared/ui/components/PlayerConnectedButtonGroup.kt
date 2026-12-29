@@ -16,7 +16,6 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,8 +29,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.active
-import com.megaplayer.shared.generated.resources.cast
-import com.megaplayer.shared.generated.resources.device_connect_title
 import com.megaplayer.shared.generated.resources.fullscreen
 import com.megaplayer.shared.generated.resources.lyrics
 import com.megaplayer.shared.generated.resources.queue
@@ -41,7 +38,6 @@ import com.megaplayer.shared.generated.resources.subtitles
 import com.megaplayer.shared.generated.resources.video_viewer
 import com.megaplayer.shared.model.RepeatMode
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
@@ -70,10 +66,6 @@ fun PlayerConnectedButtonGroup(
     isVideoEnabled: Boolean = true,
     onSubtitleClick: (() -> Unit)? = null,
     isSubtitleActive: Boolean = false,
-    onCastClick: (() -> Unit)? = null,
-    isCasting: Boolean = false,
-    onDeviceConnectClick: (() -> Unit)? = null,
-    isDeviceConnectActive: Boolean = false,
     touchTarget: Dp = 40.dp,
 ) {
     val iconSize = if (compact) 20.dp else 24.dp
@@ -118,27 +110,6 @@ fun PlayerConnectedButtonGroup(
                     contentDescription = repeatContentDescription(repeatMode),
                     onClick = it,
                     checked = repeatMode != RepeatMode.OFF,
-                )
-            },
-            onCastClick?.takeIf { !LocalIsTv.current && Settings.shared.isPlayerCastButtonVisible }?.let {
-                PlayerControlAction(
-                    icon = MegaPlayerIcons.Outlined.Cast,
-                    contentDescription = stringResource(Res.string.cast),
-                    onClick = it,
-                    checked = isCasting,
-                )
-            },
-            onDeviceConnectClick?.let {
-                PlayerControlAction(
-                    icon =
-                        if (isDeviceConnectActive) {
-                            MegaPlayerIcons.Filled.Devices
-                        } else {
-                            MegaPlayerIcons.Outlined.Devices
-                        },
-                    contentDescription = stringResource(Res.string.device_connect_title),
-                    onClick = it,
-                    checked = isDeviceConnectActive,
                 )
             },
             onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton }?.let {

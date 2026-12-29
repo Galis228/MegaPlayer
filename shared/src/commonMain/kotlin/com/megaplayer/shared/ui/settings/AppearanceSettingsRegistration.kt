@@ -512,13 +512,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     title = stringResource(Res.string.show_player_collapse_button),
                     checked = settings.showPlayerCollapseButton,
                 ) { settings.showPlayerCollapseButton = it }
-                switch(
-                    id = "showPlayerCastButton",
-                    title = stringResource(Res.string.show_player_cast_button),
-                    checked = settings.showPlayerCastButton,
-                    enabled = settings.castEnabled,
-                    description = stringResource(Res.string.settings_player_control_summary),
-                ) { settings.showPlayerCastButton = it }
                 if (host.platform != SettingsPlatform.IOS) videoPlaybackSettings(host)
                 switch(
                     id = "showPlayerVideoButton",

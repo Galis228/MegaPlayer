@@ -1,7 +1,6 @@
 package com.megaplayer.android.playback
 
 import com.megaplayer.android.widget.WidgetState
-import com.megaplayer.shared.cast.CastState
 import com.megaplayer.shared.model.ArtistTiny
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.settings.displayName
@@ -15,14 +14,6 @@ internal fun widgetSongState(
 ): Flow<Pair<SongItem?, Boolean>> =
     combine(currentSong, likedSongs) { song, likes ->
         song to (song != null && likes.any { it.id == song.id })
-    }.distinctUntilChanged()
-
-internal fun widgetPlaybackRequested(
-    wantsPlayback: Flow<Boolean>,
-    castState: Flow<CastState>,
-): Flow<Boolean> =
-    combine(wantsPlayback, castState) { local, remote ->
-        remote.takeIf { it.isConnected }?.isPlaying ?: local
     }.distinctUntilChanged()
 
 internal fun playbackWidgetState(

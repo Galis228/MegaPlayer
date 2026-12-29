@@ -5,7 +5,7 @@
 
 package com.megaplayer.shared.api.lyrics
 
-import com.megaplayer.shared.deviceconnect.DeviceCrypto
+import com.megaplayer.shared.crypto.DeviceCrypto
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody

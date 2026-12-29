@@ -32,7 +32,6 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import com.megaplayer.android.backup.BackupRestoreManager
 import com.megaplayer.android.carlights.CarLights
-import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
 import com.megaplayer.android.di.appModule
 import com.megaplayer.android.locale.AppLocale
 import com.megaplayer.android.onboarding.LegacyInstallMigration
@@ -476,13 +475,6 @@ class App :
                 state,
                 PackageManager.DONT_KILL_APP,
             )
-        }
-    }
-
-    internal fun restoreDeviceConnectIfEnabled() {
-        val canUseLocalNetwork = AndroidDeviceConnect.canUseLocalNetwork(this)
-        get<CoroutineScope>().launch {
-            AndroidDeviceConnect.manager.restoreIfEnabled(applicationContext, canUseLocalNetwork)
         }
     }
 

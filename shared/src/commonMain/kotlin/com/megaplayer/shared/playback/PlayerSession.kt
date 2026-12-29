@@ -1,8 +1,6 @@
 package com.megaplayer.shared.playback
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.megaplayer.shared.cast.CastDevice
-import com.megaplayer.shared.cast.CastState
 import com.megaplayer.shared.model.RadioQueueChip
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.settings.MusicVideoQuality
@@ -42,8 +40,6 @@ interface PlayerSession {
     val currentPlaybackResource: StateFlow<PlaybackResource?>
     val videoPlaybackResource: StateFlow<PlaybackResource?>
     val sleepTimerState: StateFlow<SleepTimerState>
-    val castDevices: StateFlow<List<CastDevice>>
-    val castState: StateFlow<CastState>
 
     fun currentPositionMs(): Long
 
@@ -152,15 +148,6 @@ interface PlayerSession {
 
     fun cancelSleepTimer()
 
-    val addManualCastDevice: ((String) -> Unit)? get() = null
-
-    fun startCastDiscovery()
-
-    fun stopCastDiscovery()
-
-    fun castTo(device: CastDevice)
-
-    fun disconnectCast()
 }
 
 val LocalPlayerSession = staticCompositionLocalOf<PlayerSession?> { null }

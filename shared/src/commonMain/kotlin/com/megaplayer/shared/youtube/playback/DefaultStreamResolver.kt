@@ -11,7 +11,7 @@ import com.megaplayer.shared.api.musicvideo.MusicVideoResolver
 import com.megaplayer.shared.api.musicvideo.MusicVideoResult
 import com.megaplayer.shared.auth.isDelegationInstallationOf
 import com.megaplayer.shared.auth.musicMembership
-import com.megaplayer.shared.deviceconnect.DeviceCrypto
+import com.megaplayer.shared.crypto.DeviceCrypto
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.isLive
 import com.megaplayer.shared.model.isPodcast

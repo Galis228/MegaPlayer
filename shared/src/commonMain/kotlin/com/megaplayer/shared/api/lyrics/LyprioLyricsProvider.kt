@@ -6,7 +6,7 @@
 package com.megaplayer.shared.api.lyrics
 
 import com.megaplayer.shared.api.parseRetryAfter
-import com.megaplayer.shared.deviceconnect.DeviceCrypto
+import com.megaplayer.shared.crypto.DeviceCrypto
 import com.megaplayer.shared.model.LyricsWithProvider
 import com.megaplayer.shared.network.ExpectedHttpFailureStatusCodes
 import com.megaplayer.shared.network.OfflineModeGuard

@@ -11,7 +11,6 @@ import com.megaplayer.shared.api.ScrobbleFailureDisposition
 import com.megaplayer.shared.api.lastfm.LastFM
 import com.megaplayer.shared.api.listenbrainz.ListenBrainz
 import com.megaplayer.shared.api.teal.TealFm
-import com.megaplayer.shared.deviceconnect.DcScrobbleSession
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.isLive
 import com.megaplayer.shared.settings.Settings
@@ -856,3 +855,11 @@ class ScrobbleManager internal constructor(
         const val MAX_RETRY_MS = 6 * 60 * 60 * 1000L
     }
 }
+
+data class DcScrobbleSession(
+    val songId: String,
+    val startedAtTimestamp: Long,
+    val accumulatedPlayedMs: Long,
+    val completed: Boolean,
+    val pending: Boolean,
+)

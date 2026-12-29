@@ -1,6 +1,5 @@
 package com.megaplayer.android.ui.screens
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.megaplayer.android.LocalMiniPlayerBottomInset
-import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.ui.menu.SongMenu
 import com.megaplayer.android.viewmodels.HistoryError
@@ -88,18 +86,9 @@ fun HistoryScreen(
         onSortChange = viewModel::setSortMode,
         onRefresh = viewModel::retry,
         onPlay = { entry ->
-            val remote = AndroidDeviceConnect.manager.remote
             val isLocal = entry.songId.startsWith("local_")
-            if (isLocal && remote.isActive) {
-                Toast.makeText(context, unshareableQueue, Toast.LENGTH_SHORT).show()
-                return@HistoryContent
-            }
             val queueEntries =
-                if (!isLocal && remote.willStartRemotePlayback) {
-                    displayedEntries.filterNot { it.songId.startsWith("local_") }
-                } else {
-                    displayedEntries
-                }
+                displayedEntries
             val index = queueEntries.indexOfFirst { it.id == entry.id }
             if (index >= 0) {
                 playerConnection.playQueue(

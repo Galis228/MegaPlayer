@@ -28,8 +28,7 @@ internal fun playbackActiveForDeviceMute(
     wantsPlayback: Boolean,
     playbackState: Int,
     hasSong: Boolean,
-    isLocalPlayback: () -> Boolean,
-): Boolean = isPlaying || (wantsPlayback && playbackState == Player.STATE_BUFFERING && hasSong && isLocalPlayback())
+): Boolean = isPlaying || (wantsPlayback && playbackState == Player.STATE_BUFFERING && hasSong)
 
 /**
  * Loops silence so the volume keys keep working with the screen off after playback paused on mute. Android drops

@@ -1,15 +1,12 @@
 package com.megaplayer.android.ui.player
 
-import android.Manifest
 import android.app.Activity
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.view.accessibility.AccessibilityManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -33,7 +30,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -43,13 +39,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.datasource.ByteArrayDataSource
 import androidx.media3.datasource.DataSource
 import com.megaplayer.android.LocalPlaylistAdder
-import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
 import com.megaplayer.android.playback.PlayerConnection
 import com.megaplayer.android.playback.SongDownloadManager
 import com.megaplayer.android.ui.component.AdaptiveModalBottomSheet
 import com.megaplayer.android.ui.download.rememberDownloadPermissionGate
 import com.megaplayer.android.ui.menu.SongMenu
-import com.megaplayer.android.ui.screens.PlayerDeviceConnectSheet
 import com.megaplayer.android.ui.theme.SystemBarAppearance
 import com.megaplayer.android.ui.utils.downloadAllWithToast
 import com.megaplayer.android.utils.launchSafely
@@ -63,13 +57,11 @@ import com.megaplayer.shared.api.lyrics.MAX_LYRICS_FILE_BYTES
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.db.entities.KIND_DOWNLOAD
 import com.megaplayer.shared.generated.resources.Res
-import com.megaplayer.shared.generated.resources.cast_permission_required
 import com.megaplayer.shared.generated.resources.copied
 import com.megaplayer.shared.generated.resources.remove_from_queue
 import com.megaplayer.shared.generated.resources.share_lyrics
 import com.megaplayer.shared.generated.resources.share_song_to_story
 import com.megaplayer.shared.model.SongItem
-import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PopupContent
@@ -98,14 +90,6 @@ class AndroidPlayerPlatform(
     private val playerConnection: PlayerConnection,
 ) : PlayerPlatform {
     override val supportsVideoPlayback = true
-    override val supportsCasting = true
-
-    @Composable
-    override fun isDeviceConnectActive(): Boolean {
-        val state by AndroidDeviceConnect.manager.remote.state
-            .collectAsState()
-        return state.sessionId != null
-    }
 
     @Composable
     override fun isTouchExplorationEnabled(): Boolean {
@@ -148,32 +132,6 @@ class AndroidPlayerPlatform(
                     } ?: 0f
                 },
             )
-        }
-    }
-
-    @Composable
-    override fun rememberCastDialogLauncher(onShowCastDialog: () -> Unit): () -> Unit {
-        val castPermissionRequiredText = stringResource(Res.string.cast_permission_required)
-
-        val context = LocalContext.current
-        val permissionLauncher =
-            rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-                if (granted && Settings.shared.castEnabled) {
-                    onShowCastDialog()
-                } else {
-                    Toast.makeText(context, castPermissionRequiredText, Toast.LENGTH_SHORT).show()
-                }
-            }
-        return launch@{
-            if (!Settings.shared.castEnabled) return@launch
-            if (
-                Build.VERSION.SDK_INT < 37 ||
-                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
-            ) {
-                onShowCastDialog()
-            } else {
-                permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
-            }
         }
     }
 
@@ -447,12 +405,6 @@ class AndroidPlayerPlatform(
             },
         )
     }
-
-    @Composable
-    override fun DeviceConnectSheet(
-        onDismiss: () -> Unit,
-        onNavigateToIntegrations: () -> Unit,
-    ) = PlayerDeviceConnectSheet(onDismissRequest = onDismiss, onNavigateToIntegrations = onNavigateToIntegrations)
 
     @Composable
     override fun ModalSheet(

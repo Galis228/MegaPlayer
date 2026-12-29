@@ -135,7 +135,6 @@ fun rememberMegaPlayerSettingsRegistry(
                                 addAll(
                                     listOf(
                                         Res.string.crash_logs,
-                                        Res.string.device_connect_title,
                                     ),
                                 )
                             }

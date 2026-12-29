@@ -1,8 +1,6 @@
 package com.megaplayer.android.playback
 
 import androidx.media3.common.Player
-import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
-import com.megaplayer.shared.cast.CastDevice
 import com.megaplayer.shared.model.RepeatMode
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.indexOfPlaylistOccurrence
@@ -29,12 +27,6 @@ class AndroidPlaybackController(
     override val explicitPlaybackGeneration: Long get() = connection.explicitPlaybackGeneration
 
     override fun reserveExplicitPlaybackGeneration(): Long = connection.reserveExplicitPlaybackGeneration()
-
-    override val wrappedSoundtrackAllowed =
-        combine(
-            connection.castState,
-            AndroidDeviceConnect.manager.remote.state,
-        ) { cast, remote -> !cast.isConnected && remote.sessionId == null }
 
     private val baseState =
         combine(
@@ -64,13 +56,8 @@ class AndroidPlaybackController(
         }
 
     override val state: StateFlow<PlaybackUiState> =
-        combine(playbackState, connection.castState, connection.castDevices, connection.isPlaybackLoading) {
-            state,
-            castState,
-            castDevices,
-            isLoading,
-            ->
-            state.copy(castState = castState, castDevices = castDevices, isLoading = isLoading)
+        combine(playbackState, connection.isPlaybackLoading) { state, isLoading ->
+            state.copy(isLoading = isLoading)
         }.combine(connection.isReconnecting) { state, reconnecting ->
             state.copy(isReconnecting = reconnecting)
         }.combine(
@@ -196,22 +183,6 @@ class AndroidPlaybackController(
 
     override fun setVideoMode(wantVideo: Boolean) {
         connection.setVideoMode(wantVideo)
-    }
-
-    override fun startCastDiscovery() {
-        connection.startCastDiscovery()
-    }
-
-    override fun stopCastDiscovery() {
-        connection.stopCastDiscovery()
-    }
-
-    override fun castTo(device: CastDevice) {
-        connection.castTo(device)
-    }
-
-    override fun disconnectCast() {
-        connection.disconnectCast()
     }
 }
 

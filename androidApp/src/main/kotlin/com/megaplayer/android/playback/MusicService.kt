@@ -11,20 +11,14 @@ import android.graphics.ColorSpace
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
-import android.net.ConnectivityManager
-import android.net.Uri
-import android.net.wifi.WifiManager
 import android.os.Binder
 import android.os.Build
 import android.os.Bundle
-import android.os.CancellationSignal
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
-import android.provider.OpenableColumns
 import android.support.v4.media.session.MediaSessionCompat
 import android.widget.Toast
 import androidx.annotation.OptIn
@@ -61,11 +55,8 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.megaplayer.android.App
 import com.megaplayer.android.MainActivity
 import com.megaplayer.android.R
-import com.megaplayer.android.cast.AndroidMdnsCastDiscovery
 import com.megaplayer.android.constants.MediaSessionConstants
 import com.megaplayer.android.data.PlayHistoryRepository
-import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
-import com.megaplayer.android.deviceconnect.DeviceConnectMediaRouter
 import com.megaplayer.android.models.PersistPlayerState
 import com.megaplayer.android.models.PlaybackPersistenceWriter
 import com.megaplayer.android.models.readPersistPlayerState
@@ -81,30 +72,9 @@ import com.megaplayer.android.widget.sampleWidgetProgress
 import com.megaplayer.android.widget.shouldSampleWidgetProgress
 import com.megaplayer.android.widget.widgetScreenInteractive
 import com.megaplayer.android.youtube.YouTubeStreams
-import com.megaplayer.shared.BuildConfig
 import com.megaplayer.shared.api.PlaylistPage
 import com.megaplayer.shared.api.musicvideo.MusicVideoResolver
-import com.megaplayer.shared.cast.CAST_TEMPORARY_FILE_PROFILE
-import com.megaplayer.shared.cast.CastConnectionStatus
-import com.megaplayer.shared.cast.CastDevice
-import com.megaplayer.shared.cast.CastError
-import com.megaplayer.shared.cast.CastMedia
-import com.megaplayer.shared.cast.CastProtocol
-import com.megaplayer.shared.cast.CastState
-import com.megaplayer.shared.cast.JvmCastManager
-import com.megaplayer.shared.cast.createCastTemporaryFile
-import com.megaplayer.shared.cast.deleteCastTemporaryFile
-import com.megaplayer.shared.cast.discardCastTemporaryFile
-import com.megaplayer.shared.cast.forQueueEntry
-import com.megaplayer.shared.cast.isPlayableOn
-import com.megaplayer.shared.cast.resolveCastResource
-import com.megaplayer.shared.cast.shouldHandleCastPlaybackEnd
 import com.megaplayer.shared.db.MusicDatabase
-import com.megaplayer.shared.deviceconnect.DcPlaybackAction
-import com.megaplayer.shared.deviceconnect.DcPlaybackCommand
-import com.megaplayer.shared.deviceconnect.DcRepeatMode
-import com.megaplayer.shared.deviceconnect.DcSyncError
-import com.megaplayer.shared.deviceconnect.DeviceConnectManager
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.playback_unable_to_play_queued_track
 import com.megaplayer.shared.generated.resources.search_no_results
@@ -115,7 +85,6 @@ import com.megaplayer.shared.model.isLive
 import com.megaplayer.shared.model.isPodcast
 import com.megaplayer.shared.model.isVideoSong
 import com.megaplayer.shared.model.playlistOccurrenceIdentity
-import com.megaplayer.shared.model.previewThumbnailUrl
 import com.megaplayer.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.megaplayer.shared.playback.MusicQueueEntry
 import com.megaplayer.shared.playback.PauseOnMuteController
@@ -155,7 +124,6 @@ import com.megaplayer.shared.settings.BlockedContent
 import com.megaplayer.shared.settings.MusicVideoQuality
 import com.megaplayer.shared.settings.ResumeOnOpenMode
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.settings.displayName
 import com.megaplayer.shared.settings.getAutomotivePinnedPlaylists
 import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.state.GlobalYouTubeRepository
@@ -190,7 +158,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -199,7 +166,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -218,13 +184,8 @@ import org.jetbrains.compose.resources.getString
 import org.koin.android.ext.android.inject
 import org.koin.core.component.KoinComponent
 import timber.log.Timber
-import java.io.File
-import java.io.IOException
-import java.net.InetAddress
-import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeoutException
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -233,28 +194,11 @@ import com.megaplayer.shared.generated.resources.Res as SharedRes
 import com.megaplayer.shared.generated.resources.start_radio as sharedStartRadio
 
 private const val QUEUE_RESOLVE_RETRY_DELAY_MS = 350L
-private const val CONTENT_METADATA_TIMEOUT_MS = 2_000L
-
 // How long a start command that arrives during a cold start waits for startup before the service gives it up.
 private const val STARTUP_START_TIMEOUT_MS = 10_000L
-private const val MAX_CAST_STAGED_BYTES = 512L * 1024 * 1024
-private const val MIN_CAST_FREE_BYTES = 16L * 1024 * 1024
 
-// The local player stays paused while a Cast receiver plays.
-// The receiver keeps playing the previous entry until it loads the selected one, so only its current entry counts.
-internal fun isPlaybackActive(
+internal suspend fun observePlaybackSessions(
     player: AndroidPlaybackPlayer,
-    castState: StateFlow<CastState>?,
-): Boolean {
-    val cast = castState?.value?.takeIf { it.isConnected } ?: return player.isPlaying.value
-    // A restart reuses the queue key while the receiver still plays the previous occurrence.
-    return !player.queueRequestPending.value && cast.forQueueEntry(player.queueState.value)?.isActivelyPlaying == true
-}
-
-internal suspend fun observeAndroidScrobbles(
-    player: AndroidPlaybackPlayer,
-    castState: StateFlow<CastState>? = null,
-    continuesPlayback: (requestId: Long?) -> Boolean = { false },
     onState: (SongItem?, Boolean, Boolean) -> Unit,
 ) {
     var previousInstance = player.currentPlaybackInstanceId
@@ -275,8 +219,6 @@ internal suspend fun observeAndroidScrobbles(
         ) { _, _, _, _, _ -> Unit },
         player.repeatLoopCount.map { Unit },
         player.queuePlaybackRequests.map { Unit },
-        if (castState != null) player.queueRequestPending.map { Unit } else emptyFlow(),
-        castState?.map { Triple(it.isConnected, it.isActivelyPlaying, it.queueEntry?.key) }?.distinctUntilChanged()?.map { } ?: emptyFlow(),
     ).map {
         val queue = player.queueState.value
         val queueKey = queue.entries.getOrNull(queue.currentIndex)?.key
@@ -288,7 +230,7 @@ internal suspend fun observeAndroidScrobbles(
                         ?.div(1000L)
                         ?.takeIf { it > 0L }
                 if (!song.isLive && song.duration?.takeIf { it > 0L } == null && duration != null) song.copy(duration = duration) else song
-            } to isPlaybackActive(player, castState),
+            } to player.isPlaying.value,
             Triple(queueKey, queue.currentIndex, player.currentPlaybackInstanceId),
             player.queuePlaybackRequests.replayCache
                 .lastOrNull()
@@ -303,7 +245,7 @@ internal suspend fun observeAndroidScrobbles(
             val queueOccurrenceChanged = queueIndex != previousQueueIndex && queueKey != previousQueueKey
             val newPlayback =
                 repeatLoopChanged ||
-                    (requestId != previousRequestId && !continuesPlayback(requestId)) ||
+                    requestId != previousRequestId ||
                     (queueOccurrenceChanged && instance != previousInstance)
             onState(song, playing, newPlayback)
             previousRepeatLoopCount = repeatLoopCount
@@ -403,12 +345,6 @@ class MusicService :
 
     lateinit var player: AndroidPlaybackPlayer
         private set
-    lateinit var castManager: JvmCastManager
-        private set
-    private val castSelectionGeneration = AtomicLong(0L)
-    private var pendingCastHandoffs = 0
-    private var castWakeLock: PowerManager.WakeLock? = null
-    private var castWifiLock: WifiManager.WifiLock? = null
     var media3Player: Player? = null
         private set
     private var mediaSession: MediaLibrarySession? = null
@@ -433,22 +369,7 @@ class MusicService :
             pendingRadioJob = null
             queueCoordinator.releaseRadioSeedLock(rearmAutoLoad = false)
             queueCoordinator.clearPendingRadioBootstrapSeed()
-            if (!AndroidDeviceConnect.intercept(
-                    DcPlaybackCommand(
-                        DcPlaybackAction.REPLACE_QUEUE,
-                        songs = songs,
-                        index = startIndex,
-                        title = radioSeed?.let { getString(R.string.song_mix_title, it.title) } ?: queueTitle,
-                        finite = radioSeed == null,
-                        enabled = shuffleEnabled,
-                        preserveHistory = false,
-                        recommendationsLocked = intent.selectedSongOnly,
-                        repeatMode = intent.remoteRepeatMode,
-                        explicitRadioQueue = radioSeed != null,
-                    ),
-                )
-            ) {
-                queueCoordinator.replaceQueueSession(songs, startIndex, queueTitle, finite = true, playlistPage = playlistPage) {
+            queueCoordinator.replaceQueueSession(songs, startIndex, queueTitle, finite = true, playlistPage = playlistPage) {
                     when {
                         intent.selectedSongOnly -> queueCoordinator.lockRecommendationsForSelectedSong()
                         intent.radioSeed -> queueCoordinator.lockRecommendationsForRadioSeed()
@@ -468,12 +389,9 @@ class MusicService :
                                         requests = player.queuePlaybackRequests,
                                         currentSong = player.currentSong,
                                         isPlaying =
-                                            combine(player.isPlaying, castManager.state) { local, cast ->
-                                                local || (cast.isConnected && cast.isPlaying)
-                                            },
+                                            player.isPlaying,
                                         isPlayingNow = {
-                                            player.isPlaying.value ||
-                                                castManager.state.value.let { cast -> cast.isConnected && cast.isPlaying }
+                                            player.isPlaying.value
                                         },
                                         transitionPending = player.playbackTransitionPending,
                                         latestRequestId = { player.latestQueuePlaybackRequestId },
@@ -482,25 +400,16 @@ class MusicService :
                                         playMix = { song, playing ->
                                             queueCoordinator.releaseRadioSeedLock(sessionId)
                                             _repeatMode.value = Player.REPEAT_MODE_OFF
-                                            playMix(song, startPlaying = playing, remoteRepeatMode = DcRepeatMode.OFF)
+                                            playMix(song, startPlaying = playing)
                                         },
                                     )
                                 }
                         }
                     }
                 }
-            } else if (intent.remoteRepeatMode != null) {
-                AndroidDeviceConnect.intercept(
-                    DcPlaybackCommand(
-                        DcPlaybackAction.REPEAT,
-                        repeatMode = intent.remoteRepeatMode,
-                    ),
-                )
-            }
         }
     private lateinit var scrobbleManager: ScrobbleManager
 
-    private lateinit var syncPlayback: AndroidDeviceConnectPlayback
     private val podcastWriterScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val podcastProgress by lazy {
         PodcastPlaybackProgress(
@@ -512,7 +421,6 @@ class MusicService :
         )
     }
     private lateinit var listeningHistory: AndroidListeningHistory
-    private val externalReportingEnabled: Boolean get() = listeningHistory.enabled
     lateinit var sleepTimerController: SleepTimerController
         private set
 
@@ -539,7 +447,6 @@ class MusicService :
     val isVideoModeResolving: StateFlow<Boolean> get() = videoMode.isVideoModeResolving
     val isVideoViewerVisible: StateFlow<Boolean> get() = videoMode.isVideoViewerVisible
 
-    private val castDisconnectSuppression = CastDisconnectSuppression()
     private var streamRecoveryVideoId: String? = null
     private var streamRecoveryBudget: PlaybackRecoveryBudget? = null
     private var consecutiveFailureSkips = 0
@@ -602,9 +509,7 @@ class MusicService :
     private fun canResumeOnBluetoothConnect() =
         !isDestroying && isRunning && Settings.shared.resumeOnBluetoothConnect &&
             playbackRestoreJob.isCompleted && player.playbackState == Player.STATE_READY && !player.wantsPlayback &&
-            player.currentSong.value != null && castManager.state.value.status == CastConnectionStatus.DISCONNECTED &&
-            !AndroidDeviceConnect.manager.remote.willStartRemotePlayback &&
-            !shouldPauseLocalPlaybackInBackground()
+            player.currentSong.value != null && !shouldPauseLocalPlaybackInBackground()
 
     private fun BluetoothResume.isCurrent() =
         canResumeOnBluetoothConnect() && player.latestQueuePlaybackRequestId == requestId &&
@@ -691,20 +596,12 @@ class MusicService :
             )
         setMediaNotificationProvider(checkNotNull(mediaNotificationProvider))
 
-        castManager =
-            JvmCastManager(
-                scope = serviceScope,
-                discoveryFactory = { AndroidMdnsCastDiscovery(this) },
-                localAddresses = ::castNetworkAddresses,
-                appVersion = BuildConfig.APP_VERSION,
-            )
         player =
             ExoPlaybackPlayer(
                 this,
                 onPlaybackCommand = ::onPlaybackCommand,
                 onAudioFocusLost = pauseOnMute::cancelResume,
                 isVideoTransitionPending = { ::videoMode.isInitialized && videoMode.isVideoModeResolving.value },
-                isCasting = { castManager.state.value.isConnected },
                 sabrPlaybackCache = audioCacheManager.sabrPlaybackCache,
                 carConnected = carConnected,
             )
@@ -722,8 +619,6 @@ class MusicService :
                     streamRecoveryBudget = null
                 },
                 onVideoSelected = { song -> videoMode.selectVideoForQueue(song) },
-                castState = { castManager.state.value },
-                onRemotePlay = { serviceScope.launch { castManager.play() } },
             )
         transitions =
             AndroidQueueTransitions(
@@ -732,7 +627,6 @@ class MusicService :
                 audioCacheManager = audioCacheManager,
                 musicVideoResolver = musicVideoResolver,
                 queue = queueCoordinator,
-                isCasting = { pendingCastHandoffs > 0 || castManager.state.value.status != CastConnectionStatus.DISCONNECTED },
                 mixingPair = { playlistId, from, to ->
                     mixingAnalysis.enqueueAndAwait(playlistId, listOf(from, to))
                     database.dao().mixingPair(playlistId, from.id, to.id)
@@ -768,14 +662,6 @@ class MusicService :
             )
         player.onPreloadedPlaybackCommitted = videoMode::onPreloadedPlaybackCommitted
         automotiveLibrary = AutomotiveMediaLibrary(this, database, audioCacheManager::cachedSongIds)
-        val deviceConnectRoutingControllerId =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val router = DeviceConnectMediaRouter(this, serviceScope, player.volume)
-                serviceScope.launch { router.followPlayback() }
-                router.controllerId
-            } else {
-                MutableStateFlow(null)
-            }
         media3Player =
             MediaSessionPlayer(
                 artworkUri = { mediaArtworkUri(this, it) },
@@ -784,16 +670,8 @@ class MusicService :
                 musicPlayer = player,
                 repeatMode = _repeatMode,
                 shuffleModeEnabled = _shuffleModeEnabled,
-                remotePlaybackState = castManager.state,
-                onRemotePlaybackChange = ::setCastPlayback,
-                onRemoteStop = ::stopCastPlayback,
-                onRemoteSeek = ::seekCastTo,
                 onLocalSeek = ::updatePendingRestorePosition,
-                onRemoteVolumeChange = ::setCastVolume,
                 onQueueChanged = ::synchronizeMediaSessionQueue,
-                onLocalQueueEdit = { previousEntries, positionMs ->
-                    AndroidDeviceConnect.manager.remote.localQueueEdited(previousEntries, player.queueSnapshot(), positionMs)
-                },
                 onQueueCleared = ::clearPersistedPlaybackState,
                 onExplicitPlay = {
                     Settings.shared.pendingContinuePlayback = false
@@ -815,35 +693,13 @@ class MusicService :
                 mediaItemResolver = automotiveLibrary::resolveCachedSong,
                 queueTitle = queueCoordinator.queueTitle,
                 automotivePlaybackRequestGate = automotivePlaybackRequestGate,
-                deviceConnectInterceptor = { command, queue -> AndroidDeviceConnect.intercept(command, queue) },
-                isDeviceConnectFollowing = { AndroidDeviceConnect.manager.remote.isFollowing },
-                deviceConnectFollowing =
-                    AndroidDeviceConnect.manager.remote.state
-                        .map { AndroidDeviceConnect.manager.remote.isFollowing },
-                deviceConnectRoutingControllerId = deviceConnectRoutingControllerId,
                 scope = serviceScope,
                 awaitLikes = { (application as App).startup.await() },
                 carConnected = carConnected,
             )
         scrobbleManager = ScrobbleManager(serviceScope)
         listeningHistory =
-            AndroidListeningHistory(player, castManager.state, serviceScope, getKoin().get<PlayHistoryRepository>()::recordLocalPlay)
-        syncPlayback =
-            AndroidDeviceConnectPlayback(
-                player = player,
-                queue = queueCoordinator,
-                video = videoMode,
-                transitions = transitions,
-                scrobbleManager = scrobbleManager,
-                history = listeningHistory,
-                repeatMode = _repeatMode,
-                shuffleModeEnabled = _shuffleModeEnabled,
-                fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
-                skipsFailedSongs = { skipsFailedSongs(wantsPlayback = true) },
-                isCasting = { castManager.state.value.status != CastConnectionStatus.DISCONNECTED },
-                onSave = ::savePlaybackState,
-                onQueueCleared = ::clearPersistedPlaybackState,
-            )
+            AndroidListeningHistory(player, serviceScope, getKoin().get<PlayHistoryRepository>()::recordLocalPlay)
         sleepTimerController =
             SleepTimerController(
                 scope = serviceScope,
@@ -855,7 +711,6 @@ class MusicService :
                                 queue.copy(hasQueueContinuation = page?.hasMore == true)
                             },
                         pausePlayback = { media3Player?.pause() },
-                        hasRemotePlaybackRoute = { castManager.state.value.isConnected || AndroidDeviceConnect.manager.remote.isFollowing },
                         isFadeOutEnabled = { sleepTimerController.state.value.fadeOut },
                     ) {
                         transitions.cancelAndroidCrossfade()
@@ -873,7 +728,6 @@ class MusicService :
         observeAndroidAutoConnection()
         setupMediaSession()
         observePlaybackEvents()
-        observeCastState()
         listeningHistory.start()
 
         playbackRestoreJob =
@@ -882,7 +736,6 @@ class MusicService :
                 if (Settings.shared.hasSavedVolume) player.setVolume(Settings.shared.volume)
                 playbackPersistenceLifecycle.restore { restorePersistedPlayback() }
                 savePlaybackState()
-                AndroidDeviceConnect.manager.remote.attach(syncPlayback.port)
             }
         startPlaybackPersistence()
         startWidgetUpdates()
@@ -915,11 +768,8 @@ class MusicService :
                 combine(
                     localPlaybackRequired,
                     isPlaybackLoading,
-                    castManager.state,
-                    AndroidDeviceConnect.manager.state,
-                ) { requested, loading, cast, devices ->
-                    requested || loading || cast.isConnected ||
-                        devices.peers.any { it.state == DeviceConnectManager.PeerState.CONNECTED }
+                ) { requested, loading ->
+                    requested || loading
                 }.stateIn(this)
             playbackServiceRequired = playbackRequired
             observePlaybackServiceLifetime(taskRemoved, playbackRequired, snapshotFlow { Settings.shared.stopMusicOnTaskClear }) {
@@ -970,11 +820,7 @@ class MusicService :
             !ProcessLifecycleOwner
                 .get()
                 .lifecycle.currentState
-                .isAtLeast(Lifecycle.State.STARTED) &&
-            !castManager.state.value.isConnected &&
-            AndroidDeviceConnect.manager.state.value.peers.none {
-                it.state == DeviceConnectManager.PeerState.CONNECTED
-            }
+                .isAtLeast(Lifecycle.State.STARTED)
 
     private fun observeAndroidAutoConnection() {
         serviceScope.launch {
@@ -983,7 +829,7 @@ class MusicService :
                 carConnected.value = type == CAR_CONNECTION_NATIVE || type == CAR_CONNECTION_PROJECTION
                 if (disconnectState.onConnectionTypeChanged(
                         type,
-                        isRemotePlayback = castManager.state.value.isConnected || AndroidDeviceConnect.manager.remote.isFollowing,
+                        isRemotePlayback = false,
                     )
                 ) {
                     automotivePlaybackRequestGate.cancelPendingRequests()
@@ -1054,10 +900,6 @@ class MusicService :
         }
 
     private fun handleDeviceVolumeChanged(muted: Boolean) {
-        fun ownsLocalPlayback() =
-            !castManager.state.value.isConnected &&
-                !AndroidDeviceConnect.manager.remote.isFollowing
-
         pauseOnMute.onVolumeChanged(
             muted = muted,
             enabled = Settings.shared.pauseOnMute,
@@ -1067,10 +909,9 @@ class MusicService :
                     wantsPlayback = player.wantsPlayback,
                     playbackState = player.playbackState,
                     hasSong = player.currentSong.value != null,
-                    isLocalPlayback = ::ownsLocalPlayback,
                 ),
             pause = player::pause,
-            resume = { if (ownsLocalPlayback()) player.resume() },
+            resume = player::resume,
         )
     }
 
@@ -1082,14 +923,6 @@ class MusicService :
                 audioBecomingNoisy(this@MusicService).first()
                 pauseOnMute.cancelResume()
             }
-            launch {
-                combine(
-                    castManager.state.map { it.isConnected },
-                    AndroidDeviceConnect.manager.remote.state
-                        .map { AndroidDeviceConnect.manager.remote.isFollowing },
-                ) { casting, following -> casting || following }.first { it }
-                pauseOnMute.cancelResume()
-            }
             try {
                 keepVolumeKeysActive()
             } catch (error: CancellationException) {
@@ -1099,420 +932,6 @@ class MusicService :
             }
         }
 
-    private fun castNetworkAddresses(): List<InetAddress> {
-        val connectivityManager = getSystemService(ConnectivityManager::class.java)
-        val network = connectivityManager.activeNetwork ?: return emptyList()
-        return connectivityManager
-            .getLinkProperties(network)
-            ?.linkAddresses
-            ?.map { it.address }
-            ?.filterNot { it.isAnyLocalAddress || it.isLoopbackAddress || it.isMulticastAddress }
-            .orEmpty()
-    }
-
-    private fun observeCastState() {
-        serviceScope.launch {
-            var wasConnected = false
-            var handledEndGeneration: Long? = null
-            castManager.state.collect { state ->
-                val keepAwake = state.isConnected && (state.isPlaying || state.isBuffering || player.playbackTransitionPending.value)
-                if (keepAwake) updateCastWakeLocks(true)
-                val suppressConnectionLoss = castDisconnectSuppression.onConnectionState(state.isConnected)
-                val connectionLost = wasConnected && !state.isConnected && !suppressConnectionLoss
-                wasConnected = state.isConnected
-                if (!state.isConnected) {
-                    handledEndGeneration = null
-                }
-                if (connectionLost) restoreLocalPlaybackAfterCast(state.positionMs, state.isPlaying)
-                try {
-                    if (shouldHandleCastPlaybackEnd(state, handledEndGeneration)) {
-                        handledEndGeneration = state.mediaGeneration
-                        // An ended track is neither playing nor buffering; stay awake while the next one resolves.
-                        updateCastWakeLocks(true)
-                        handlePlaybackCompletion()
-                    }
-                } finally {
-                    updateCastWakeLocks(shouldHoldCastWakeLocks())
-                }
-            }
-        }
-    }
-
-    private fun shouldHoldCastWakeLocks(): Boolean {
-        val state = castManager.state.value
-        return state.isConnected && (state.isPlaying || state.isBuffering || player.playbackTransitionPending.value)
-    }
-
-    // Cast locks span callbacks; playback state changes and onDestroy release them.
-    @SuppressLint("Wakelock", "WakelockTimeout")
-    private fun updateCastWakeLocks(shouldHold: Boolean) {
-        if (shouldHold) {
-            val wakeLock =
-                castWakeLock
-                    ?: getSystemService(PowerManager::class.java)
-                        ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MegaPlayer:CastPlayback")
-                        ?.apply { setReferenceCounted(false) }
-                        ?.also { castWakeLock = it }
-            if (wakeLock != null && !wakeLock.isHeld) {
-                wakeLock.acquire()
-            }
-            val wifiLock =
-                castWifiLock
-                    ?: applicationContext
-                        .getSystemService(WifiManager::class.java)
-                        ?.createWifiLock(
-                            // WIFI_MODE_FULL_HIGH_PERF stays active screen-off on API 29-33; API 34+ maps it to
-                            // LOW_LATENCY, where PARTIAL_WAKE_LOCK + the foreground service keep polling alive.
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                                WifiManager.WIFI_MODE_FULL_LOW_LATENCY
-                            } else {
-                                @Suppress("DEPRECATION")
-                                WifiManager.WIFI_MODE_FULL_HIGH_PERF
-                            },
-                            "MegaPlayer:CastPlayback",
-                        )?.apply { setReferenceCounted(false) }
-                        ?.also { castWifiLock = it }
-            if (wifiLock != null && !wifiLock.isHeld) {
-                wifiLock.acquire()
-            }
-        } else {
-            castWakeLock?.takeIf { it.isHeld }?.release()
-            castWifiLock?.takeIf { it.isHeld }?.release()
-        }
-    }
-
-    fun startCastDiscovery() = castManager.startDiscovery()
-
-    fun stopCastDiscovery() = castManager.stopDiscovery()
-
-    private fun canStartCast(): Boolean {
-        val sync = AndroidDeviceConnect.manager.remote
-        if (!sync.isActive) return true
-        sync.reportError(DcSyncError.CONFLICT)
-        return false
-    }
-
-    fun castTo(device: CastDevice) {
-        if (!Settings.shared.castEnabled) return
-        if (!canStartCast()) return
-        val song = player.currentSong.value
-        if (song == null) {
-            castManager.showError(CastError.NO_MEDIA)
-            return
-        }
-        val sessionId = queueCoordinator.queueSessionId
-        val requestId = player.latestQueuePlaybackRequestId
-        val playbackInstanceId = player.currentPlaybackInstanceId
-        val selectionGeneration = castSelectionGeneration.incrementAndGet()
-
-        fun isCurrentHandoff(): Boolean =
-            castSelectionGeneration.get() == selectionGeneration &&
-                isCurrentQueuePlaybackTarget(
-                    sessionId,
-                    queueCoordinator.queueSessionId,
-                    requestId,
-                    player.latestQueuePlaybackRequestId,
-                    song.id,
-                    player.currentSong.value?.id,
-                ) && player.currentPlaybackInstanceId == playbackInstanceId
-        serviceScope.launch {
-            val resource = castStream(song, device.protocol)
-            var handedOff = false
-            try {
-                if (!isCurrentHandoff()) return@launch
-                if (!canStartCast()) return@launch
-                if (resource == null) {
-                    castManager.showError(CastError.UNSUPPORTED_STREAM)
-                    return@launch
-                }
-                val durationMs = transitions.unclippedDurationMs
-                transitions.invalidateMixForCast()
-                // Cancelling a native handoff can promote the next occurrence.
-                if (!isCurrentHandoff()) return@launch
-                val previousCastState = castManager.state.value.takeIf { it.isConnected }
-                val queue = player.queueState.value
-                val entry = queue.entries.getOrNull(queue.currentIndex)
-                // Removing a duplicate can change the queue key without starting a new playback request.
-                val currentCast =
-                    previousCastState?.takeIf {
-                        entry != null && !player.queueRequestPending.value &&
-                            (it.forQueueEntry(queue) != null || it.queueEntry?.song === entry.song)
-                    }
-                val position = currentCast?.positionMs ?: player.getRealtimePositionMs()
-                val playing = previousCastState?.isPlaying ?: player.isPlaying.value
-                val volume = previousCastState?.volume ?: player.volume.value
-                if (previousCastState == null && playing) player.pause()
-                previousCastState?.let { castDisconnectSuppression.beginReplacement() }
-                handedOff = true
-                pendingCastHandoffs++
-                val connected =
-                    try {
-                        castManager.cast(
-                            device = device,
-                            media =
-                                CastMedia(
-                                    song,
-                                    song.previewThumbnailUrl,
-                                    resource,
-                                    durationMs,
-                                    entry,
-                                ),
-                            positionMs = position,
-                            autoplay = playing,
-                            volume = volume,
-                            shouldCommit = ::isCurrentHandoff,
-                        )
-                    } finally {
-                        previousCastState?.let {
-                            castDisconnectSuppression.finishReplacement(
-                                disconnected = !castManager.state.value.isConnected,
-                            )
-                        }
-                    }
-                if (!connected && isCurrentHandoff()) {
-                    restoreLocalPlaybackAfterCast(position, playing)
-                }
-            } finally {
-                if (handedOff) {
-                    pendingCastHandoffs--
-                    // A newer local request may have reached its preload delay during the old transfer.
-                    if (pendingCastHandoffs == 0 && castManager.state.value.status == CastConnectionStatus.DISCONNECTED) {
-                        transitions.invalidateMixForCast()
-                    }
-                } else {
-                    resource?.discardCastTemporaryFile()
-                }
-            }
-        }
-    }
-
-    private suspend fun castStream(
-        song: SongItem,
-        protocol: CastProtocol?,
-    ): PlaybackResource? =
-        resolveCastResource(
-            song = song,
-            protocol = protocol,
-            hints = song.toAndroidContentHints(wantVideo = false),
-            audioQuality = playbackAudioQuality(),
-            workDirectory = File(cacheDir, "cast"),
-            storedResources = {
-                listOf(player.currentPlaybackResource.value, audioCacheManager.getCachedPlaybackResource(song, touch = false))
-            },
-            stageStoredResource = { stored, workDirectory ->
-                stageAndroidStoredCastResource(stored, protocol, workDirectory)
-            },
-            resolver = youtubeResolver,
-        )
-
-    private suspend fun stageAndroidStoredCastResource(
-        resource: PlaybackResource,
-        protocol: CastProtocol?,
-        workDirectory: File,
-    ): PlaybackResource? {
-        val url = resource.url
-        if (url.startsWith("${LegacyAudioFile.SCHEME}:")) {
-            val manifestPath = runCatching { URI(url).path }.getOrNull() ?: return null
-            val manifest = LegacyAudioFile.fromPath(this, manifestPath) ?: return null
-            val mime =
-                resource.mimeType
-                    ?.substringBefore(';')
-                    ?.trim()
-                    ?.takeIf(String::isNotEmpty) ?: return null
-            if (!resource.copy(mimeType = mime).isPlayableOn(protocol)) return null
-            val temp = createCastTemporaryFile(workDirectory, mime)
-            return try {
-                val coroutineContext = currentCoroutineContext()
-                coroutineContext.ensureActive()
-                val legacy = LegacyAudioFile.read(manifest)
-                if (legacy.size > MAX_CAST_STAGED_BYTES || workDirectory.usableSpace <= legacy.size + MIN_CAST_FREE_BYTES) {
-                    throw IOException("Insufficient space for legacy audio cast")
-                }
-                legacy.copyTo(temp) { coroutineContext.ensureActive() }
-                coroutineContext.ensureActive()
-                resource.copy(
-                    url = temp.absolutePath,
-                    headers = emptyMap(),
-                    contentLengthBytes = temp.length(),
-                    mimeType = mime,
-                    clientName = "local",
-                    profileId = CAST_TEMPORARY_FILE_PROFILE,
-                    useRangeChunks = false,
-                )
-            } catch (error: Throwable) {
-                deleteCastTemporaryFile(temp)
-                throw error
-            }
-        }
-        if (url.startsWith("content://", ignoreCase = true)) {
-            val uri = url.toUri()
-            val signal = CancellationSignal()
-            val providerOperationInFlight = AtomicBoolean(true)
-            var temp: File? = null
-            return try {
-                coroutineScope {
-                    val cancellationWatcher =
-                        launch(Dispatchers.Unconfined, start = CoroutineStart.UNDISPATCHED) {
-                            try {
-                                awaitCancellation()
-                            } finally {
-                                if (providerOperationInFlight.get()) signal.cancel()
-                            }
-                        }
-                    try {
-                        currentCoroutineContext().ensureActive()
-                        val mime =
-                            resource.mimeType
-                                ?.substringBefore(';')
-                                ?.trim()
-                                ?.takeIf(String::isNotEmpty)
-                                ?: resolveAndroidContentMimeType(uri, signal)
-                                ?: return@coroutineScope null
-                        if (!resource.copy(mimeType = mime).isPlayableOn(protocol)) return@coroutineScope null
-                        currentCoroutineContext().ensureActive()
-                        val targetFile = createCastTemporaryFile(workDirectory, mime).also { temp = it }
-                        val descriptor =
-                            contentResolver.openAssetFileDescriptor(uri, "r", signal) ?: run {
-                                deleteCastTemporaryFile(targetFile)
-                                return@coroutineScope null
-                            }
-                        var written = 0L
-                        descriptor.use { afd ->
-                            afd.createInputStream().use { source ->
-                                targetFile.outputStream().buffered().use { output ->
-                                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                                    while (true) {
-                                        currentCoroutineContext().ensureActive()
-                                        val count = source.read(buffer)
-                                        if (count < 0) break
-                                        written += count
-                                        if (written > MAX_CAST_STAGED_BYTES || workDirectory.usableSpace <= count + MIN_CAST_FREE_BYTES) {
-                                            throw IOException("Insufficient space for content audio cast")
-                                        }
-                                        output.write(buffer, 0, count)
-                                    }
-                                }
-                            }
-                        }
-                        if (written <= 0L) {
-                            deleteCastTemporaryFile(targetFile)
-                            return@coroutineScope null
-                        }
-                        resource.copy(
-                            url = targetFile.absolutePath,
-                            headers = emptyMap(),
-                            contentLengthBytes = targetFile.length(),
-                            mimeType = mime,
-                            clientName = "local",
-                            profileId = CAST_TEMPORARY_FILE_PROFILE,
-                            useRangeChunks = false,
-                        )
-                    } finally {
-                        providerOperationInFlight.set(false)
-                        cancellationWatcher.cancel()
-                    }
-                }
-            } catch (error: Throwable) {
-                temp?.let(::deleteCastTemporaryFile)
-                throw error
-            }
-        }
-        return null
-    }
-
-    private suspend fun resolveAndroidContentMimeType(
-        uri: Uri,
-        signal: CancellationSignal,
-    ): String? {
-        // getType() takes no CancellationSignal; run on serviceScope so a cancelled queue request does not wait on a slow provider.
-        val providerType =
-            withTimeoutOrNull(CONTENT_METADATA_TIMEOUT_MS.milliseconds) {
-                serviceScope
-                    .async(Dispatchers.IO) {
-                        runCatching { contentResolver.getType(uri) }.getOrNull()
-                    }.await()
-            }?.substringBefore(';')
-                ?.trim()
-                ?.takeIf(String::isNotEmpty)
-        return providerType ?: inferAndroidContentMimeType(uri, signal)
-    }
-
-    private fun inferAndroidContentMimeType(
-        uri: Uri,
-        signal: CancellationSignal,
-    ): String? {
-        val displayName =
-            runCatching {
-                contentResolver
-                    .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null, signal)
-                    ?.use { cursor ->
-                        if (cursor.moveToFirst()) cursor.getString(0) else null
-                    }
-            }.getOrNull() ?: uri.lastPathSegment ?: return null
-        return when (displayName.substringAfterLast('.', "").lowercase()) {
-            "m4a", "mp4", "m4b" -> "audio/mp4"
-            "mp3" -> "audio/mpeg"
-            "flac" -> "audio/flac"
-            "wav" -> "audio/wav"
-            "ogg", "oga", "opus" -> "audio/ogg"
-            "webm", "weba" -> "audio/webm"
-            else -> null
-        }
-    }
-
-    fun disconnectCast() {
-        castSelectionGeneration.incrementAndGet()
-        serviceScope.launch {
-            val remoteState = castManager.state.value
-            castDisconnectSuppression.beginExplicitDisconnect()
-            try {
-                castManager.disconnect()
-            } finally {
-                castDisconnectSuppression.finishExplicitDisconnect(
-                    disconnected = !castManager.state.value.isConnected,
-                )
-            }
-            restoreLocalPlaybackAfterCast(remoteState.positionMs, remoteState.isPlaying)
-        }
-    }
-
-    private fun restoreLocalPlaybackAfterCast(
-        positionMs: Long,
-        resumePlayback: Boolean,
-    ) {
-        // Returning from Cast while the TV app is in the background must not undo its pause-on-background rule.
-        val resume = resumePlayback && !shouldPauseLocalPlaybackInBackground()
-        if (pendingCastHandoffs == 0) transitions.invalidateMixForCast()
-        if (player.retryPendingQueuePlayback(positionMs, resume)) {
-            // Reloading the Cast song locally continues the same play in listening history.
-            listeningHistory.continueSessionOnRequest(player.latestQueuePlaybackRequestId)
-            return
-        }
-        player.seekTo(positionMs, PlaybackSeekSource("queue_restore", mapOf("reason" to "cast_disconnect")))
-        if (resume) player.resume() else player.pause()
-    }
-
-    fun toggleCastPlayback() = setCastPlayback(!castManager.state.value.isPlaying)
-
-    private var castPlaybackIntent: Pair<Long, Boolean>? = null
-
-    fun setCastPlayback(playing: Boolean) {
-        // A control received while the replacement stream loads supersedes its initial autoplay setting.
-        castPlaybackIntent = player.latestQueuePlaybackRequestId to playing
-        serviceScope.launch { if (playing) castManager.play() else castManager.pause() }
-    }
-
-    fun stopCastPlayback() {
-        serviceScope.launch { castManager.stop() }
-    }
-
-    fun seekCastTo(positionMs: Long) {
-        serviceScope.launch {
-            castManager.seekTo(positionMs)
-            updateWidgetProgress()
-        }
-    }
-
     fun seekTo(
         positionMs: Long,
         source: PlaybackSeekSource = PlaybackSeekSource.Other,
@@ -1520,10 +939,6 @@ class MusicService :
         if (player.currentSong.value?.isLive == true) return
         if (transitions.isCrossfading) transitions.cancelAndroidCrossfade()
         player.seekTo(positionMs, source)
-    }
-
-    fun setCastVolume(volume: Float) {
-        serviceScope.launch { castManager.setVolume(volume) }
     }
 
     private fun observeSettingsChanges() {
@@ -1673,15 +1088,6 @@ class MusicService :
 
     private fun observePlaybackEvents() {
         serviceScope.launch {
-            combine(
-                player.isPlaying,
-                player.wantsPlaybackState,
-                player.playbackStateFlow,
-                player.currentSong,
-                player.duration,
-            ) { _, _, _, _, _ -> Unit }.collect { AndroidDeviceConnect.manager.remote.localStateChanged() }
-        }
-        serviceScope.launch {
             player.currentSong.collectLatest { song ->
                 updatePodcastProgress()
                 if (song?.isPodcast != true) return@collectLatest
@@ -1699,8 +1105,7 @@ class MusicService :
                 isPlaying = player.isPlaying,
                 enabled = snapshotFlow { Settings.shared.sponsorBlockEnabled },
                 canSeek = {
-                    Settings.shared.sponsorBlockEnabled && !castManager.state.value.isConnected &&
-                        !AndroidDeviceConnect.manager.remote.isActive
+                    Settings.shared.sponsorBlockEnabled
                 },
                 seekTo = { position ->
                     updatePendingRestorePosition(position)
@@ -1752,12 +1157,10 @@ class MusicService :
 
         serviceScope.launch {
             player.queuePlaybackRequests.collectLatest { request ->
-                if (castManager.state.value.isConnected) updateCastWakeLocks(true)
                 try {
                     playQueueRequest(request)
                 } finally {
                     player.finishPlaybackTransition(request.requestId)
-                    updateCastWakeLocks(shouldHoldCastWakeLocks())
                 }
             }
         }
@@ -1776,8 +1179,7 @@ class MusicService :
                 player.currentPlaybackResource,
                 player.currentPosition,
                 isActive = {
-                    player.wantsPlayback && !player.playbackTransitionPending.value && !transitions.isCrossfading &&
-                        !castManager.state.value.isConnected && !AndroidDeviceConnect.manager.remote.isFollowing
+                    player.wantsPlayback && !player.playbackTransitionPending.value && !transitions.isCrossfading
                 },
             ) { resource ->
                 val song = player.currentSong.value ?: return@observe false
@@ -1786,8 +1188,7 @@ class MusicService :
                 val isCurrent = {
                     player.currentPlaybackInstanceId == instance && player.latestQueuePlaybackRequestId == request &&
                         player.currentPlaybackResource.value === resource && !player.playbackTransitionPending.value &&
-                        !transitions.isCrossfading && !castManager.state.value.isConnected &&
-                        !AndroidDeviceConnect.manager.remote.isFollowing
+                        !transitions.isCrossfading
                 }
                 TokenlessStreamRenewal.renew(
                     resource,
@@ -1875,11 +1276,8 @@ class MusicService :
             combine(
                 _repeatMode,
                 sleepTimerController.state.map { it.stopAfterCurrentSong }.distinctUntilChanged(),
-                AndroidDeviceConnect.manager.remote.state
-                    .map { it.sessionId != null }
-                    .distinctUntilChanged(),
-            ) { mode, stopAfterCurrent, deviceConnectActive ->
-                mode == Player.REPEAT_MODE_ONE && !stopAfterCurrent && !deviceConnectActive
+            ) { mode, stopAfterCurrent ->
+                mode == Player.REPEAT_MODE_ONE && !stopAfterCurrent
             }.distinctUntilChanged().collect { repeatOne ->
                 player.setRepeatOne(repeatOne)
             }
@@ -1892,7 +1290,6 @@ class MusicService :
         }
         queueCoordinator.observeSoundProof {
             clearPersistedPlaybackState()
-            if (castManager.state.value.isConnected) stopCastPlayback()
         }
         queueCoordinator.observeAutoLoadMore()
         serviceScope.launch {
@@ -1965,9 +1362,6 @@ class MusicService :
         )
 
     private fun canSkipFailedTrack(): Boolean {
-        val remote = AndroidDeviceConnect.manager.remote
-        if (remote.isFollowing) return false
-        if (remote.isActive) return remote.canSkipFailedTrack
         // A song the last skip did not start was chosen by the user or reached by finishing another one.
         return player.latestQueuePlaybackRequestId != failureSkipRequestId || consecutiveFailureSkips < MAX_CONSECUTIVE_FAILURE_SKIPS
     }
@@ -1980,14 +1374,6 @@ class MusicService :
         error: Throwable?,
         skips: Boolean = skipsFailedSongs(),
     ) {
-        val remote = AndroidDeviceConnect.manager.remote
-        if (remote.isActive && !remote.isFollowing) {
-            // The session owns the queue, so it decides what follows and tells the controllers.
-            remote.playbackFailed { skips }
-            syncPlayback.onTargetTrackFailed()
-            player.pause()
-            return
-        }
         if (!skips || !canSkipFailedTrack()) {
             publishTerminalPlaybackError(error)
             return
@@ -2402,13 +1788,11 @@ class MusicService :
 
     private suspend fun playQueueRequest(
         request: QueuePlaybackRequest,
-        stagedShouldCommit: (() -> Boolean)? = null,
     ): Boolean {
         playbackBenchmark.cancel()
         (media3Player as? MediaSessionPlayer)?.setTerminalError(null)
         transitions.cancelAndroidCrossfade()
         transitions.cancelNextTrackPreload()
-        val remoteState = castManager.state.value.takeIf { it.isConnected }
         videoMode.clearVideoMode(resetViewerPreference = false)
         val sessionId = queueCoordinator.queueSessionId
 
@@ -2416,109 +1800,29 @@ class MusicService :
             queueSongId: String = request.song.id,
             expectedWantVideo: Boolean? = null,
         ): Boolean =
-            if (stagedShouldCommit == null) {
-                isCurrentQueueRequest(sessionId, request, queueSongId, expectedWantVideo)
-            } else {
-                stagedShouldCommit() &&
-                    (
-                        expectedWantVideo == null ||
-                            isQueuePlaybackModeCurrent(
-                                song = request.song,
-                                requestedWantVideo = expectedWantVideo,
-                                currentVideoViewerVisible = Settings.shared.videoViewerVisible,
-                                videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
-                            )
-                    )
-            }
+            isCurrentQueueRequest(sessionId, request, queueSongId, expectedWantVideo)
         if (request.song.isPodcast) finalPodcastWrite?.join()
         podcastProgress.flush()?.join()
-        if (stagedShouldCommit == null && !isCurrentRequest()) return false
+        if (!isCurrentRequest()) return false
         val requestedPosition =
-            if (stagedShouldCommit == null) queueCoordinator.takeRestorePosition(request.positionMs) else request.positionMs
+            queueCoordinator.takeRestorePosition(request.positionMs)
         val targetPosition =
             withContext(Dispatchers.IO) {
                 PodcastLibrary.resumePosition(
                     database,
                     request.song,
                     requestedPosition.takeIf {
-                        it > 0L || AndroidDeviceConnect.manager.remote.isActive
+                        it > 0L
                     },
                 )
             }
         if (!isCurrentRequest()) return false
-        if (remoteState != null) {
-            val resource = withQueueLoading(isPlaybackLoading = true) { castStream(request.song, remoteState.device?.protocol) }
-
-            fun remoteAutoplay(): Boolean =
-                castPlaybackIntent?.takeIf { it.first == request.requestId }?.second
-                    ?: request.castAutoplay
-                    ?: (remoteState.isPlaying || remoteState.hasEnded)
-            var handedOff = false
-            val replacementResult =
-                try {
-                    if (!isCurrentRequest()) return false
-                    if (resource == null) castManager.showError(CastError.UNSUPPORTED_STREAM)
-                    routeCastQueueReplacement(
-                        suppression = castDisconnectSuppression,
-                        isCurrentRequest = { isCurrentRequest() },
-                        isConnected = { castManager.state.value.isConnected },
-                        replace = {
-                            if (resource == null) {
-                                false
-                            } else {
-                                handedOff = true
-                                castManager.replaceMedia(
-                                    media =
-                                        CastMedia(
-                                            request.song,
-                                            request.song.previewThumbnailUrl,
-                                            resource,
-                                            player.duration.value,
-                                            player.queueState.value.let { it.entries.getOrNull(it.currentIndex) },
-                                        ),
-                                    positionMs = targetPosition,
-                                    autoplay = remoteAutoplay(),
-                                    volume = remoteState.volume,
-                                    shouldCommit = { isCurrentRequest() },
-                                )
-                            }
-                        },
-                        disconnect = { castManager.disconnect() },
-                        onFailure = { error ->
-                            Timber.tag(TAG).w("Cast queue replacement failed type=%s", error::class.simpleName)
-                        },
-                    )
-                } finally {
-                    if (!handedOff) resource?.discardCastTemporaryFile()
-                }
-            when (replacementResult) {
-                CastQueueReplacementResult.REMOTE -> {
-                    streamRecoveryVideoId = null
-                    streamRecoveryBudget = null
-                    if ((!queueCoordinator.isFiniteQueue || Settings.shared.autoLoadMore) &&
-                        queueCoordinator.recommendationBootstrapJob == null
-                    ) {
-                        bootstrapRecommendations(queueCoordinator.recommendationSeedSongId ?: request.song.id)
-                    }
-                    return true
-                }
-
-                CastQueueReplacementResult.STALE -> {
-                    return false
-                }
-
-                CastQueueReplacementResult.LOCAL -> {
-                    player.setPendingPlaybackIntent(request.requestId, remoteAutoplay())
-                }
-            }
-        }
         if (!PlaybackNetworkStateStore.current.connected && !request.song.isLocal &&
             !request.song.id.startsWith("local_") &&
             audioCacheManager.getCachedPlaybackResource(request.song, touch = false) == null &&
             request.song.id !in sessionPreCachedSongIds(setOf(request.song.id))
         ) {
-            if (stagedShouldCommit != null) return false
-            if (!player.wantsPlayback || followsRemoteQueue() || offlineQueueTarget(request) != null) {
+            if (!player.wantsPlayback || offlineQueueTarget(request) != null) {
                 skipUnavailableOfflineSong(sessionId, request)
                 return false
             }
@@ -2545,21 +1849,11 @@ class MusicService :
                     ),
         )
         val sourceSong = SongMetadataState.apply(request.song)
-        val sync = AndroidDeviceConnect.manager.remote
-        val syncSessionId = sync.state.value.sessionId
-        val syncQueueRevision = sync.queueRevision
-        val syncTrackRevision = sync.trackRevision
         var playbackSong = request.song
         var playbackPosition = targetPosition
-        var requestHandledBySync = false
 
         fun canCommitSelection(): Boolean =
-            isCurrentRequest(expectedWantVideo = wantVideo) &&
-                canCommitAudioTrackSelection(
-                    sourceSongId = sourceSong.id,
-                    selectedSongId = playbackSong.id,
-                    deviceConnectActive = sync.isActive,
-                )
+            isCurrentRequest(expectedWantVideo = wantVideo)
         var errorReason: String? = null
         var playbackFailure: Throwable? = null
         var urlRecoveryBudget: PlaybackRecoveryBudget? = null
@@ -2597,19 +1891,6 @@ class MusicService :
                 }
             playbackPosition = selection.positionMs
             if (!isCurrentRequest(expectedWantVideo = wantVideo)) return false
-            if (sync.isActive && playbackSong.id != sourceSong.id) {
-                requestHandledBySync = true
-                return sync.intercept(
-                    DcPlaybackCommand(
-                        DcPlaybackAction.REPLACE_CURRENT,
-                        songs = listOf(playbackSong),
-                        positionMs = playbackPosition,
-                        expectedTrackRevision = syncTrackRevision,
-                    ),
-                    expectedQueueRevision = syncQueueRevision,
-                    expectedSessionId = syncSessionId,
-                )
-            }
             var hints = playbackSong.toAndroidContentHints(wantVideo = wantVideo)
             var resolveBudget = PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime())
             val resolveTimeoutMessage = getString(Res.string.playback_unable_to_play_queued_track)
@@ -2712,7 +1993,7 @@ class MusicService :
                         PodcastLibrary.resumePosition(
                             database,
                             playbackSong,
-                            requestedPosition.takeIf { it > 0L || sync.isActive },
+                            requestedPosition.takeIf { it > 0L },
                             durationMs = resource.durationSeconds?.times(1000L) ?: 0L,
                         )
                     }
@@ -2721,11 +2002,10 @@ class MusicService :
             // Prepare the resolved replacement even when it consumed the final recovery request.
             while (canCommitSelection()) {
                 val currentQueueSong =
-                    selectionQueueSong(stagedQueueReplacement = stagedShouldCommit != null, sourceSong = sourceSong) {
-                        player.songQueue.value
+                                            player.songQueue.value
                             .getOrNull(player.currentMediaItemIndex.value)
                             ?.let(SongMetadataState::apply)
-                    } ?: return false
+                        ?: return false
                 val mergedSong = mergeSelectedQueueSong(playbackSong, sourceSong, currentQueueSong)
                 playbackSong = mergedSong.matchingLiveState(resource)
                 var prepareFailure: Throwable? = null
@@ -2739,9 +2019,7 @@ class MusicService :
                         positionMs = playbackPosition,
                         resumePlayback = request.resumePlayback,
                         shouldCommit = ::canCommitSelection,
-                        playWhenReadyProvider = { if (stagedShouldCommit == null) player.wantsPlayback else false },
-                        positionMsProvider = if (stagedShouldCommit == null) null else ({ playbackPosition }),
-                        stageQueueReplacement = stagedShouldCommit != null,
+                        playWhenReadyProvider = { player.wantsPlayback },
                         onPrepareFailure = { prepareFailure = it },
                         replaceCurrentQueueItem = playbackSong.id != request.song.id,
                     )
@@ -2849,12 +2127,12 @@ class MusicService :
 
         // A song that could not start for lack of a usable connection waits for one, as an interrupted song does.
         suspend fun startWhenReachable(): Boolean {
-            if (stagedShouldCommit != null || requestHandledBySync || !canCommitSelection() || !player.wantsPlayback) return false
+            if (!canCommitSelection() || !player.wantsPlayback) return false
             if (!failedForNetwork()) return false
             if (!PlaybackNetworkStateStore.current.connected && offlineQueueTarget(request) != null) return false
             var retryable = true
             return PlaybackNetworkRecovery.recover(
-                isCurrent = { retryable && !requestHandledBySync && player.wantsPlayback && canCommitSelection() },
+                isCurrent = { retryable && player.wantsPlayback && canCommitSelection() },
                 connected = { PlaybackNetworkStateStore.current.connected },
                 wantsPlayback = { player.wantsPlayback },
                 positionMs = { playbackPosition },
@@ -2876,10 +2154,8 @@ class MusicService :
         }
         val started = withQueueLoading(isPlaybackLoading = true) { startOnce() || startWhenReachable() }
 
-        if (requestHandledBySync) return false
         if (!isCurrentRequest(playbackSong.id, expectedWantVideo = wantVideo)) return false
         if (!started) {
-            if (stagedShouldCommit != null) return false
             if (!PlaybackNetworkStateStore.current.connected) {
                 if (!playbackSong.isLocal && !playbackSong.id.startsWith("local_") &&
                     audioCacheManager.getCachedPlaybackResource(playbackSong, touch = false, readSpanProbe = true) == null
@@ -2922,9 +2198,6 @@ class MusicService :
                 resolvedResourceHasVideo = player.currentPlaybackResource.value?.hasVideo == true,
             )
         videoMode.onQueuePlaybackStarted(playbackSong, hasVideo, player.currentPlaybackResource.value)
-        if (stagedShouldCommit != null) return true
-        syncPlayback.onLocalTrackLoaded()
-        AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
         if ((!queueCoordinator.isFiniteQueue || Settings.shared.autoLoadMore) && queueCoordinator.recommendationBootstrapJob == null) {
             bootstrapRecommendations(queueCoordinator.recommendationSeedSongId ?: request.song.id)
         }
@@ -2960,9 +2233,6 @@ class MusicService :
         return { it in ids }
     }
 
-    private fun followsRemoteQueue(): Boolean =
-        AndroidDeviceConnect.manager.remote.isActive
-
     /** The queue index of the next song that plays offline, and whether it lies backwards. */
     private suspend fun offlineQueueTarget(request: QueuePlaybackRequest): Pair<Int, Boolean>? {
         val available = offlinePlayableSongIds(player.songQueue.value.mapTo(mutableSetOf()) { it.id })
@@ -2986,7 +2256,7 @@ class MusicService :
     ) {
         val target = offlineQueueTarget(request)
         if (!isCurrentQueueRequest(sessionId, request)) return
-        if (target != null && !followsRemoteQueue()) {
+        if (target != null) {
             player.skipToQueueItem(target.first, resumePlayback = player.wantsPlayback, backward = target.second)
         } else {
             player.pause()
@@ -3267,7 +2537,7 @@ class MusicService :
                 combine(
                     combine(
                         widgetSongState(player.currentSong, SongLikeState.likedSongsFlow),
-                        widgetPlaybackRequested(player.wantsPlaybackState, castManager.state),
+                        player.wantsPlaybackState,
                     ) { (song, liked), requested -> Triple(song, liked, requested) },
                     player.queueSnapshots,
                     _repeatMode,
@@ -3275,8 +2545,7 @@ class MusicService :
                         player.currentPlaybackResource,
                         player.playbackInstanceId,
                         queueCoordinator.playlistPageState,
-                        castManager.state.map { Triple(it.isConnected, it.isPlaying, it.durationMs) }.distinctUntilChanged(),
-                    ) { resource, _, _, _ -> resource },
+                    ) { resource, _, _ -> resource },
                 ) { songState, _, _, _ -> songState },
                 player.isPlaying,
                 player.duration,
@@ -3324,7 +2593,6 @@ class MusicService :
                         currentSong != null &&
                             canSkipToPrevious(
                                 true,
-                                false,
                                 player.queueSnapshot(),
                                 _repeatMode.value,
                                 currentSong.isLive || player.currentPlaybackResource.value?.isLive == true,
@@ -3332,7 +2600,6 @@ class MusicService :
                     canNext =
                         canSkipToNext(
                             true,
-                            false,
                             player.queueSnapshot(),
                             _repeatMode.value,
                             hasPlaylistContinuation = queueCoordinator.playlistPage?.hasMore == true,
@@ -3366,8 +2633,7 @@ class MusicService :
                 combine(player.playbackStateFlow, player.currentPlaybackResource) { state, _ -> state },
                 player.currentSong,
                 player.duration,
-                castManager.state.map { Triple(it.isConnected, it.isPlaying, it.durationMs) }.distinctUntilChanged(),
-            ) { _, _, _, _, _ ->
+            ) { _, _, _, _ ->
                 val session = media3Player
                 Triple(session?.isPlaying == true, session?.playbackState == Player.STATE_READY, player.currentSong.value != null)
             }
@@ -3377,12 +2643,6 @@ class MusicService :
             }
         serviceScope.launch {
             sampleWidgetProgress(active) { updateWidgetProgress() }
-        }
-        serviceScope.launch {
-            castManager.state
-                .map { it.seekGeneration }
-                .distinctUntilChanged()
-                .collect { updateWidgetProgress() }
         }
         player.addPlayerListener(
             object : Player.Listener {
@@ -3467,17 +2727,10 @@ class MusicService :
         }
         serviceScope.launch {
             val playing =
-                combine(player.isPlaying, castManager.state, player.queueState) { localPlaying, remote, queueState ->
-                    remote.forQueueEntry(queueState)?.isPlaying ?: localPlaying
-                }
+                player.isPlaying
             observePlaybackCheckpoints(playing, snapshotFlow { Settings.shared.persistentQueue }) {
                 savePlaybackState()
             }
-        }
-        serviceScope.launch {
-            combine(castManager.state, player.queueState) { remote, queue ->
-                remote.forQueueEntry(queue)?.let { Triple(it.isPlaying, it.positionMs.takeUnless { _ -> it.isPlaying }, it.seekGeneration) }
-            }.distinctUntilChanged().collect { if (it != null) savePlaybackState() }
         }
         serviceScope.launch {
             combine(player.isPlaying, player.currentPosition) { playing, position -> position.takeUnless { playing } }
@@ -3665,14 +2918,12 @@ class MusicService :
         startIndex: Int = 0,
         queueTitle: String? = null,
         finite: Boolean? = null,
-        fromRemote: Boolean = false,
         shuffleModeEnabled: Boolean? = null,
         playlistPage: PlaylistPage? = null,
         songsOnly: Boolean = false,
         startPositionMs: Long = 0L,
         startPlaying: Boolean = true,
         startVideo: Boolean = false,
-        castAutoplay: Boolean? = null,
         mixingOrigin: String? = null,
     ) {
         playbackBenchmark.cancel()
@@ -3681,14 +2932,12 @@ class MusicService :
             startIndex,
             queueTitle,
             finite,
-            fromRemote,
             shuffleModeEnabled,
             playlistPage,
             songsOnly,
             startPositionMs,
             startPlaying,
             startVideo,
-            castAutoplay = castAutoplay,
             mixingOrigin = mixingOrigin,
         )
     }
@@ -3703,44 +2952,14 @@ class MusicService :
         queueCoordinator.playSongRadio(song, startPositionMs, startPlaying, startVideo)
     }
 
-    suspend fun playQueueFromRemote(
-        songs: List<SongItem>,
-        startIndex: Int,
-        title: String?,
-    ): String? {
-        if (castManager.state.value.isConnected) {
-            val (playableSongs, selectedIndex) =
-                filteredQueueSelection(songs, startIndex, queueBlockFilter()) ?: return null
-            playQueue(playableSongs, selectedIndex, queueTitle = title, fromRemote = true, startPlaying = false)
-            return playableSongs[selectedIndex].id
-        }
-        player.pause()
-        player.cancelPendingQueuePlayback()
-        val requestId = player.latestQueuePlaybackRequestId
-        val loaded =
-            queueCoordinator.playQueueFromRemote(songs, startIndex, title) { song, isCurrent ->
-                playQueueRequest(QueuePlaybackRequest(requestId, song, resumePlayback = false)) {
-                    isCurrent() && requestId == player.latestQueuePlaybackRequestId && !castManager.state.value.isConnected
-                }
-            }
-        if (!loaded) return null
-        val selectedTrackId = player.currentSong.value?.id ?: return null
-        syncPlayback.onLocalTrackLoaded()
-        if (Settings.shared.autoLoadMore && queueCoordinator.recommendationBootstrapJob == null) {
-            bootstrapRecommendations(queueCoordinator.recommendationSeedSongId ?: selectedTrackId)
-        }
-        return selectedTrackId
-    }
-
     fun extendPlaylistBeforeSkip(resumePlayback: Boolean? = null): Boolean = queueCoordinator.extendPlaylistBeforeSkip(resumePlayback)
 
     fun playMix(
         seed: SongItem,
         startPlaying: Boolean,
-        remoteRepeatMode: DcRepeatMode? = null,
     ) {
         playbackBenchmark.cancel()
-        queueCoordinator.playMix(seed, startPlaying, remoteRepeatMode)
+        queueCoordinator.playMix(seed, startPlaying)
     }
 
     fun updatePendingRestorePosition(position: Long) = queueCoordinator.updatePendingRestorePosition(position)
@@ -3995,7 +3214,7 @@ class MusicService :
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        // The lifetime observer retains loading and remote playback; Media3 stops non-playing sessions immediately.
+        // The lifetime observer retains loading playback; Media3 stops non-playing sessions immediately.
         if (!::player.isInitialized) return
         playbackBenchmark.cancel()
         saveFinalPlaybackState()
@@ -4019,7 +3238,6 @@ class MusicService :
             compatSessionToken.value = null
             mediaSession?.release()
             MediaArtworkProvider.controllerPackages.clear()
-            updateCastWakeLocks(false)
             MediaArtworkProvider.currentArtwork = null
             player.release()
             super.onDestroy()
@@ -4037,9 +3255,6 @@ class MusicService :
         listeningHistory.flush()
         isRunning = false
         running.value = false
-        syncPlayback.release()
-        AndroidDeviceConnect.manager.remote.detach(syncPlayback.port)
-        castManager.closeImmediately()
         serviceScope.cancel()
     }
 
@@ -4079,7 +3294,7 @@ class MusicService :
                 return true
             }
             if (dismissed) {
-                // Media3 would follow with stop(), which only pauses; consume it so a cast receiver gets a single stop.
+                // Media3 would follow with stop(), which only pauses; consume it so playback stops once.
                 (media3Player as? MediaSessionPlayer)?.clearCurrentSong()
                 return true
             }

@@ -12,12 +12,11 @@ internal class MusicSleepTimerPlayer(
     private val player: AndroidPlaybackPlayer,
     override val queueState: Flow<MusicQueueState>,
     private val pausePlayback: () -> Unit,
-    private val hasRemotePlaybackRoute: () -> Boolean = { false },
     private val isFadeOutEnabled: () -> Boolean,
     private val cancelCrossfade: () -> Unit,
 ) : SleepTimerPlayer {
     override val isAvailable: Boolean
-        get() = player.currentSong.value != null || hasRemotePlaybackRoute()
+        get() = player.currentSong.value != null
     override val currentPositionMs: Long
         get() = player.getRealtimePositionMs()
     override val durationMs: Long

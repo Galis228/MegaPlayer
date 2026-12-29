@@ -41,8 +41,6 @@ internal fun rememberLyricsViewPosition(
     isPlaying: Boolean,
     songKey: String?,
     effectiveOffsetMs: Int,
-    isCasting: Boolean,
-    isBuffering: Boolean,
     enabled: Boolean,
 ): LyricsViewPosition {
     val deadlines =
@@ -59,9 +57,7 @@ internal fun rememberLyricsViewPosition(
                 isPlaying = isPlaying,
                 songId = songKey,
                 timingOffsetMs = effectiveOffsetMs,
-                isCasting = isCasting,
                 enabled = enabled,
-                isBuffering = isBuffering,
             )
         } else {
             null
@@ -79,8 +75,6 @@ internal fun rememberLyricsViewPosition(
                     positionReader = positionReader,
                     isPlaying = isPlaying,
                     songId = songKey,
-                    isCasting = isCasting,
-                    isBuffering = isBuffering,
                     enabled = enabled,
                 )
             remember(smoothPosition, effectiveOffsetMs) {

@@ -12,9 +12,6 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
     <uses-feature
-        android:name="android.hardware.wifi"
-        android:required="false" />
-    <uses-feature
         android:name="android.hardware.microphone"
         android:required="false" />
     <uses-feature
@@ -36,9 +33,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE"
         tools:ignore="ForegroundServicesPolicy" />
@@ -167,8 +161,6 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:host="metrolist.cc" />
-                <data android:pathPrefix="/listen" />
-                <data android:pathPrefix="/party" />
                 <data android:pathPrefix="/watch" />
                 <data android:pathPrefix="/playlist" />
                 <data android:pathPrefix="/channel/" />
@@ -393,16 +385,6 @@
         </service>
 
         <!-- Only the system binds this, and it may bind services that are not exported. -->
-        <service
-            android:name="com.megaplayer.android.deviceconnect.DeviceConnectMediaRouteService"
-            android:exported="false"
-            tools:targetApi="r">
-            <intent-filter>
-                <action android:name="android.media.MediaRoute2ProviderService" />
-                <category android:name="android.media.MediaRoute2ProviderService.SELF_SCAN_ONLY" />
-            </intent-filter>
-        </service>
-
         <service
             android:name="com.megaplayer.android.car.MegaPlayerCarAppService"
             android:exported="true"

@@ -75,8 +75,6 @@ import com.megaplayer.shared.constants.CarLightsDoorsRoleKey
 import com.megaplayer.shared.constants.CarLightsEnabledKey
 import com.megaplayer.shared.constants.CarLightsRearRoleKey
 import com.megaplayer.shared.constants.CarLightsVividKey
-import com.megaplayer.shared.constants.CastEnabledKey
-import com.megaplayer.shared.constants.CastVolumeStepKey
 import com.megaplayer.shared.constants.ClassicRecommendationsKey
 import com.megaplayer.shared.constants.CollectionCoversKey
 import com.megaplayer.shared.constants.DatabaseLikesRecoveryVersionKey
@@ -85,9 +83,7 @@ import com.megaplayer.shared.constants.DelegatedSessionDataSyncIdKey
 import com.megaplayer.shared.constants.DelegatedSessionIdKey
 import com.megaplayer.shared.constants.DeletedPlaylistIdsJsonKey
 import com.megaplayer.shared.constants.DensityScaleKey
-import com.megaplayer.shared.constants.DeviceConnectDefaultDeviceIdKey
 import com.megaplayer.shared.constants.DeviceConnectExperimentalEnabledKey
-import com.megaplayer.shared.constants.DeviceConnectServerPortKey
 import com.megaplayer.shared.constants.DevtoolsBenchmarkClientsKey
 import com.megaplayer.shared.constants.DevtoolsPlaybackClientKey
 import com.megaplayer.shared.constants.DevtoolsUnlockedKey
@@ -198,7 +194,6 @@ import com.megaplayer.shared.constants.RemoteApiAllowNetworkKey
 import com.megaplayer.shared.constants.RemoteApiClientsKey
 import com.megaplayer.shared.constants.RemoteApiEnabledKey
 import com.megaplayer.shared.constants.RemoteApiMcpEnabledKey
-import com.megaplayer.shared.constants.RemoteApiPortKey
 import com.megaplayer.shared.constants.ReplaceSystemPreviousWithLikeKey
 import com.megaplayer.shared.constants.ResumeOnBluetoothConnectKey
 import com.megaplayer.shared.constants.ResumeOnOpenModeKey
@@ -221,7 +216,6 @@ import com.megaplayer.shared.constants.ShowMiniPlayerLikeButtonKey
 import com.megaplayer.shared.constants.ShowMiniPlayerPlaylistButtonKey
 import com.megaplayer.shared.constants.ShowMiniPlayerSubscribeButtonKey
 import com.megaplayer.shared.constants.ShowOnlySelectedHomeSectionsKey
-import com.megaplayer.shared.constants.ShowPlayerCastButtonKey
 import com.megaplayer.shared.constants.ShowPlayerCollapseButtonKey
 import com.megaplayer.shared.constants.ShowPlayerVideoButtonKey
 import com.megaplayer.shared.constants.SkipSoundProofArtistsKey
@@ -266,7 +260,6 @@ import com.megaplayer.shared.model.PlaylistPickerSort
 import com.megaplayer.shared.model.PlaylistSongSort
 import com.megaplayer.shared.model.SortDirection
 import com.megaplayer.shared.playback.SleepTimerDefaults
-import com.megaplayer.shared.remoteapi.DEFAULT_REMOTE_API_PORT
 import com.megaplayer.shared.update.ReleaseVersion
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkState
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
@@ -446,14 +439,9 @@ class Settings(
     var miniplayerFocusMode by preference(false)
     var miniPlayerBackgroundStyle by preference("DEFAULT")
     var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
-    var castEnabled by preference(CastEnabledKey, true)
-    var castVolumeStep by preference(CastVolumeStepKey, 5)
-    var showPlayerCastButton by preference(ShowPlayerCastButtonKey, true)
     var showPlayerCollapseButton by preference(ShowPlayerCollapseButtonKey, defaultShowPlayerCollapseButton)
     var showPlayerVideoButton by preference(ShowPlayerVideoButtonKey, true)
 
-    val isPlayerCastButtonVisible: Boolean
-        get() = (castEnabled || deviceConnectEnabled) && showPlayerCastButton
     var playerBackgroundStyle by preference(PlayerBackgroundStyle.SOLID)
     var sliderStyle by preference(SliderStyle.DEFAULT)
     var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, 5f)
@@ -878,20 +866,6 @@ class Settings(
     var pendingScrobblesJson by preference("[]")
     var corruptPendingScrobblesJson by preference("")
     var systemInDarkTheme by preference(false)
-
-    var deviceConnectEnabled by preference(false)
-    var deviceConnectDeviceId by preference("")
-    var deviceConnectDeviceName by preference("")
-    var deviceConnectPairedDevices by preference("")
-    var deviceConnectDefaultDeviceId by preference(DeviceConnectDefaultDeviceIdKey, "")
-    var deviceConnectServerPort by preference(DeviceConnectServerPortKey, 0)
-    var sendspinCredentials by preference(SendspinCredentialsKey, "")
-
-    var remoteApiEnabled by preference(RemoteApiEnabledKey, false)
-    var remoteApiMcpEnabled by preference(RemoteApiMcpEnabledKey, false)
-    var remoteApiAllowNetwork by preference(RemoteApiAllowNetworkKey, false)
-    var remoteApiPort by preference(RemoteApiPortKey, DEFAULT_REMOTE_API_PORT)
-    var remoteApiClients by preference(RemoteApiClientsKey, "")
 
     var swipeThumbnail by preference(true)
     var swipeSensitivity by preference(73f)

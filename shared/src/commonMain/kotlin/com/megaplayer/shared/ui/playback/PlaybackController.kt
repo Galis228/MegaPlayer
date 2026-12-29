@@ -2,8 +2,6 @@ package com.megaplayer.shared.ui.playback
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.megaplayer.shared.api.musicvideo.CounterpartPositionMap
-import com.megaplayer.shared.cast.CastDevice
-import com.megaplayer.shared.cast.CastState
 import com.megaplayer.shared.model.RadioQueueChip
 import com.megaplayer.shared.model.RepeatMode
 import com.megaplayer.shared.model.SongItem
@@ -47,8 +45,6 @@ data class PlaybackUiState(
     val isVideoResolving: Boolean = false,
     val videoPlaybackResource: PlaybackResource? = null,
     val videoPositionMap: CounterpartPositionMap? = null,
-    val castState: CastState = CastState(),
-    val castDevices: List<CastDevice> = emptyList(),
     val bufferedPositionMs: Long = 0L,
     val isAudioProcessingAvailable: Boolean = true,
     val playbackSpeed: Float = 1f,
@@ -78,7 +74,6 @@ interface PlaybackController {
     val presentationState: Flow<PlaybackUiState> get() = state
     val positionFlow: StateFlow<Long>? get() = null
     val bufferedPositionFlow: StateFlow<Long>? get() = null
-    val wrappedSoundtrackAllowed: Flow<Boolean> get() = flowOf(false)
     val playbackVolume: StateFlow<Float>? get() = null
 
     fun setPlaybackVolume(volume: Float) = Unit
@@ -90,8 +85,6 @@ interface PlaybackController {
     val canSkipNextFlow: Flow<Boolean>? get() = null
     val canSkipPrevious: Boolean get() = state.value.canSkipPrevious
     val supportsVideoPlayback: Boolean get() = true
-    val supportsCasting: Boolean get() = true
-    val castingRequiresForeground: Boolean get() = false
     val explicitPlaybackGeneration: Long get() = 0L
     val playbackReplacementGeneration: Long get() = explicitPlaybackGeneration
 
@@ -276,15 +269,6 @@ interface PlaybackController {
 
     fun reportVideoPlaybackFailure() = setVideoMode(false)
 
-    val addManualCastDevice: ((String) -> Unit)? get() = null
-
-    fun startCastDiscovery() = Unit
-
-    fun stopCastDiscovery() = Unit
-
-    fun castTo(device: CastDevice) = Unit
-
-    fun disconnectCast() = Unit
 }
 
 val LocalPlaybackController = staticCompositionLocalOf<PlaybackController> { error("No PlaybackController provided") }

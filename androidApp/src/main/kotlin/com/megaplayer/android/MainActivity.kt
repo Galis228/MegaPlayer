@@ -52,7 +52,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.lifecycleScope
-import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
 import com.megaplayer.android.display.applyRefreshRatePreference
 import com.megaplayer.android.locale.AppLocale
 import com.megaplayer.android.onboarding.OnboardingDestination
@@ -245,7 +244,6 @@ class MainActivity : ComponentActivity() {
                     recreate()
                     return@run
                 }
-                app.restoreDeviceConnectIfEnabled()
                 // Applied before setContent; MegaPlayerApp only follows later changes.
                 GlobalYouTube.applyContentRegion(
                     contentCountry = Settings.shared.contentCountry,
@@ -278,8 +276,7 @@ class MainActivity : ComponentActivity() {
                     song = song,
                     wantVideo = Settings.shared.videoViewerVisible,
                     canPlayLocally =
-                        PlaybackNetworkStateStore.current.connected &&
-                            !AndroidDeviceConnect.manager.remote.isActive,
+                        PlaybackNetworkStateStore.current.connected,
                 ) { source ->
                     get<StreamResolver>().resolve(
                         source.id,

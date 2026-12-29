@@ -30,7 +30,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.android.viewmodels.HistoryViewModel
@@ -88,12 +87,10 @@ fun MusicYouScreen(
     val recent = remember(state.uiEntries) { state.uiEntries.distinctBy { it.songId }.take(HISTORY_SHELF_SIZE) }
 
     fun play(entry: HistoryEntryUi) {
-        // Another device has no access to the files of this phone.
-        val playable = if (AndroidDeviceConnect.manager.remote.isActive) recent.filterNot { it.songId.startsWith("local_") } else recent
-        val index = playable.indexOf(entry)
+        val index = recent.indexOf(entry)
         if (index < 0) return
         player?.playQueue(
-            songs = playable.map(HistoryEntryUi::toSongItem),
+            songs = recent.map(HistoryEntryUi::toSongItem),
             startIndex = index,
             queueTitle = historyTitle,
             finite = true,

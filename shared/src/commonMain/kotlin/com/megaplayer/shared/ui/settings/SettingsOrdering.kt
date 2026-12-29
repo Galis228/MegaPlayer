@@ -16,7 +16,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
             }
 
             SettingsPageId.PLAYER -> {
-                listOf("audio", "sound", "video", "cast", "queue", "device")
+                listOf("audio", "sound", "video", "queue", "device")
             }
 
             SettingsPageId.LYRICS -> {
@@ -174,7 +174,6 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "roundedPlayButton",
                         "monochromePlayerControls",
                         "immersivePlayer",
-                        "showPlayerCastButton",
                         "showPlayerCollapseButton",
                         "musicVideoPlaybackEnabled",
                         "showPlayerVideoButton",
