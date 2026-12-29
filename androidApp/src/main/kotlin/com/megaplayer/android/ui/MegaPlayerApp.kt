@@ -1324,6 +1324,7 @@ fun MegaPlayerApp(
                             }
 
                             IncomingDestination.CaptionSettings -> {
+                                if (InAppVideo.visible) InAppVideo.collapse(context)
                                 navigator.navigate(Screen.SettingsPage(SettingsPageId.CAPTIONS))
                             }
 
@@ -2351,7 +2352,7 @@ sealed class IncomingDestination {
 
     data class Section(
         val section: AppSection,
-        val tab: Screen = Screen.Home,
+        val tab: Screen = section.startTab,
     ) : IncomingDestination()
 
     object Downloads : IncomingDestination()
