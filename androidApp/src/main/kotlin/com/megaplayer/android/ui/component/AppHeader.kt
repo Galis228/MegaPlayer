@@ -1,6 +1,7 @@
 package com.megaplayer.android.ui.component
 
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -33,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -44,6 +46,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.layout
@@ -81,6 +84,9 @@ class AppHeaderState {
 
     /** Shorts have nothing that scrolls under the header, so it stays whole there. */
     var canHide = false
+
+    /** Set by Shorts while one plays: the whole header leaves the picture. */
+    var awayFromVideo by mutableStateOf(false)
     private var scrolled = 0f
 
     /** The latest movement by itself; an earlier one gives way to it and to a finger. */
@@ -167,6 +173,11 @@ internal fun AppHeader(
                 SolidColor(colors.surface)
             }
         }
+    val away by animateFloatAsState(
+        if (overVideo && state.awayFromVideo) 1f else 0f,
+        MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "headerAway",
+    )
     val buttons: @Composable RowScope.() -> Unit = {
         BellButton(onNotifications)
         SearchButton(onSearch, onRecognize)
@@ -181,7 +192,11 @@ internal fun AppHeader(
     }
     Column(
         modifier
-            .fillMaxWidth()
+            .graphicsLayer {
+                // Moved off the screen as well, so that touches reach the video.
+                translationY = -size.height * away
+                alpha = 1f - away
+            }.fillMaxWidth()
             .background(background)
             .windowInsetsPadding(TopAppBarDefaults.windowInsets.exclude(WindowInsets.captionBar)),
     ) {

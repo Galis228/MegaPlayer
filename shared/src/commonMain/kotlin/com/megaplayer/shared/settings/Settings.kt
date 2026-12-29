@@ -1219,6 +1219,7 @@ class Settings(
     var sponsorBlockShowOnBar by preference(true)
     var youtubeHideShorts by preference(false)
     var youtubeHideShortsSection by preference(false)
+    var shortsHideHeader by preference(true)
     var shortsEndAction by preference(ShortsEndAction.LOOP)
     var startSection by preference(StartSection.LAST)
     var youtubeStartTab by preference(YouTubeStartTab.HOME)

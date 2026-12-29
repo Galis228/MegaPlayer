@@ -4,6 +4,7 @@ package com.megaplayer.android.youtube
 
 import android.content.Context
 import android.view.TextureView
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.foundation.Canvas
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -86,6 +88,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import coil3.compose.AsyncImage
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.playback.LocalPlayerConnection
+import com.megaplayer.android.ui.component.LocalAppHeaderState
 import com.megaplayer.android.ui.theme.DarkStatusBarEffect
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.CaptionOptions
@@ -99,6 +102,7 @@ import com.megaplayer.android.video.VideoSeekState
 import com.megaplayer.android.video.captionsTitle
 import com.megaplayer.android.video.formatDuration
 import com.megaplayer.android.video.quickStartLoadControl
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -309,6 +313,7 @@ private fun ShortsFeed(
             delay(100)
         }
     }
+    HideHeaderWhileWatching(pager, playback)
     val view = LocalView.current
     DisposableEffect(view, playback.playing) {
         view.keepScreenOn = playback.playing
@@ -319,6 +324,32 @@ private fun ShortsFeed(
         val short = shorts.getOrNull(page) ?: return@VerticalPager
         ShortPage(short, page, pager, player, playback, viewModel.details[short.id], actions)
     }
+}
+
+private const val HEADER_SHOWN_MS = 2_500L
+
+/** The header leaves the picture shortly after a video starts. A pause or a swipe back brings it back. */
+@Composable
+private fun HideHeaderWhileWatching(
+    pager: PagerState,
+    playback: ShortsPlayback,
+) {
+    val header = LocalAppHeaderState.current ?: return
+    val context = LocalContext.current
+    // A screen reader needs the switch between the sections to stay where it is.
+    val spoken = remember(context) { context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true }
+    val watching = Settings.shared.shortsHideHeader && !spoken && !playback.pausedByUser && !playback.failed
+    val page = pager.settledPage
+    val lastPage = remember { intArrayOf(page) }
+    LaunchedEffect(header, watching, page) {
+        val step = page - lastPage[0]
+        lastPage[0] = page
+        if (!watching || step < 0) header.awayFromVideo = false
+        if (!watching) return@LaunchedEffect
+        if (step <= 0) delay(HEADER_SHOWN_MS)
+        header.awayFromVideo = true
+    }
+    DisposableEffect(header) { onDispose { header.awayFromVideo = false } }
 }
 
 @Composable
@@ -352,6 +383,14 @@ private fun ShortPage(
                 .fillMaxWidth()
                 .height(260.dp + bottom)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)))),
+        )
+        // Keeps the clock readable over a bright video.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.45f), Color.Transparent)))
+                .statusBarsPadding()
+                .height(16.dp),
         )
         if (active) {
             when {
