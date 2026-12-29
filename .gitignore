@@ -33,19 +33,6 @@ local.properties
 *.class
 bin/
 
-# iOS / Xcode
-DerivedData/
-iosApp/DerivedData/
-iosApp/build/
-project.xcworkspace/
-xcuserdata/
-*.xcuserstate
-*.ipa
-
-# Swift
-.swift-version
-swiftly-x86_64.tar.gz
-
 # Secrets
 secrets.properties
 chucker-export-*

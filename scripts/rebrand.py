@@ -28,7 +28,6 @@ PROTECTED = [
     r"org[./]metrolist(?=[./])",
     r"com[._]github[._]MetrolistGroup",
     r"MetrolistGroup/(?:faraday|innertubex|metroproto|metroserver|quackjs|beatweave)",
-    r"com[./]metrolist[./]music[./]listentogether[./]proto",
     # Upstream web service and links that only it handles.
     r"(?:[a-z0-9-]+\.)*metrolist\.(?:cc|internal)",
     r"https://app\.metrolist",
@@ -42,9 +41,6 @@ PROTECTED = [
     r"(?<=\[')metrolist(?='\])",
     # Attribution shown on the About screen.
     r"(?:based on|основан на) Metrolist",
-    # Wire protocol shared with other devices.
-    r"metrolist-device-connect-v\d",
-    r"_metrolist-connect",
     r"metrolist-(?=\$deviceId)",
     # Keys of data already saved on the phone; a new name would lose that data.
     r"metrolist\.settings\.secrets",
