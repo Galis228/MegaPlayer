@@ -1169,6 +1169,7 @@ class Settings(
 
     var videoGestureDoubleTapSeek by preference(true)
     var videoGestureDoubleTapPause by preference(true)
+    var videoSeekStepSeconds by preference(10)
     var videoSeekAccumulate by preference(false)
     var videoGestureBrightness by preference(true)
     var videoGestureVolume by preference(true)

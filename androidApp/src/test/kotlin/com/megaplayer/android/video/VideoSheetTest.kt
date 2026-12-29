@@ -13,6 +13,8 @@ import androidx.media3.common.util.UnstableApi
 import com.megaplayer.android.youtube.YouTubeActions
 import com.megaplayer.android.youtube.YouTubeVideo
 import com.megaplayer.android.youtube.toMediaItem
+import com.megaplayer.shared.settings.Settings
+import com.russhwolf.settings.MapSettings
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -47,6 +49,7 @@ class VideoSheetTest {
 
     @Before
     fun showBar() {
+        Settings.replaceSharedForTest(Settings(MapSettings()))
         VideoPlayerHolder.get(compose.activity).setMediaItem(YouTubeVideo("a", "Video a", channel = "Channel").toMediaItem())
         InAppVideo.hosted = true
         InAppVideo.show()
@@ -58,6 +61,7 @@ class VideoSheetTest {
     fun release() {
         InAppVideo.hide()
         VideoPlayerHolder.release(compose.activity)
+        Settings.replaceSharedForTest(null)
     }
 
     /** Holds the bar and moves it by [steps], each a move of the finger, then rests before letting go. */
@@ -96,5 +100,42 @@ class VideoSheetTest {
     fun aPullThatFirstGoesDownOpensTheVideoToo() {
         pull(3 to 10f, 45 to -20f)
         assertTrue(InAppVideo.expanded)
+    }
+
+    @Test
+    fun withTheSwipeUpOffTheBarStays() {
+        Settings.shared.videoMiniSwipeExpand = false
+        compose.waitForIdle()
+        pull(40 to -20f)
+        assertFalse(InAppVideo.expanded)
+        compose.onNodeWithText("Video a").assertIsDisplayed()
+    }
+
+    @Test
+    fun withTheSwipeDownOffTheBarIsNotClosed() {
+        Settings.shared.videoMiniSwipeClose = false
+        compose.waitForIdle()
+        pull(20 to 20f)
+        compose.onNodeWithText("Video a").assertIsDisplayed()
+        pull(40 to -20f)
+        assertTrue(InAppVideo.expanded)
+    }
+
+    @Test
+    fun aGestureTurnedOffHalfwayStillEndsAtOneOfTheEnds() {
+        compose.onNodeWithText("Video a").performTouchInput {
+            down(center)
+            repeat(12) {
+                advanceEventTime(16)
+                moveBy(Offset(0f, -20f))
+            }
+        }
+        Settings.shared.videoMiniSwipeExpand = false
+        Settings.shared.videoMiniSwipeClose = false
+        compose.waitForIdle()
+        compose.onNodeWithText("Video a").performTouchInput { cancel() }
+        compose.waitForIdle()
+        assertFalse(InAppVideo.expanded)
+        compose.onNodeWithText("Video a").assertIsDisplayed()
     }
 }

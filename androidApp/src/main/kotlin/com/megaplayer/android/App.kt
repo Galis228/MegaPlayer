@@ -47,6 +47,7 @@ import com.megaplayer.android.utils.SentryManager
 import com.megaplayer.android.utils.createAppImageLoader
 import com.megaplayer.android.utils.isAndroidCrashReportingAvailable
 import com.megaplayer.android.utils.isAndroidTv
+import com.megaplayer.android.video.VideoSettings
 import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.api.lastfm.LastFM
 import com.megaplayer.shared.api.lastfm.LastFmGalleryBrowser
@@ -232,6 +233,7 @@ class App :
     }
 
     private fun prepareSettings() {
+        VideoSettings.migrateSeekStep(this)
         // Startup and Room's first connection must see the same recovered database.
         val legacyInstallation by lazy {
             legacyInstallMigration = LegacyInstallMigration(this)

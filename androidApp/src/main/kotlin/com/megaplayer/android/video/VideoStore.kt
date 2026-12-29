@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import androidx.core.content.edit
+import com.megaplayer.shared.settings.Settings
 
 data class VideoItem(
     val id: Long,
@@ -167,12 +168,21 @@ object VideoSettings {
         value: String,
     ) = prefs(context).edit { putString("library_sort", value) }
 
-    fun seekStepSec(context: Context) = prefs(context).getInt("seek_step", 10)
+    fun seekStepSec() = Settings.shared.videoSeekStepSeconds
 
-    fun setSeekStepSec(
-        context: Context,
-        value: Int,
-    ) = prefs(context).edit { putInt("seek_step", value) }
+    fun setSeekStepSec(value: Int) {
+        Settings.shared.videoSeekStepSeconds = value
+    }
+
+    /** The step moved into the common settings; what was chosen before stays. */
+    fun migrateSeekStep(context: Context) {
+        val prefs = prefs(context)
+        if (!prefs.contains(OLD_SEEK_STEP)) return
+        Settings.shared.videoSeekStepSeconds = prefs.getInt(OLD_SEEK_STEP, 10)
+        prefs.edit { remove(OLD_SEEK_STEP) }
+    }
+
+    private const val OLD_SEEK_STEP = "seek_step"
 }
 
 fun formatDuration(ms: Long): String {

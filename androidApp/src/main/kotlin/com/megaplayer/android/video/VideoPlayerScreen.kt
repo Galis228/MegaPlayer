@@ -5,6 +5,7 @@ package com.megaplayer.android.video
 import android.content.Context
 import android.media.AudioManager
 import android.os.Build
+import android.os.SystemClock
 import android.view.LayoutInflater
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -12,9 +13,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -64,16 +62,16 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -108,15 +106,13 @@ import com.megaplayer.android.youtube.within
 import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.playback.PlaybackFailureCategory
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.delay
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private enum class Sheet { None, Speed, Quality, Audio, Subtitles, Sleep, Settings, Queue, Chapters }
-
-private enum class DragMode { None, Seek, Brightness, Volume }
 
 /** What the player needs from the window it is shown in. */
 internal interface VideoScreenHost {
@@ -178,14 +174,18 @@ internal fun PlayerScreen(
     var sheet by remember { mutableStateOf(Sheet.None) }
     var lastInteraction by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
+    val videoId = youTube?.id
+    var videoItem by remember { mutableStateOf(player.currentMediaItem?.mediaId) }
     var dragMode by remember { mutableStateOf(DragMode.None) }
     var dragValue by remember { mutableFloatStateOf(0f) }
     var flash by remember { mutableStateOf<String?>(null) }
     var flashSide by remember { mutableIntStateOf(0) }
     var boosted by remember { mutableStateOf(false) }
-    val step = VideoSettings.seekStepSec(context)
+    val zoom = remember(compact, videoItem) { VideoZoom() }
+    val seekSeries = remember(player) { SeekSeries() }
+    val currentHost by rememberUpdatedState(host)
+    val step = VideoSettings.seekStepSec()
 
-    val videoId = youTube?.id
     val shownChapters = remember(chapters, seek.duration) { chapters.within(seek.duration) }
     val pastStart by remember(seek) { derivedStateOf { seek.position > 3_000 } }
 
@@ -254,6 +254,7 @@ internal fun PlayerScreen(
                     mediaItem: MediaItem?,
                     reason: Int,
                 ) {
+                    videoItem = mediaItem?.mediaId
                     title =
                         mediaItem
                             ?.mediaMetadata
@@ -392,11 +393,12 @@ internal fun PlayerScreen(
             },
             update = { view ->
                 view.resizeMode = resizeMode
+                view.showZoom(zoom)
                 view.keepScreenOn = isPlaying
                 if (view.player !== player) view.player = player
             },
             onRelease = { view -> view.player = null },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().clipToBounds(),
         )
 
         if (youTube != null && YouTubeStreams.audioOnly) {
@@ -410,144 +412,116 @@ internal fun PlayerScreen(
 
         if (pictureOnly) return@Box
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = controlsAlpha() }) {
-            // Gesture layer: taps, double taps, long press for 2x, and drags for seek, brightness and volume.
+            // Gesture layer: taps, double taps, a hold for speed, drags for seek, brightness and volume, and a pinch.
             Box(
                 Modifier
                     .fillMaxSize()
-                    .pointerInput(locked, step) {
-                        detectTapGestures(
+                    .pointerInput(player, locked) {
+                        val settings = Settings.shared
+                        detectVideoTaps(
+                            takesDoubleTap = { !locked && settings.takesDoubleTap(tapZone(it.x, size.width)) },
                             onTap = {
                                 poke()
                                 controlsVisible = !controlsVisible
                                 if (controlsVisible) framesWanted = true
                             },
                             onDoubleTap = { offset ->
-                                if (locked) return@detectTapGestures
-                                val third = size.width / 3f
-                                when {
-                                    offset.x < third -> {
-                                        player.seekTo((player.currentPosition - step * 1000L).coerceAtLeast(0))
-                                        flash = "−$step с"
-                                        flashSide = -1
-                                    }
-
-                                    offset.x > third * 2 -> {
-                                        player.seekTo(player.currentPosition + step * 1000L)
-                                        flash = "+$step с"
-                                        flashSide = 1
-                                    }
-
-                                    else -> {
-                                        if (player.isPlaying) player.pause() else player.play()
-                                    }
+                                val side = tapZone(offset.x, size.width).direction
+                                if (side == 0) {
+                                    if (player.isPlaying) player.pause() else player.play()
+                                } else {
+                                    val steps = seekSeries.next(side, SystemClock.uptimeMillis(), settings.videoSeekAccumulate)
+                                    val seconds = steps * settings.videoSeekStepSeconds
+                                    player.seekTo((player.currentPosition + side * seconds * 1000L).coerceAtLeast(0))
+                                    flash = if (side < 0) "−$seconds с" else "+$seconds с"
+                                    flashSide = side
                                 }
                             },
-                            onLongPress = {
-                                if (!locked && player.isPlaying) {
+                            onHold = {
+                                val wanted = !locked && player.isPlaying && settings.videoGestureLongPressSpeed
+                                if (wanted) {
                                     boosted = true
-                                    player.setPlaybackSpeed(2f)
+                                    player.setPlaybackSpeed(settings.videoLongPressSpeed)
                                 }
+                                wanted
                             },
-                            onPress = {
-                                tryAwaitRelease()
+                            onHoldEnd = {
                                 if (boosted) {
                                     boosted = false
                                     player.setPlaybackSpeed(speed)
                                 }
                             },
                         )
-                    }.pointerInput(locked, compact) {
+                    }.pointerInput(player, locked, compact) {
                         if (locked) return@pointerInput
-                        var startX = 0f
-                        var accX = 0f
-                        var accY = 0f
+                        val settings = Settings.shared
+                        val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                         var startValue = 0f
                         var startPosition = 0L
-                        val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                        val onDragStart = { offset: Offset ->
-                            startX = offset.x
-                            accX = 0f
-                            accY = 0f
-                            dragMode = DragMode.None
-                        }
-                        val onDragEnd = {
-                            seek.swipe?.let(::seekTo)
-                            seek.swipe = null
-                            dragMode = DragMode.None
-                        }
-                        val onDragCancel = {
-                            seek.swipe = null
-                            dragMode = DragMode.None
-                        }
-                        val onDrag = { change: PointerInputChange, amount: Offset ->
-                            change.consume()
-                            accX += amount.x
-                            accY += amount.y
-                            if (dragMode == DragMode.None) {
+                        detectVideoDrags(
+                            onStart = { start, moved ->
+                                // The finger already holds the picture for speed.
+                                if (boosted) return@detectVideoDrags false
                                 dragMode =
-                                    when {
-                                        abs(accX) > abs(accY) -> DragMode.Seek
-                                        startX < size.width / 2f -> DragMode.Brightness
-                                        else -> DragMode.Volume
-                                    }
-                                startPosition = player.currentPosition
-                                startValue =
-                                    when (dragMode) {
-                                        DragMode.Brightness -> {
-                                            host.brightness
-                                        }
-
-                                        DragMode.Volume -> {
-                                            audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / maxVolume
-                                        }
-
-                                        else -> {
-                                            0f
-                                        }
-                                    }
-                            }
-                            when (dragMode) {
-                                DragMode.Seek -> {
-                                    // A full-width swipe covers 90 s, or the whole video if it is shorter.
-                                    val span = minOf(90_000L, seek.duration.takeIf { it > 0 } ?: 90_000L)
-                                    framesWanted = true
-                                    seek.swipe =
-                                        (startPosition + (accX / size.width * span).toLong())
-                                            .coerceIn(0L, seek.duration.takeIf { it > 0 } ?: Long.MAX_VALUE)
-                                }
-
-                                DragMode.Brightness -> {
-                                    dragValue = (startValue - accY / (size.height * 0.8f)).coerceIn(0.01f, 1f)
-                                    host.brightness = dragValue
-                                }
-
-                                DragMode.Volume -> {
-                                    dragValue = (startValue - accY / (size.height * 0.8f)).coerceIn(0f, 1f)
-                                    audioManager.setStreamVolume(
-                                        AudioManager.STREAM_MUSIC,
-                                        (dragValue * maxVolume).roundToInt(),
-                                        0,
+                                    videoDragMode(
+                                        moved = moved,
+                                        startX = start.x,
+                                        width = size.width,
+                                        seek = settings.videoGestureSwipeSeek,
+                                        // Pulling the small picture up or down moves the whole page.
+                                        brightness = !compact && settings.videoGestureBrightness,
+                                        volume = !compact && settings.videoGestureVolume,
+                                        swapSides = settings.videoGestureSwapSides,
                                     )
+                                startPosition = player.currentPosition
+                                if (dragMode == DragMode.Brightness) startValue = currentHost.brightness
+                                if (dragMode == DragMode.Volume) {
+                                    startValue = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / maxVolume
                                 }
+                                dragMode != DragMode.None
+                            },
+                            onDrag = { total ->
+                                val sensitivity = settings.videoGestureVerticalSensitivity
+                                when (dragMode) {
+                                    DragMode.Seek -> {
+                                        framesWanted = true
+                                        seek.swipe =
+                                            swipeSeekTarget(
+                                                startPosition,
+                                                total.x,
+                                                size.width,
+                                                settings.videoSwipeSeekSpanSeconds,
+                                                seek.duration,
+                                            )
+                                    }
 
-                                DragMode.None -> {
-                                    Unit
+                                    DragMode.Brightness -> {
+                                        dragValue = levelAfterDrag(startValue, total.y, size.height, sensitivity, lowest = 0.01f)
+                                        currentHost.brightness = dragValue
+                                    }
+
+                                    DragMode.Volume -> {
+                                        dragValue = levelAfterDrag(startValue, total.y, size.height, sensitivity)
+                                        audioManager.setStreamVolume(
+                                            AudioManager.STREAM_MUSIC,
+                                            (dragValue * maxVolume).roundToInt(),
+                                            0,
+                                        )
+                                    }
+
+                                    DragMode.None -> {
+                                        Unit
+                                    }
                                 }
-                            }
-                        }
-                        if (compact) {
-                            // Pulling the small picture up or down moves the whole page.
-                            detectHorizontalDragGestures(onDragStart, onDragEnd, onDragCancel) { change, amount ->
-                                onDrag(change, Offset(amount, 0f))
-                            }
-                        } else {
-                            detectDragGestures(
-                                onDragStart = onDragStart,
-                                onDragEnd = onDragEnd,
-                                onDragCancel = onDragCancel,
-                                onDrag = onDrag,
-                            )
-                        }
+                            },
+                            onEnd = { completed ->
+                                if (completed) seek.swipe?.let(::seekTo)
+                                seek.swipe = null
+                                dragMode = DragMode.None
+                            },
+                        )
+                    }.pointerInput(locked, zoom) {
+                        if (!locked) detectVideoPinch({ Settings.shared.videoGesturePinchZoom }, zoom)
                     },
             )
 
@@ -565,8 +539,12 @@ internal fun PlayerScreen(
                     Unit
                 }
             }
+            if (zoom.active) Hud("Масштаб ${(zoom.scale * 100).roundToInt()}%", modifier = Modifier.align(Alignment.Center))
             if (boosted) {
-                Hud("2× ▶▶", modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 24.dp))
+                Hud(
+                    "${speedLabel(Settings.shared.videoLongPressSpeed)} ▶▶",
+                    modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 24.dp),
+                )
             }
             flash?.let { text ->
                 Box(
@@ -1061,7 +1039,7 @@ private fun SettingsSheet(
     val context = LocalContext.current
     var autoPip by remember { mutableStateOf(VideoSettings.autoPip(context)) }
     var background by remember { mutableStateOf(VideoSettings.backgroundPlay(context)) }
-    var step by remember { mutableIntStateOf(VideoSettings.seekStepSec(context)) }
+    var step by remember { mutableIntStateOf(VideoSettings.seekStepSec()) }
     var repeat by remember { mutableIntStateOf(repeatMode) }
     Column {
         SheetRow("Таймер сна", sleepLabel ?: "Выключен", onClick = onSleep)
@@ -1089,7 +1067,7 @@ private fun SettingsSheet(
                     15 -> 30
                     else -> 5
                 }
-            VideoSettings.setSeekStepSec(context, step)
+            VideoSettings.setSeekStepSec(step)
         }
         SwitchRow("Звук в фоне", "Видео продолжает звучать при выключенном экране", background) {
             background = it
