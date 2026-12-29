@@ -76,7 +76,6 @@ fun rememberWavePhase(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(running, cycleMillis, visibility, lifecycle) {
         if (!running) return@LaunchedEffect
-        // Visible unfocused desktop windows stay STARTED.
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             animateWavePhase(visibility, cycleMillis) { delta ->
                 phase.floatValue = (phase.floatValue + delta) % 1f

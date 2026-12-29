@@ -3,13 +3,11 @@ package com.megaplayer.shared.ui.utils
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.FlingBehavior
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.carousel.CarouselDefaults
 import androidx.compose.material3.carousel.CarouselState
@@ -24,7 +22,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.ui.LocalIsTv
-import com.megaplayer.shared.utils.isDesktop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -78,13 +75,6 @@ fun rememberGalleryFlingBehavior(delegate: FlingBehavior = ScrollableDefaults.fl
     return remember(delegate, maxVelocity) { RestrainedFlingBehavior(delegate, maxVelocity) }
 }
 
-/**
- * Fling for a plain lazy row's own scrollable. Foundation skips the fling after wheel scrolling only for its
- * default behavior, so desktop keeps it there; desktop drags still use this behavior through [carouselScroll].
- */
-@Composable
-fun FlingBehavior.forLazyRow(): FlingBehavior = if (isDesktop) ScrollableDefaults.flingBehavior() else this
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Modifier.carouselScroll(
@@ -113,23 +103,17 @@ fun Modifier.carouselScroll(
     }
     if (!enabled) return this
 
-    // Desktop containers animate wheel input and settle snapping through Compose Foundation.
     val wheelModifier =
-        if (isDesktop) {
-            // Carousels and pagers snap, so they keep Foundation's wheel handling, which settles the snap.
-            if (state is PagerState || state is CarouselState) this else smoothWheelScroll(state, Orientation.Horizontal)
-        } else {
-            mouseWheelScroll(horizontal = true) { delta ->
-                if ((delta > 0f && state.canScrollForward) || (delta < 0f && state.canScrollBackward)) {
-                    settling.cancel()
-                    wheelScope.launch { state.scroll(MutatePriority.UserInput) { scrollBy(delta) } }
-                    if (flingBehavior != null) {
-                        settling.schedule()
-                    }
-                    delta
-                } else {
-                    0f
+        mouseWheelScroll(horizontal = true) { delta ->
+            if ((delta > 0f && state.canScrollForward) || (delta < 0f && state.canScrollBackward)) {
+                settling.cancel()
+                wheelScope.launch { state.scroll(MutatePriority.UserInput) { scrollBy(delta) } }
+                if (flingBehavior != null) {
+                    settling.schedule()
                 }
+                delta
+            } else {
+                0f
             }
         }
     return wheelModifier
@@ -140,5 +124,5 @@ fun Modifier.carouselScroll(
             horizontal = true,
             reverseDirection = layoutDirection == LayoutDirection.Rtl,
             flingBehavior = dragFlingBehavior,
-        ).desktopArrowScroll(state, horizontal = true)
+        )
 }

@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.FocusInteraction
@@ -76,7 +75,6 @@ import com.megaplayer.shared.generated.resources.statistics_chart_more
 import com.megaplayer.shared.generated.resources.statistics_chart_range
 import com.megaplayer.shared.ui.screens.StatisticsPeriod
 import com.megaplayer.shared.ui.utils.carouselScroll
-import com.megaplayer.shared.utils.isDesktop
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
@@ -348,7 +346,7 @@ internal fun HourlyActivityChart(hourlyStats: Map<Int, Int>) {
                 }
             }
             BoxWithConstraints(Modifier.weight(1f)) {
-                val plotWidth = maxWidth.coerceAtLeast((if (isDesktop) 24.dp else 48.dp) * 24)
+                val plotWidth = maxWidth.coerceAtLeast((48.dp) * 24)
                 val slotWidthPx = with(LocalDensity.current) { (plotWidth / 24).toPx() }
                 LaunchedEffect(hourlyStats, scroll.viewportSize, slotWidthPx) {
                     scroll.scrollTo((slotWidthPx * (selectedHour + 0.5f) - scroll.viewportSize / 2f).toInt().coerceAtLeast(0))

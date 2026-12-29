@@ -1,5 +1,6 @@
 package com.megaplayer.shared.api
 
+import com.megaplayer.shared.PlatformTest
 import com.megaplayer.shared.auth.YouTubeSyncState
 import com.megaplayer.shared.model.AlbumItem
 import com.megaplayer.shared.model.ArtistItem
@@ -9,7 +10,6 @@ import com.megaplayer.shared.model.PlaylistItem
 import com.megaplayer.shared.model.PodcastItem
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.heardInShortsItemIds
-import com.megaplayer.shared.model.isDesktopHomeDiscoverySection
 import com.megaplayer.shared.model.isHeardInShortsSection
 import com.megaplayer.shared.model.isQuickPicksSection
 import com.megaplayer.shared.model.mergeAndDeduplicateHomeSections
@@ -50,7 +50,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-class HomePageParsingTest {
+class HomePageParsingTest : PlatformTest() {
     @Test
     fun missingLibraryPlaylistCountComesFromDetailHeader() =
         runBlocking {
@@ -741,7 +741,6 @@ class HomePageParsingTest {
                     val sections = visible(page.sections)
                     assertEquals(source, sections.single { it.title == "Your shows" })
                     assertTrue(sections.single { it.title == "De tu biblioteca" }.items.all { it is AlbumItem })
-                    assertFalse(source.isDesktopHomeDiscoverySection())
 
                     val (continued, _) =
                         repository("""{"continuationContents":{"sectionListContinuation":{"contents":[$shelves]}}}""")

@@ -323,9 +323,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Възстановяване на резервно копие на MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">Неуспешно отваряне на прозореца за избор на резервно копие: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Възстановяването е неуспешно: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -445,24 +442,6 @@
     <string name="updates_notification_settings">Настройки за известия в Android</string>
     <string name="widget_recognizer_open_result">Отваряне на разпознатата песен</string>
     <string name="statistics_load_failed">Статистиката не можа да бъде обновена. Опитайте отново.</string>
-    <string name="desktop_platform_unsupported">Тази операционна система не се поддържа от MegaPlayer. Използвайте Windows 10 или по-нова версия, macOS или Linux дистрибуция, различна от Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Разгъване или свиване на плейъра</string>
-    <string name="desktop_display_unavailable">MegaPlayer не можа да се свърже с X дисплея на тази сесия. Стартирайте го от графичната си сесия със зададена променлива DISPLAY.</string>
-    <string name="webkit_install_hint">За вграденото влизане е необходим WebKitGTK 4.1 (%1$s). Инсталирайте го чрез пакетния мениджър на системата си.</string>
-    <string name="webkit_install_command">Инсталирайте с:\n%1$s</string>
-    <string name="webkit_appimage_hint">Версиите AppImage също използват системните библиотеки WebKitGTK за влизане.</string>
-    <string name="search_history_keyboard_hint">Използвайте ↑/↓ за избор, Enter за търсене или Delete за премахване.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d кбит/с)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (оптимална: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s номинални</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d пропуснати (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s мс (PTS: %2$s | Звук: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s мс</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s МБ (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | Сила на звука: %2$s</string>
-    <string name="download_folder_unavailable">Тази папка не може да се използва. Изберете папка с право на запис, до която системата или изолираната среда позволява достъп на MegaPlayer.</string>
-    <string name="window_maximize">Увеличаване</string>
-    <string name="window_restore">Възстановяване на прозореца</string>
     <string name="equalizer_stream_unavailable">Еквалайзерът и предусилвателят не са достъпни за този поток. Промените ще се приложат при възпроизвеждане на поддържана песен.</string>
     <string name="sleep_timer_end_current_song_description">Таймер за заспиване: край на текущата песен</string>
     <string name="repeat_mode_description">Повторение: %1$s</string>
@@ -540,11 +519,9 @@
     <string name="settings_artist_banner_summary">Изберете банери от YouTube, Apple Music, Last.fm или собствени</string>
     <string name="settings_auto_playlist_summary">Показване на този автоматичен плейлист в библиотеката</string>
     <string name="settings_palette_style_summary">Промяна на съчетаването на генерираните цветове на темата</string>
-    <string name="settings_library_density_summary">Брой колони в мрежата на библиотеката</string>
     <string name="settings_interface_density_summary">Размер на текста, иконите и контролите в цялото приложение</string>
     <string name="settings_initial_tab_summary">Изберете раздела, който се отваря при стартиране на приложението</string>
     <string name="settings_bottom_navigation_summary">Навигацията да остава долу на широки екрани</string>
-    <string name="settings_app_layout_summary">Изберете как съдържанието и плейърът разделят прозореца</string>
     <string name="settings_swipe_sensitivity_summary">Настройте колко лесно плъзгането сменя песента</string>
     <string name="settings_player_control_summary">Показване на този контрол в разгънатия плейър</string>
     <string name="settings_mini_player_control_summary">Показване на този контрол в миниплейъра</string>
@@ -563,12 +540,7 @@
     <string name="settings_room_help_summary">Кодове на стаи, контроли на домакина и предложения за песни</string>
     <string name="settings_room_address_summary">Добавяйте и управлявайте собствени сървъри за стаи</string>
     <string name="settings_download_folder_summary">Изберете къде да се запазват изтеглените песни</string>
-    <string name="settings_reset_download_folder_summary">Използване на папката по подразбиране за изтеглените песни</string>
-    <string name="settings_diagnostic_logs_summary">Четете и копирайте диагностичния журнал на приложението</string>
-    <string name="settings_log_directory_summary">Преглеждайте запазените журнали във файловия мениджър</string>
-    <string name="settings_check_releases_summary">Проверете в GitHub за по-нова версия на MegaPlayer</string>
     <string name="settings_share_apk_summary">Споделяне на пакета на инсталираното приложение като файл</string>
-    <string name="settings_system_font_summary">Използване на шрифта от операционната система</string>
     <string name="settings_thumbnail_shape_summary">Изберете формата на обложките в разгънатия плейър</string>
     <string name="settings_audio_quality_summary">По-високото качество използва повече данни и място</string>
     <string name="settings_resume_prompt_summary">Питане преди продължаване на запазената опашка при стартиране на приложението</string>

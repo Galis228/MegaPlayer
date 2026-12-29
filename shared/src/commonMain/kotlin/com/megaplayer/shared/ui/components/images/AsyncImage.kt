@@ -1,10 +1,8 @@
 package com.megaplayer.shared.ui.components.images
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -27,7 +25,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Scale
 import com.megaplayer.shared.ui.player.ShareMiniPlayerArtwork
-import com.megaplayer.shared.utils.isDesktop
 import com.megaplayer.shared.utils.rememberCachedArtworkPreview
 
 @Composable
@@ -86,11 +83,7 @@ fun AsyncImage(
             (if (shape != null) modifier.clip(shape) else modifier)
                 .then(sizeResolver)
                 .then(
-                    if (isDesktop && showPlaceholderBackground) {
-                        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    } else {
-                        Modifier
-                    },
+                    Modifier,
                 ),
     ) {
         if (showPlaceholderBackground && !url.isNullOrBlank() && preview == null) {

@@ -69,9 +69,7 @@ YouTube blocks all searches from a network address for several minutes after a b
 
 An album match takes priority, followed by the explicit label of the source, when it has one, and the closest duration. If several results still tie, the importer checks whether their credits, track numbers, explicit labels and durations are consistent with copies of the same recording. It leaves ambiguous versions unmatched.
 
-Android, desktop and iOS request suggestions while the user types and load results on submit. `SearchSuggestionLoader` starts at most one request every 300 ms, keeps at most two in flight and always requests the latest text. Failures double the interval up to 9.6 seconds. Text already requested since the field was last empty or submitted comes from memory. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, which never lists the typed text itself. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions, and a late response never replaces a newer one.
-
-Desktop inline search uses the shared loader and does not start a separate preview search.
+Android and iOS request suggestions while the user types and load results on submit. `SearchSuggestionLoader` starts at most one request every 300 ms, keeps at most two in flight and always requests the latest text. Failures double the interval up to 9.6 seconds. Text already requested since the field was last empty or submitted comes from memory. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, which never lists the typed text itself. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions, and a late response never replaces a newer one.
 
 ### Spotify and Apple Music links
 
@@ -91,7 +89,7 @@ Quick picks reuses a source shelf's browse endpoint and continuation only when t
 
 Signed-in, unfiltered Home fetches only missing moods and genres from Explore after its last continuation. Existing main-feed moods skip that request. The moods shelf stays at the end of the main feed, before any separately appended feeds. No other Explore shelves enter signed-in Home.
 
-Mobile API library shelves show saved music albums while podcast shelves remain separate. Filter by browse ID and shared model type, never translated titles. Desktop excludes library/local-only sections under the [agent rule](../AGENTS.md#implementation-rules). Speed Dial is allowed.
+Mobile API library shelves show saved music albums while podcast shelves remain separate. Filter by browse ID and shared model type, never translated titles.
 
 Home cache identity respects account, locale and browse policy. Visitor publication must pass InnerTubeX's session compatibility check before accepting an in-flight response.
 
@@ -99,11 +97,11 @@ Authenticated Home, playlist, shelf and podcast requests reject signed-out respo
 
 Home diagnostics record HTTP status, whether login was requested, credential and visitor presence, region override and shelf counts. They omit credentials and content. A generic feed alone does not establish that YouTube treated a request as signed out.
 
-On mobile, signed-out users and users with Classic recommendations enabled get unfiltered Home Quick picks from local listening history: songs related to recently played tracks plus a few forgotten favourites, stripped of blocked entries, non-musical videos and podcasts before sampling. Filtered Home shelves and their continuations keep API-first selection. Qualified local plays fetch related music for these picks, and new history results rebuild the shelf without a Home reload. API picks remain the fallback until local recommendations are available. When local recommendations are active, unfiltered Home continuations retain the current Quick picks, using API picks only if the current list is empty. Restored snapshots rebuild picks for the current mode, falling back to the snapshot's saved picks when its shortened feed has no API shelf. Signed-out recommendation selection does not enable Classic radio. Desktop Home keeps its API-only discovery selection.
+On mobile, signed-out users and users with Classic recommendations enabled get unfiltered Home Quick picks from local listening history: songs related to recently played tracks plus a few forgotten favourites, stripped of blocked entries, non-musical videos and podcasts before sampling. Filtered Home shelves and their continuations keep API-first selection. Qualified local plays fetch related music for these picks, and new history results rebuild the shelf without a Home reload. API picks remain the fallback until local recommendations are available. When local recommendations are active, unfiltered Home continuations retain the current Quick picks, using API picks only if the current list is empty. Restored snapshots rebuild picks for the current mode, falling back to the snapshot's saved picks when its shortened feed has no API shelf. Signed-out recommendation selection does not enable Classic radio.
 
 Legacy settings migration and backup imports convert `SYSTEM_DEFAULT` and lowercase `system` to `SYSTEM` for app language, content language and content country. Invalid saved content languages and countries return to the system locale before requests, including settings already migrated to v14. Language validation uses the platform locale catalog and bundled resource tags. Imports also clear v13's literal `null` visitor data without discarding valid session values. Failed restores keep their exact settings snapshot.
 
-Artist subscriber and monthly-audience counts use the same extractor without consulting the app or content locale. It preserves YouTube's digits, separators and compact unit, including counts after a translated label. Unknown or ambiguous formats retain YouTube's full text and omit the app's audience label. The shared Compose artist page, About view, menus and song details use that distinction on Android, desktop and iOS. Captured request pairs and refresh instructions are in [test fixtures](test-fixtures.md#artist-audience-counts).
+Artist subscriber and monthly-audience counts use the same extractor without consulting the app or content locale. It preserves YouTube's digits, separators and compact unit, including counts after a translated label. Unknown or ambiguous formats retain YouTube's full text and omit the app's audience label. The shared Compose artist page, About view, menus and song details use that distinction on Android and iOS. Captured request pairs and refresh instructions are in [test fixtures](test-fixtures.md#artist-audience-counts).
 
 ## Brand-account sessions
 
@@ -151,7 +149,7 @@ Providers advertise capabilities. Do not substitute a token minted outside a rea
 
 A CDN 403 for an explicitly untokenized `_nopo` profile excludes that profile without discarding unrelated cached attestation. Tokenized or unidentified profiles invalidate attestation. Retain provider cooldowns, bounded mint deadlines and account/visitor validation.
 
-Android and desktop start audio with VISIONOS 0.1, which plays complete songs without a PO token. It is anonymous, so a signed-in account that may have Premium starts with the web clients, where it can get a higher bitrate, unless its audio quality is Low. iOS also starts with the web clients, because YouTube refuses visionOS requests on reused connections and InnerTubeX cannot close them on iOS. `TokenlessStreamRenewal` does not replace a VISIONOS 0.1 stream.
+Android starts audio with VISIONOS 0.1, which plays complete songs without a PO token. It is anonymous, so a signed-in account that may have Premium starts with the web clients, where it can get a higher bitrate, unless its audio quality is Low. iOS also starts with the web clients, because YouTube refuses visionOS requests on reused connections and InnerTubeX cannot close them on iOS. `TokenlessStreamRenewal` does not replace a VISIONOS 0.1 stream.
 
 Each account refresh reads the membership from YouTube Music's account menu. An entry that opens `/music_premium` is the "Get Music Premium" offer and means a free account, also for Premium Lite, which does not include music. "Paid memberships" (`SPmemberships`) without any Premium offer means Music Premium. Anything else stays unknown and plays like Premium, because calling a Premium account free would lower its bitrate. The result is saved with the session's fingerprint, so another account or brand page starts as unknown. A new subscription counts from the next account refresh. YouTube served the offer in this form in December 2026. The "Paid memberships" entry comes from other public clients, and nobody has checked it on a Premium account yet. The playback log shows the result as `musicMembership`. Do not pass it to `ContentHints.withPremium`: that hint skips PO tokens, and YouTube cuts the stream short when the account has no Premium after all.
 
@@ -167,15 +165,15 @@ The client attempts in a playback report are not a count of requests. An extract
 
 Stream URLs carry their deadline in server time. InnerTubeX converts it with the `Date` header of the player response, so `PlaybackResource.expiresAt` is on the device's clock. Compare it with the device clock and do not correct it again.
 
-Android and desktop playback allow InnerTubeX's progressive transport, which iOS, downloads and canvas requests do not. `IOS_PRODUCER` needs no PO token, but YouTube only returns muxed 360p itag 18 for it, so selection tries it after every other healthy client. `PlaybackResource.isMuxedProgressive` keeps those files out of the persistent song caches, so a later play resolves a full-quality stream again.
+Android playback allows InnerTubeX's progressive transport, which iOS, downloads and canvas requests do not. `IOS_PRODUCER` needs no PO token, but YouTube only returns muxed 360p itag 18 for it, so selection tries it after every other healthy client. `PlaybackResource.isMuxedProgressive` keeps those files out of the persistent song caches, so a later play resolves a full-quality stream again.
 
 iOS playback capabilities exclude WebM video for AVPlayer. The format constraint applies before ranking and cipher processing, so a WebM stream cannot displace compatible MP4 video when available. HLS remains available, and video selection does not change the active audio stream's quality.
 
 YouTube Music video canvas over SABR plays from the start only. Short-clip seeks and clip preparation stay disabled for SABR because mid-video requests often stay on protection status 2 with no media and fail as `ATTESTATION_REQUIRED`. Direct video canvas can still use short clips.
 
-InnerTubeX runs the attestation. The app supplies only the page it runs in: `MegaPlayerPoTokenService` on Android, `IosPageBoundTokenRuntime` on iOS and `DesktopPageBoundTokenRuntime` on desktop.
+InnerTubeX runs the attestation. The app supplies only the page it runs in: `MegaPlayerPoTokenService` on Android and `IosPageBoundTokenRuntime` on iOS.
 
-With crash reporting enabled, `PlaybackClientStats` counts resolve outcomes per client profile and playback successes and failures by category. It stores only catalog profile IDs and counters, never video IDs. Every fifth launch Android and desktop send one Sentry log per profile and reset the counts; sum `playback.play.ok` and `playback.play.fail.*` by `playback.profile` in Sentry Logs to compare clients. iOS counts locally but does not send them yet.
+With crash reporting enabled, `PlaybackClientStats` counts resolve outcomes per client profile and playback successes and failures by category. It stores only catalog profile IDs and counters, never video IDs. Every fifth launch Android sends one Sentry log per profile and resets the counts; sum `playback.play.ok` and `playback.play.fail.*` by `playback.profile` in Sentry Logs to compare clients. iOS counts locally but does not send them yet.
 
 ## SABR
 
@@ -195,9 +193,9 @@ Stream resolution uses the same rule for Android HLS responses. Extracted stream
 
 ## Live tests
 
-`Live*` tests under `shared/src/desktopTest/kotlin/com/megaplayer/shared/youtube/innertube/` contact YouTube. They require explicit opt-in and never run in CI. Supply `INNERTUBE_TOKEN_BASE64` through the environment or untracked `local.properties` for signed-in probes. Never commit credentials or unsanitized traces.
+`Live*` tests under `shared/src/androidHostTest/kotlin/com/megaplayer/shared/youtube/innertube/` contact YouTube. They require explicit opt-in and never run in CI. Supply `INNERTUBE_TOKEN_BASE64` through the environment or untracked `local.properties` for signed-in probes. Never commit credentials or unsanitized traces.
 
-Run `./gradlew :shared:desktopTest --tests '*<suite>' <flags>`.
+Run `./gradlew :shared:testAndroidHostTest --tests '*<suite>' <flags>`.
 
 | Suite | Enable flags |
 | --- | --- |
@@ -205,7 +203,7 @@ Run `./gradlew :shared:desktopTest --tests '*<suite>' <flags>`.
 | `LiveYouTubeRepositorySmokeTest` | `-DrunLiveInnerTubeClientTests=true` |
 | `LiveInnerTubeClientBenchmarkTest` | `-DrunLiveInnerTubeClientBenchmarks=true -DinnerTubeBenchmarkIterations=5` |
 | `LiveInnerTubePlaybackMatrixTest` | `-DrunLiveInnerTubePlaybackMatrix=true` |
-| `LiveIosSabrAudioTest` | `-DrunLiveDesktopSabrPlaybackTest=true` |
+| `LiveIosSabrAudioTest` | `-DrunLiveSabrPlaybackTest=true` |
 | `LiveSignedOutPlaybackMatrixTest` | `-DrunLiveSignedOutPlaybackMatrix=true` |
 | `LiveUploadedSongTest` | `-DliveUploadFile=<local-file>`; uploads, decodes and deletes that track |
 

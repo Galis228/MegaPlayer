@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
@@ -44,8 +43,7 @@ import kotlin.time.Clock
 
 object AlbumLikeState {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val _inFlightAlbumIds = MutableStateFlow<Set<String>>(emptySet())
-    val inFlightAlbumIds = _inFlightAlbumIds.asStateFlow()
+    private val inFlightAlbumIds = MutableStateFlow<Set<String>>(emptySet())
 
     /** One shared query, so a screen full of album badges does not query the database per album. */
     val likedAlbumIds: StateFlow<Set<String>> =
@@ -76,12 +74,12 @@ object AlbumLikeState {
         onResult: (Result<Boolean>) -> Unit,
     ) {
         while (true) {
-            val current = _inFlightAlbumIds.value
+            val current = inFlightAlbumIds.value
             if (album.id in current) {
                 scope.launch { onResult(Result.failure(AlbumLikeToggleAlreadyInProgressException())) }
                 return
             }
-            if (_inFlightAlbumIds.compareAndSet(current, current + album.id)) break
+            if (inFlightAlbumIds.compareAndSet(current, current + album.id)) break
         }
         scope.launch {
             try {
@@ -98,7 +96,7 @@ object AlbumLikeState {
                     }
                 onResult(result)
             } finally {
-                _inFlightAlbumIds.update { it - album.id }
+                inFlightAlbumIds.update { it - album.id }
             }
         }
     }

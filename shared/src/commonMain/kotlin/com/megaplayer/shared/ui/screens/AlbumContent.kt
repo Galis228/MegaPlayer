@@ -63,7 +63,6 @@ import com.megaplayer.shared.ui.components.PlaylistHeaderActions
 import com.megaplayer.shared.ui.components.PlaylistOrderControls
 import com.megaplayer.shared.ui.components.ScrollableListBox
 import com.megaplayer.shared.ui.components.SongListItem
-import com.megaplayer.shared.ui.components.mediumCollectionArtworkSize
 import com.megaplayer.shared.ui.components.rememberItemPlayback
 import com.megaplayer.shared.ui.menu.onSecondaryClick
 import com.megaplayer.shared.ui.navigation.AdaptivePanes
@@ -74,10 +73,8 @@ import com.megaplayer.shared.ui.navigation.rememberHingeSplitState
 import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.carouselScroll
-import com.megaplayer.shared.ui.utils.forLazyRow
 import com.megaplayer.shared.ui.utils.rememberGalleryFlingBehavior
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
-import com.megaplayer.shared.utils.isDesktop
 import org.jetbrains.compose.resources.stringResource
 
 private val AlbumSortOptions =
@@ -267,14 +264,7 @@ fun AlbumContent(
                     }
                 }
                 val mediumArtworkSize =
-                    if (isDesktop && isMedium) {
-                        mediumCollectionArtworkSize(
-                            maxWidth,
-                            maxHeight - contentPadding.calculateTopPadding() - contentPadding.calculateBottomPadding(),
-                        )
-                    } else {
-                        176.dp
-                    }
+                    176.dp
                 val playbackActions: @Composable (() -> Unit)? =
                     if (showPlayback || onFavorite != null) {
                         {
@@ -420,7 +410,7 @@ fun AlbumContent(
                                                             trailingContent = trackTrailingContent?.let { { it(song, index) } },
                                                             showThumbnail = false,
                                                             showAlbum = false,
-                                                            clickableMetadata = isDesktop,
+                                                            clickableMetadata = false,
                                                         )
                                                     }
                                                 }
@@ -443,7 +433,7 @@ fun AlbumContent(
                                                     val otherRowFling = rememberGalleryFlingBehavior()
                                                     LazyRow(
                                                         state = otherRowState,
-                                                        flingBehavior = otherRowFling.forLazyRow(),
+                                                        flingBehavior = otherRowFling,
                                                         contentPadding = PaddingValues(horizontal = 16.dp),
                                                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                                                         modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState, otherRowFling),
@@ -583,7 +573,7 @@ fun AlbumContent(
                                             trailingContent = trackTrailingContent?.let { { it(song, index) } },
                                             showThumbnail = false,
                                             showAlbum = false,
-                                            clickableMetadata = isDesktop,
+                                            clickableMetadata = false,
                                         )
                                     }
                                 }
@@ -609,7 +599,7 @@ fun AlbumContent(
                                         val otherRowFling = rememberGalleryFlingBehavior()
                                         LazyRow(
                                             state = otherRowState,
-                                            flingBehavior = otherRowFling.forLazyRow(),
+                                            flingBehavior = otherRowFling,
                                             contentPadding = PaddingValues(horizontal = 16.dp),
                                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                                             modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState, otherRowFling),

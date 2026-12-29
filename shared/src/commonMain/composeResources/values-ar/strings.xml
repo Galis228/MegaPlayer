@@ -116,7 +116,6 @@
     <string name="artist_list_separator">،</string>
     <string name="view_artist">عرض الفنان</string>
     <string name="view_artists">عرض الفنانين</string>
-    <string name="view_song_info">عرض معلومات الأغنية</string>
     <string name="view_album">عرض الألبوم</string>
     <string name="refetch">أعد الإحضار</string>
     <string name="share">شارك</string>
@@ -226,7 +225,6 @@
     <string name="sleep_timer_fade">تلاشٍ تدريجي</string>
     <string name="sleep_timer_fade_description">خفض مستوى الصوت في الدقيقة الأخيرة</string>
     <string name="sleep_timer_end_of_playlist_description">مؤقّت النوم: نهاية قائمة التشغيل</string>
-    <string name="stopping_at_end_of_playlist">سيتوقف عند نهاية قائمة التشغيل</string>
     <string name="error_unknown">خطأ غير معروف</string>
     <string name="external_activity_unavailable">لا يوجد تطبيق متاح يمكنه تنفيذ هذا الإجراء، أو أن الوصول قد رُفض.</string>
     <!-- Player action -->
@@ -425,13 +423,6 @@
     <string name="metro_easter_egg_disabled">وضع المترو متوقف</string>
     <string name="metro_easter_egg_title">وضع المترو</string>
     <string name="metro_easter_egg_description">اركب قطار MP14 على شريط تقدّم التشغيل. تصميم القطار من @ipsumhh (x.com/ipsumhh).</string>
-    <string name="devtools_render_backend">خلفية العرض</string>
-    <string name="devtools_render_backend_description">تسري التغييرات بعد إعادة التشغيل. لتجاوزات متغيّرات البيئة وJVM الأولوية، وقد يعود Skiko إلى البديل إذا تعذّر تهيئة الخلفية المختارة.</string>
-    <string name="devtools_render_backend_auto">تلقائي</string>
-    <string name="devtools_render_backend_direct3d">Direct3D</string>
-    <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">برمجي</string>
-    <string name="devtools_render_backend_metal">Metal</string>
     <!-- Appearance Settings -->
     <string name="appearance_title">مظهر</string>
     <string name="appearance_theme">سمة</string>
@@ -467,7 +458,6 @@
     <string name="automatic_backup_location">تبقى النسخ الاحتياطية على هذا الجهاز. قد تؤجّلها أنظمة التشغيل المحمولة. تعمل نسخ سطح المكتب أثناء فتح MegaPlayer.</string>
     <string name="automatic_backup_restore">استعادة نسخة احتياطية تلقائية</string>
     <string name="automatic_backup_restore_empty">لا توجد نسخ احتياطية تلقائية متاحة.</string>
-    <string name="automatic_backup_restore_desc">اختر نسخة احتياطية تلقائية محفوظة لاستعادتها.</string>
     <string name="legacy_recovery_export_title">تصدير المكتبة القديمة</string>
     <string name="legacy_recovery_export_desc">احفظ المكتبة التي تعذّر نقلها من الإصدار 13 كملف نسخة احتياطية. استعد ذلك الملف لمحاولة النقل مرة أخرى.</string>
     <string name="legacy_recovery_export_success">صُدّرت المكتبة القديمة</string>
@@ -624,8 +614,6 @@
     <!-- Shared desktop strings -->
     <string name="app_language">لغة التطبيق</string>
     <string name="account_logout_message">سيتم تسجيل خروجك من حساب YouTube Music على هذا الجهاز. سيبقى المحتوى المنزّل والمحلي متاحًا.</string>
-    <string name="account_downloading_nightly_update">جارٍ تنزيل التحديث الليلي</string>
-    <string name="account_nightly_update_available">تحديث ليلي جديد متاح</string>
     <!-- Shared settings UI -->
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">عناصر التحكم</string>
@@ -639,9 +627,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">استعادة نسخة MegaPlayer الاحتياطية</string>
-    <string name="onboarding_backup_picker_error">تعذر فتح أداة اختيار النسخة الاحتياطية: %1$s</string>
-    <string name="onboarding_backup_restore_failed">فشلت الاستعادة: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -667,7 +652,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_hide_miniplayer">إخفاء المشغّل المصغّر</string>
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -786,24 +770,6 @@
     <string name="updates_notification_settings">إعدادات إشعارات Android</string>
     <string name="widget_recognizer_open_result">فتح الأغنية التي تم التعرّف عليها</string>
     <string name="statistics_load_failed">تعذر تحديث الإحصاءات. حاول مجددًا.</string>
-    <string name="desktop_platform_unsupported">نظام التشغيل هذا غير مدعوم في MegaPlayer. استخدم Windows 10 أو أحدث، أو macOS، أو توزيعة Linux غير Omarchy.</string>
-    <string name="shortcut_toggle_expanded">تبديل توسيع المشغّل</string>
-    <string name="desktop_display_unavailable">تعذر على MegaPlayer الاتصال بشاشة X لهذه الجلسة. شغّله من جلسة سطح المكتب مع ضبط المتغير DISPLAY.</string>
-    <string name="webkit_install_hint">يتطلب تسجيل الدخول المضمّن WebKitGTK 4.1 (%1$s). ثبّته باستخدام مدير حزم النظام.</string>
-    <string name="webkit_install_command">ثبّته باستخدام:\n%1$s</string>
-    <string name="webkit_appimage_hint">تستخدم إصدارات AppImage أيضًا مكتبات WebKitGTK في النظام لتسجيل الدخول.</string>
-    <string name="search_history_keyboard_hint">استخدم ↑/↓ للتحديد، وEnter للبحث، وDelete للإزالة.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d كيلوبت/ث)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (المثلى: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s اسميًا</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d إطارًا مفقودًا (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s مللي ثانية (PTS: %2$s | الصوت: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s مللي ثانية</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s ميغابايت (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | مستوى الصوت: %2$s</string>
-    <string name="download_folder_unavailable">تعذر استخدام هذا المجلد. اختر مجلدًا قابلًا للكتابة يسمح النظام أو بيئة العزل لتطبيق MegaPlayer بالوصول إليه.</string>
-    <string name="window_maximize">تكبير</string>
-    <string name="window_restore">استعادة حجم النافذة</string>
     <string name="equalizer_stream_unavailable">موازن الصوت والتضخيم المسبق غير متاحين لهذا البث. تُطبّق التغييرات عند تشغيل مقطع مدعوم.</string>
     <string name="sleep_timer_end_current_song_description">مؤقت النوم: نهاية الأغنية الحالية</string>
     <string name="repeat_mode_description">التكرار: %1$s</string>
@@ -885,11 +851,9 @@
     <string name="settings_artist_banner_summary">اختر صور لافتات من YouTube أو Apple Music أو Last.fm أو صورًا مخصصة</string>
     <string name="settings_auto_playlist_summary">أظهر قائمة التشغيل التلقائية هذه في مكتبتك</string>
     <string name="settings_palette_style_summary">غيّر طريقة دمج التطبيق لألوان المظهر المُنشأة</string>
-    <string name="settings_library_density_summary">عدد الأعمدة في شبكة المكتبة</string>
     <string name="settings_interface_density_summary">حجم النص والرموز وعناصر التحكم في التطبيق كله</string>
     <string name="settings_initial_tab_summary">اختر علامة التبويب التي تُفتح عند بدء التطبيق</string>
     <string name="settings_bottom_navigation_summary">أبقِ التنقل في الأسفل على الشاشات العريضة</string>
-    <string name="settings_app_layout_summary">اختر كيفية توزيع المحتوى والمشغل داخل النافذة</string>
     <string name="settings_swipe_sensitivity_summary">اضبط مدى سهولة تبديل الأغاني بالسحب</string>
     <string name="settings_player_control_summary">أظهر عنصر التحكم هذا في المشغل الموسع</string>
     <string name="settings_mini_player_control_summary">أظهر عنصر التحكم هذا في المشغل المصغر</string>
@@ -908,12 +872,7 @@
     <string name="settings_room_help_summary">رموز الغرف وعناصر تحكم المضيف واقتراحات الأغاني</string>
     <string name="settings_room_address_summary">أضف خوادم غرف مخصصة وأدرها</string>
     <string name="settings_download_folder_summary">اختر مكان حفظ الأغاني المنزّلة</string>
-    <string name="settings_reset_download_folder_summary">استخدم المجلد الافتراضي للأغاني المنزّلة</string>
-    <string name="settings_diagnostic_logs_summary">اقرأ سجل تشخيص التطبيق وانسخه</string>
-    <string name="settings_log_directory_summary">تصفح ملفات السجل المحفوظة في مدير الملفات</string>
-    <string name="settings_check_releases_summary">ابحث عن إصدار أحدث من MegaPlayer على GitHub</string>
     <string name="settings_share_apk_summary">شارك حزمة التطبيق المثبت كملف</string>
-    <string name="settings_system_font_summary">استخدم الخط الذي يوفره نظام التشغيل</string>
     <string name="settings_thumbnail_shape_summary">اختر شكل الأغلفة في المشغل الموسع</string>
     <string name="settings_audio_quality_summary">الجودة الأعلى تستهلك بيانات ومساحة تخزين أكثر</string>
     <string name="settings_resume_prompt_summary">اسأل قبل استئناف قائمة الانتظار المحفوظة عند بدء التطبيق</string>

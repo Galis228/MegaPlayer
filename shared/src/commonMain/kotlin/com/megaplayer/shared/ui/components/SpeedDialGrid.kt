@@ -10,7 +10,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -125,7 +123,6 @@ import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.playback.LocalPlaybackController
 import com.megaplayer.shared.ui.utils.artistArtworkShape
 import com.megaplayer.shared.ui.utils.carouselScroll
-import com.megaplayer.shared.utils.isDesktop
 import com.megaplayer.shared.viewmodels.shouldShowSpeedDialSurprise
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.floor
@@ -282,7 +279,7 @@ fun SpeedDialGrid(
     if (isLandscape) {
         val rows = 3
         val landscapeItemSize = landscapeMaxItemSize * (gridItemSize.thumbnailHeight / GridThumbnailHeight)
-        val flingBehavior = if (isDesktop) ScrollableDefaults.flingBehavior() else rememberSnapFlingBehavior(gridState, SnapPosition.Start)
+        val flingBehavior = rememberSnapFlingBehavior(gridState, SnapPosition.Start)
         val gridHeight = landscapeItemSize * rows + itemGap * (rows - 1)
 
         @Composable

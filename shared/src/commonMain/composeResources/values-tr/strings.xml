@@ -95,7 +95,6 @@
     <string name="remove_all_downloads">Tüm indirmeleri kaldır</string>
     <string name="add_to_playlist">Çalma listesine ekle</string>
     <string name="view_artist">Sanatçıyı görüntüle</string>
-    <string name="view_song_info">Şarkı bilgilerini görüntüle</string>
     <string name="view_album">Albümü görüntüle</string>
     <string name="refetch">Yenile</string>
     <string name="share">Paylaş</string>
@@ -365,10 +364,6 @@
     <string name="settings_updates_title">Güncellemeler</string>
     <string name="settings_updates_available_description">Yeni bir MegaPlayer güncellemesi mevcut</string>
     <string name="settings_about_title">MegaPlayer hakkında</string>
-    <string name="devtools_render_backend">İşleme altyapısı</string>
-    <string name="devtools_render_backend_description">Değişiklikler yeniden başlatmanın ardından geçerli olur. Ortam değişkenleri ve JVM üzerinden yapılan render API geçersiz kılmaları önceliklidir. Seçilen işleme altyapısı başlatılamazsa Skiko alternatif bir altyapıya geçebilir.</string>
-    <string name="devtools_render_backend_auto">Otomatik</string>
-    <string name="devtools_render_backend_software">Yazılım</string>
     <string name="settings_search_placeholder">Ayarlarda ara</string>
     <string name="settings_search_no_results">Ayar bulunamadı</string>
     <string name="settings_search_no_results_desc">"%1$s" için eşleşme yok</string>
@@ -765,7 +760,6 @@
     <string name="device_connect_device_type_ios">IOS</string>
     <string name="device_connect_device_type_unknown">Bilinmeyen cihaz</string>
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
-    <string name="device_connect_picker_title">Bir cihaza bağlanın</string>
     <string name="device_connect_available">Kullanılabilir</string>
     <!-- Crash report -->
     <!-- Side Menu -->
@@ -849,14 +843,12 @@
     <string name="play_oldest_first">En eskiden oynat</string>
     <string name="compact_rounded">Kompakt yuvarlatılmış</string>
     <string name="configured">Yapılandırıldı</string>
-    <string name="could_not_add_to_playlist">%1$s adlı listeye eklenemedi: %2$s</string>
     <string name="could_not_finish_adding_song">%1$s eklenmesi tamamlanamadı: %2$s</string>
     <string name="could_not_finish_removing_songs">Şarkıların kaldırılması tamamlanamadı: %1$s</string>
     <string name="could_not_queue_download">İndirme sıraya alınamadı</string>
     <string name="deepl_api_key">DeepL API anahtarı</string>
     <string name="delete_all_recent_from_searches_question">Son aramalardaki şarkıların hepsi silinsin mi?</string>
     <string name="delete_all_recent_searches_question">Tüm son aramalar silinsin mi?</string>
-    <string name="delete_downloaded_audio">İndirilen sesi sil</string>
     <string name="delete_downloaded_episodes">İndirilen bölümleri sil</string>
     <string name="delete_failed">Silme başarısız</string>
     <string name="delete_playlist">Çalma listesini sil</string>
@@ -883,8 +875,6 @@
     <string name="explicit">Uygunsuz içerik (Explicit)</string>
     <string name="export_album">Albümü dışa aktar</string>
     <string name="export_collection">%1$s dışa aktar</string>
-    <string name="export_format_csv_description">Elektronik tablolar için şarkı listesi</string>
-    <string name="export_format_m3u_description">YouTube Music bağlantılı çalma listesi dosyası</string>
     <string name="export_as_format">"%1$s" olarak dışa aktar</string>
     <string name="exporting_collection">%1$s dışa aktarılıyor</string>
     <string name="export_saved">Dışa aktarma kaydedildi</string>
@@ -972,7 +962,6 @@
     <string name="move_to_bottom">En alta taşı</string>
     <string name="move_to_top">En üste taşı</string>
     <string name="move_up">Yukarı taşı</string>
-    <string name="no_editable_playlists">Düzenlenebilir çalma listesi yok</string>
     <string name="no_matches">Eşleşme bulunamadı</string>
     <string name="no_newer_metadata">Daha yeni meta veri bulunamadı</string>
     <string name="no_playable_items">Oynatılabilir öge bulunamadı</string>
@@ -1230,8 +1219,6 @@
     <string name="token_login_sensitive_warning_title">Bu jeton hassas veriler içeriyor.</string>
     <string name="token_login_sensitive_warning_generic">Jetonu PAYLAŞMAYIN.</string>
     <string name="token_login_error_missing_auth_cookie">Boş olmayan bir SAPISID, __Secure-1PAPISID veya __Secure-3PAPISID çerezi ekleyin.</string>
-    <string name="account_picker_title">Bir YouTube kanalı seçin</string>
-    <string name="account_picker_subtitle">Bu Google hesabında birden fazla kanal var. Kullanmak istediğinizi seçin.</string>
     <string name="statistics">İstatistikler</string>
     <string name="save_changes">Değişiklikleri kaydet</string>
     <string name="general">Genel</string>
@@ -1440,81 +1427,29 @@
     <string name="account_user_icon">Kullanıcı</string>
     <string name="account_logout_confirm">Oturum kapatılsın mı?</string>
     <string name="account_sign_in">Oturum aç</string>
-    <string name="account_logout_webview_failed">Oturum kapatıldı, ancak WebView giriş profili kaldırılamadı.</string>
-    <string name="account_webview_remove_failed">WebView giriş profili kaldırılamadı.</string>
-    <string name="account_retry_cleanup">Temizlemeyi tekrar dene</string>
     <string name="account_login_with_token">Jeton ile giriş yap</string>
     <string name="account_login_with_token_hint">Belirteçleri görüntülemek veya düzenlemek için dokunun</string>
-    <string name="account_downloading_update">v%1$s indiriliyor</string>
-    <string name="account_update_available">v%1$s mevcut</string>
     <string name="cd_playback_position">Oynatma konumu</string>
-    <string name="cd_account_menu">Hesap menüsü</string>
     <string name="playback_error">Oynatma hatası</string>
-    <string name="spotify_login_title">Spotify ile oturum aç</string>
-    <string name="spotify_login_unavailable">Spotify girişi kullanılamıyor</string>
-    <string name="spotify_session_read_failed">Spotify oturumu okunamadı.</string>
-    <string name="spotify_session_sign_in">Devam etmek için Spotify’da oturum açın</string>
-    <string name="spotify_login_sign_in">Spotify girişi</string>
-    <string name="spotify_login_ready">Spotify girişi açılmaya hazır.</string>
-    <string name="spotify_login_waiting">Spotify girişi bekleniyor…</string>
-    <string name="spotify_login_open">Giriş açık</string>
-    <string name="spotify_login_button">Spotify girişini aç</string>
     <string name="spotify_import_picker_title">Spotify çalma listelerini seçin</string>
-    <string name="spotify_import_picker_description">Mevcut bir hedefe eklemek için bir çalma listesi seçin veya ayrı ayrı oluşturmak için birkaç tane seçin.</string>
-    <string name="spotify_import_selected_count">%1$d seçildi</string>
-    <string name="spotify_import_playlist_label">Spotify çalma listesi</string>
     <string name="spotify_import_review">İncele (%1$d)</string>
-    <string name="spotify_import_limit_warning">Spotify içe aktarmaları her çalma listesindeki ilk 5.000 ögeyle sınırlıdır.</string>
-    <string name="spotify_import_choose_destination">Hedef seçin</string>
-    <string name="spotify_import_destination_description">Eşitlenen bir YouTube Music çalma listesi oluşturun veya bu şarkıları düzenleyebileceğiniz bir listeye ekleyin.</string>
     <string name="spotify_import_create_new_playlist">Yeni bir YouTube Music çalma listesi oluştur</string>
-    <string name="spotify_import_existing_playlists">Mevcut çalma listeleri</string>
-    <string name="spotify_import_loading_library">Spotify kütüphaneniz yükleniyor</string>
-    <string name="spotify_import_loading_playlists">Spotify çalma listeleri yükleniyor</string>
-    <string name="spotify_import_error_no_playlists">Spotify çalma listesi bulunamadı.</string>
-    <string name="spotify_import_error_sign_in_failed">Spotify girişi başarısız oldu.</string>
-    <string name="spotify_import_error_load_playlists">Seçilen Spotify çalma listeleri yüklenemedi.</string>
-    <string name="spotify_import_error_no_matched_songs">Bu çalma listesindeki hiçbir şarkı eşleştirilemedi.</string>
-    <string name="spotify_import_error_import_failed">Spotify çalma listesi içe aktarılamadı.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">İçe aktarılamayan %1$d Spotify çalma listesindeki şarkı atlandı.</item>
         <item quantity="other">İçe aktarılamayan %1$d Spotify çalma listesindeki şarkılar atlandı.</item>
     </plurals>
-    <string name="spotify_import_imported_all">%1$d Spotify listesi %2$d şarkı ile içe aktarıldı.</string>
     <string name="spotify_import_imported_partial">%2$d çalma listesinden %1$d tanesi %3$d şarkı ile içe aktarıldı. %4$d başarısız oldu.</string>
-    <string name="spotify_import_imported_none">Seçilen Spotify listelerinin hiçbiri içe aktarılamadı.</string>
-    <string name="spotify_import_canceled">Spotify içe aktarma %2$d listenin %1$d tanesinden sonra iptal edildi.</string>
-    <string name="spotify_import_all_already_in_destination">Eşleşen tüm şarkılar hedef çalma listesinde zaten mevcuttu.</string>
-    <string name="spotify_import_alert_title">Spotify içe aktarma</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">Dil ve bölge</string>
     <string name="settings_content_language">Varsayılan içerik dili</string>
     <string name="settings_content_country">Varsayılan içerik ülkesi</string>
-    <string name="settings_layouts">Düzenler</string>
-    <string name="settings_app_layout">Uygulama düzeni</string>
-    <string name="settings_layout_canvas">Canvas (Tuval)</string>
-    <string name="settings_layout_stage">Stage (Sahne)</string>
-    <string name="settings_floating_search">Kayan arama</string>
-    <string name="settings_floating_search_description">Aramayı açılır bir spotlight penceresinde aç</string>
-    <string name="settings_system_window_frame">Sistem pencere çerçevesi</string>
-    <string name="settings_system_window_frame_description">Özel dekorasyonlar yerine sistem pencere çerçevesini kullan. Yeniden başlatma gerektirir.</string>
-    <string name="settings_disable_wayland_fix">Wayland ölçekleme düzeltmesini devre dışı bırak</string>
-    <string name="settings_disable_wayland_fix_description">Wayland oturumları için otomatik ölçekleme algılamasını kapatır. Yeniden başlatma gerektirir.</string>
-    <string name="settings_crop_album_art">Albüm kapağını kırp</string>
-    <string name="settings_crop_album_art_description">Albüm kapağını oynatıcı arayüzüne sığacak şekilde kırp</string>
     <string name="settings_solid">Düz</string>
-    <string name="settings_swap_player_controls">Oynatıcı düğmeleri ile şarkı bilgisini yer değiştir</string>
-    <string name="settings_swap_player_controls_description">Oynatıcı kontrollerini ortaya, şarkı bilgilerini sola yerleştir</string>
     <string name="settings_artist_sources">Sanatçı görsel kaynakları</string>
     <string name="settings_artist_icon_source">Sanatçı simgesi kaynağı</string>
     <string name="settings_artist_banner_source">Sanatçı afişi kaynağı</string>
-    <string name="settings_artist_source_custom">Özel</string>
     <string name="settings_seconds_value">%1$d saniye</string>
-    <string name="settings_playback_speed_locked_listen_together">Birlikte Dinle kullanılırken çalma hızı sabittir</string>
     <string name="settings_diagnostic_logging">Tanılama günlüğü</string>
     <string name="settings_diagnostic_logging_description">Uygulama tanılamalarını yerel günlük dosyasına kaydet</string>
-    <string name="settings_view_application_logs">Uygulama günlüklerini görüntüle</string>
-    <string name="settings_open_log_folder">Günlük klasörünü aç</string>
     <string name="settings_theme_color">Tema rengi</string>
     <string name="settings_theme_color_description">Uygulama paletini oluşturmak için kullanılan rengi seçin</string>
     <string name="settings_color_hex">Onaltılık renk (Hex)</string>
@@ -1523,102 +1458,27 @@
     <string name="settings_home_section_items">%1$d öge</string>
     <string name="settings_home_section_dynamic">Ana sayfadan dinamik bölüm</string>
     <!-- macOS Application Menu Bar strings -->
-    <string name="menu_file">Dosya</string>
-    <string name="menu_edit">Düzen</string>
     <string name="menu_controls">Denetimler</string>
-    <string name="menu_account">Hesap</string>
-    <string name="menu_view">Görünüm</string>
-    <string name="menu_window">Pencere</string>
-    <string name="menu_help">Yardım</string>
-    <string name="menu_reload">Yeniden yükle</string>
-    <string name="menu_close_window">Pencereyi kapat</string>
-    <string name="menu_undo">Geri al</string>
-    <string name="menu_redo">Yinele</string>
-    <string name="menu_cut">Kes</string>
-    <string name="menu_copy">Kopyala</string>
     <string name="menu_paste">Yapıştır</string>
-    <string name="menu_select_all">Tümünü seç</string>
-    <string name="menu_play">Oynat</string>
-    <string name="menu_pause">Duraklat</string>
-    <string name="menu_next">Sonraki</string>
-    <string name="menu_previous">Önceki</string>
     <string name="menu_seek_forward">İleri sar</string>
     <string name="menu_seek_backward">Geri sar</string>
-    <string name="menu_shuffle">Karışık çal</string>
     <string name="menu_repeat">Tekrarla</string>
     <string name="menu_repeat_off">Kapalı</string>
     <string name="menu_repeat_all">Tümü</string>
     <string name="menu_repeat_one">Tek parça</string>
-    <string name="menu_increase_volume">Sesi artır</string>
-    <string name="menu_decrease_volume">Sesi azalt</string>
-    <string name="menu_mute">Sesi kapat</string>
-    <string name="menu_unmute">Sesi aç</string>
-    <string name="menu_switch_account">Hesap değiştir…</string>
-    <string name="menu_sign_out">Çıkış yap</string>
-    <string name="menu_sign_in">Giriş yap…</string>
-    <string name="menu_show_lyrics">Şarkı sözlerini göster</string>
-    <string name="menu_hide_lyrics">Şarkı sözlerini gizle</string>
-    <string name="menu_show_playing_next">Sıradakileri göster</string>
-    <string name="menu_hide_playing_next">Sıradakileri gizle</string>
-    <string name="menu_fullscreen_player">Tam ekran oynatıcı</string>
-    <string name="menu_library">Kütüphane</string>
-    <string name="menu_enter_full_screen">Tam ekrana geç</string>
-    <string name="menu_exit_full_screen">Tam ekrandan çık</string>
-    <string name="menu_minimize">Simge durumuna küçült</string>
-    <string name="menu_zoom">Büyüt</string>
-    <string name="menu_miniplayer">Mini oynatıcı</string>
-    <string name="menu_keyboard_shortcuts">Klavye kısayolları</string>
-    <string name="menu_application_logs">Uygulama günlükleri</string>
-    <string name="menu_report_issue">Sorun bildir…</string>
-    <string name="menu_about_megaplayer">MegaPlayer hakkında</string>
-    <string name="menu_song">Şarkı</string>
     <string name="menu_stop">Durdur</string>
-    <string name="menu_go_to_current_song">Çalan şarkıya git</string>
-    <string name="menu_set_volume_maximum">Sesi maksimuma ayarla</string>
-    <string name="menu_set_volume_minimum">Sesi minimuma ayarla</string>
-    <string name="menu_shuffle_on">Açık</string>
-    <string name="menu_shuffle_off">Kapalı</string>
-    <string name="menu_back">Geri</string>
-    <string name="menu_forward">İleri</string>
-    <string name="menu_new_playlist">Yeni çalma listesi</string>
-    <string name="menu_add_to_playlist">Çalma listesine ekle</string>
-    <string name="menu_share">Paylaş</string>
-    <string name="menu_copy_link">Bağlantıyı kopyala</string>
-    <string name="menu_create_station">İstasyon oluştur</string>
-    <string name="menu_play_next">Sonraki olarak çal</string>
-    <string name="menu_add_to_queue">Sıraya ekle</string>
-    <string name="menu_show_artist_in_library">Sanatçıyı kütüphanede göster</string>
-    <string name="menu_show_album_in_library">Albümü kütüphanede göster</string>
-    <string name="menu_show_in_youtube_music">YouTube Music’te göster</string>
     <string name="menu_love_song">Beğenilen şarkılara ekle</string>
     <string name="menu_unlove_song">Beğenilen şarkılardan kaldır</string>
-    <string name="menu_download">İndir</string>
-    <string name="menu_remove_download">İndirmeyi kaldır</string>
     <string name="menu_history">Geçmiş</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sleep_timer_end_of_song">Şarkı sonunda</string>
-    <string name="sign_in_to_add_playlists">Çalma listelerine eklemek için oturum açın</string>
     <string name="sign_in">Oturum aç</string>
-    <string name="stats_for_nerds">Meraklısı için istatistikler</string>
-    <string name="copy_debug_info">Hata ayıklama bilgisini kopyala</string>
-    <string name="copy_url_at_current_time">Geçerli zamandaki URL’yi kopyala</string>
-    <string name="retry_cleanup">Temizlemeyi tekrar dene</string>
-    <string name="windows_login_helper">Windows giriş yardımcısı</string>
-    <string name="start_login_process">Giriş işlemini başlat</string>
     <string name="complete_sign_in">Girişi tamamla</string>
-    <string name="youtube_login_webview_unwritable">WebView veri dizini yazılabilir olmadığı için YouTube girişi başlatılamıyor.</string>
-    <string name="confirm_delete_stored_audio">Seçilen kayıtlı ses dosyaları silinecektir.</string>
-    <string name="clear_collection_confirm">%1$s temizlensin mi?</string>
-    <string name="confirm_clear_collection">Bu koleksiyondaki tüm kayıtlı ses dosyaları silinecektir.</string>
     <string name="logout">Çıkış yap</string>
     <string name="library">Kütüphane</string>
     <string name="lyrics">Şarkı sözleri</string>
     <string name="error">Hata</string>
     <string name="start">Başlat</string>
-    <plurals name="remove_songs_from_device_confirm">
-        <item quantity="one">%1$d şarkı bu cihazdan kaldırılsın mı?</item>
-        <item quantity="other">%1$d şarkı bu cihazdan kaldırılsın mı?</item>
-    </plurals>
     <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Sunucu günlükleri</string>
@@ -1628,118 +1488,49 @@
     <string name="enable_song_cache">Şarkı önbelleği</string>
     <string name="enable_song_cache_desc">Oynatma sırasında şarkıları otomatik olarak önbelleğe al</string>
     <!-- Desktop: application logs -->
-    <string name="app_logs">Uygulama günlükleri</string>
-    <string name="no_logs_available">Kullanılabilir günlük yok</string>
     <string name="export_logs">Günlükleri dışa aktar</string>
     <!-- Desktop: backup & restore -->
     <string name="create_backup">Yedek oluştur</string>
-    <string name="create_backup_desc">Tüm ayarları, hesapları, kimlik bilgilerini ve kütüphane verilerini dışa aktarın</string>
     <string name="restore_backup">Yedeği geri yükle</string>
-    <string name="restore_backup_desc">Bir Android veya masaüstü MegaPlayer yedeğini içe aktarın ve yeniden başlatın</string>
-    <string name="sensitive_backup">Hassas yedek</string>
-    <string name="restore_backup_confirm">Yedek geri yüklensin mi?</string>
     <string name="restore">Geri yükle</string>
-    <string name="restoring_backup">Yedeğiniz geri yükleniyor…\nMegaPlayer otomatik olarak yeniden başlatılacak.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="hidden_items_count">Gizlenen ögeler (%1$d)</string>
-    <string name="hidden_library_items">Gizlenen kütüphane ögeleri</string>
-    <string name="delete_playlist_confirm">Çalma listesi silinsin mi?</string>
     <!-- Desktop: Listen Together -->
     <string name="join_room">Odaya katıl</string>
     <!-- Desktop: onboarding -->
     <string name="privacy_policy">Gizlilik politikamızı okuyun</string>
     <string name="log_in">Giriş yap</string>
     <string name="restore_from_backup">Yedekten geri yükle</string>
-    <string name="onboarding_backup_picker_title">MegaPlayer yedeğini geri yükle</string>
-    <string name="onboarding_backup_picker_error">Yedek seçici açılamadı: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Geri yükleme başarısız oldu: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="edit_sidebar">Kenar çubuğunu düzenle</string>
     <string name="exit_fullscreen">Tam ekrandan çık</string>
     <string name="fullscreen">Tam ekran</string>
     <string name="go_back">Geri git</string>
     <string name="search_music">Müzik ara</string>
     <string name="clear_search">Aramayı temizle</string>
-    <string name="remove_from_search_history">%1$s arama geçmişinden kaldırılsın</string>
     <string name="downloading">İndiriliyor</string>
-    <string name="downloading_count">İndiriliyor (%1$d)</string>
     <string name="queued">Sırada</string>
     <string name="stop_downloading">İndirmeyi durdur</string>
     <string name="drag_to_reorder_x">%1$s ögesini yeniden sıralamak için sürükleyin</string>
-    <string name="close_fullscreen_player">Tam ekran oynatıcıyı kapat</string>
-    <string name="exit_expanded_mode">Genişletilmiş moddan çık</string>
-    <string name="close_search">Aramayı kapat</string>
-    <string name="search_for_music">Müzik ara…</string>
-    <string name="close_video_fullscreen">Tam ekran videoyu kapat</string>
     <string name="switch_to_audio">Sese geç</string>
     <string name="prefer_word_synced_lyrics">Kelime senkronlu şarkı sözlerini tercih et</string>
     <string name="prefer_word_synced_lyrics_description">Kelime zamanlamalarını aramak için satır senkronlu veya düz şarkı sözlerine geçmeden önce etkin kaynakları kontrol et</string>
     <string name="thumbnail">Küçük resim</string>
     <string name="miniplayer">Mini oynatıcı</string>
-    <string name="no_track_playing">Çalmıyor</string>
-    <string name="enter_focus_mode">Odaklanma moduna geç</string>
-    <string name="close_miniplayer">Mini oynatıcıyı kapat</string>
-    <string name="exit_focus_mode">Odaklanma modundan çık</string>
     <string name="more_options_for">%1$s için daha fazla seçenek</string>
-    <string name="keyboard_shortcuts_sheet">Klavye kısayolları sayfası</string>
-    <string name="keyboard_shortcuts">Klavye kısayolları</string>
-    <string name="press_x_or_esc_to_dismiss">Kapatmak için %1$s ` veya Esc tuşuna basın</string>
-    <string name="search_shortcuts">Kısayollarda ara…</string>
-    <string name="no_shortcuts_matching">"%1$s" ile eşleşen kısayol bulunamadı</string>
     <string name="or">veya</string>
-    <string name="no_lyrics_for_this_track">Bu parça için şarkı sözü yok</string>
     <!-- Desktop: keyboard shortcuts sheet -->
-    <string name="shortcuts_playback">Oynatma</string>
-    <string name="shortcuts_volume">Ses seviyesi</string>
-    <string name="shortcuts_music_video">Müzik videosu</string>
-    <string name="shortcuts_navigation_interface">Gezinme ve arayüz</string>
-    <string name="shortcut_play_pause">Oynat / Duraklat</string>
-    <string name="shortcut_seek_backward_forward">5 sn geri / ileri sar</string>
-    <string name="shortcut_jump_percent" formatted="false">Şuraya atla: 0\u0025 – 90\u0025</string>
-    <string name="shortcut_next_track">Sonraki parça</string>
-    <string name="shortcut_previous_track">Önceki parça</string>
-    <string name="shortcut_toggle_shuffle">Karıştırmayı aç/kapat</string>
-    <string name="shortcut_cycle_repeat">Tekrarlama modunu değiştir</string>
-    <string name="shortcut_volume_up_down">Sesi artır / azalt 10\u0025</string>
-    <string name="shortcut_volume_step">Sesi kademeli artır / azalt</string>
-    <string name="shortcut_mute_unmute">Sesi kapat / aç</string>
-    <string name="shortcut_toggle_video">Video modunu / oynatıcıyı aç/kapat</string>
-    <string name="shortcut_toggle_fullscreen_video">Tam ekran videoyu aç/kapat</string>
-    <string name="shortcut_toggle_captions">Altyazıları aç/kapat</string>
-    <string name="shortcut_open_search">Aramayı aç</string>
-    <string name="shortcut_toggle_lyrics">Şarkı sözleri panelini aç/kapat</string>
-    <string name="shortcut_toggle_queue">Sıra panelini aç/kapat</string>
-    <string name="shortcut_toggle_device_connect">Cihaz Bağlantısı panelini aç/kapat</string>
     <string name="shortcut_open_settings">Ayarları aç</string>
-    <string name="shortcut_toggle_shortcuts">Kısayollar sayfasını aç/kapat</string>
-    <string name="shortcut_developer_log">Geliştirici günlük görüntüleyicisi</string>
-    <string name="shortcut_dismiss_dialogs">Pencereleri veya tam ekranı kapat</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Sözlerin altına latinizasyon ekle</string>
     <string name="allow_song_to_be_liked_again">Bu şarkının yeniden beğenilmesine izin ver</string>
-    <string name="display_gaps_between_sections">Söz bölümleri arasında boşluk bırak</string>
     <string name="downloading_percent">İndiriliyor... %2$s%1$d</string>
-    <string name="follow_agent_positioning_hints">Rol konumlandırma ipuçlarını takip et</string>
-    <string name="hide_lyrics">Şarkı sözlerini gizle</string>
-    <string name="hide_queue">Sırayı gizle</string>
     <string name="lyrics_menu">Şarkı sözleri menüsü</string>
-    <string name="make_available_offline">Çevrimdışı kullanım için hazırla</string>
-    <string name="media_details">Medya ayrıntıları</string>
     <string name="no_provider_results_found">Sağlayıcı sonucu bulunamadı</string>
     <string name="remove_from_playlist">Çalma listesinden kaldır</string>
     <string name="remove_from_saved_podcasts">Kayıtlı podcast’lerden kaldır</string>
-    <string name="romanize_track">Parçayı latinize et</string>
     <string name="save_podcast">Podcast’i kaydet</string>
-    <string name="select_to_cancel">İptal etmek için seçin</string>
-    <string name="show_interval_indicator">Aralık göstergesi</string>
-    <string name="show_lyrics">Şarkı sözlerini göster</string>
-    <string name="show_queue">Sırayı göster</string>
-    <string name="sleep_label">Uyku</string>
-    <string name="stopping_after_current_song">Çalan şarkıdan sonra duracak</string>
-    <string name="stop_music_after_set_time">Müziği ayarlanan süreden sonra durdur</string>
     <string name="unsubscribe">Abonelikten çık</string>
     <!-- Desktop media details dialog -->
     <string name="detail_add_token">Belirteç ekle</string>
@@ -1747,7 +1538,6 @@
     <string name="detail_in_library">Kütüphanede</string>
     <string name="detail_remove_token">Belirteci kaldır</string>
     <string name="dislike_this_song_on_youtube_music">Bu şarkıyı YouTube Music’te beğenme</string>
-    <string name="technical_information">Teknik bilgiler</string>
     <!-- Desktop queue / context menu descriptions -->
     <plurals name="n_hidden_song">
         <item quantity="one">%1$d gizli</item>
@@ -1758,13 +1548,6 @@
         <item quantity="other">%1$d şarkı</item>
     </plurals>
     <!-- Desktop: misc additions for i18n -->
-    <string name="app_data">Uygulama verileri</string>
-    <string name="backup_picker_title">MegaPlayer yedeğini geri yükle</string>
-    <string name="create_backup_dialog_title">MegaPlayer yedeği oluştur</string>
-    <string name="backup_created">Yedek oluşturuldu</string>
-    <string name="backup_failed">Yedekleme başarısız: %1$s</string>
-    <string name="could_not_open_file_picker">Dosya seçici açılamadı: %1$s</string>
-    <string name="restore_replaces_data">Bu işlem mevcut ayarlarınızı, kimlik bilgilerinizi, hesaplarınızı ve kütüphane verilerinizi değiştirir. MegaPlayer otomatik olarak yeniden başlatılacaktır.</string>
     <string name="create_backup_countdown">Yedek oluştur (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Nasıl çalışır</string>
@@ -1777,7 +1560,6 @@
     <string name="lastfm_login_session_invalid">Geçersiz oturum yanıtı</string>
     <string name="listenbrainz_description">ListenBrainz’i bağlayın ve scrobble davranışını özelleştirin</string>
     <string name="listenbrainz_connected_as">%1$s olarak bağlandı</string>
-    <string name="update_downloading_manager">Güncelleme yöneticisi indiriliyor</string>
     <string name="update_failed">Güncelleme başarısız oldu</string>
     <string name="listenbrainz_connect_failed">Bağlantı başarısız</string>
     <!-- Desktop: history screen -->
@@ -1787,33 +1569,13 @@
     <string name="radio">Radyo</string>
     <string name="artist_actions">Sanatçı işlemleri</string>
     <!-- Desktop: library screen -->
-    <string name="create_playlist_dialog_title">Çalma listesi oluştur</string>
-    <string name="playlist_create_action">Oluştur</string>
     <!-- Desktop: local playlist screens -->
-    <string name="liked_songs_title">Beğenilen şarkılar</string>
-    <string name="liked_songs_subtitle">Favori şarkılarınız</string>
     <string name="liked_songs_empty">Beğenilen şarkı yok</string>
-    <string name="liked_songs_empty_hint">Beğendiğiniz şarkılar burada görünür.\nBeğenilen şarkılarınıza eklemek için herhangi bir şarkıdaki kalp simgesine dokunun.</string>
-    <string name="top_playlist_title">En iyi 100 şarkım</string>
-    <string name="top_playlist_subtitle">Dinleme geçmişinize göre</string>
-    <string name="top_playlist_empty">Henüz şarkı yok</string>
-    <string name="top_playlist_empty_hint">En iyi 100 listenizi oluşturmak için müzik dinleyin.</string>
     <string name="downloaded_songs_title">İndirilen şarkılar</string>
     <string name="downloaded_songs_subtitle">Çevrimdışı kullanılabilir</string>
     <string name="downloaded_songs_empty">İndirilen şarkı yok</string>
     <string name="downloaded_songs_empty_hint">Çevrimdışı dinlemek için bir şarkının indirme düğmesine tıklayın.</string>
-    <string name="cached_songs_title">Önbelleğe alınan şarkılar</string>
-    <string name="cached_songs_subtitle">Çalınırken %1$s MB önbelleğe alındı</string>
-    <string name="cached_songs_empty">Önbelleğe alınan şarkı yok</string>
-    <string name="cached_songs_empty_hint">Dinlerken önbelleğe alınan şarkılar burada görünür.</string>
-    <string name="uploaded_songs_title">Yüklenen şarkılar</string>
-    <string name="uploaded_songs_subtitle">YouTube Music'e yüklediğiniz şarkılar</string>
-    <string name="uploaded_songs_empty">Yüklenen şarkı yok</string>
-    <string name="uploaded_songs_empty_hint">YouTube Music’e yüklediğiniz şarkılar burada görünür.</string>
-    <string name="upload_action">Yükle</string>
-    <string name="uploading_action">Yükleniyor</string>
     <string name="menu">Menü</string>
-    <string name="remove_from_device_desc">Cihazdan kaldır</string>
     <!-- Desktop: podcast screen -->
     <string name="podcast_actions">Podcast işlemleri</string>
     <string name="no_episode_description">Bu bölüm için açıklama mevcut değil.</string>
@@ -1827,48 +1589,15 @@
     </plurals>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_unknown">Bilinmiyor</string>
-    <string name="tray_unknown_title">Bilinmeyen başlık</string>
-    <string name="tray_by">sanatçı: %1$s</string>
-    <string name="tray_tooltip_playing">Oynatılıyor: %1$s • %2$s</string>
-    <string name="tray_tooltip_paused">Duraklatıldı: %1$s • %2$s</string>
-    <string name="tray_pause">Duraklat</string>
-    <string name="tray_play">Oynat</string>
-    <string name="tray_next_track">Sonraki parça</string>
-    <string name="tray_previous_track">Önceki parça</string>
-    <string name="tray_hide_window">Pencereyi gizle</string>
-    <string name="tray_show_window">Pencereyi göster</string>
-    <string name="desktop_minimize_to_tray">Sistem tepsisine küçült</string>
-    <string name="desktop_minimize_to_tray_desc">Pencereyi kapatmak yerine MegaPlayer sistem tepsisine küçültülecek</string>
-    <string name="desktop_tray_toggle_on_click">Sistem tepsisi simgesine tıklandığında gizle veya göster</string>
-    <string name="desktop_tray_toggle_on_click_desc">Sistem tepsisi simgesine sol tıklandığında MegaPlayer penceresi açılır veya kapatılır</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Sistem tepsisi simgesine sağ tıklandığında MegaPlayer penceresi açılır veya kapatılır</string>
-    <string name="tray_show_miniplayer">Mini oynatıcıyı göster</string>
-    <string name="tray_settings">Ayarlar</string>
-    <string name="tray_quit_megaplayer">MegaPlayer’ten çık</string>
     <!-- Desktop: YouTube login -->
-    <string name="sign_in_youtube_music">YouTube Music ile giriş yap</string>
-    <string name="webview_cleanup_failed">WebView giriş profili kaldırılamadı.</string>
-    <string name="clearing_signin_session">Tamamlanmamış giriş oturumu temizleniyor…</string>
-    <string name="signin_cleanup_failed">Giriş oturumu temizliği başarısız oldu.</string>
     <string name="channel_switch_unavailable">Kanal değiştirme kullanılamıyor</string>
     <string name="channel_switch_recovery_hint">YouTube kanallarınız yüklenemedi. Oturumunuzu yenilemek için yeniden giriş yapın, ardından bir kanal seçin.</string>
     <string name="channel_switch_sign_in_again">Tekrar giriş yap</string>
     <string name="channel_switch_browse_hint">YouTube Music sayfasında profil fotoğrafı menüsünü açıp kanalınızı seçin, ardından %1$s seçeneğine tıklayın.</string>
-    <string name="youtube_signin_unavailable">YouTube girişi kullanılamıyor</string>
-    <string name="ready_to_start_login">Giriş başlatılmaya hazır.</string>
-    <string name="launching_external_login">Harici giriş penceresi açılıyor…</string>
-    <string name="login_helper_not_found">Hata: Yardımcı bulunamadı. Kaynaklarda ve yedek yollarda arandı.</string>
-    <string name="login_successful_syncing">Giriş başarılı! Eşitleniyor…</string>
-    <string name="login_window_closed_unfinished">Giriş penceresi tamamlanmadan kapatıldı.</string>
-    <string name="login_window_closed_or_failed">Giriş penceresi kapatıldı veya işlem başarısız oldu.</string>
-    <string name="login_helper_failed">Yardımcı başarısız oldu: %1$s</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <string name="default_app_storage">Varsayılan uygulama depolaması</string>
-    <string name="select_download_directory">İndirme dizinini seçin</string>
     <string name="change_folder">Klasörü değiştir</string>
-    <string name="cached_resolutions">Önbelleğe alınan çözünürlükler: %1$d</string>
     <!-- Shared UI components -->
     <string name="pinned">Sabitlendi</string>
     <string name="link_copied_to_clipboard">Bağlantı panoya kopyalandı</string>
@@ -1884,15 +1613,8 @@
     <string name="playback_error_network">Akış verilerini almak için YouTube’a ulaşılamadı.</string>
     <string name="playback_error_unknown_resolution">Bilinmeyen akış çözünürlüğü hatası.</string>
     <string name="playback_error_unknown">Bilinmeyen oynatma hatası.</string>
-    <string name="playback_error_track_not_found">İstenen parça bulunamadı.</string>
     <string name="playback_error_unable_to_play_link">İstenen bağlantı oynatılamıyor.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
-    <string name="could_not_download_update_manager">Güncelleme yöneticisi indirilemedi</string>
-    <string name="update_not_published_stable">Seçilen güncelleme yayınlanmış kararlı bir sürüm değil</string>
-    <string name="error_with_message">Hata: %1$s</string>
-    <string name="failed_to_load_logs">Günlükler yüklenemedi: %1$s</string>
-    <string name="logs_exported_to">Günlükler şuraya aktarıldı: %1$s</string>
-    <string name="failed_to_export_logs">Günlükler dışa aktarılamadı</string>
     <string name="imported_playlist">Çalma listesi içe aktarıldı</string>
     <string name="song_type">Şarkı</string>
     <!-- Playlist Imports -->
@@ -1917,24 +1639,11 @@
     <string name="import_paste_amazon_prompt">Bir Amazon Music bağlantısını yapıştırın</string>
     <string name="apple_music_sign_in">Apple Music'e giriş yap</string>
     <string name="apple_music_login_failed">Apple Music'te oturum açma işlemi başarısız oldu</string>
-    <string name="apple_music_session_sign_in">Devam etmek için yukarıdaki pencerede Apple Kimliğinizle oturum açın.</string>
     <string name="import_connect_deezer_account">Deezer hesabınızla giriş yapın</string>
-    <string name="import_deezer_session_sign_in">Devam etmek için yukarıdaki pencerede Deezer hesabınızla oturum açın.</string>
-    <string name="import_deezer_picker_title">Deezer kütüphanesinden seçim yapın</string>
-    <string name="import_deezer_picker_description">İçe aktarmak istediğiniz çalma listelerini seçin</string>
-    <string name="import_deezer_selected_count">%1$d seçildi</string>
     <string name="deezer_login_failed">Deezer'da oturum açma işlemi başarısız oldu</string>
     <string name="import_connect_tidal_account">Tidal hesabınızla giriş yapın</string>
-    <string name="import_tidal_session_sign_in">Devam etmek için yukarıdaki pencerede Tidal hesabınızla oturum açın.</string>
-    <string name="import_tidal_picker_title">Tidal kütüphanesinden seçim yapın</string>
-    <string name="import_tidal_picker_description">İçe aktarmak istediğiniz çalma listelerini seçin</string>
-    <string name="import_tidal_selected_count">%1$d seçildi</string>
     <string name="tidal_login_failed">Tidal oturum açma işlemi başarısız oldu</string>
     <string name="import_connect_amazon_music_account">Amazon Music hesabınızla giriş yapın</string>
-    <string name="import_amazon_music_session_sign_in">Devam etmek için yukarıdaki pencerede Amazon hesabınızla oturum açın.</string>
-    <string name="import_amazon_picker_title">Amazon Music kütüphanesinden seçim yapın</string>
-    <string name="import_amazon_picker_description">İçe aktarmak istediğiniz çalma listelerini seçin</string>
-    <string name="import_amazon_selected_count">%1$d seçildi</string>
     <string name="amazon_music_login_failed">Amazon Music'te oturum açma işlemi başarısız oldu</string>
     <string name="import_notifier_title">Çalma listesi içe aktarılıyor</string>
     <string name="import_status_fetching_metadata">Çalma listesi meta verileri alınıyor…</string>
@@ -1951,9 +1660,7 @@
     <string name="import_notification_failed">"%1$s" içe aktarılamadı: %2$s</string>
     <string name="import_error_unsupported_link">Bu bağlantı tanınmıyor veya desteklenmiyor.</string>
     <string name="import_error_empty_playlist">Çalma listesinde içe aktarılabilir şarkı yok.</string>
-    <string name="import_error_load_failed">Çalma listesi yüklenemedi: %1$s</string>
     <string name="import_error_details_title">İçe aktarma ayrıntıları ve hatalar</string>
-    <string name="import_error_details_summary">%1$d parça yüklenemedi veya eşleştirilemedi:</string>
     <string name="import_duplicate_playlist_title">Çalma listesi zaten mevcut</string>
     <string name="import_duplicate_playlist_message">"%1$s" adlı çalma listesinde zaten %2$d şarkı var. Yine de içe aktarmak istiyor musunuz?</string>
     <string name="import_duplicate_playlist_import_anyway">Yine de içe aktar</string>
@@ -1975,23 +1682,10 @@
     <!-- Player control button labels -->
     <string name="video_viewer">Video görüntüleyici</string>
     <string name="subtitles">Altyazılar</string>
-    <string name="open_miniplayer">Mini oynatıcıyı aç</string>
     <string name="active">Aktif</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_video_id_cpn">Video kimliği / CPN</string>
-    <string name="video_stats_mv_source">MV kaynağı</string>
     <string name="video_stats_video_codec">Video kodek</string>
-    <string name="video_stats_container_format">Konteyner biçimi</string>
     <string name="video_stats_resolution">Çözünürlük</string>
-    <string name="video_stats_current_fps">Anlık kare hızı</string>
-    <string name="video_stats_dropped_frames">Atlanan kareler</string>
-    <string name="video_stats_av_sync">Ses/görüntü senkronizasyonu (sapma)</string>
-    <string name="video_stats_render_latency">Render gecikmesi</string>
-    <string name="video_stats_color_space">Renk uzayı</string>
-    <string name="video_stats_stream_source">Akış kaynağı</string>
-    <string name="video_stats_media_stream">Medya akışı</string>
-    <string name="video_stats_position_vol">Konum / ses seviyesi</string>
-    <string name="video_stats_date">Tarih</string>
     <!-- Album / item type fallbacks -->
     <string name="album_type">Albüm</string>
     <string name="music_video_type">Müzik videosu</string>
@@ -2222,23 +1916,6 @@
     <string name="updates_notification_settings">Android bildirim ayarları</string>
     <string name="widget_recognizer_open_result">Tanınan şarkıyı aç</string>
     <string name="statistics_load_failed">İstatistikler yenilenemedi. Yeniden deneyin.</string>
-    <string name="desktop_platform_unsupported">Bu işletim sistemi MegaPlayer tarafından desteklenmiyor. Windows 10 veya üzerini, macOS'i ya da Omarchy dışında bir Linux dağıtımını kullanın.</string>
-    <string name="desktop_omarchy_unsupported">MegaPlayer, Omarchy üzerinde çalışmaz. Başka bir Linux dağıtımı, Windows 10 veya üzeri ya da macOS kullanın.</string>
-    <string name="learn_more">Daha fazla bilgi edin</string>
-    <string name="shortcut_toggle_expanded">Genişletilmiş oynatıcıyı aç/kapat</string>
-    <string name="desktop_display_unavailable">MegaPlayer bu oturumun X ekranına bağlanamadı. DISPLAY ayarlanmış olarak masaüstü oturumunuzdan başlatın.</string>
-    <string name="webkit_install_hint">Uygulama içinden oturum açmak için WebKitGTK 4.1 (%1$s) gereklidir. Sisteminizin paket yöneticisini kullanarak yükleyin.</string>
-    <string name="webkit_install_command">Şu komutla yükleyin:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage sürümleri de oturum açmak için sistemdeki WebKitGTK kütüphanelerini kullanır.</string>
-    <string name="search_history_keyboard_hint">Seçmek için ↑/↓, aramak için Enter, kaldırmak için Delete tuşlarını kullanın.</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (En uygun: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominal</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d kare atlandı (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Ses: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Ses düzeyi: %2$s</string>
-    <string name="download_folder_unavailable">Bu klasör kullanılamadı. Sisteminizin veya korumalı alanın MegaPlayer'in erişmesine izin verdiği, yazılabilir bir klasör seçin.</string>
-    <string name="window_maximize">Ekranı kapla</string>
-    <string name="window_restore">Pencereyi eski boyutuna getir</string>
     <string name="equalizer_stream_unavailable">Bu akış için ekolayzır ve ön yükseltici kullanılamıyor. Değişiklikler, desteklenen bir parça çalındığında uygulanır.</string>
     <string name="sleep_timer_end_current_song_description">Uyku zamanlayıcısı: mevcut şarkının sonu</string>
     <string name="repeat_mode_description">Tekrar: %1$s</string>
@@ -2303,7 +1980,6 @@
     <string name="download_filter_not_in_playlist">Çalma listesinde değil</string>
     <string name="download_filter_unavailable">Çalma listesinin tamamı yüklenemedi. Tüm indirmeler gösteriliyor. Çalma listesi filtresini uygulamak için tekrar deneyin.</string>
     <string name="statistics_share">Dinleme istatistiklerini paylaş</string>
-    <string name="statistics_save_image">İstatistik görselini kaydet</string>
     <string name="statistics_share_failed">İstatistik görseli oluşturulamadı veya paylaşılamadı. Lütfen tekrar deneyin.</string>
     <string name="queue_move">Taşı</string>
     <string name="queue_multi_select">Çoklu seçim</string>
@@ -2362,7 +2038,6 @@
     <string name="playback_reconnecting">Yeniden bağlanılıyor…</string>
     <string name="keep_paused_on_song_change">Şarkı değiştirirken duraklatılmış olarak tut</string>
     <string name="keep_paused_on_song_change_description">Bu cihazda atlama yaparken veya başka bir şarkı seçerken duraklatılmış durumda kal</string>
-    <string name="error_audio_output_unavailable">Ses çıkışı kullanılamıyor. Sistem ses ayarlarınızı kontrol edip tekrar oynatmayı deneyin.</string>
     <string name="playlist_removed_from_youtube">Bu çalma listesi artık YouTube Music'te mevcut değil ve kitaplığınızdan kaldırıldı. İndirilen şarkılar hâlâ kullanılabilir.</string>
     <string name="mini_player_cookie_artwork">Kurabiye şeklinde kapak görseli</string>
     <string name="mini_player_shape_motion">Oynatılırken kurabiye şeklini döndür</string>
@@ -2415,12 +2090,9 @@
     <string name="settings_artist_banner_summary">YouTube, Apple Music, Last.fm veya özel banner görsellerini seçin</string>
     <string name="settings_auto_playlist_summary">Bu otomatik çalma listesini kütüphanenizde gösterin</string>
     <string name="settings_palette_style_summary">Uygulamanın oluşturulan tema renklerini nasıl birleştirdiğini değiştirin</string>
-    <string name="settings_library_density_summary">Kütüphane ızgarasındaki sütun sayısı</string>
-    <string name="settings_library_grid_columns">Kütüphane ızgarası sütunları</string>
     <string name="settings_interface_density_summary">Uygulama genelinde metin, simge ve denetimlerin boyutu</string>
     <string name="settings_initial_tab_summary">Uygulama başladığında hangi sekmenin açılacağını seçin</string>
     <string name="settings_bottom_navigation_summary">Geniş ekranlarda gezinmeyi altta tutun</string>
-    <string name="settings_app_layout_summary">İçerik ve müzik çaların pencereyi nasıl paylaşacağını seçin</string>
     <string name="settings_swipe_sensitivity_summary">Kaydırmanın ne kadar kolay şarkı değiştireceğini ayarlayın</string>
     <string name="settings_player_control_summary">Bu denetimi genişletilmiş müzik çalarda gösterin</string>
     <string name="settings_mini_player_control_summary">Bu denetimi mini müzik çalarda gösterin</string>
@@ -2439,12 +2111,7 @@
     <string name="settings_room_help_summary">Oda kodları, oda sahibi denetimleri ve şarkı önerileri</string>
     <string name="settings_room_address_summary">Özel oda sunucuları ekleyin ve yönetin</string>
     <string name="settings_download_folder_summary">İndirilen şarkıların nereye kaydedileceğini seçin</string>
-    <string name="settings_reset_download_folder_summary">İndirilen şarkılar için varsayılan klasörü kullanın</string>
-    <string name="settings_diagnostic_logs_summary">Uygulamanın tanılama günlüğünü okuyun ve kopyalayın</string>
-    <string name="settings_log_directory_summary">Kaydedilmiş günlük dosyalarını dosya yöneticinizde inceleyin</string>
-    <string name="settings_check_releases_summary">GitHub'da daha yeni bir MegaPlayer sürümü arayın</string>
     <string name="settings_share_apk_summary">Yüklü uygulamanın paketini dosya olarak paylaşın</string>
-    <string name="settings_system_font_summary">İşletim sisteminizin sağladığı yazı tipini kullanın</string>
     <string name="settings_thumbnail_shape_summary">Genişletilmiş müzik çalarda kapakların şeklini seçin</string>
     <string name="settings_audio_quality_summary">Daha yüksek kalite daha fazla veri ve depolama alanı kullanır</string>
     <string name="settings_resume_prompt_summary">Uygulama başladığında kayıtlı sırayı sürdürmeden önce sor</string>

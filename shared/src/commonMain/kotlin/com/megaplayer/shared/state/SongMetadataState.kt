@@ -126,7 +126,7 @@ object SongMetadataState {
                 ++bindingGeneration
             }
         collectionJob =
-            // Desktop's application scope runs on Main; building these maps for a large library must not.
+            // Building these maps for a large library must not run on Main.
             scope.launch(Dispatchers.Default) {
                 database
                     .dao()

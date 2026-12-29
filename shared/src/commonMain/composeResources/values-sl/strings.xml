@@ -88,7 +88,6 @@
     <string name="remove_all_downloads">Odstrani vse prenose</string>
     <string name="add_to_playlist">Dodaj na seznam predvajanja</string>
     <string name="view_artist">Prikaži izvajalca</string>
-    <string name="view_song_info">Ogled informacij o skladbi</string>
     <string name="view_album">Prikaži album</string>
     <string name="refetch">Ponovno pridobi</string>
     <string name="share">Delite</string>
@@ -416,9 +415,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Obnovi varnostno kopijo MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">Izbirnika varnostne kopije ni bilo mogoče odpreti: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Obnovitev ni uspela: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -531,22 +527,6 @@
     <string name="updates_notification_settings">Nastavitve obvestil v Androidu</string>
     <string name="widget_recognizer_open_result">Odpri prepoznano skladbo</string>
     <string name="statistics_load_failed">Statistike ni bilo mogoče osvežiti. Poskusite znova.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer ne podpira tega operacijskega sistema. Uporabite Windows 10 ali novejši, macOS ali distribucijo Linuxa, ki ni Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Preklopi razširjeni predvajalnik</string>
-    <string name="desktop_display_unavailable">MegaPlayer se ni mogel povezati z zaslonom X te seje. Zaženite ga iz namizne seje z nastavljeno spremenljivko DISPLAY.</string>
-    <string name="webkit_install_hint">Za vgrajeno prijavo je potreben WebKitGTK 4.1 (%1$s). Namestite ga z upravljalnikom paketov svojega sistema.</string>
-    <string name="webkit_install_command">Namestite ga z ukazom:\n%1$s</string>
-    <string name="webkit_appimage_hint">Tudi različice AppImage za prijavo uporabljajo sistemske knjižnice WebKitGTK.</string>
-    <string name="search_history_keyboard_hint">Za izbiro uporabite ↑/↓, za iskanje Enter, za odstranitev pa Delete.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kb/s)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (optimalno: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nazivno</string>
-    <string name="video_stats_dropped_frames_value">Izpuščenih %1$d / %2$d (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Zvok: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Glasnost: %2$s</string>
-    <string name="download_folder_unavailable">Te mape ni bilo mogoče uporabiti. Izberite zapisljivo mapo, do katere sistem ali peskovnik dovoljuje dostop aplikaciji MegaPlayer.</string>
-    <string name="window_maximize">Povečaj</string>
-    <string name="window_restore">Obnovi okno</string>
     <string name="equalizer_stream_unavailable">Izenačevalnik in predojačevalnik za ta tok nista na voljo. Spremembe bodo veljale ob predvajanju podprte skladbe.</string>
     <string name="sleep_timer_end_current_song_description">Časovnik spanja: konec trenutne skladbe</string>
     <string name="repeat_mode_description">Ponavljanje: %1$s</string>

@@ -25,23 +25,13 @@ local.properties
 *.keystore
 !debug.keystore
 
-# Desktop
+# Native / compiled
 *.dll
 *.so
 *.so.*
 *.dylib
 *.class
 bin/
-!external/*.dll
-!external/*.so
-!external/*.dylib
-external/
-desktopApp/src/desktopMain/resources/windows/*.exe
-desktopApp/src/desktopMain/resources/windows/*.dll
-/desktopApp/src/jvmMain/proto/listentogether.proto
-metro-wv2-helper/bin/
-metro-wv2-helper/obj/
-metro-wv2-helper/tests/obj/
 
 # iOS / Xcode
 DerivedData/
@@ -92,6 +82,5 @@ HANDOFF.md
 .codeium
 .opencode
 .mcp.json
-/*.flatpak
 
 *.jks

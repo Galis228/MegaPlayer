@@ -11,10 +11,6 @@ import com.russhwolf.settings.Settings as MultiplatformSettings
 
 internal expect fun defaultMultiplatformSettings(): MultiplatformSettings
 
-internal expect fun defaultMinimizeToTrayOnClose(): Boolean
-
-internal expect fun isDesktopMac(): Boolean
-
 internal val largeSettingKeys =
     setOf(
         "aiSlopBlocklistCache",

@@ -293,9 +293,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">MegaPlayer ਬੈਕਅੱਪ ਬਹਾਲ ਕਰੋ</string>
-    <string name="onboarding_backup_picker_error">ਬੈਕਅੱਪ ਚੁਣਨ ਵਾਲੀ ਵਿੰਡੋ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ: %1$s</string>
-    <string name="onboarding_backup_restore_failed">ਬਹਾਲੀ ਅਸਫਲ ਰਹੀ: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -414,24 +411,6 @@
     <string name="updates_notification_settings">Android ਸੂਚਨਾ ਸੈਟਿੰਗਾਂ</string>
     <string name="widget_recognizer_open_result">ਪਛਾਣਿਆ ਗੀਤ ਖੋਲ੍ਹੋ</string>
     <string name="statistics_load_failed">ਅੰਕੜੇ ਤਾਜ਼ਾ ਨਹੀਂ ਹੋ ਸਕੇ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
-    <string name="desktop_platform_unsupported">MegaPlayer ਇਸ ਓਪਰੇਟਿੰਗ ਸਿਸਟਮ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਕਰਦਾ। Windows 10 ਜਾਂ ਨਵਾਂ ਵਰਜਨ, macOS ਜਾਂ Omarchy ਤੋਂ ਇਲਾਵਾ ਕੋਈ Linux ਡਿਸਟ੍ਰਿਬਿਊਸ਼ਨ ਵਰਤੋ।</string>
-    <string name="shortcut_toggle_expanded">ਪਲੇਅਰ ਵੱਡਾ ਜਾਂ ਛੋਟਾ ਕਰੋ</string>
-    <string name="desktop_display_unavailable">MegaPlayer ਇਸ ਸੈਸ਼ਨ ਦੇ X ਡਿਸਪਲੇ ਨਾਲ ਜੁੜ ਨਹੀਂ ਸਕਿਆ। DISPLAY ਸੈੱਟ ਕਰਕੇ ਇਸ ਨੂੰ ਆਪਣੇ ਡੈਸਕਟਾਪ ਸੈਸ਼ਨ ਤੋਂ ਚਲਾਓ।</string>
-    <string name="webkit_install_hint">ਐਪ ਦੇ ਅੰਦਰ ਸਾਈਨ ਇਨ ਕਰਨ ਲਈ WebKitGTK 4.1 (%1$s) ਚਾਹੀਦਾ ਹੈ। ਇਸ ਨੂੰ ਆਪਣੇ ਸਿਸਟਮ ਦੇ ਪੈਕੇਜ ਮੈਨੇਜਰ ਨਾਲ ਇੰਸਟਾਲ ਕਰੋ।</string>
-    <string name="webkit_install_command">ਇਸ ਕਮਾਂਡ ਨਾਲ ਇੰਸਟਾਲ ਕਰੋ:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage ਵਰਜਨ ਵੀ ਸਾਈਨ ਇਨ ਲਈ ਸਿਸਟਮ ਦੀਆਂ WebKitGTK ਲਾਇਬ੍ਰੇਰੀਆਂ ਵਰਤਦੇ ਹਨ।</string>
-    <string name="search_history_keyboard_hint">ਚੁਣਨ ਲਈ ↑/↓, ਖੋਜਣ ਲਈ Enter ਜਾਂ ਹਟਾਉਣ ਲਈ Delete ਵਰਤੋ।</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d ਕਿਲੋਬਿੱਟ/ਸਕਿੰਟ)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (ਸਭ ਤੋਂ ਵਧੀਆ: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s ਨਾਮਾਤਰ</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d ਫਰੇਮ ਛੁੱਟੇ (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ਮਿਲੀਸਕਿੰਟ (PTS: %2$s | ਆਡੀਓ: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ਮਿਲੀਸਕਿੰਟ</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s ਐੱਮਬੀ (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | ਆਵਾਜ਼: %2$s</string>
-    <string name="download_folder_unavailable">ਇਹ ਫੋਲਡਰ ਵਰਤਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਲਿਖਣ ਦੀ ਇਜਾਜ਼ਤ ਵਾਲਾ ਫੋਲਡਰ ਚੁਣੋ ਜਿਸ ਤੱਕ ਤੁਹਾਡਾ ਸਿਸਟਮ ਜਾਂ ਸੈਂਡਬਾਕਸ MegaPlayer ਨੂੰ ਪਹੁੰਚ ਦਿੰਦਾ ਹੋਵੇ।</string>
-    <string name="window_maximize">ਪੂਰਾ ਵੱਡਾ ਕਰੋ</string>
-    <string name="window_restore">ਵਿੰਡੋ ਦਾ ਪਿਛਲਾ ਆਕਾਰ ਬਹਾਲ ਕਰੋ</string>
     <string name="equalizer_stream_unavailable">ਇਸ ਸਟ੍ਰੀਮ ਲਈ ਈਕੋਲਾਈਜ਼ਰ ਅਤੇ ਪ੍ਰੀਐਂਪ ਉਪਲਬਧ ਨਹੀਂ ਹਨ। ਸਮਰਥਿਤ ਗੀਤ ਚੱਲਣ ਉੱਤੇ ਬਦਲਾਅ ਲਾਗੂ ਹੋਣਗੇ।</string>
     <string name="sleep_timer_end_current_song_description">ਸਲੀਪ ਟਾਈਮਰ: ਮੌਜੂਦਾ ਗੀਤ ਦੇ ਅੰਤ ਵਿੱਚ</string>
     <string name="repeat_mode_description">ਦੁਹਰਾਓ: %1$s</string>

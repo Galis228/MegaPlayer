@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import coil3.toBitmap
 import com.megaplayer.shared.ui.utils.softwareRendering
-import com.megaplayer.shared.utils.isDesktop
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
 import org.jetbrains.skia.Image
@@ -475,10 +474,8 @@ private class ArtworkShaderRenderer : RememberObserver {
         if (builder == null || !available || scope.size.width <= 0f || scope.size.height <= 0f) return false
         val w = scope.size.width
         val h = scope.size.height
-        if (!isDesktop) {
-            return drawShader(w, h, w, h, active, previous, alpha, time, style) { shaderPaint ->
-                scope.drawIntoCanvas { it.skiaCanvas.drawRect(Rect.makeWH(w, h), shaderPaint) }
-            }
+        return drawShader(w, h, w, h, active, previous, alpha, time, style) { shaderPaint ->
+            scope.drawIntoCanvas { it.skiaCanvas.drawRect(Rect.makeWH(w, h), shaderPaint) }
         }
         // Window repaints such as seek bar ticks replay the last snapshot; the shader reruns only when inputs change.
         val keyMatches =
@@ -495,7 +492,7 @@ private class ArtworkShaderRenderer : RememberObserver {
             // Liquid and static blurred backdrops sample a 128 px preblurred texture. Rasterizing into a small
             // target image avoids SkPictureShader re-expanding localMatrix back to full viewport GPU textures and
             // stops 20 Hz Liquid ticks from churning the 32 MiB Skiko GPU cache.
-            val (renderW, renderH, useDownscaledRaster) = desktopRenderTarget(w, h, style)
+            val (renderW, renderH, useDownscaledRaster) = rasterRenderTarget(w, h, style)
             if (softwareRendering || useDownscaledRaster) {
                 val surface = obtainRasterSurface(renderW, renderH)
                 surface.canvas.clear(0)
@@ -580,7 +577,7 @@ private class ArtworkShaderRenderer : RememberObserver {
         }
     }
 
-    private fun desktopRenderTarget(
+    private fun rasterRenderTarget(
         w: Float,
         h: Float,
         style: ArtworkBackdropStyle?,

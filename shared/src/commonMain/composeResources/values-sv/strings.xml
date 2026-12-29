@@ -100,7 +100,6 @@
     <string name="artist_list_separator">, </string>
     <string name="view_artist">Visa artist</string>
     <string name="view_artists">Visa artister</string>
-    <string name="view_song_info">Visa låtens information</string>
     <string name="view_album">Visa album</string>
     <string name="refetch">Hämta på nytt</string>
     <string name="share">Dela</string>
@@ -190,7 +189,6 @@
     <string name="sleep_timer_fade">Tona ut</string>
     <string name="sleep_timer_fade_description">Sänk volymen över den sista minuten</string>
     <string name="sleep_timer_end_of_playlist_description">Insomningstimer: slutet av spellistan</string>
-    <string name="stopping_at_end_of_playlist">Slutar på slutet av spellistan</string>
     <string name="error_unknown">Okänt fel</string>
     <string name="external_activity_unavailable">Ingen tillgänglig app kan utföra denna åtgärd, eller så nekades åtkomst.</string>
     <!-- Player action -->
@@ -392,13 +390,6 @@
     <string name="metro_easter_egg_disabled">Metro-läge inaktiverat</string>
     <string name="metro_easter_egg_title">Metro-läge</string>
     <string name="metro_easter_egg_description">Låt tåget MP14 åka längs uppspelningsfältet. Tågillustration av @ipsumhh (x.com/ipsumhh).</string>
-    <string name="devtools_render_backend">Renderingsbackend</string>
-    <string name="devtools_render_backend_description">Ändringar träder i kraft efter en omstart. Åsidosättningar via miljövariabler eller JVM-parametrar för renderings-API har företräde. Skiko kan falla tillbaka på ett annat alternativ om den valda backend-lösningen inte kan initieras.</string>
-    <string name="devtools_render_backend_auto">Auto</string>
-    <string name="devtools_render_backend_direct3d">Direct3D</string>
-    <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">Mjukvara</string>
-    <string name="devtools_render_backend_metal">Metal</string>
     <string name="devtools_playback_log_title">Programhändelselogg</string>
     <string name="devtools_playback_log_count">%1$d händelser registrerade</string>
     <string name="devtools_playback_log_cleared">Applikationsloggen rensad</string>
@@ -418,8 +409,6 @@
     <string name="material_you_description">Använd ett genererat Material-färgschema</string>
     <string name="song_artwork_colors">Färger från låtens omslagsbild</string>
     <string name="song_artwork_colors_description">Åsidosätt appfärger med omslagsbilden för den aktuella låten när den finns tillgänglig</string>
-    <string name="matugen_colors">Matugen-färger</string>
-    <string name="matugen_colors_description">Använd bakgrundsbild paletten; Matugen skriver till ~/.config/megaplayer/matugen.properties</string>
     <string name="theme_palette_content">Innehåll</string>
     <string name="theme_palette_dynamic">Dynamisk</string>
     <string name="theme_palette_style">Palettstil</string>
@@ -658,7 +647,6 @@
     <string name="automatic_backup_location">Säkerhetskopior stannar på den här enheten. Mobila operativsystem kan komma att skjuta upp dem. Säkerhetskopior på datorn körs medan MegaPlayer är öppet.</string>
     <string name="automatic_backup_restore">Återställ en automatisk säkerhetskopia</string>
     <string name="automatic_backup_restore_empty">Inga automatiska säkerhetskopior finns tillgängliga.</string>
-    <string name="automatic_backup_restore_desc">Välj en sparad automatisk säkerhetskopia att återställa.</string>
     <string name="foreign_import_title">Importera från en annan app</string>
     <string name="foreign_import_desc">Slå samman gillamarkeringar, spellistor och historik från ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism och kompatibla appar. Importera lyssningshistorik från BitChord och kompatibla Replay JSON-säkerhetskopior.</string>
     <string name="legacy_recovery_export_title">Exportera gammalt bibliotek</string>
@@ -861,14 +849,12 @@
     <string name="client">Klient</string>
     <string name="compact_rounded">Kompakt och rundad</string>
     <string name="configured">Konfigurerad</string>
-    <string name="could_not_add_to_playlist">Kunde inte lägga till i %1$s: %2$s</string>
     <string name="could_not_finish_adding_song">Kunde inte slutföra tillägget av %1$s: %2$s</string>
     <string name="could_not_finish_removing_songs">Kunde inte slutföra borttagning av låtar: %1$s</string>
     <string name="could_not_queue_download">Det gick inte att lägga nedladdningen i kö</string>
     <string name="deepl_api_key">DeepL-API-nyckel</string>
     <string name="delete_all_recent_from_searches_question">Radera alla låtar från senaste sökningar?</string>
     <string name="delete_all_recent_searches_question">Ta bort alla senaste sökningar?</string>
-    <string name="delete_downloaded_audio">Ta bort nedladdat ljud</string>
     <string name="delete_downloaded_episodes">Ta bort nedladdade avsnitt</string>
     <string name="delete_failed">Borttagningen misslyckades</string>
     <string name="delete_playlist">Ta bort spellista</string>
@@ -894,8 +880,6 @@
     <string name="collapsed">Kollapsade</string>
     <string name="export_album">Exportera album</string>
     <string name="export_collection">Exportera %1$s</string>
-    <string name="export_format_csv_description">Låtlista för kalkylblad</string>
-    <string name="export_format_m3u_description">Spellistefil med länkar till YouTube Music</string>
     <string name="export_saved">Exporten sparad</string>
     <string name="full_screen">Helskärm</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Aktivera helskärmsläge</string>
@@ -970,7 +954,6 @@
     <string name="more_options">Fler alternativ</string>
     <string name="move_down">Flytta ner</string>
     <string name="move_up">Flytta upp</string>
-    <string name="no_editable_playlists">Inga redigerbara spellistor</string>
     <string name="no_matches">Inga träffar</string>
     <string name="no_newer_metadata">Ingen nyare metadata hittades</string>
     <string name="no_playable_items">Inga uppspelningsbara objekt hittades</string>
@@ -1211,8 +1194,6 @@
     <string name="token_login_show_token">Visa token</string>
     <string name="token_login_sensitive_warning_title">Känslig data</string>
     <string name="token_login_error_missing_auth_cookie">Kakan saknar SAPISID/APISID autentiseringsfält. Se till att du kopierade hela kakan.</string>
-    <string name="account_picker_title">Välj en YouTube-kanal</string>
-    <string name="account_picker_subtitle">Detta Google-konto har flera kanaler. Välj den du vill använda.</string>
     <string name="statistics">Statistik</string>
     <string name="save_changes">Spara ändringar</string>
     <string name="general">Allmänt</string>
@@ -1394,52 +1375,18 @@
     <string name="account_user_icon">Användare</string>
     <string name="account_logout_confirm">Är du säker på att du vill logga ut?</string>
     <string name="account_sign_in">Logga in</string>
-    <string name="account_logout_webview_failed">Utloggad, men WebView-inloggningsprofilen kunde inte tas bort.</string>
-    <string name="account_webview_remove_failed">WebView-inloggningsprofilen kunde inte tas bort.</string>
-    <string name="account_retry_cleanup">Upprepa rensning</string>
     <string name="account_login_with_token">Logga in med token</string>
     <string name="account_login_with_token_hint">Tryck för att visa eller redigera token</string>
-    <string name="account_downloading_update">Laddar ner v%1$s</string>
-    <string name="account_update_available">v%1$s tillgänglig</string>
     <string name="cd_playback_position">Uppspelningsposition</string>
-    <string name="cd_account_menu">Kontomeny</string>
     <string name="playback_error">Uppspelningsfel</string>
-    <string name="spotify_login_title">Logga in - Spotify</string>
-    <string name="spotify_login_unavailable">Spotify-inloggning ej tillgänglig</string>
-    <string name="spotify_session_read_failed">Kunde inte läsa Spotify-sessionen.</string>
-    <string name="spotify_session_sign_in">Logga in på Spotify för att fortsätta</string>
-    <string name="spotify_login_sign_in">Spotify-inloggning</string>
-    <string name="spotify_login_ready">Redo att öppna Spotify-inloggning.</string>
-    <string name="spotify_login_waiting">Väntar på Spotify-inloggning…</string>
-    <string name="spotify_login_open">Inloggning öppen</string>
-    <string name="spotify_login_button">Öppna Spotify-inloggning</string>
     <string name="spotify_import_picker_title">Välj Spotify-spellistor</string>
-    <string name="spotify_import_picker_description">Välj en spellista för att lägga till den i en befintlig destination, eller välj flera för att skapa dem var för sig.</string>
-    <string name="spotify_import_selected_count">%1$d vald</string>
-    <string name="spotify_import_playlist_label">Spotify-spellista</string>
     <string name="spotify_import_review">Granska (%1$d)</string>
-    <string name="spotify_import_limit_warning">Spotify-importer begränsas till de första 5 000 objekten i varje spellista.</string>
-    <string name="spotify_import_choose_destination">Välj destination</string>
-    <string name="spotify_import_destination_description">Skapa en synkroniserad YouTube Music-spellista eller lägg till dessa låtar i en som du kan redigera.</string>
     <string name="spotify_import_create_new_playlist">Skapa en ny YouTube Music-spellista</string>
-    <string name="spotify_import_existing_playlists">Befintliga spellistor</string>
-    <string name="spotify_import_loading_library">Laddar ditt Spotify-bibliotek</string>
-    <string name="spotify_import_loading_playlists">Laddar Spotify-spellistor</string>
-    <string name="spotify_import_error_no_playlists">Inga Spotify-spellistor hittades.</string>
-    <string name="spotify_import_error_sign_in_failed">Spotify-inloggning misslyckades.</string>
-    <string name="spotify_import_error_load_playlists">Kunde inte ladda de valda Spotify-spellistorna.</string>
-    <string name="spotify_import_error_no_matched_songs">Inga låtar från denna spellista kunde matchas.</string>
-    <string name="spotify_import_error_import_failed">Import av Spotify-spellista misslyckades.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">Hoppade över %1$d Spotify-spellista som inte hade några importerbara sånger.</item>
         <item quantity="other">Hoppade över %1$d Spotify-spellistor som inte hade några importerbara sånger.</item>
     </plurals>
-    <string name="spotify_import_imported_all">Importerade %1$d Spotify-spellistor med %2$d sånger.</string>
     <string name="spotify_import_imported_partial">Importerade %1$d av %2$d spellistor med %3$d sånger. %4$d misslyckades.</string>
-    <string name="spotify_import_imported_none">Kunde inte importera någon av de valda Spotify-spellistorna.</string>
-    <string name="spotify_import_canceled">Spotify-importering avbröts efter %1$d av %2$d spellistor.</string>
-    <string name="spotify_import_all_already_in_destination">Alla matchade sånger var redan i destinationsspellistan.</string>
-    <string name="spotify_import_alert_title">Spotifyimportering</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">Lokalisering</string>
     <string name="settings_content_language">Standardinnehållsspråk</string>
@@ -1450,77 +1397,26 @@
     <string name="settings_home_sections">Avsnitt på startsidan</string>
     <string name="settings_home_sections_description">Välj vilka sektioner som visas på hemsidan</string>
     <!-- macOS Application Menu Bar strings -->
-    <string name="menu_file">Fil</string>
-    <string name="menu_edit">Ändra</string>
     <string name="menu_controls">Kontroller</string>
-    <string name="menu_account">Konto</string>
-    <string name="menu_view">Visa</string>
-    <string name="menu_window">Fönster</string>
-    <string name="menu_help">Hjälp</string>
-    <string name="menu_reload">Ladda om</string>
-    <string name="menu_close_window">Stäng fönster</string>
-    <string name="menu_cut">Klipp ut</string>
-    <string name="menu_copy">Kopiera</string>
     <string name="menu_paste">Klistra in</string>
-    <string name="menu_select_all">Välj alla</string>
-    <string name="menu_play">Spela</string>
-    <string name="menu_pause">Pausa</string>
-    <string name="menu_next">Nästa</string>
-    <string name="menu_previous">Föregående</string>
     <string name="menu_seek_forward">Sök framåt</string>
     <string name="menu_seek_backward">Sök bakåt</string>
     <string name="menu_repeat">Repetera</string>
     <string name="menu_repeat_off">Av</string>
     <string name="menu_repeat_all">Alla</string>
     <string name="menu_repeat_one">En</string>
-    <string name="menu_increase_volume">Höj volymen</string>
-    <string name="menu_decrease_volume">Sänk volymen</string>
-    <string name="menu_mute">Tysta</string>
-    <string name="menu_switch_account">Byt konto…</string>
-    <string name="menu_sign_out">Logga ut</string>
-    <string name="menu_sign_in">Logga in…</string>
-    <string name="menu_fullscreen_player">Fullskärmsspelare</string>
-    <string name="menu_library">Bibliotek</string>
-    <string name="menu_minimize">Minimera</string>
-    <string name="menu_miniplayer">Minispelare</string>
-    <string name="menu_keyboard_shortcuts">Kortkommandon</string>
-    <string name="menu_report_issue">Rapportera ett fel…</string>
-    <string name="menu_about_megaplayer">Om MegaPlayer</string>
-    <string name="menu_song">Sång</string>
     <string name="menu_stop">Stoppa</string>
-    <string name="menu_shuffle_on">På</string>
-    <string name="menu_shuffle_off">Av</string>
-    <string name="menu_new_playlist">Ny spellista</string>
-    <string name="menu_add_to_playlist">Lägg till i spellista</string>
-    <string name="menu_share">Dela</string>
-    <string name="menu_copy_link">Kopiera länk</string>
-    <string name="menu_add_to_queue">Lägg till i kö</string>
-    <string name="menu_show_artist_in_library">Visa artist i biblioteket</string>
-    <string name="menu_show_album_in_library">Visa album i biblioteket</string>
-    <string name="menu_show_in_youtube_music">Visa i YouTube Music</string>
     <string name="menu_love_song">Lägg till i gillade låtar</string>
     <string name="menu_unlove_song">Ta bort från gillade låtar</string>
-    <string name="menu_download">Ladda ned</string>
-    <string name="menu_remove_download">Ta bort nedladdning</string>
     <string name="menu_history">Historik</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sleep_timer_end_of_song">Slut av nuvarande sång</string>
-    <string name="sign_in_to_add_playlists">Logga in för att lägga till spellistor</string>
     <string name="sign_in">Logga in</string>
-    <string name="stats_for_nerds">Statistik för nördar</string>
-    <string name="copy_debug_info">Kopiera debuggningsinfo</string>
-    <string name="start_login_process">Starta inloggning</string>
     <string name="complete_sign_in">Slutför inloggning</string>
-    <string name="confirm_delete_stored_audio">De valda sparade ljudfilerna kommer tas bort.</string>
-    <string name="clear_collection_confirm">Rensa %1$s?</string>
     <string name="logout">Logga ut</string>
     <string name="library">Bibliotek</string>
     <string name="error">Fel</string>
     <string name="start">Starta</string>
-    <plurals name="remove_songs_from_device_confirm">
-        <item quantity="one">Ta bort %1$d sång från denna enhet?</item>
-        <item quantity="other">Ta bort %1$d sånger från denna enhet?</item>
-    </plurals>
     <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="username_to_block">Användarnamn att blockera</string>
@@ -1530,14 +1426,10 @@
     <string name="create_backup">Skapa säkerhetskopia</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="delete_playlist_confirm">Ta bort spellista?</string>
     <!-- Desktop: Listen Together -->
     <string name="join_room">Gå med i rummet</string>
     <!-- Desktop: onboarding -->
     <string name="log_in">Logga in</string>
-    <string name="onboarding_backup_picker_title">Återställ MegaPlayer-säkerhetskopia</string>
-    <string name="onboarding_backup_picker_error">Kunde inte öppna väljaren för säkerhetskopior: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Återställning misslyckades: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -1546,58 +1438,31 @@
     <string name="go_back">Gå tillbaka</string>
     <string name="search_music">Sök musik</string>
     <string name="clear_search">Rensa sökning</string>
-    <string name="remove_from_search_history">Ta bort %1$s från sökhistoriken</string>
     <string name="downloading">Laddar ner</string>
-    <string name="downloading_count">Laddar ner (%1$d)</string>
     <string name="queued">Köad</string>
     <string name="stop_downloading">Stoppa nedladdning</string>
-    <string name="close_fullscreen_player">Stäng fullskärmsspelare</string>
-    <string name="exit_expanded_mode">Stäng expanderat läge</string>
-    <string name="close_search">Stäng sök</string>
-    <string name="search_for_music">Sök efter musik…</string>
     <string name="thumbnail">Miniatyrbild</string>
     <string name="miniplayer">Minispelare</string>
-    <string name="close_miniplayer">Stäng minispelare</string>
     <string name="more_options_for">Fler val för %1$s</string>
-    <string name="keyboard_shortcuts">Kortkommandon</string>
-    <string name="search_shortcuts">Sök kortkommandon…</string>
-    <string name="no_shortcuts_matching">Inga kortkommandon matchar %1$s</string>
     <string name="or">eller</string>
     <!-- Desktop: keyboard shortcuts sheet -->
-    <string name="shortcuts_volume">Volym</string>
-    <string name="shortcuts_music_video">Musikvideo</string>
-    <string name="shortcut_play_pause">Spela / Pausa</string>
-    <string name="shortcut_seek_backward_forward">Hoppa 5 s bakåt / framåt</string>
-    <string name="shortcut_next_track">Nästa låt</string>
-    <string name="shortcut_previous_track">Föregående låt</string>
-    <string name="shortcut_volume_up_down">Volym upp / ner 10\u0025</string>
-    <string name="shortcut_open_search">Öppna sök</string>
     <string name="shortcut_open_settings">Öppna inställningar</string>
     <!-- Desktop player & lyrics menu -->
     <string name="downloading_percent">Ladda ner... %1$d%2$s</string>
-    <string name="hide_queue">Göm kö</string>
-    <string name="media_details">Mediadetaljer</string>
     <string name="remove_from_playlist">Ta bort från spellista</string>
     <string name="remove_from_saved_podcasts">Ta bort från sparade podcaster</string>
     <string name="save_podcast">Spara podcast</string>
-    <string name="stopping_after_current_song">Stoppar efter nuvarande sång</string>
     <string name="unsubscribe">Avprenumerera</string>
     <!-- Desktop media details dialog -->
     <string name="detail_available">Tillgänglig</string>
     <string name="detail_in_library">I biblioteket</string>
     <string name="dislike_this_song_on_youtube_music">Ogilla denna sång på YouTube Music</string>
-    <string name="technical_information">Teknisk information</string>
     <!-- Desktop queue / context menu descriptions -->
     <plurals name="n_song">
         <item quantity="one">%1$d sång</item>
         <item quantity="other">%1$d sånger</item>
     </plurals>
     <!-- Desktop: misc additions for i18n -->
-    <string name="app_data">Appdata</string>
-    <string name="create_backup_dialog_title">Skapa MegaPlayersäkerhetskopia</string>
-    <string name="backup_created">Säkerhetskopia skapad</string>
-    <string name="backup_failed">Säkerhetskopiering misslyckades: %1$s</string>
-    <string name="could_not_open_file_picker">Kunde inte öppna filväljare: %1$s</string>
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: integrations overlay -->
     <!-- Desktop: history screen -->
@@ -1697,20 +1562,6 @@
     <string name="updates_notification_settings">Androids aviseringsinställningar</string>
     <string name="widget_recognizer_open_result">Öppna identifierad låt</string>
     <string name="statistics_load_failed">Det gick inte att uppdatera statistiken. Försök igen.</string>
-    <string name="desktop_platform_unsupported">Det här operativsystemet stöds inte av MegaPlayer. Använd Windows 10 eller senare, macOS eller en annan Linux-distribution än Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Expandera eller minimera spelaren</string>
-    <string name="desktop_display_unavailable">MegaPlayer kunde inte ansluta till den här sessionens X-skärm. Starta appen från din skrivbordssession med DISPLAY inställt.</string>
-    <string name="webkit_install_hint">Inbyggd inloggning kräver WebKitGTK 4.1 (%1$s). Installera det med systemets pakethanterare.</string>
-    <string name="webkit_install_command">Installera med:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage-versioner använder också systemets WebKitGTK-bibliotek för inloggning.</string>
-    <string name="search_history_keyboard_hint">Använd ↑/↓ för att välja, Retur för att söka eller Delete för att ta bort.</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominellt</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d tappade (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Ljud: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Volym: %2$s</string>
-    <string name="download_folder_unavailable">Det gick inte att använda den här mappen. Välj en skrivbar mapp som systemet eller sandlådan ger MegaPlayer åtkomst till.</string>
-    <string name="window_maximize">Maximera</string>
-    <string name="window_restore">Återställ fönster</string>
     <string name="equalizer_stream_unavailable">Utjämnaren och förförstärkaren är inte tillgängliga för den här strömmen. Ändringarna tillämpas när en låt som stöds spelas upp.</string>
     <string name="sleep_timer_end_current_song_description">Insomningstimer: slutet av aktuell låt</string>
     <string name="repeat_mode_description">Upprepning: %1$s</string>
@@ -1788,11 +1639,9 @@
     <string name="settings_artist_banner_summary">Välj bannerbilder från YouTube, Apple Music, Last.fm eller egna bilder</string>
     <string name="settings_auto_playlist_summary">Visa den här automatiska spellistan i biblioteket</string>
     <string name="settings_palette_style_summary">Ändra hur appen kombinerar de genererade temafärgerna</string>
-    <string name="settings_library_density_summary">Antal kolumner i bibliotekets rutnät</string>
     <string name="settings_interface_density_summary">Storlek på text, ikoner och kontroller i hela appen</string>
     <string name="settings_initial_tab_summary">Välj vilken flik som öppnas när appen startar</string>
     <string name="settings_bottom_navigation_summary">Behåll navigeringen längst ned på breda skärmar</string>
-    <string name="settings_app_layout_summary">Välj hur innehållet och spelaren delar fönstret</string>
     <string name="settings_swipe_sensitivity_summary">Justera hur lätt en svepning byter låt</string>
     <string name="settings_player_control_summary">Visa den här kontrollen i den utökade spelaren</string>
     <string name="settings_mini_player_control_summary">Visa den här kontrollen i minispelaren</string>
@@ -1811,12 +1660,7 @@
     <string name="settings_room_help_summary">Rumskoder, värdkontroller och låtförslag</string>
     <string name="settings_room_address_summary">Lägg till och hantera egna rumsservrar</string>
     <string name="settings_download_folder_summary">Välj var nedladdade låtar sparas</string>
-    <string name="settings_reset_download_folder_summary">Använd standardmappen för nedladdade låtar</string>
-    <string name="settings_diagnostic_logs_summary">Läs och kopiera appens diagnostiklogg</string>
-    <string name="settings_log_directory_summary">Bläddra bland sparade loggfiler i filhanteraren</string>
-    <string name="settings_check_releases_summary">Leta efter en nyare MegaPlayer-version på GitHub</string>
     <string name="settings_share_apk_summary">Dela paketet för den installerade appen som en fil</string>
-    <string name="settings_system_font_summary">Använd typsnittet som följer med operativsystemet</string>
     <string name="settings_thumbnail_shape_summary">Välj formen på omslagen i den utökade spelaren</string>
     <string name="settings_audio_quality_summary">Högre kvalitet använder mer data och lagringsutrymme</string>
     <string name="settings_resume_prompt_summary">Fråga innan den sparade kön återupptas när appen startar</string>

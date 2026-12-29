@@ -316,23 +316,12 @@ internal fun isLightPlayerAppTheme(): Boolean {
 
 val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }
 
-/** Draw-phase alpha for player controls, avoiding an ancestor offscreen layer that breaks [BlendMode.Screen]. */
-val LocalPlayerControlAlpha = staticCompositionLocalOf<(() -> Float)?> { null }
-
-@Composable
-fun Modifier.playerControlAlpha(): Modifier {
-    val alphaProvider = LocalPlayerControlAlpha.current ?: return this
-    return graphicsLayer { alpha = alphaProvider() }
-}
-
 @Composable
 fun Modifier.playerControlBlend(): Modifier {
     val playerBackground = Settings.shared.playerBackgroundStyle
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val blendMode = LocalPlayerControlBlendMode.current
-    val alphaProvider = LocalPlayerControlAlpha.current
     return graphicsLayer {
-        if (alphaProvider != null) alpha = alphaProvider()
         val effectiveBlendMode =
             blendMode ?: if (playerBackground != PlayerBackgroundStyle.SOLID && darkTheme) BlendMode.Screen else BlendMode.SrcOver
         this.blendMode = effectiveBlendMode
@@ -511,7 +500,6 @@ fun PlayerPrimaryControls(
                     Modifier
                         .height(buttonHeight)
                         .pointerHoverIcon(PointerIcon.Hand)
-                        .playerControlAlpha()
                         .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
                         .then(
                             if (playPauseFocusRequester != null) {

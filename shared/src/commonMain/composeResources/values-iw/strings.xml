@@ -330,9 +330,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">שחזור גיבוי של MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">לא ניתן לפתוח את בורר הגיבוי: %1$s</string>
-    <string name="onboarding_backup_restore_failed">השחזור נכשל: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -455,24 +452,6 @@
     <string name="updates_notification_settings">הגדרות ההתראות של Android</string>
     <string name="widget_recognizer_open_result">פתיחת השיר שזוהה</string>
     <string name="statistics_load_failed">לא ניתן לרענן את הסטטיסטיקות. נסה שוב.</string>
-    <string name="desktop_platform_unsupported">מערכת ההפעלה הזו אינה נתמכת על ידי MegaPlayer. השתמש ב-Windows 10 ומעלה, ב-macOS או בהפצת Linux שאינה Omarchy.</string>
-    <string name="shortcut_toggle_expanded">הרחבה או כיווץ של הנגן</string>
-    <string name="desktop_display_unavailable">MegaPlayer לא הצליח להתחבר לתצוגת X של ההפעלה הזו. הפעל אותו מתוך סביבת שולחן העבודה כאשר המשתנה DISPLAY מוגדר.</string>
-    <string name="webkit_install_hint">הכניסה המובנית דורשת WebKitGTK 4.1 (%1$s). התקן אותו באמצעות מנהל החבילות של המערכת.</string>
-    <string name="webkit_install_command">התקן באמצעות:\n%1$s</string>
-    <string name="webkit_appimage_hint">גם גרסאות AppImage משתמשות בספריות WebKitGTK של המערכת לצורך כניסה.</string>
-    <string name="search_history_keyboard_hint">השתמש ב-↑/↓ לבחירה, ב-Enter לחיפוש או ב-Delete להסרה.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d קילוביט/שנייה)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (מיטבי: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s נומינלי</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d הושמטו (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s מילישניות (PTS: %2$s | שמע: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s מילישניות</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s מגה-בתים (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | עוצמה: %2$s</string>
-    <string name="download_folder_unavailable">לא ניתן להשתמש בתיקייה הזו. בחר תיקייה הניתנת לכתיבה שהמערכת או ארגז החול מאפשרים ל-MegaPlayer לגשת אליה.</string>
-    <string name="window_maximize">הגדל</string>
-    <string name="window_restore">שחזר גודל חלון</string>
     <string name="equalizer_stream_unavailable">האקולייזר וקדם-המגבר אינם זמינים לזרם הזה. השינויים יחולו כשיתנגן שיר נתמך.</string>
     <string name="sleep_timer_end_current_song_description">טיימר שינה: סוף השיר הנוכחי</string>
     <string name="repeat_mode_description">חזרה: %1$s</string>
@@ -551,11 +530,9 @@
     <string name="settings_artist_banner_summary">בחירת תמונות באנר מ-YouTube, Apple Music, Last.fm או תמונות מותאמות אישית</string>
     <string name="settings_auto_playlist_summary">הצגת רשימת ההשמעה האוטומטית הזאת בספרייה</string>
     <string name="settings_palette_style_summary">שינוי האופן שבו היישום משלב את צבעי ערכת הנושא שנוצרו</string>
-    <string name="settings_library_density_summary">מספר העמודות ברשת הספרייה</string>
     <string name="settings_interface_density_summary">גודל הטקסט, הסמלים והפקדים בכל היישום</string>
     <string name="settings_initial_tab_summary">בחירת הלשונית שתיפתח בהפעלת היישום</string>
     <string name="settings_bottom_navigation_summary">השארת הניווט בתחתית גם במסכים רחבים</string>
-    <string name="settings_app_layout_summary">בחירת חלוקת החלון בין התוכן לנגן</string>
     <string name="settings_swipe_sensitivity_summary">התאמת הרגישות להחלפת שיר בהחלקה</string>
     <string name="settings_player_control_summary">הצגת הפקד הזה בנגן המורחב</string>
     <string name="settings_mini_player_control_summary">הצגת הפקד הזה בנגן הממוזער</string>
@@ -574,12 +551,7 @@
     <string name="settings_room_help_summary">קודי חדרים, פקדי המארח והצעות לשירים</string>
     <string name="settings_room_address_summary">הוספה וניהול של שרתי חדרים מותאמים אישית</string>
     <string name="settings_download_folder_summary">בחירת מקום השמירה של שירים שהורדו</string>
-    <string name="settings_reset_download_folder_summary">שימוש בתיקיית ברירת המחדל לשירים שהורדו</string>
-    <string name="settings_diagnostic_logs_summary">קריאה והעתקה של יומן האבחון של היישום</string>
-    <string name="settings_log_directory_summary">עיון בקובצי יומן שמורים דרך מנהל הקבצים</string>
-    <string name="settings_check_releases_summary">בדיקת גרסה חדשה יותר של MegaPlayer ב-GitHub</string>
     <string name="settings_share_apk_summary">שיתוף חבילת היישום המותקן כקובץ</string>
-    <string name="settings_system_font_summary">שימוש בגופן שמספקת מערכת ההפעלה</string>
     <string name="settings_thumbnail_shape_summary">בחירת צורת העטיפות בנגן המורחב</string>
     <string name="settings_audio_quality_summary">איכות גבוהה יותר צורכת יותר נתונים ושטח אחסון</string>
     <string name="settings_resume_prompt_summary">בקשת אישור לפני חידוש התור השמור בהפעלת היישום</string>

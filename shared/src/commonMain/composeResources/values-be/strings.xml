@@ -300,9 +300,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Аднавіць рэзервовую копію MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">Не ўдалося адкрыць выбар рэзервовай копіі: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Не ўдалося аднавіць: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -427,24 +424,6 @@
     <string name="updates_notification_settings">Налады апавяшчэнняў Android</string>
     <string name="widget_recognizer_open_result">Адкрыць распазнаную песню</string>
     <string name="statistics_load_failed">Не ўдалося абнавіць статыстыку. Паўтарыце спробу.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer не падтрымлівае гэтую аперацыйную сістэму. Выкарыстоўвайце Windows 10 або навейшую версію, macOS ці дыстрыбутыў Linux, акрамя Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Разгарнуць або згарнуць прайгравальнік</string>
-    <string name="desktop_display_unavailable">MegaPlayer не ўдалося падключыцца да дысплея X гэтага сеанса. Запусціце праграму з сеанса працоўнага стала з зададзенай зменнай DISPLAY.</string>
-    <string name="webkit_install_hint">Для ўваходу ў праграме патрэбны WebKitGTK 4.1 (%1$s). Усталюйце яго праз менеджар пакетаў вашай сістэмы.</string>
-    <string name="webkit_install_command">Усталюйце камандай:\n%1$s</string>
-    <string name="webkit_appimage_hint">Зборкі AppImage таксама выкарыстоўваюць сістэмныя бібліятэкі WebKitGTK для ўваходу.</string>
-    <string name="search_history_keyboard_hint">Выбірайце з дапамогай ↑/↓, націсніце Enter для пошуку або Delete для выдалення.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d кбіт/с)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (аптымальнае: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s намінальна</string>
-    <string name="video_stats_dropped_frames_value">Прапушчана %1$d / %2$d (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s мс (PTS: %2$s | Аўдыя: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s мс</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s МБ (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | Гучнасць: %2$s</string>
-    <string name="download_folder_unavailable">Не ўдалося выкарыстаць гэтую папку. Выберыце папку з правам запісу, да якой сістэма або пясочніца дазваляе доступ MegaPlayer.</string>
-    <string name="window_maximize">Разгарнуць</string>
-    <string name="window_restore">Аднавіць памер акна</string>
     <string name="equalizer_stream_unavailable">Эквалайзер і папярэдні ўзмацняльнік недаступныя для гэтага патоку. Змены ўжывуцца пры прайграванні трэка, які падтрымліваецца.</string>
     <string name="sleep_timer_end_current_song_description">Таймер рэжыму сну: канец бягучай песні</string>
     <string name="repeat_mode_description">Паўтор: %1$s</string>

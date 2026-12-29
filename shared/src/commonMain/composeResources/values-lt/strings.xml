@@ -159,9 +159,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Atkurti „MegaPlayer“ atsarginę kopiją</string>
-    <string name="onboarding_backup_picker_error">Nepavyko atverti atsarginės kopijos parinkiklio: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Atkurti nepavyko: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -273,22 +270,6 @@
     <string name="updates_notification_settings">„Android“ pranešimų nustatymai</string>
     <string name="widget_recognizer_open_result">Atverti atpažintą dainą</string>
     <string name="statistics_load_failed">Nepavyko atnaujinti statistikos. Bandykite dar kartą.</string>
-    <string name="desktop_platform_unsupported">„MegaPlayer“ nepalaiko šios operacinės sistemos. Naudokite „Windows 10“ ar naujesnę versiją, „macOS“ arba kitą „Linux“ platinamąjį paketą nei „Omarchy“.</string>
-    <string name="shortcut_toggle_expanded">Išskleisti arba suskleisti leistuvą</string>
-    <string name="desktop_display_unavailable">„MegaPlayer“ nepavyko prisijungti prie šio seanso X ekrano. Paleiskite programą iš darbalaukio seanso nustatę DISPLAY.</string>
-    <string name="webkit_install_hint">Prisijungimui programoje reikia „WebKitGTK 4.1“ (%1$s). Įdiekite jį naudodami sistemos paketų tvarkytuvę.</string>
-    <string name="webkit_install_command">Įdiekite naudodami komandą:\n%1$s</string>
-    <string name="webkit_appimage_hint">„AppImage“ versijos taip pat naudoja sistemos „WebKitGTK“ bibliotekas prisijungimui.</string>
-    <string name="search_history_keyboard_hint">Pasirinkite naudodami ↑/↓, ieškokite paspaudę Enter arba pašalinkite paspaudę Delete.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kbit/s)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (optimali: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominalus</string>
-    <string name="video_stats_dropped_frames_value">Praleista %1$d / %2$d (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Garsas: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Garsumas: %2$s</string>
-    <string name="download_folder_unavailable">Nepavyko naudoti šio aplanko. Pasirinkite įrašomą aplanką, kurį sistema ar izoliuota aplinka leidžia pasiekti „MegaPlayer“.</string>
-    <string name="window_maximize">Išdidinti</string>
-    <string name="window_restore">Atkurti lango dydį</string>
     <string name="equalizer_stream_unavailable">Ekvalaizeris ir pirminis stiprintuvas šiam srautui negalimi. Pakeitimai bus pritaikyti atkuriant palaikomą kūrinį.</string>
     <string name="sleep_timer_end_current_song_description">Miego laikmatis: dabartinės dainos pabaigoje</string>
     <string name="repeat_mode_description">Kartojimas: %1$s</string>

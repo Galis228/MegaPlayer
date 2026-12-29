@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -35,7 +34,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -54,9 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.action_cannot_be_undone
 import com.megaplayer.shared.generated.resources.album
@@ -85,8 +81,6 @@ import com.megaplayer.shared.generated.resources.history_remove_item_message
 import com.megaplayer.shared.generated.resources.history_sort_date_listened
 import com.megaplayer.shared.generated.resources.history_sort_listening_time
 import com.megaplayer.shared.generated.resources.last_week
-import com.megaplayer.shared.generated.resources.menu
-import com.megaplayer.shared.generated.resources.n_selected
 import com.megaplayer.shared.generated.resources.required
 import com.megaplayer.shared.generated.resources.retry
 import com.megaplayer.shared.generated.resources.save
@@ -126,7 +120,6 @@ import com.megaplayer.shared.ui.selection.SelectionTopBar
 import com.megaplayer.shared.ui.theme.MdSpacing
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
-import com.megaplayer.shared.ui.utils.desktopArrowScroll
 import com.megaplayer.shared.utils.isPullToRefreshSupported
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -313,9 +306,8 @@ fun HistoryContent(
                         val listState = rememberLazyListState()
                         val listModifier = if (isWide) Modifier.widthIn(max = 840.dp) else Modifier.fillMaxWidth()
                         DragScrollableColumn(
-                            desktopScrollbar = true,
                             state = listState,
-                            modifier = listModifier.desktopArrowScroll(listState),
+                            modifier = listModifier,
                             contentPadding =
                                 PaddingValues(
                                     start = if (isWide) 0.dp else MdSpacing.sm,

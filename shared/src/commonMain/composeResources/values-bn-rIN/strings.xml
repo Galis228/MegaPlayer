@@ -285,9 +285,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">MegaPlayer ব্যাকআপ পুনরুদ্ধার করুন</string>
-    <string name="onboarding_backup_picker_error">ব্যাকআপ বেছে নেওয়ার উইন্ডো খোলা যায়নি: %1$s</string>
-    <string name="onboarding_backup_restore_failed">পুনরুদ্ধার ব্যর্থ হয়েছে: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -406,24 +403,6 @@
     <string name="updates_notification_settings">Android বিজ্ঞপ্তি সেটিংস</string>
     <string name="widget_recognizer_open_result">শনাক্ত করা গান খুলুন</string>
     <string name="statistics_load_failed">পরিসংখ্যান রিফ্রেশ করা যায়নি। আবার চেষ্টা করুন।</string>
-    <string name="desktop_platform_unsupported">MegaPlayer এই অপারেটিং সিস্টেম সমর্থন করে না। Windows 10 বা পরবর্তী সংস্করণ, macOS অথবা Omarchy ছাড়া অন্য কোনো Linux ডিস্ট্রিবিউশন ব্যবহার করুন।</string>
-    <string name="shortcut_toggle_expanded">প্লেয়ার বড় বা ছোট করুন</string>
-    <string name="desktop_display_unavailable">MegaPlayer এই সেশনের X ডিসপ্লেতে সংযোগ করতে পারেনি। DISPLAY সেট করে আপনার ডেস্কটপ সেশন থেকে এটি চালু করুন।</string>
-    <string name="webkit_install_hint">অ্যাপের ভিতরে সাইন ইন করতে WebKitGTK 4.1 (%1$s) প্রয়োজন। সিস্টেমের প্যাকেজ ম্যানেজার দিয়ে এটি ইনস্টল করুন।</string>
-    <string name="webkit_install_command">এই কমান্ড দিয়ে ইনস্টল করুন:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage সংস্করণগুলিও সাইন ইন করতে সিস্টেমের WebKitGTK লাইব্রেরি ব্যবহার করে।</string>
-    <string name="search_history_keyboard_hint">বেছে নিতে ↑/↓, খুঁজতে Enter বা সরাতে Delete ব্যবহার করুন।</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d কিলোবিট/সে)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (সর্বোত্তম: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s নামমাত্র</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d বাদ পড়েছে (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s মি.সে. (PTS: %2$s | অডিও: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s মি.সে.</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s এমবি (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | ভলিউম: %2$s</string>
-    <string name="download_folder_unavailable">এই ফোল্ডার ব্যবহার করা যায়নি। এমন লেখার উপযোগী ফোল্ডার বেছে নিন যাতে সিস্টেম বা স্যান্ডবক্স MegaPlayer-কে প্রবেশ করতে দেয়।</string>
-    <string name="window_maximize">সর্বাধিক বড় করুন</string>
-    <string name="window_restore">উইন্ডো আগের আকারে ফেরান</string>
     <string name="equalizer_stream_unavailable">এই স্ট্রিমে অডিও টিউনার ও প্রিঅ্যাম্প ব্যবহার করা যায় না। সমর্থিত গান চললে পরিবর্তনগুলি কার্যকর হবে।</string>
     <string name="sleep_timer_end_current_song_description">স্লিপ টাইমার: বর্তমান গানের শেষে</string>
     <string name="repeat_mode_description">পুনরাবৃত্তি: %1$s</string>

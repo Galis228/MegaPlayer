@@ -35,7 +35,7 @@ internal actual class StatisticsFormatter actual constructor(
 
 internal const val COMPACT_NUMBER_DIGITS = 3
 
-/** Android has no compact format in `java.text` below API 36, and desktop has no `android.icu`. */
+/** Android has no compact format in `java.text` below API 36. */
 internal expect fun formatCompactNumber(
     value: Long,
     locale: Locale,

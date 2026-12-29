@@ -2,7 +2,6 @@ package com.megaplayer.shared.model
 
 import androidx.compose.runtime.Immutable
 import com.megaplayer.shared.api.PlaylistPage
-import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.SongMetadataState
 import com.megaplayer.shared.utils.containsNormalized
 import com.megaplayer.shared.utils.normalizeForSearch
@@ -135,8 +134,6 @@ data class ArtistItem(
     override val libraryUpdatedAt: Long? = null,
     val channelId: String? = null,
 ) : YTItem()
-
-fun ArtistItem.forArtistScreenMenu(): ArtistItem = copy(thumbnail = banner ?: thumbnail)
 
 @Immutable
 @Serializable
@@ -682,5 +679,3 @@ enum class LyricsProvider {
             } in legacyDefaultUserOrders
     }
 }
-
-enum class ArtistSource { YOUTUBE, ITUNES, LASTFM, CUSTOM }

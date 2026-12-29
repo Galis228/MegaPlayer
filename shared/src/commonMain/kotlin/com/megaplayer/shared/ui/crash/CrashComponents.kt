@@ -5,7 +5,6 @@ package com.megaplayer.shared.ui.crash
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -40,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onLayoutRectChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -70,7 +68,6 @@ import com.megaplayer.shared.ui.settings.settingsRowContainerColor
 import com.megaplayer.shared.ui.tv.PointerSelectionContainer
 import com.megaplayer.shared.ui.tv.tvScrollFocus
 import com.megaplayer.shared.ui.utils.segmentedGroupShape
-import com.megaplayer.shared.ui.utils.smoothWheelScroll
 import com.megaplayer.shared.utils.logTextChunks
 import org.jetbrains.compose.resources.stringResource
 
@@ -243,7 +240,7 @@ internal fun CrashLogCard(
                 Modifier
                     .then(
                         if (fillsPane) {
-                            Modifier.smoothWheelScroll(verticalScroll, Orientation.Vertical).verticalScroll(verticalScroll)
+                            Modifier.verticalScroll(verticalScroll)
                         } else {
                             Modifier
                         },

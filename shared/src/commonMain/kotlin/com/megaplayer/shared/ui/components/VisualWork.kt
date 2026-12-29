@@ -28,7 +28,7 @@ private val alwaysVisible: StateFlow<Boolean> = MutableStateFlow(true)
 
 val LocalVisualWorkActive = compositionLocalOf { alwaysVisible }
 
-// Zero keeps the platform's existing display-rate animation outside desktop windows.
+// Zero keeps the platform's existing display-rate animation.
 val LocalDecorativeAnimationInterval = compositionLocalOf { Duration.ZERO }
 
 @Composable

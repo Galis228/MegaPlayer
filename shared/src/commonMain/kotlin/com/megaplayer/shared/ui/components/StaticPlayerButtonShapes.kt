@@ -66,8 +66,7 @@ internal fun playerGroupButtonShapes(
 internal fun playerGroupButtonWidth(height: Dp): Dp = height + 8.dp
 
 /**
- * One button of the player's connected button groups (queue, lyrics, like, more and so on). Android and desktop both
- * use it so every group in the player has the same shape and tonal colours.
+ * One button of the player's connected button groups (queue, lyrics, like, more and so on), used so every group in the player has the same shape and tonal colours.
  */
 @Composable
 fun PlayerGroupToggleButton(

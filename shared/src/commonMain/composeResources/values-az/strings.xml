@@ -33,7 +33,6 @@
     <string name="settings_storage_data">Depo və veri</string>
     <string name="settings_updates_title">Güncəlləmələr</string>
     <string name="settings_updates_available_description">Yeni bir MegaPlayer güncəlləməsi mövcuddur</string>
-    <string name="devtools_render_backend_software">Yazılım</string>
     <string name="settings_search_placeholder">Ayarlarda axtar</string>
     <string name="settings_search_no_results">Heç bir ayar tapılmadı</string>
     <!-- Appearance Settings -->
@@ -133,7 +132,6 @@
     <string name="onboarding_settings_hint">MegaPlayer-i özəlləşdirmək üçün sağ üstdəki menyudan Ayarları açın.</string>
     <!-- Last.fm Activity -->
     <!-- Shared desktop strings -->
-    <string name="spotify_session_read_failed">Spotify oturumu oxuna bilmədi.</string>
     <!-- Shared settings UI -->
     <!-- macOS Application Menu Bar strings -->
     <!-- Desktop: player / sleep timer -->
@@ -142,7 +140,6 @@
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
     <!-- Desktop: backup & restore -->
-    <string name="create_backup_desc">Bütün ayarları, hesabları, kimlik məlumatlarını və kitabxana verilərini xaricə köçürün</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
@@ -154,11 +151,9 @@
     <!-- Desktop: keyboard shortcuts sheet -->
     <string name="shortcut_open_settings">Ayarları aç</string>
     <!-- Desktop player & lyrics menu -->
-    <string name="media_details">Media ayrıntıları</string>
     <!-- Desktop media details dialog -->
     <!-- Desktop queue / context menu descriptions -->
     <!-- Desktop: misc additions for i18n -->
-    <string name="app_data">Tətbiq veriləri</string>
     <!-- Desktop: Listen Together settings -->
     <!-- Desktop: integrations overlay -->
     <string name="lastfm_login_session_invalid">Keçərsiz oturum cavabı</string>
@@ -170,8 +165,6 @@
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
     <!-- Desktop: YouTube login -->
-    <string name="clearing_signin_session">Tamamlanmayan giriş oturumu təmizlənir…</string>
-    <string name="signin_cleanup_failed">Giriş oturumunu təmizləmə uğursuz oldu.</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <string name="default_app_storage">İlkin tətbiq deposu</string>

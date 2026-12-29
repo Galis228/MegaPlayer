@@ -96,7 +96,6 @@
     <string name="artist_list_separator">, </string>
     <string name="view_artist">アーティストを表示</string>
     <string name="view_artists">アーティストを表示</string>
-    <string name="view_song_info">曲の情報を表示</string>
     <string name="view_album">アルバムを表示</string>
     <string name="refetch">再取得</string>
     <string name="share">共有</string>
@@ -181,7 +180,6 @@
     <string name="sleep_timer_fade">フェードアウト</string>
     <string name="sleep_timer_fade_description">最後の1分間で音量を徐々に下げます</string>
     <string name="sleep_timer_end_of_playlist_description">スリープタイマー: プレイリストの最後</string>
-    <string name="stopping_at_end_of_playlist">プレイリストの最後で停止します</string>
     <string name="error_unknown">不明なエラー</string>
     <string name="external_activity_unavailable">この操作を開けるアプリが見つからないか、アクセスが拒否されました。</string>
     <!-- Player action -->
@@ -486,9 +484,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">MegaPlayer のバックアップを復元</string>
-    <string name="onboarding_backup_picker_error">バックアップ選択画面を開けませんでした: %1$s</string>
-    <string name="onboarding_backup_restore_failed">復元に失敗しました: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -614,23 +609,6 @@
     <string name="updates_notification_settings">Android の通知設定</string>
     <string name="widget_recognizer_open_result">認識した曲を開く</string>
     <string name="statistics_load_failed">統計を更新できませんでした。再試行してください。</string>
-    <string name="desktop_platform_unsupported">この OS は MegaPlayer に対応していません。Windows 10 以降、macOS、または Omarchy 以外の Linux ディストリビューションを使用してください。</string>
-    <string name="shortcut_toggle_expanded">プレーヤーの展開表示を切り替え</string>
-    <string name="desktop_display_unavailable">MegaPlayer はこのセッションの X ディスプレイに接続できませんでした。DISPLAY を設定したデスクトップセッションから起動してください。</string>
-    <string name="webkit_install_hint">アプリ内でのログインには WebKitGTK 4.1（%1$s）が必要です。システムのパッケージマネージャーでインストールしてください。</string>
-    <string name="webkit_install_command">次のコマンドでインストールしてください:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage 版も、ログインにはシステムの WebKitGTK ライブラリを使用します。</string>
-    <string name="search_history_keyboard_hint">↑/↓ で選択、Enter で検索、Delete で削除できます。</string>
-    <string name="video_stats_codec_bitrate_value">%1$s（%2$d kbps）</string>
-    <string name="video_stats_resolution_optimal_value">%1$s（最適: %2$s）</string>
-    <string name="video_stats_fps_value">%1$s / 公称 %2$s</string>
-    <string name="video_stats_dropped_frames_value">%2$d フレーム中 %1$d フレーム欠落（%3$s%）</string>
-    <string name="video_stats_av_sync_value">%1$s ms（PTS: %2$s | 音声: %3$s）</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB（%3$s%）</string>
-    <string name="video_stats_position_volume_value">%1$s | 音量: %2$s</string>
-    <string name="download_folder_unavailable">このフォルダは使用できません。システムまたはサンドボックスで MegaPlayer にアクセスが許可された、書き込み可能なフォルダを選択してください。</string>
-    <string name="window_maximize">最大化</string>
-    <string name="window_restore">ウィンドウを元のサイズに戻す</string>
     <string name="equalizer_stream_unavailable">このストリームではイコライザーとプリアンプを使用できません。変更は対応する曲の再生時に適用されます。</string>
     <string name="sleep_timer_end_current_song_description">スリープタイマー: 現在の曲の終了時</string>
     <string name="repeat_mode_description">リピート: %1$s</string>
@@ -707,11 +685,9 @@
     <string name="settings_artist_banner_summary">YouTube、Apple Music、Last.fm または独自のバナー画像を選択</string>
     <string name="settings_auto_playlist_summary">この自動プレイリストをライブラリに表示</string>
     <string name="settings_palette_style_summary">生成されたテーマカラーの組み合わせ方を変更</string>
-    <string name="settings_library_density_summary">ライブラリのグリッドに表示する列数</string>
     <string name="settings_interface_density_summary">アプリ全体の文字、アイコン、操作部品の大きさ</string>
     <string name="settings_initial_tab_summary">アプリ起動時に開くタブを選択</string>
     <string name="settings_bottom_navigation_summary">横幅の広い画面でもナビゲーションを下部に表示</string>
-    <string name="settings_app_layout_summary">ウィンドウ内のコンテンツとプレーヤーの配置を選択</string>
     <string name="settings_swipe_sensitivity_summary">スワイプで曲が切り替わる感度を調整</string>
     <string name="settings_player_control_summary">展開したプレーヤーにこの操作部品を表示</string>
     <string name="settings_mini_player_control_summary">ミニプレーヤーにこの操作部品を表示</string>
@@ -730,12 +706,7 @@
     <string name="settings_room_help_summary">ルームコード、ホストの操作、曲の提案</string>
     <string name="settings_room_address_summary">独自のルームサーバーを追加、管理</string>
     <string name="settings_download_folder_summary">ダウンロードした曲の保存先を選択</string>
-    <string name="settings_reset_download_folder_summary">ダウンロードした曲に標準の保存フォルダーを使用</string>
-    <string name="settings_diagnostic_logs_summary">アプリの診断ログの閲覧とコピー</string>
-    <string name="settings_log_directory_summary">ファイルマネージャーで保存されたログファイルを閲覧</string>
-    <string name="settings_check_releases_summary">GitHub で MegaPlayer の新しいバージョンを確認</string>
     <string name="settings_share_apk_summary">インストール済みアプリのパッケージをファイルとして共有</string>
-    <string name="settings_system_font_summary">OS に付属するフォントを使用</string>
     <string name="settings_thumbnail_shape_summary">展開したプレーヤーのカバーの形を選択</string>
     <string name="settings_audio_quality_summary">高音質ほど通信量と保存容量が増えます</string>
     <string name="settings_resume_prompt_summary">アプリ起動時、保存されたキューの再生を再開する前に確認</string>

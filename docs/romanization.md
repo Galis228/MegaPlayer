@@ -1,6 +1,6 @@
 # Romanization and language detection
 
-MegaPlayer uses [glyphmind 0.3.0](https://github.com/nyxiereal/glyphmind) for common Kotlin romanization and local language detection. Android consumes its JVM variant through Gradle module metadata. Desktop and iOS use the same rules, dictionary formats and model. There is no JavaScript engine or platform transliteration API in this path.
+MegaPlayer uses [glyphmind 0.3.0](https://github.com/nyxiereal/glyphmind) for common Kotlin romanization and local language detection. Android consumes its JVM variant through Gradle module metadata. iOS uses the same rules, dictionary formats and model. There is no JavaScript engine or platform transliteration API in this path.
 
 ## Display and timing
 
@@ -21,7 +21,6 @@ The host shares one lazy `DictionaryPacks` store between the romanizer and detec
 Storage paths are:
 
 - Android: `noBackupFilesDir/glyphmind`.
-- Desktop: `$XDG_DATA_HOME/megaplayer/glyphmind`, resolved by `XdgUtils`.
 - iOS: `Application Support/megaplayer/glyphmind`, excluded from backup.
 
 After successful preparation, MegaPlayer removes the retired `japanese-dictionary` directory on that platform. Packs stay outside evictable caches. Glyphmind's [pack documentation](https://github.com/nyxiereal/glyphmind/blob/main/docs/packs.md) describes generation, formats and notices.
@@ -39,15 +38,15 @@ Completed cached translations survive detector-policy changes when source, targe
 ## Verification
 
 ```bash
-./gradlew --max-workers=2 :shared:desktopTest :shared:testAndroidHostTest
-./gradlew --max-workers=2 :androidApp:assembleStandardDebug :desktopApp:build
+./gradlew --max-workers=2 :shared:testAndroidHostTest
+./gradlew --max-workers=2 :androidApp:assembleStandardDebug
 ./gradlew --max-workers=2 :androidApp:dependencyInsight --configuration standardDebugRuntimeClasspath --dependency glyphmind
 ```
 
 Run shared iOS compilation and simulator tests on macOS because MegaPlayer's other native interop dependencies require Apple SDKs. Glyphmind itself publishes all Apple klibs on Linux. Its repository owns the tokenizer oracle, romanizer regression tests, pack installation failure tests and held-out model check.
 
-MegaPlayer's `GlyphmindDictionaryWiringTest` runs on desktop and Android host tests with temporary storage and Ktor MockEngine. It covers core and Mandarin installs through range responses, resuming an interrupted multi-range download, offline reuse and detection, core-only Korean conversion, HTTP status and size checks, corrupted data, storage failures, cancellation and cleanup of the legacy directory.
+MegaPlayer's `GlyphmindDictionaryWiringTest` runs in Android host tests with temporary storage and Ktor MockEngine. It covers core and Mandarin installs through range responses, resuming an interrupted multi-range download, offline reuse and detection, core-only Korean conversion, HTTP status and size checks, corrupted data, storage failures, cancellation and cleanup of the legacy directory.
 
-The bundled upstream `NOTICE.md` and `LICENSE` stay at `files/licenses/glyphmind/`; the retained third-party texts sit in its `licenses/` subdirectory, matching the notice. Shared JAR verification checks those references and packaged files; release verification checks the retained files in the final package.
+The bundled upstream `NOTICE.md` and `LICENSE` stay at `files/licenses/glyphmind/`; the retained third-party texts sit in its `licenses/` subdirectory, matching the notice.
 
 The dependency is `com.github.nyxiereal.glyphmind:glyphmind:0.3.0` on JitPack. The JitPack repository in `settings.gradle.kts` is scoped to that group.

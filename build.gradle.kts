@@ -17,7 +17,6 @@ plugins {
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.protobuf) apply false
     alias(libs.plugins.sentry.android) apply false
-    alias(libs.plugins.sentry.jvm) apply false
 }
 
 val minimumJavaVersion = Runtime.Version.parse("25.0.5.1")
@@ -77,17 +76,9 @@ subprojects {
         }
     }
 
-    // Tests that touch Settings.shared would otherwise rewrite the developer's own desktop profile and keyring entry.
-    // Linux only: on Windows and macOS a new profile would import old logins from the registry or Keychain and delete them there.
-    val isLinux = System.getProperty("os.name") == "Linux"
-    val useDesktopSession = providers.environmentVariable("INNERTUBE_USE_DESKTOP_SESSION").orNull == "true"
+    // Tests that touch Settings.shared must not write to the developer's own profile.
     tasks.withType<Test>().configureEach {
         val profile = project.layout.buildDirectory.dir("test-data/$name").get().asFile
-        environment("XDG_DATA_HOME", profile.resolve("data").path)
-        // The live InnerTube tests in this task can ask for the desktop login.
-        if (!isLinux || (useDesktopSession && name == "desktopTest")) return@configureEach
-        listOf("CONFIG", "STATE", "CACHE").forEach { environment("XDG_${it}_HOME", profile.resolve(it.lowercase()).path) }
-        environment("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent")
         systemProperty("java.util.prefs.userRoot", profile.path)
     }
 

@@ -86,7 +86,6 @@
     <string name="remove_download">Odstrániť stiahnuté</string>
     <string name="add_to_playlist">Pridať do playlistu</string>
     <string name="view_artist">Zobraziť umelca</string>
-    <string name="view_song_info">Zobraziť informácie o skladbe</string>
     <string name="view_album">Zobraziť album</string>
     <string name="refetch">Obnoviť</string>
     <string name="share">Zdieľať</string>
@@ -650,7 +649,6 @@
     <string name="browse">Prehliadať</string>
     <string name="client">Klient</string>
     <string name="configured">Konfigurovaný</string>
-    <string name="delete_downloaded_audio">Vymazať stiahnuté audio</string>
     <string name="delete_failed">Vymazanie zlyhalo</string>
     <string name="delete_playlist">Vymazať playlist</string>
     <string name="delete_playlist_question">Vymazať playlist?</string>
@@ -834,26 +832,14 @@
     <string name="app_language">Jazyk aplikácie</string>
     <string name="account_user_icon">Použivateľ</string>
     <!-- Shared settings UI -->
-    <string name="settings_swap_player_controls_description">Umiestnite ovládacie prvky prehrávania do stredu a informácie o skladbe vľavo</string>
     <string name="settings_theme_color_description">Vyberte farbu použitú na vygenerovanie palety aplikácie</string>
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Ovládacie prvky</string>
-    <string name="menu_account">Učet</string>
-    <string name="menu_view">Pozrieť</string>
-    <string name="menu_help">Pomoc</string>
-    <string name="menu_cut">Vystrihnuť</string>
-    <string name="menu_copy">Kopírovať</string>
     <string name="menu_paste">Prilepiť</string>
-    <string name="menu_next">Ďalšie</string>
-    <string name="menu_previous">Predchádzajúci</string>
-    <string name="menu_shuffle">Zamiešať</string>
     <string name="menu_repeat">Opakovať</string>
     <string name="menu_repeat_off">Vypnuť</string>
     <string name="menu_repeat_all">Všetky</string>
     <string name="menu_repeat_one">Jeden</string>
-    <string name="menu_unmute">Vratiť zvuk</string>
-    <string name="menu_share">Zdielať</string>
-    <string name="menu_download">Stiahnuť</string>
     <!-- Desktop: player / sleep timer -->
     <string name="error">Chyba</string>
     <!-- Desktop: integrations overlay (ListenBrainz) -->
@@ -865,9 +851,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Obnoviť zálohu MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">Nepodarilo sa otvoriť výber zálohy: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Obnovenie zlyhalo: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -875,7 +858,6 @@
     <!-- Desktop: keyboard shortcuts sheet -->
     <!-- Desktop player & lyrics menu -->
     <string name="remove_from_playlist">Odstrániť z playlistu</string>
-    <string name="sleep_label">Spanok</string>
     <string name="unsubscribe">Zrušiť odber</string>
     <!-- Desktop media details dialog -->
     <!-- Desktop queue / context menu descriptions -->
@@ -890,16 +872,12 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_unknown">Neznáme</string>
-    <string name="tray_pause">Pauza</string>
-    <string name="tray_settings">Nastavenia</string>
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <!-- Shared UI components -->
     <!-- Playback errors -->
     <!-- Desktop state / cache / update / sidebar / logs -->
-    <string name="error_with_message">Chyba: %1$s</string>
     <string name="imported_playlist">Importovaný zoznam skladieb</string>
     <string name="song_type">Skladba</string>
     <!-- Playlist Imports -->
@@ -908,7 +886,6 @@
     <string name="subtitles">Titulky</string>
     <!-- Video stats for nerds labels -->
     <string name="video_stats_resolution">Rozlíšenie</string>
-    <string name="video_stats_date">Dátum</string>
     <!-- Album / item type fallbacks -->
     <string name="music_video_type">Hudobné video</string>
     <string name="bitrate_value">%1$d kbit/s</string>
@@ -1017,22 +994,6 @@
     <string name="updates_notification_settings">Nastavenia upozornení Androidu</string>
     <string name="widget_recognizer_open_result">Otvoriť rozpoznanú skladbu</string>
     <string name="statistics_load_failed">Štatistiky sa nepodarilo obnoviť. Skúste to znova.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer nepodporuje tento operačný systém. Použite Windows 10 alebo novší, macOS alebo inú distribúciu Linuxu než Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Prepnúť rozšírený prehrávač</string>
-    <string name="desktop_display_unavailable">MegaPlayer sa nepodarilo pripojiť k displeju X tejto relácie. Spustite aplikáciu z prostredia pracovnej plochy s nastavenou premennou DISPLAY.</string>
-    <string name="webkit_install_hint">Prihlásenie v aplikácii vyžaduje WebKitGTK 4.1 (%1$s). Nainštalujte ho pomocou správcu balíkov vášho systému.</string>
-    <string name="webkit_install_command">Nainštalujte ho príkazom:\n%1$s</string>
-    <string name="webkit_appimage_hint">Verzie AppImage tiež používajú na prihlásenie systémové knižnice WebKitGTK.</string>
-    <string name="search_history_keyboard_hint">Pomocou ↑/↓ vyberajte, klávesom Enter vyhľadávajte a klávesom Delete odstraňujte.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kb/s)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (Optimálne: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominálne</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d vynechaných snímok (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Zvuk: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Hlasitosť: %2$s</string>
-    <string name="download_folder_unavailable">Tento priečinok sa nedá použiť. Vyberte priečinok s povoleným zápisom, ku ktorému systém alebo izolované prostredie umožňuje aplikácii MegaPlayer prístup.</string>
-    <string name="window_maximize">Maximalizovať</string>
-    <string name="window_restore">Obnoviť okno</string>
     <string name="equalizer_stream_unavailable">Ekvalizér a predzosilňovač nie sú pre tento stream dostupné. Zmeny sa prejavia pri prehrávaní podporovanej skladby.</string>
     <string name="sleep_timer_end_current_song_description">Časovač vypnutia: koniec aktuálnej skladby</string>
     <string name="repeat_mode_description">Opakovanie: %1$s</string>
@@ -1127,7 +1088,6 @@
     <string name="playback_reconnecting">Opätovné pripájanie...</string>
     <string name="keep_paused_on_song_change">Pri zmene skladieb ponechať pozastavené</string>
     <string name="keep_paused_on_song_change_description">Zostaňte na pauze pri preskakovaní alebo výbere inej skladby na tomto zariadení</string>
-    <string name="error_audio_output_unavailable">Pri Zvukový výstup nie je k dispozícii. Skontrolujte nastavenia zvuku v systéme a potom skúste prehrávanie znova.zmene skladieb ponechať pozastavené.</string>
     <string name="playlist_removed_from_youtube">Tento playlist už nie je v službe YouTube Music k dispozícii a bol odstránený z vašej knižnice. Stiahnuté skladby sú naďalej k dispozícii.</string>
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Motív, písma a vzhľad prehrávača</string>
@@ -1155,11 +1115,9 @@
     <string name="settings_artist_banner_summary">Vyberte obrázky bannerov z YouTube, Apple Music, Last.fm alebo vlastné</string>
     <string name="settings_auto_playlist_summary">Zobraziť tento automatický playlist v knižnici</string>
     <string name="settings_palette_style_summary">Zmeniť spôsob kombinovania vygenerovaných farieb motívu</string>
-    <string name="settings_library_density_summary">Počet stĺpcov v mriežke knižnice</string>
     <string name="settings_interface_density_summary">Veľkosť textu, ikon a ovládacích prvkov v celej aplikácii</string>
     <string name="settings_initial_tab_summary">Vyberte kartu, ktorá sa otvorí pri spustení aplikácie</string>
     <string name="settings_bottom_navigation_summary">Ponechať navigáciu dole aj na širokých obrazovkách</string>
-    <string name="settings_app_layout_summary">Vyberte rozdelenie okna medzi obsah a prehrávač</string>
     <string name="settings_swipe_sensitivity_summary">Nastavte, ako ľahko potiahnutie zmení skladbu</string>
     <string name="settings_player_control_summary">Zobraziť tento ovládací prvok v rozbalenom prehrávači</string>
     <string name="settings_mini_player_control_summary">Zobraziť tento ovládací prvok v miniprehrávači</string>
@@ -1178,12 +1136,7 @@
     <string name="settings_room_help_summary">Kódy miestností, ovládanie hostiteľa a návrhy skladieb</string>
     <string name="settings_room_address_summary">Pridávajte a spravujte vlastné servery miestností</string>
     <string name="settings_download_folder_summary">Vyberte, kam ukladať stiahnuté skladby</string>
-    <string name="settings_reset_download_folder_summary">Použiť predvolený priečinok pre stiahnuté skladby</string>
-    <string name="settings_diagnostic_logs_summary">Čítajte a kopírujte diagnostický protokol aplikácie</string>
-    <string name="settings_log_directory_summary">Prezerajte uložené protokoly v správcovi súborov</string>
-    <string name="settings_check_releases_summary">Vyhľadajte novšiu verziu MegaPlayer na GitHub</string>
     <string name="settings_share_apk_summary">Zdieľať balík nainštalovanej aplikácie ako súbor</string>
-    <string name="settings_system_font_summary">Použiť písmo dodané operačným systémom</string>
     <string name="settings_thumbnail_shape_summary">Vyberte tvar obalov v rozbalenom prehrávači</string>
     <string name="settings_audio_quality_summary">Vyššia kvalita spotrebuje viac dát a miesta</string>
     <string name="settings_resume_prompt_summary">Pri spustení aplikácie sa opýtať pred obnovením uloženej fronty</string>

@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Matrix
@@ -96,7 +95,7 @@ fun RoundedPolygon.toPolygonShape(startAngle: Int = 0): Shape {
     return shape
 }
 
-// Desktop Skia syncs a mutated path lazily on first read; syncing here keeps two readers from closing its builder twice (#4956).
+// Skia syncs a mutated path lazily on first read; syncing here keeps two readers from closing its builder twice (#4956).
 internal fun Path.settled(): Path = apply { getBounds() }
 
 /** Rotation can expand polygon bounds past 0..1; fit the rotated bounds to avoid covering captions. */

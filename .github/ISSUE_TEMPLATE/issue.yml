@@ -32,9 +32,6 @@ body:
         - Android Auto
         - Android TV
         - iOS
-        - Linux
-        - macOS
-        - Windows
     validations:
       required: true
   - type: input

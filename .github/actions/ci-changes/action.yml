@@ -4,9 +4,6 @@ outputs:
   android:
     description: Verify Android
     value: ${{ steps.paths.outputs.android }}
-  desktop:
-    description: Verify desktop and shared JVM code
-    value: ${{ steps.paths.outputs.desktop }}
   ios:
     description: Verify iOS on macOS
     value: ${{ steps.paths.outputs.ios }}

@@ -212,14 +212,6 @@ class AuthManager {
     val dataSyncId: String get() = Settings.shared.dataSyncId
     val authUser: String get() = Settings.shared.innerTubeAuthUser
 
-    fun saveCredentials(
-        cookie: String,
-        visitorData: String,
-        dataSyncId: String,
-        accountInfo: AccountInfo,
-        authUser: String = Settings.shared.innerTubeAuthUser,
-    ) = saveCredentialsInternal(cookie, visitorData, dataSyncId, accountInfo, authUser, resolvedDelegatedSessionId = null)
-
     private fun saveCredentialsInternal(
         cookie: String,
         visitorData: String,

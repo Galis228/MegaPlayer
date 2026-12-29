@@ -30,7 +30,6 @@ import com.megaplayer.shared.settings.HiddenHomeItems
 import com.megaplayer.shared.settings.HomeContentFilter
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.storage.isAvailableCachedAudio
-import com.megaplayer.shared.utils.isDesktop
 import com.megaplayer.shared.viewmodels.HomeViewModel.HomeUiState
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.Dispatchers
@@ -165,7 +164,7 @@ private fun HomeUiState.limitedTo(offline: OfflineItems): HomeUiState {
         trending = trending.filter { it in offline },
         albumCharts = albumCharts.filter { it in offline },
         quickPicks =
-            if (isDesktop || selectedChip != null) {
+            if (selectedChip != null) {
                 savedQuickPicks
             } else {
                 val feedBlocks = BlockedContent.feedSnapshot()

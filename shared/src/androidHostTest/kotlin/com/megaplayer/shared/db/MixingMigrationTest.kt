@@ -1,0 +1,39 @@
+package com.megaplayer.shared.db
+
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import kotlinx.coroutines.runBlocking
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+@Config(manifest = Config.NONE, sdk = [35])
+class MixingMigrationTest {
+    @Test
+    fun migrationCreatesTheAnalysisAndTransitionTables() =
+        runBlocking<Unit> {
+            val connection = AndroidSQLiteDriver().open(":memory:")
+            try {
+                MIGRATION_72_73.migrate(connection)
+                connection
+                    .prepare("INSERT INTO song_analysis VALUES ('s', 120.0, 1.0, NULL, 0.0, '[]', '[]', 'test', 1, NULL)")
+                    .use { it.step() }
+                connection
+                    .prepare(
+                        "INSERT INTO mixing_transition (playlistId, fromSongId, toSongId, outgoingStartMs, incomingStartMs, bars, " +
+                            "presetId, updatedAt) VALUES ('p', 's', 'n', 1, 2, 8, 'smooth', 3)",
+                    ).use { it.step() }
+                connection.prepare("SELECT beatMatch, volumeStyle, customCurves FROM mixing_transition").use {
+                    assertTrue(it.step())
+                    assertEquals(1L, it.getLong(0))
+                    assertTrue(it.isNull(1))
+                    assertTrue(it.isNull(2))
+                }
+            } finally {
+                connection.close()
+            }
+        }
+}

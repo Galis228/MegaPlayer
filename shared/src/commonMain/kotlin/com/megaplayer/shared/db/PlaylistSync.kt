@@ -379,12 +379,6 @@ suspend fun MusicDatabase.refreshStoredPlaylist(
     PlaylistChanges.notifyChanged(remoteId)
 }
 
-suspend fun MusicDatabase.loadAndCachePlaylist(
-    repository: YouTubeRepository,
-    id: String,
-    onFirstPage: suspend (PlaylistPage) -> Unit = {},
-): Map<String, List<YTItem>> = loadAndCachePlaylistPage(repository, id, onFirstPage = onFirstPage).sections
-
 suspend fun MusicDatabase.loadAndCachePlaylistPage(
     repository: YouTubeRepository,
     id: String,

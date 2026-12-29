@@ -97,8 +97,6 @@ interface PlaybackController {
 
     fun reserveExplicitPlaybackGeneration(): Long = 0L
 
-    fun reserveQueueAdditionGeneration(): Long = explicitPlaybackGeneration
-
     fun currentPositionMs(): Long = state.value.positionMs
 
     /** Reads the queue without waiting for the presentation flows. The indices match those of [removeQueueItems] and [moveQueueItem]. */
@@ -135,13 +133,11 @@ interface PlaybackController {
         play(song, songs)
     }
 
-    /** [mixingOrigin] is the playlist whose Mix applies to the queue. Only desktop passes it on; Android screens call PlayerConnection. */
     fun playQueueAtGeneration(
         expectedGeneration: Long,
         songs: List<SongItem>,
         startIndex: Int = 0,
         queueTitle: String? = null,
-        mixingOrigin: String? = null,
     ) {
         if (explicitPlaybackGeneration == expectedGeneration) playQueue(songs, startIndex, queueTitle)
     }
@@ -216,21 +212,7 @@ interface PlaybackController {
 
     fun playNext(songs: List<SongItem>)
 
-    fun playNextAtGeneration(
-        expectedGeneration: Long,
-        songs: List<SongItem>,
-    ) {
-        if (playbackReplacementGeneration == expectedGeneration) playNext(songs)
-    }
-
     fun addToQueue(songs: List<SongItem>)
-
-    fun addToQueueAtGeneration(
-        expectedGeneration: Long,
-        songs: List<SongItem>,
-    ) {
-        if (playbackReplacementGeneration == expectedGeneration) addToQueue(songs)
-    }
 
     fun playQueueIndex(
         index: Int,

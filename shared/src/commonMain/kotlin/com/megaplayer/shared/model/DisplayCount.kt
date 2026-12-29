@@ -2,9 +2,6 @@ package com.megaplayer.shared.model
 
 private val digitGroupSeparator = Regex("[,.'\u00a0\u202f\u066c\u2019 ]+")
 
-val PlaylistItem.exactSongCount: Int?
-    get() = parseDisplayCount(songCount)
-
 internal fun parseDisplayCount(text: String?): Int? {
     val value = text?.trim() ?: return null
     val start = value.indexOfFirst(Char::isDigit).takeIf { it >= 0 } ?: return null

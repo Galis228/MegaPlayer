@@ -1929,25 +1929,6 @@ class HomeViewModel(
             chip.params,
         )
 
-    fun pinSpeedDialItem(item: YTItem) {
-        latestSpeedDialItemMetadata += item.id to item
-        scope.launch {
-            database.speedDialDao().pin(SpeedDialItem.fromYTItem(item))
-        }
-    }
-
-    fun unpinSpeedDialItem(id: String) {
-        scope.launch { database.speedDialDao().unpin(id) }
-    }
-
-    fun moveSpeedDialItemEarlier(id: String) {
-        scope.launch { database.speedDialDao().moveEarlier(id) }
-    }
-
-    fun moveSpeedDialItemLater(id: String) {
-        scope.launch { database.speedDialDao().moveLater(id) }
-    }
-
     fun setSpeedDialSurprisePinned(pinned: Boolean) {
         Settings.shared.speedDialSurprisePinned = pinned
         _uiState.update { it.copy(speedDialSurprisePinned = pinned) }

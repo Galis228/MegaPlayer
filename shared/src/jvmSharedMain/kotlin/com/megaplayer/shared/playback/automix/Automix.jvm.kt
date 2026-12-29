@@ -48,9 +48,6 @@ private const val TAG = "Automix"
 /** An armed splice must be in place this long before the mix starts. */
 const val AUTOMIX_ARM_LEAD_MS = 1_000L
 
-/** Allow the player time to replace the plain preload before the splice deadline. */
-const val AUTOMIX_REPLACE_LEAD_MS = 1_500L
-
 /** A mix ending closer than this to the track's end needs no early handoff. */
 const val AUTOMIX_HANDOFF_TOLERANCE_MS = 500L
 private const val PLAYBACK_YIELD_POLL_MS = 100L

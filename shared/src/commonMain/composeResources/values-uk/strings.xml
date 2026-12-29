@@ -94,7 +94,6 @@
     <string name="remove_all_downloads">Видалити всі завантаження</string>
     <string name="add_to_playlist">Додати в плейлист</string>
     <string name="view_artist">Перейти до виконавця</string>
-    <string name="view_song_info">Переглянути інформацію про пісню</string>
     <string name="view_album">Перейти до альбому</string>
     <string name="refetch">Оновити</string>
     <string name="share">Поділитися</string>
@@ -374,9 +373,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Відновити резервну копію MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">Не вдалося відкрити вибір резервної копії: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Не вдалося відновити: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -505,24 +501,6 @@
     <string name="updates_notification_settings">Параметри сповіщень Android</string>
     <string name="widget_recognizer_open_result">Відкрити розпізнаний трек</string>
     <string name="statistics_load_failed">Не вдалося оновити статистику. Повторіть спробу.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer не підтримує цю операційну систему. Використовуйте Windows 10 або новішу версію, macOS чи дистрибутив Linux, відмінний від Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Розгорнути або згорнути програвач</string>
-    <string name="desktop_display_unavailable">MegaPlayer не вдалося підключитися до дисплея X цього сеансу. Запустіть застосунок із сеансу робочого столу зі встановленою змінною DISPLAY.</string>
-    <string name="webkit_install_hint">Для входу в застосунку потрібен WebKitGTK 4.1 (%1$s). Установіть його за допомогою системного менеджера пакунків.</string>
-    <string name="webkit_install_command">Установіть за допомогою команди:\n%1$s</string>
-    <string name="webkit_appimage_hint">Збірки AppImage також використовують системні бібліотеки WebKitGTK для входу.</string>
-    <string name="search_history_keyboard_hint">Використовуйте ↑/↓ для вибору, Enter для пошуку або Delete для видалення.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d кбіт/с)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (Оптимальна: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s номінально</string>
-    <string name="video_stats_dropped_frames_value">Пропущено %1$d / %2$d кадрів (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s мс (PTS: %2$s | Аудіо: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s мс</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s МБ (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | Гучність: %2$s</string>
-    <string name="download_folder_unavailable">Не вдалося використати цю папку. Виберіть папку, доступну для запису, до якої система або ізольоване середовище дозволяє MegaPlayer доступ.</string>
-    <string name="window_maximize">Розгорнути</string>
-    <string name="window_restore">Відновити розмір вікна</string>
     <string name="equalizer_stream_unavailable">Еквалайзер і попередній підсилювач недоступні для цього потоку. Зміни застосуються під час відтворення підтримуваного треку.</string>
     <string name="sleep_timer_end_current_song_description">Таймер сну: до кінця поточного треку</string>
     <string name="repeat_mode_description">Повторення: %1$s</string>
@@ -602,11 +580,9 @@
     <string name="settings_artist_banner_summary">Виберіть банери з YouTube, Apple Music, Last.fm або власні</string>
     <string name="settings_auto_playlist_summary">Показувати цей автоматичний список у бібліотеці</string>
     <string name="settings_palette_style_summary">Змінити поєднання згенерованих кольорів теми</string>
-    <string name="settings_library_density_summary">Кількість стовпців у сітці бібліотеки</string>
     <string name="settings_interface_density_summary">Розмір тексту, значків та елементів керування в усьому застосунку</string>
     <string name="settings_initial_tab_summary">Виберіть вкладку, яка відкривається під час запуску застосунку</string>
     <string name="settings_bottom_navigation_summary">Залишати навігацію внизу на широких екранах</string>
-    <string name="settings_app_layout_summary">Виберіть розподіл вікна між вмістом і плеєром</string>
     <string name="settings_swipe_sensitivity_summary">Налаштуйте, наскільки легко рух пальцем перемикає пісню</string>
     <string name="settings_player_control_summary">Показувати цей елемент керування в розгорнутому плеєрі</string>
     <string name="settings_mini_player_control_summary">Показувати цей елемент керування в мініплеєрі</string>
@@ -625,12 +601,7 @@
     <string name="settings_room_help_summary">Коди кімнат, керування ведучого й пропозиції пісень</string>
     <string name="settings_room_address_summary">Додавайте власні сервери кімнат і керуйте ними</string>
     <string name="settings_download_folder_summary">Виберіть, де зберігати завантажені пісні</string>
-    <string name="settings_reset_download_folder_summary">Використовувати типову теку для завантажених пісень</string>
-    <string name="settings_diagnostic_logs_summary">Читайте й копіюйте журнал діагностики застосунку</string>
-    <string name="settings_log_directory_summary">Переглядайте збережені журнали у файловому менеджері</string>
-    <string name="settings_check_releases_summary">Перевірте наявність новішої версії MegaPlayer на GitHub</string>
     <string name="settings_share_apk_summary">Поділитися пакетом установленого застосунку як файлом</string>
-    <string name="settings_system_font_summary">Використовувати шрифт операційної системи</string>
     <string name="settings_thumbnail_shape_summary">Виберіть форму обкладинок у розгорнутому плеєрі</string>
     <string name="settings_audio_quality_summary">Вища якість потребує більше трафіку й місця</string>
     <string name="settings_resume_prompt_summary">Запитувати перед відновленням збереженої черги під час запуску застосунку</string>

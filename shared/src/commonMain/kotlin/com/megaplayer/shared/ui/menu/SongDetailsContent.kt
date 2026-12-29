@@ -93,7 +93,6 @@ import com.megaplayer.shared.generated.resources.youtube_music
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.settings.displayNames
 import com.megaplayer.shared.state.GlobalYouTubeRepository
-import com.megaplayer.shared.ui.components.Scrollbar
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.components.loadingShimmer
 import com.megaplayer.shared.ui.components.playbackMarquee
@@ -108,7 +107,6 @@ import com.megaplayer.shared.ui.utils.segmentedGroupShape
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.utils.formatDuration
 import com.megaplayer.shared.utils.formatLoudness
-import com.megaplayer.shared.utils.isDesktop
 import com.megaplayer.shared.utils.parseAudienceCount
 import com.megaplayer.shared.youtube.playback.PlaybackResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -335,11 +333,6 @@ fun SongDetailsContent(
                         if (index > 0) Spacer(Modifier.height(4.dp))
                         SongDetailsSection(sectionTitle, icon, rows, index == 0, index == sections.lastIndex)
                     }
-                }
-            }
-            if (isDesktop) {
-                Box(Modifier.matchParentSize()) {
-                    Scrollbar(scrollState, Modifier.align(Alignment.CenterEnd))
                 }
             }
         }

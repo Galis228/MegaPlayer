@@ -74,9 +74,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.megaplayer.shared.constants.AlbumFilter
 import com.megaplayer.shared.constants.ArtistFilter
@@ -86,7 +84,6 @@ import com.megaplayer.shared.constants.currentGridCells
 import com.megaplayer.shared.constants.gridTileColumns
 import com.megaplayer.shared.constants.gridTileGap
 import com.megaplayer.shared.generated.resources.Res
-import com.megaplayer.shared.generated.resources.display_density
 import com.megaplayer.shared.generated.resources.filter_downloaded
 import com.megaplayer.shared.generated.resources.filter_library
 import com.megaplayer.shared.generated.resources.library_albums_liked_empty
@@ -121,7 +118,6 @@ import com.megaplayer.shared.settings.HiddenLibraryItemKey
 import com.megaplayer.shared.settings.HiddenLibraryItemType
 import com.megaplayer.shared.settings.LibraryContentSort
 import com.megaplayer.shared.settings.LibraryFilterType
-import com.megaplayer.shared.settings.LibraryGridColumnsRange
 import com.megaplayer.shared.settings.LibraryGridPinch
 import com.megaplayer.shared.settings.LibrarySorting
 import com.megaplayer.shared.settings.Settings
@@ -145,14 +141,11 @@ import com.megaplayer.shared.ui.components.SortSplitButton
 import com.megaplayer.shared.ui.components.isAiLabeled
 import com.megaplayer.shared.ui.components.libraryArtwork
 import com.megaplayer.shared.ui.components.libraryCover
-import com.megaplayer.shared.ui.components.menuAnchorSemantics
 import com.megaplayer.shared.ui.components.rememberItemPlayback
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.icons.SongStatusIcons
-import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
-import com.megaplayer.shared.ui.menu.trackPressPosition
 import com.megaplayer.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.megaplayer.shared.ui.navigation.LocalRootContentActive
 import com.megaplayer.shared.ui.navigation.LocalUseDesktopUi
@@ -164,9 +157,7 @@ import com.megaplayer.shared.ui.theme.LocalYouTubeLook
 import com.megaplayer.shared.ui.theme.shelfEdgePadding
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.DragScrollableGrid
-import com.megaplayer.shared.ui.utils.desktopArrowScroll
 import com.megaplayer.shared.utils.containsNormalized
-import com.megaplayer.shared.utils.isDesktop
 import com.megaplayer.shared.utils.normalizeForSearch
 import com.megaplayer.shared.viewmodels.LibraryPresentation
 import com.megaplayer.shared.viewmodels.LibraryPresentationInput
@@ -590,15 +581,13 @@ fun LibraryContent(
                     val reorderScrollConnection =
                         remember(reorderState) { LibraryReorderScrollConnection { reorderState.isAnyItemDragging } }
                     DragScrollableGrid(
-                        desktopScrollbar = true,
                         columns = layout.columns,
                         state = scrollState,
                         modifier =
                             Modifier
                                 .fillMaxSize()
                                 .nestedScroll(reorderScrollConnection)
-                                .blockInput(layout != currentLayout)
-                                .desktopArrowScroll(scrollState),
+                                .blockInput(layout != currentLayout),
                         contentPadding =
                             PaddingValues(
                                 top = topPadding,
@@ -740,7 +729,7 @@ fun LibraryContent(
                                             enabled = reorderEnabled,
                                             onDragStarted = { haptics.perform(HapticEvent.DRAG_START) },
                                             dragGestureDetector =
-                                                if (isDesktop) DragGestureDetector.Press else DragGestureDetector.LongPress,
+                                                DragGestureDetector.LongPress,
                                         )
                                     itemContainer(
                                         HiddenLibraryItem.from(item),
@@ -831,8 +820,6 @@ private fun LibraryHeader(
     onFilterChange: (LibraryFilter?) -> Unit,
     onGridViewChange: (Boolean) -> Unit,
 ) {
-    var gridSizeExpanded by remember { mutableStateOf(false) }
-    var gridSizeMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
     val sortingFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val sorting = Settings.shared.librarySorting(sortingFilter)
     val filterOptions =
@@ -938,26 +925,6 @@ private fun LibraryHeader(
                     Icon(
                         if (isSearchOpen) MegaPlayerIcons.Default.Close else MegaPlayerIcons.Default.Search,
                         contentDescription = text.search,
-                    )
-                }
-            }
-            if (isDesktop && isGridView) {
-                Box(Modifier.trackPressPosition { gridSizeMenuOffset = it.round() }) {
-                    FilledTonalIconButton(
-                        onClick = { gridSizeExpanded = true },
-                        modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape).menuAnchorSemantics(gridSizeExpanded),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(MegaPlayerIcons.Outlined.Tune, contentDescription = stringResource(Res.string.display_density))
-                    }
-                    ExpressiveSelectionMenu(
-                        expanded = gridSizeExpanded,
-                        onDismissRequest = { gridSizeExpanded = false },
-                        anchorOffset = gridSizeMenuOffset,
-                        options = LibraryGridColumnsRange.toList(),
-                        selectedOption = Settings.shared.libraryGridColumns,
-                        optionLabel = { it.toString() },
-                        onOptionSelected = { Settings.shared.libraryGridColumns = it },
                     )
                 }
             }

@@ -76,10 +76,6 @@ actual fun getAppArchitecture(): String = Platform.cpuArchitecture.name
 
 actual val isPullToRefreshSupported: Boolean = true
 
-actual val isDesktop: Boolean = false
-
-actual val pacesLyricsFrames: Boolean = false
-
 actual fun openUrl(url: String) {
     tryOpenUrl(url) {}
 }

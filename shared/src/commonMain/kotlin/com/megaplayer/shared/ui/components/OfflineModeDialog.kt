@@ -47,7 +47,6 @@ import com.megaplayer.shared.repository.OfflineLyricsDownload
 import com.megaplayer.shared.settings.OfflineMode
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
-import com.megaplayer.shared.utils.isDesktop
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -80,8 +79,6 @@ internal fun OfflineModeDialog(onDismiss: () -> Unit) {
             ) {
                 Column(Modifier.selectableGroup()) {
                     OfflineMode.entries
-                        // Desktop networks are never reported as mobile data.
-                        .filterNot { isDesktop && it == OfflineMode.WIFI_ONLY }
                         .forEach { mode ->
                             OfflineModeRow(mode, selected = settings.offlineMode == mode) { settings.offlineMode = mode }
                         }

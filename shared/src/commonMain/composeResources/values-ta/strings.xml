@@ -313,9 +313,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">MegaPlayer காப்புப்பிரதியை மீட்டமை</string>
-    <string name="onboarding_backup_picker_error">காப்புப்பிரதித் தேர்வியைத் திறக்க முடியவில்லை: %1$s</string>
-    <string name="onboarding_backup_restore_failed">மீட்டமைத்தல் தோல்வியுற்றது: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -436,22 +433,6 @@
     <string name="updates_notification_settings">Android அறிவிப்பு அமைப்புகள்</string>
     <string name="widget_recognizer_open_result">அடையாளம் கண்ட பாடலைத் திற</string>
     <string name="statistics_load_failed">புள்ளிவிவரங்களைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
-    <string name="desktop_platform_unsupported">இந்த இயங்குதளத்தை MegaPlayer ஆதரிக்கவில்லை. Windows 10 அல்லது புதிய பதிப்பு, macOS அல்லது Omarchy அல்லாத Linux வழங்கலைப் பயன்படுத்தவும்.</string>
-    <string name="shortcut_toggle_expanded">இயக்கியை விரிவாக்கு அல்லது சுருக்கு</string>
-    <string name="desktop_display_unavailable">இந்த அமர்வின் X காட்சியுடன் MegaPlayer இணைய முடியவில்லை. DISPLAY அமைக்கப்பட்ட உங்கள் பணிமேடை அமர்விலிருந்து அதைத் தொடங்கவும்.</string>
-    <string name="webkit_install_hint">உள்ளமைந்த உள்நுழைவுக்கு WebKitGTK 4.1 (%1$s) தேவை. உங்கள் கணினியின் தொகுப்பு மேலாளரைப் பயன்படுத்தி அதை நிறுவவும்.</string>
-    <string name="webkit_install_command">இதைக் கொண்டு நிறுவவும்:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage பதிப்புகளும் உள்நுழைவுக்குக் கணினியின் WebKitGTK நிரலகங்களைப் பயன்படுத்துகின்றன.</string>
-    <string name="search_history_keyboard_hint">தேர்ந்தெடுக்க ↑/↓, தேட Enter, அகற்ற Delete ஆகிய விசைகளைப் பயன்படுத்தவும்.</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (உகந்தது: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s பெயரளவு</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d சட்டகங்கள் தவறவிடப்பட்டன (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s மி.வி. (PTS: %2$s | ஒலி: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s மி.வி.</string>
-    <string name="video_stats_position_volume_value">%1$s | ஒலியளவு: %2$s</string>
-    <string name="download_folder_unavailable">இந்தக் கோப்புறையைப் பயன்படுத்த முடியவில்லை. உங்கள் கணினி அல்லது தனிமைப்படுத்தப்பட்ட சூழல் MegaPlayer அணுக அனுமதிக்கும், எழுதக்கூடிய கோப்புறையைத் தேர்ந்தெடுக்கவும்.</string>
-    <string name="window_maximize">பெரிதாக்கு</string>
-    <string name="window_restore">சாளர அளவை மீட்டமை</string>
     <string name="equalizer_stream_unavailable">இந்த ஓடைக்குச் சமநிலைப்படுத்தியும் முன்பெருக்கியும் கிடைக்கவில்லை. ஆதரிக்கப்படும் பாடல் இயங்கும்போது மாற்றங்கள் செயல்படும்.</string>
     <string name="sleep_timer_end_current_song_description">தூக்க நேரங்குறிகருவி: தற்போதைய பாடலின் முடிவு</string>
     <string name="repeat_mode_description">மீண்டும் இயக்கு: %1$s</string>

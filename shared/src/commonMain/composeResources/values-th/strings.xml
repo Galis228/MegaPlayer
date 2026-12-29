@@ -320,9 +320,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">กู้คืนข้อมูลสำรอง MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">เปิดหน้าต่างเลือกข้อมูลสำรองไม่ได้: %1$s</string>
-    <string name="onboarding_backup_restore_failed">กู้คืนไม่สำเร็จ: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -445,24 +442,6 @@
     <string name="updates_notification_settings">การตั้งค่าการแจ้งเตือนของ Android</string>
     <string name="widget_recognizer_open_result">เปิดเพลงที่ระบุได้</string>
     <string name="statistics_load_failed">รีเฟรชสถิติไม่ได้ ลองอีกครั้ง</string>
-    <string name="desktop_platform_unsupported">MegaPlayer ไม่รองรับระบบปฏิบัติการนี้ โปรดใช้ Windows 10 ขึ้นไป, macOS หรือดิสทริบิวชัน Linux ที่ไม่ใช่ Omarchy</string>
-    <string name="shortcut_toggle_expanded">สลับการขยายเครื่องเล่น</string>
-    <string name="desktop_display_unavailable">MegaPlayer เชื่อมต่อกับจอแสดงผล X ของเซสชันนี้ไม่ได้ ให้เปิดจากเซสชันเดสก์ท็อปที่ตั้งค่า DISPLAY ไว้</string>
-    <string name="webkit_install_hint">การลงชื่อเข้าใช้ในแอปต้องใช้ WebKitGTK 4.1 (%1$s) ติดตั้งผ่านตัวจัดการแพ็กเกจของระบบ</string>
-    <string name="webkit_install_command">ติดตั้งด้วยคำสั่ง:\n%1$s</string>
-    <string name="webkit_appimage_hint">รุ่น AppImage ก็ใช้ไลบรารี WebKitGTK ของระบบในการลงชื่อเข้าใช้เช่นกัน</string>
-    <string name="search_history_keyboard_hint">ใช้ ↑/↓ เพื่อเลือก, Enter เพื่อค้นหา หรือ Delete เพื่อลบ</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d กิโลบิต/วินาที)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (เหมาะสมที่สุด: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s ตามที่กำหนด</string>
-    <string name="video_stats_dropped_frames_value">ตกหล่น %1$d / %2$d เฟรม (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s มิลลิวินาที (PTS: %2$s | เสียง: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s มิลลิวินาที</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s เมกะไบต์ (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | ระดับเสียง: %2$s</string>
-    <string name="download_folder_unavailable">ใช้โฟลเดอร์นี้ไม่ได้ เลือกโฟลเดอร์ที่เขียนได้และระบบหรือแซนด์บ็อกซ์อนุญาตให้ MegaPlayer เข้าถึง</string>
-    <string name="window_maximize">ขยายใหญ่สุด</string>
-    <string name="window_restore">คืนขนาดหน้าต่าง</string>
     <string name="equalizer_stream_unavailable">สตรีมนี้ใช้อีควอไลเซอร์และปรีแอมป์ไม่ได้ การเปลี่ยนแปลงจะมีผลเมื่อเล่นเพลงที่รองรับ</string>
     <string name="sleep_timer_end_current_song_description">ตั้งเวลาปิดเพลง: เมื่อเพลงปัจจุบันจบ</string>
     <string name="repeat_mode_description">เล่นซ้ำ: %1$s</string>
@@ -539,11 +518,9 @@
     <string name="settings_artist_banner_summary">เลือกรูปแบนเนอร์จาก YouTube, Apple Music, Last.fm หรือรูปที่กำหนดเอง</string>
     <string name="settings_auto_playlist_summary">แสดงเพลย์ลิสต์อัตโนมัตินี้ในคลังเพลง</string>
     <string name="settings_palette_style_summary">เปลี่ยนวิธีที่แอปผสมสีธีมที่สร้างขึ้น</string>
-    <string name="settings_library_density_summary">จำนวนคอลัมน์ในตารางคลังเพลง</string>
     <string name="settings_interface_density_summary">ขนาดข้อความ ไอคอน และส่วนควบคุมทั่วทั้งแอป</string>
     <string name="settings_initial_tab_summary">เลือกแท็บที่จะเปิดเมื่อเริ่มแอป</string>
     <string name="settings_bottom_navigation_summary">คงแถบนำทางไว้ด้านล่างบนหน้าจอกว้าง</string>
-    <string name="settings_app_layout_summary">เลือกการแบ่งพื้นที่หน้าต่างระหว่างเนื้อหาและเครื่องเล่น</string>
     <string name="settings_swipe_sensitivity_summary">ปรับความไวในการปัดเพื่อเปลี่ยนเพลง</string>
     <string name="settings_player_control_summary">แสดงส่วนควบคุมนี้ในเครื่องเล่นที่ขยายแล้ว</string>
     <string name="settings_mini_player_control_summary">แสดงส่วนควบคุมนี้ในเครื่องเล่นขนาดเล็ก</string>
@@ -562,12 +539,7 @@
     <string name="settings_room_help_summary">รหัสห้อง การควบคุมของเจ้าของห้อง และเพลงที่แนะนำ</string>
     <string name="settings_room_address_summary">เพิ่มและจัดการเซิร์ฟเวอร์ห้องที่กำหนดเอง</string>
     <string name="settings_download_folder_summary">เลือกตำแหน่งบันทึกเพลงที่ดาวน์โหลด</string>
-    <string name="settings_reset_download_folder_summary">ใช้โฟลเดอร์เริ่มต้นสำหรับเพลงที่ดาวน์โหลด</string>
-    <string name="settings_diagnostic_logs_summary">อ่านและคัดลอกบันทึกการวินิจฉัยของแอป</string>
-    <string name="settings_log_directory_summary">เรียกดูไฟล์บันทึกที่เก็บไว้ในตัวจัดการไฟล์</string>
-    <string name="settings_check_releases_summary">ตรวจหา MegaPlayer รุ่นใหม่กว่าบน GitHub</string>
     <string name="settings_share_apk_summary">แชร์แพ็กเกจแอปที่ติดตั้งแล้วเป็นไฟล์</string>
-    <string name="settings_system_font_summary">ใช้แบบอักษรที่ระบบปฏิบัติการจัดเตรียมไว้</string>
     <string name="settings_thumbnail_shape_summary">เลือกรูปร่างของปกในเครื่องเล่นที่ขยายแล้ว</string>
     <string name="settings_audio_quality_summary">คุณภาพสูงขึ้นใช้ข้อมูลและพื้นที่จัดเก็บมากขึ้น</string>
     <string name="settings_resume_prompt_summary">ถามก่อนเล่นคิวที่บันทึกไว้ต่อเมื่อเริ่มแอป</string>

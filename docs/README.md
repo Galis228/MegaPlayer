@@ -12,8 +12,6 @@ Read these when working on the corresponding feature. They are not prerequisites
 
 | Area | Reference |
 | --- | --- |
-| Desktop packaging, login, logs and runtime | [Desktop](desktop.md) |
-| Desktop Native Image builds and metadata | [Native Image](desktop-native-image.md) |
 | Artwork, animated covers and system colors | [Rendering](rendering.md) |
 | Media menus, action ownership and platform differences | [Media menus](media-menus.md) |
 | YouTube integration, pagination and live tests | [InnerTube](innertube.md) |

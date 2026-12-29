@@ -353,16 +353,6 @@ private fun HistoryStatGroup.names(credits: Map<String, List<String>>): List<Str
         .filter(String::isNotBlank)
         .distinct()
 
-suspend fun MusicDatabase.historyArtistStatistics(
-    sinceMs: Long,
-    untilMs: Long,
-    catalogArtistIds: Boolean = false,
-): List<HistoryArtistStatistic> =
-    withHistoryStatExclusions(sinceMs, untilMs) {
-        val groups = statGroups(sinceMs, untilMs, catalogArtistIds)
-        artistStatistics(groups, artistMetadata(groups)).rankedByPlays()
-    }
-
 private suspend fun MusicDatabase.artistMetadata(groups: List<HistoryStatGroup>): List<HistoryArtistCredit> =
     groups
         .map { it.songId }

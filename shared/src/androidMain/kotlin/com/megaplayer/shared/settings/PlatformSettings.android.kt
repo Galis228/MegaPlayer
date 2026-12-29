@@ -30,7 +30,3 @@ internal actual fun defaultMultiplatformSettings(): MultiplatformSettings {
     val plaintextSettings = AndroidBatchSettings(store)
     return AndroidFileSettings(appContext, AndroidSecureSettings(appContext, plaintextSettings))
 }
-
-internal actual fun defaultMinimizeToTrayOnClose(): Boolean = false
-
-internal actual fun isDesktopMac(): Boolean = false

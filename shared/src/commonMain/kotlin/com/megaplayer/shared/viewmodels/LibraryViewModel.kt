@@ -24,7 +24,6 @@ import com.megaplayer.shared.db.withDatabaseTransaction
 import com.megaplayer.shared.model.AlbumItem
 import com.megaplayer.shared.model.ArtistItem
 import com.megaplayer.shared.model.ArtistTiny
-import com.megaplayer.shared.model.BrowseItem
 import com.megaplayer.shared.model.EpisodeItem
 import com.megaplayer.shared.model.PlaylistItem
 import com.megaplayer.shared.model.PodcastItem
@@ -77,8 +76,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.concurrent.Volatile
@@ -196,7 +193,6 @@ class LibraryViewModel(
     private val database: MusicDatabase? = null,
     private val downloadedSongIds: Flow<Set<String>>? = null,
     private val repository: YouTubeRepository = GlobalYouTubeRepository.instance,
-    private val downloadedSongDates: Flow<Map<String, Long>>? = null,
     private val syncRetryDelays: List<Duration> = LIBRARY_SYNC_RETRY_DELAYS,
 ) {
     private val _uiState = MutableStateFlow(LibraryUiState(isLoading = database != null))
@@ -317,12 +313,6 @@ class LibraryViewModel(
         searchRequest.value = request.copy(revision = request.revision + 1L)
     }
 
-    // Desktop keeps download dates outside Room, so search pages need the same hydration as library rows.
-    private suspend fun List<SongItem>.withDownloadDates(): List<SongItem> {
-        val dates = downloadedSongDates?.first() ?: return this
-        return map { it.copy(downloadedAt = dates[it.id]) }
-    }
-
     fun loadMoreContentMatches() {
         val request = loadedSearchRequest ?: return
         if (!localActive.value || !_contentSearchHasMore.value || searchPageJob?.isActive == true) return
@@ -350,7 +340,6 @@ class LibraryViewModel(
                     database
                         ?.let { hydrateContentMatchedSongs(it, pageIds) }
                         .orEmpty()
-                        .withDownloadDates()
                 if (loadedSearchRequest == request && searchRequest.value == request) {
                     _contentMatchedSongs.value += page
                     _contentSearchHasMore.value = offset + pageIds.size < allIds.size
@@ -447,13 +436,6 @@ class LibraryViewModel(
                 }
             }
         }
-        downloadedSongDates?.let { flow ->
-            scope.launch {
-                flow.distinctUntilChanged().drop(1).collect {
-                    markLocalDirty(setOf(LocalLibraryCollection.SONGS))
-                }
-            }
-        }
         scope.launch {
             SongLikeState.likedSongsFlow.drop(1).collect {
                 markLocalDirty(setOf(LocalLibraryCollection.SONGS))
@@ -504,7 +486,6 @@ class LibraryViewModel(
                             database
                                 ?.let { hydrateContentMatchedSongs(it, pageIds) }
                                 .orEmpty()
-                                .withDownloadDates()
                         if (searchRequest.value == request) {
                             loadedSearchRequest = request
                             if (songsInvalidationGeneration == currentSongsGeneration) {
@@ -1125,12 +1106,9 @@ class LibraryViewModel(
             }
         val songs =
             if (LocalLibraryCollection.SONGS in collections) {
-                val downloadDates = downloadedSongDates?.first()
-
                 fun Song.toLibrarySongItem(): SongItem {
                     val item = toSongItem()
                     return item.copy(
-                        downloadedAt = if (downloadDates != null) downloadDates[id] else item.downloadedAt,
                         libraryAddedAt = song.inLibrary.toEpochMilliseconds(),
                         libraryUpdatedAt = song.inLibrary.toEpochMilliseconds(),
                     )
@@ -1157,7 +1135,6 @@ class LibraryViewModel(
                     (playlistSongs + likes.map { storedLikes[it.id]?.toLibrarySongItem() ?: it })
                         .filterNot { it.isPodcast }
                         .distinctBy(SongItem::id)
-                        .withDownloadDates()
                 dao
                     .songsByCreateDateAsc()
                     .first()

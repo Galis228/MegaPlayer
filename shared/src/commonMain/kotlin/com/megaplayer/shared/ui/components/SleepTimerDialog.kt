@@ -98,7 +98,6 @@ import com.megaplayer.shared.playback.SleepTimerState
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 import com.megaplayer.shared.ui.theme.morphSafe
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
@@ -355,8 +354,7 @@ private fun DurationField(
             modifier
                 .height(ScrollFieldDefaults.ScrollFieldHeight)
                 .tvFocusHighlight(shape, outlined = true)
-                .tvWheelExit()
-                .retainPlaybackKeyFocus(),
+                .tvWheelExit(),
     )
 }
 

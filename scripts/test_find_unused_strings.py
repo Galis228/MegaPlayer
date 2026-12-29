@@ -13,7 +13,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(dir=scratch) as directory:
         root = Path(directory)
         names = ["compose_name", "android_name", "plural_name", "array_name", "xml_name",
-                 "swift_name", "plist_name", "flatpak_name", "table_name", "map_name",
+                 "swift_name", "plist_name", "metainfo_name", "table_name", "map_name",
                  "comment_name", "template_one", "concat_one", "swift_one", "format_one",
                  "alias_name", "unused_name", "unused_plural", "unused_array"]
         catalog = root / CATALOG / "values/strings.xml"
@@ -35,7 +35,7 @@ def main() -> None:
             'androidApp/src/main/AndroidManifest.xml': '@string/xml_name',
             'iosApp/Example.swift': 'NSLocalizedString("swift_name", comment: "") + "swift_\\(id)"',
             'iosApp/Info.plist': '<string>plist_name</string>',
-            'desktopApp/app.metainfo.xml': '<name>flatpak_name</name>',
+            'fastlane/app.metainfo.xml': '<name>metainfo_name</name>',
             'scripts/table.json': '["table_name"]',
             'scripts/example.py': '"format_{}".format(value)\n"u{sv}"',
             'shared/build/generated.kt': 'Res.string.unused_name',

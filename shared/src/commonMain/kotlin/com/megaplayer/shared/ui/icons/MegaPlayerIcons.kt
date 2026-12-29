@@ -4,7 +4,7 @@ package com.megaplayer.shared.ui.icons
 
 import androidx.compose.ui.graphics.vector.ImageVector
 
-/** Material Symbols used throughout the Android, shared, and desktop UI. */
+/** Material Symbols used throughout the Android and shared UI. */
 object MegaPlayerIcons {
     val Filled: MegaPlayerIconsFilled = MegaPlayerIconsFilled
     val Default: MegaPlayerIconsFilled = MegaPlayerIconsFilled

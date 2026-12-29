@@ -312,9 +312,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">MegaPlayer ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക</string>
-    <string name="onboarding_backup_picker_error">ബാക്കപ്പ് തിരഞ്ഞെടുക്കാനുള്ള വിൻഡോ തുറക്കാനായില്ല: %1$s</string>
-    <string name="onboarding_backup_restore_failed">പുനഃസ്ഥാപിക്കൽ പരാജയപ്പെട്ടു: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -435,21 +432,6 @@
     <string name="updates_notification_settings">Android അറിയിപ്പ് ക്രമീകരണങ്ങൾ</string>
     <string name="widget_recognizer_open_result">തിരിച്ചറിഞ്ഞ പാട്ട് തുറക്കുക</string>
     <string name="statistics_load_failed">സ്ഥിതിവിവരക്കണക്കുകൾ പുതുക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
-    <string name="desktop_platform_unsupported">ഈ ഓപ്പറേറ്റിങ് സിസ്റ്റത്തെ MegaPlayer പിന്തുണയ്ക്കുന്നില്ല. Windows 10 അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പ്, macOS, അല്ലെങ്കിൽ Omarchy ഒഴികെയുള്ള ഒരു Linux വിതരണം ഉപയോഗിക്കുക.</string>
-    <string name="shortcut_toggle_expanded">വിപുലീകരിച്ച പ്ലേയർ തുറക്കുക അല്ലെങ്കിൽ അടയ്ക്കുക</string>
-    <string name="desktop_display_unavailable">ഈ സെഷന്റെ X ഡിസ്പ്ലേയിലേക്ക് MegaPlayer-ന് കണക്റ്റ് ചെയ്യാനായില്ല. DISPLAY സജ്ജമാക്കിയ ഡെസ്ക്ടോപ്പ് സെഷനിൽനിന്ന് ആരംഭിക്കുക.</string>
-    <string name="webkit_install_hint">ആപ്പിനുള്ളിൽ പ്രവേശിക്കാൻ WebKitGTK 4.1 (%1$s) ആവശ്യമാണ്. സിസ്റ്റത്തിന്റെ പാക്കേജ് മാനേജർ ഉപയോഗിച്ച് ഇൻസ്റ്റാൾ ചെയ്യുക.</string>
-    <string name="webkit_install_command">ഇത് ഉപയോഗിച്ച് ഇൻസ്റ്റാൾ ചെയ്യുക:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage പതിപ്പുകളും പ്രവേശനത്തിനായി സിസ്റ്റത്തിലെ WebKitGTK ലൈബ്രറികൾ ഉപയോഗിക്കുന്നു.</string>
-    <string name="search_history_keyboard_hint">തിരഞ്ഞെടുക്കാൻ ↑/↓, തിരയാൻ Enter, നീക്കാൻ Delete എന്നിവ ഉപയോഗിക്കുക.</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (ഏറ്റവും അനുയോജ്യം: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s നാമമാത്രം</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d നഷ്ടപ്പെട്ടു (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | ഓഡിയോ: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | ശബ്ദനില: %2$s</string>
-    <string name="download_folder_unavailable">ഈ ഫോൾഡർ ഉപയോഗിക്കാനായില്ല. MegaPlayer-ന് പ്രവേശിക്കാൻ സിസ്റ്റമോ ഒറ്റപ്പെട്ട പ്രവർത്തനപരിസരമോ അനുവദിക്കുന്ന, എഴുതാൻ കഴിയുന്ന ഫോൾഡർ തിരഞ്ഞെടുക്കുക.</string>
-    <string name="window_maximize">വലുതാക്കുക</string>
-    <string name="window_restore">വിൻഡോ പഴയ വലുപ്പത്തിലാക്കുക</string>
     <string name="equalizer_stream_unavailable">ഈ സ്ട്രീമിന് ഇക്വലൈസറും പ്രീആംപും ലഭ്യമല്ല. പിന്തുണയ്ക്കുന്ന പാട്ട് പ്ലേ ചെയ്യുമ്പോൾ മാറ്റങ്ങൾ ബാധകമാകും.</string>
     <string name="sleep_timer_end_current_song_description">ഉറക്കസമയം: ഇപ്പോഴത്തെ പാട്ടിന്റെ അവസാനം</string>
     <string name="repeat_mode_description">ആവർത്തനം: %1$s</string>

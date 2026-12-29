@@ -2,7 +2,6 @@
 
 package com.megaplayer.shared.ui.components.lyrics
 
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,7 +55,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
@@ -106,7 +104,6 @@ import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.playback.LocalPlaybackController
 import com.megaplayer.shared.ui.utils.setText
-import com.megaplayer.shared.ui.utils.smoothWheelScroll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -431,7 +428,6 @@ fun LyricsEditorScreen(
                             Modifier
                                 .fillMaxSize()
                                 .padding(horizontal = 16.dp)
-                                .smoothWheelScroll(editorScroll, Orientation.Vertical)
                                 .verticalScroll(editorScroll),
                     )
                 }

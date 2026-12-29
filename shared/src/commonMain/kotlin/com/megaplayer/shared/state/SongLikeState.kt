@@ -99,7 +99,6 @@ object SongLikeState {
     internal val remotePreview: StateFlow<Map<String, SongItem>?> = mutableRemotePreview.asStateFlow()
     internal var remotePreviewState by mutableStateOf<Map<String, SongItem>?>(null)
         private set
-    val hasPartialLikes: Boolean get() = remotePreview.value != null
     val likedSongsForDisplay: List<SongItem> get() = currentLikedSongsDisplay.songs
     val currentLikedSongsDisplay: LikedSongsDisplay
         get() {
@@ -135,8 +134,6 @@ object SongLikeState {
 
     val likedSongIdsForDisplay: Flow<Set<String>> =
         combine(likedSongIds, remotePreview) { ids, preview -> ids + preview.orEmpty().keys }.distinctUntilChanged()
-    val likedSongsDisplay: Flow<LikedSongsDisplay> =
-        combine(likedSongs, remotePreview, ::toLikedSongsDisplay).distinctUntilChanged()
 
     private fun toLikedSongsDisplay(
         songs: List<SongItem>,
@@ -662,18 +659,6 @@ object SongLikeState {
                 }
             },
         )
-        saveLikedSongs()
-    }
-
-    fun replaceLikesLocally(
-        songs: List<SongItem>,
-        orderCustomized: Boolean? = null,
-    ) = remoteSyncGate.withLock {
-        activateOrderAccount()
-        successfulRefresh = null
-        voteRevision.incrementAndGet()
-        Settings.shared.likedSongsOrderCustomized = orderCustomized ?: Settings.shared.likedSongsOrderCustomized
-        updateLikedSongs(songs.distinctBy(SongItem::id))
         saveLikedSongs()
     }
 

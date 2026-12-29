@@ -95,7 +95,6 @@
     <string name="artist_list_separator">, </string>
     <string name="view_artist">Xem nghệ sĩ</string>
     <string name="view_artists">Xem thêm về tác giả</string>
-    <string name="view_song_info">Xem thông tin bài hát</string>
     <string name="view_album">Xem album</string>
     <string name="refetch">Làm mới</string>
     <string name="share">Chia sẻ</string>
@@ -175,7 +174,6 @@
     <string name="sleep_timer_fade">Giảm dần âm lượng</string>
     <string name="sleep_timer_fade_description">Giảm âm lượng ở phút cuối</string>
     <string name="sleep_timer_end_of_playlist_description">Hẹn giờ ngủ: khi kết thúc danh sách phát</string>
-    <string name="stopping_at_end_of_playlist">Dừng phát khi kết thúc danh sách phát</string>
     <string name="error_unknown">Lỗi không xác định</string>
     <string name="external_activity_unavailable">Không có ứng dụng nào có thể thực hiện thao tác, hoặc quyền truy cập bị từ chối.</string>
     <!-- Player action -->
@@ -374,13 +372,6 @@
     <string name="settings_about_title">Giới thiệu MegaPlayer</string>
     <string name="metro_easter_egg_disabled">Chế độ Metro đã tắt</string>
     <string name="metro_easter_egg_title">Chế độ Metro</string>
-    <string name="devtools_render_backend">Nền tảng kết xuất</string>
-    <string name="devtools_render_backend_description">Thay đổi có hiệu lực sau khi khởi động lại. Ghi đè API kết xuất của môi trường và JVM được ưu tiên. Skiko có thể chuyển sang phương án khác nếu nền tảng đã chọn không khởi tạo được.</string>
-    <string name="devtools_render_backend_auto">Tự động</string>
-    <string name="devtools_render_backend_direct3d">Direct3D</string>
-    <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">Phần mềm</string>
-    <string name="devtools_render_backend_metal">Metal</string>
     <string name="devtools_playback_log_title">Nhật ký hoạt động ứng dụng</string>
     <string name="devtools_playback_log_count">Đã ghi lại %1$d sự kiện</string>
     <string name="devtools_playback_log_cleared">Đã xóa nhật ký ứng dụng</string>
@@ -400,8 +391,6 @@
     <string name="material_you_description">Dùng bảng màu Material được tạo tự động</string>
     <string name="song_artwork_colors">Màu từ ảnh bìa bài hát</string>
     <string name="song_artwork_colors_description">Ghi đè màu ứng dụng bằng ảnh bìa bài hát hiện tại khi có sẵn</string>
-    <string name="matugen_colors">Màu Matugen</string>
-    <string name="matugen_colors_description">Dùng bảng màu hình nền Matugen được ghi trong ~/.config/megaplayer/matugen.properties</string>
     <string name="theme_palette_content">Nội dung</string>
     <string name="theme_palette_dynamic">Năng động</string>
     <string name="theme_palette_style">Kiểu bảng màu</string>
@@ -595,7 +584,6 @@
     <string name="automatic_backup_location">Bản sao lưu nằm trên thiết bị này. Các hệ điều hành trên điện thoại có thể tạm hoãn chúng. Máy tính sao lưu khi MegaPlayer đang mở.</string>
     <string name="automatic_backup_restore">Khôi phục từ bản sao lưu tự động</string>
     <string name="automatic_backup_restore_empty">Không có bản sao lưu tự động nào tồn tại.</string>
-    <string name="automatic_backup_restore_desc">Chọn một bản sao lưu tự động đã có để khôi phục.</string>
     <string name="foreign_import_title">Nhập từ ứng dụng khác</string>
     <string name="foreign_import_desc">Nhập lượt thích, danh sách phát và lịch sử nghe từ bản sao lưu InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic hoặc Prism. Ứng dụng giữ nguyên thư viện hiện tại của bạn.</string>
     <string name="legacy_recovery_export_title">Xuất thư viện cũ</string>
@@ -852,7 +840,6 @@
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">Thiết bị không xác định</string>
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
-    <string name="device_connect_picker_title">Kết nối với thiết bị</string>
     <string name="device_connect_available">Khả dụng</string>
     <string name="device_connect_server_port_label">Cổng máy chủ cố định</string>
     <string name="device_connect_server_port_hint">Nhập từ 1024 đến 65535 hoặc 0 cho chế độ tự động.</string>
@@ -942,14 +929,12 @@
     <string name="play_oldest_first">Phát từ cũ nhất</string>
     <string name="compact_rounded">Bo tròn gọn</string>
     <string name="configured">Đã cấu hình</string>
-    <string name="could_not_add_to_playlist">Không thể thêm vào %1$s: %2$s</string>
     <string name="could_not_finish_adding_song">Không thể hoàn tất việc thêm %1$s: %2$s</string>
     <string name="could_not_finish_removing_songs">Không thể hoàn tất việc xóa bài hát: %1$s</string>
     <string name="could_not_queue_download">Không thể xếp hàng tải xuống</string>
     <string name="deepl_api_key">Khóa API DeepL</string>
     <string name="delete_all_recent_from_searches_question">Xóa tất cả bài hát khỏi tìm kiếm gần đây?</string>
     <string name="delete_all_recent_searches_question">Xóa tất cả tìm kiếm gần đây?</string>
-    <string name="delete_downloaded_audio">Xóa âm thanh đã tải xuống</string>
     <string name="delete_downloaded_episodes">Xóa các tập đã tải xuống</string>
     <string name="delete_failed">Xóa thất bại</string>
     <string name="delete_playlist">Xóa danh sách phát</string>
@@ -976,8 +961,6 @@
     <string name="explicit">Nội dung nhạy cảm</string>
     <string name="export_album">Xuất album</string>
     <string name="export_collection">Xuất %1$s</string>
-    <string name="export_format_csv_description">Danh sách bài hát cho bảng tính</string>
-    <string name="export_format_m3u_description">Tệp danh sách phát chứa liên kết YouTube Music</string>
     <string name="export_as_format">Xuất dưới dạng "%1$s"</string>
     <string name="exporting_collection">Đang xuất %1$s</string>
     <string name="export_saved">Đã lưu bản xuất</string>
@@ -1066,7 +1049,6 @@
     <string name="move_to_bottom">Di chuyển xuống cuối</string>
     <string name="move_to_top">Di chuyển lên đầu</string>
     <string name="move_up">Di chuyển lên</string>
-    <string name="no_editable_playlists">Không có danh sách phát nào có thể chỉnh sửa</string>
     <string name="no_matches">Không có kết quả khớp</string>
     <string name="no_newer_metadata">Không tìm thấy siêu dữ liệu mới hơn</string>
     <string name="no_playable_items">Không tìm thấy mục nào có thể phát</string>
@@ -1311,8 +1293,6 @@
     <string name="token_login_sensitive_warning_title">Mã thông báo này chứa dữ liệu nhạy cảm.</string>
     <string name="token_login_sensitive_warning_generic">KHÔNG chia sẻ mã thông báo.</string>
     <string name="token_login_error_missing_auth_cookie">Cần có cookie SAPISID, __Secure-1PAPISID hoặc __Secure-3PAPISID không rỗng.</string>
-    <string name="account_picker_title">Chọn kênh YouTube</string>
-    <string name="account_picker_subtitle">Tài khoản Google này có nhiều kênh. Hãy chọn kênh bạn muốn dùng.</string>
     <string name="statistics">Thống kê</string>
     <string name="save_changes">Lưu thay đổi</string>
     <string name="general">Chung</string>
@@ -1529,78 +1509,28 @@
     <string name="account_user_icon">Người dùng</string>
     <string name="account_logout_confirm">Đăng xuất?</string>
     <string name="account_sign_in">Đăng nhập</string>
-    <string name="account_logout_webview_failed">Đã đăng xuất, nhưng không thể xóa hồ sơ đăng nhập WebView.</string>
-    <string name="account_webview_remove_failed">Không thể xóa hồ sơ đăng nhập WebView.</string>
-    <string name="account_retry_cleanup">Thử dọn dẹp lại</string>
     <string name="account_login_with_token">Đăng nhập bằng mã thông báo</string>
     <string name="account_login_with_token_hint">Chạm để xem hoặc sửa mã thông báo</string>
-    <string name="account_downloading_update">Đang tải v%1$s</string>
-    <string name="account_update_available">Đã có v%1$s</string>
     <string name="cd_playback_position">Vị trí phát</string>
-    <string name="cd_account_menu">Menu tài khoản</string>
     <string name="playback_error">Lỗi phát nhạc</string>
-    <string name="spotify_login_title">Đăng nhập Spotify</string>
-    <string name="spotify_login_unavailable">Đăng nhập Spotify không khả dụng</string>
-    <string name="spotify_session_read_failed">Không thể đọc phiên Spotify.</string>
-    <string name="spotify_session_sign_in">Đăng nhập Spotify để tiếp tục</string>
-    <string name="spotify_login_sign_in">Đăng nhập Spotify</string>
-    <string name="spotify_login_ready">Sẵn sàng mở trang đăng nhập Spotify.</string>
-    <string name="spotify_login_waiting">Đang chờ đăng nhập Spotify…</string>
-    <string name="spotify_login_open">Đã mở trang đăng nhập</string>
-    <string name="spotify_login_button">Mở trang đăng nhập Spotify</string>
     <string name="spotify_import_picker_title">Chọn danh sách phát Spotify</string>
-    <string name="spotify_import_picker_description">Chọn một danh sách phát để thêm vào đích có sẵn, hoặc chọn nhiều danh sách phát để tạo riêng từng cái.</string>
-    <string name="spotify_import_selected_count">Đã chọn %1$d</string>
-    <string name="spotify_import_playlist_label">Danh sách phát Spotify</string>
     <string name="spotify_import_review">Xem lại (%1$d)</string>
-    <string name="spotify_import_limit_warning">Spotify chỉ cho nhập tối đa 5.000 mục đầu tiên của mỗi danh sách phát.</string>
-    <string name="spotify_import_choose_destination">Chọn đích đến</string>
-    <string name="spotify_import_destination_description">Tạo danh sách phát YouTube Music đồng bộ hoặc thêm các bài hát này vào danh sách phát bạn có thể chỉnh sửa.</string>
     <string name="spotify_import_create_new_playlist">Tạo danh sách phát YouTube Music mới</string>
-    <string name="spotify_import_existing_playlists">Danh sách phát có sẵn</string>
-    <string name="spotify_import_loading_library">Đang tải thư viện Spotify của bạn</string>
-    <string name="spotify_import_loading_playlists">Đang tải danh sách phát Spotify</string>
-    <string name="spotify_import_error_no_playlists">Không tìm thấy danh sách phát Spotify nào.</string>
-    <string name="spotify_import_error_sign_in_failed">Đăng nhập Spotify thất bại.</string>
-    <string name="spotify_import_error_load_playlists">Không thể tải các danh sách phát Spotify đã chọn.</string>
-    <string name="spotify_import_error_no_matched_songs">Không thể khớp bài hát nào từ danh sách phát này.</string>
-    <string name="spotify_import_error_import_failed">Nhập danh sách phát Spotify thất bại.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="other">Đã bỏ qua %1$d danh sách phát Spotify không có bài hát nào nhập được.</item>
     </plurals>
-    <string name="spotify_import_imported_all">Đã nhập %1$d danh sách phát Spotify với %2$d bài hát.</string>
     <string name="spotify_import_imported_partial">Đã nhập %1$d/%2$d danh sách phát với %3$d bài hát. %4$d thất bại.</string>
-    <string name="spotify_import_imported_none">Không thể nhập danh sách phát Spotify nào trong số đã chọn.</string>
-    <string name="spotify_import_canceled">Đã hủy nhập Spotify sau %1$d/%2$d danh sách phát.</string>
-    <string name="spotify_import_all_already_in_destination">Tất cả bài hát khớp đã có trong danh sách phát đích.</string>
-    <string name="spotify_import_alert_title">Nhập từ Spotify</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">Ngôn ngữ và khu vực</string>
     <string name="settings_content_language">Ngôn ngữ nội dung mặc định</string>
     <string name="settings_content_country">Quốc gia nội dung mặc định</string>
-    <string name="settings_layouts">Bố cục</string>
-    <string name="settings_app_layout">Bố cục ứng dụng</string>
-    <string name="settings_floating_search">Tìm kiếm nổi</string>
-    <string name="settings_floating_search_description">Mở tìm kiếm trong cửa sổ bật lên kiểu spotlight</string>
-    <string name="settings_system_window_frame">Khung cửa sổ hệ thống</string>
-    <string name="settings_system_window_frame_description">Dùng khung cửa sổ của hệ thống thay vì trang trí tùy chỉnh. Cần khởi động lại.</string>
-    <string name="settings_disable_wayland_fix">Tắt sửa lỗi tỷ lệ Wayland</string>
-    <string name="settings_disable_wayland_fix_description">Tắt tính năng tự động phát hiện tỷ lệ cho phiên Wayland. Cần khởi động lại.</string>
-    <string name="settings_crop_album_art">Cắt ảnh bìa album</string>
-    <string name="settings_crop_album_art_description">Cắt ảnh bìa album cho vừa giao diện trình phát</string>
     <string name="settings_solid">Màu đặc</string>
-    <string name="settings_swap_player_controls">Hoán đổi nút trình phát và thông tin bài hát</string>
-    <string name="settings_swap_player_controls_description">Đặt điều khiển trình phát ở giữa và thông tin bài hát bên trái</string>
     <string name="settings_artist_sources">Nguồn ảnh nghệ sĩ</string>
     <string name="settings_artist_icon_source">Nguồn biểu tượng nghệ sĩ</string>
     <string name="settings_artist_banner_source">Nguồn biểu ngữ nghệ sĩ</string>
-    <string name="settings_artist_source_custom">Tùy chỉnh</string>
     <string name="settings_seconds_value">%1$d giây</string>
-    <string name="settings_playback_speed_locked_listen_together">Tốc độ phát cố định khi dùng Nghe cùng nhau</string>
     <string name="settings_diagnostic_logging">Ghi nhật ký chẩn đoán</string>
     <string name="settings_diagnostic_logging_description">Lưu thông tin chẩn đoán của ứng dụng vào tệp nhật ký cục bộ</string>
-    <string name="settings_view_application_logs">Xem nhật ký ứng dụng</string>
-    <string name="settings_open_log_folder">Mở thư mục nhật ký</string>
     <string name="settings_theme_color">Màu giao diện</string>
     <string name="settings_theme_color_description">Chọn màu dùng để tạo bảng màu ứng dụng</string>
     <string name="settings_color_hex">Màu hex</string>
@@ -1609,102 +1539,28 @@
     <string name="settings_home_section_items">%1$d mục</string>
     <string name="settings_home_section_dynamic">Mục động từ trang chủ</string>
     <!-- macOS Application Menu Bar strings -->
-    <string name="menu_file">Tệp</string>
-    <string name="menu_edit">Chỉnh sửa</string>
     <string name="menu_controls">Điều khiển</string>
-    <string name="menu_account">Tài khoản</string>
-    <string name="menu_view">Xem</string>
-    <string name="menu_window">Cửa sổ</string>
-    <string name="menu_help">Trợ giúp</string>
-    <string name="menu_reload">Tải lại</string>
-    <string name="menu_close_window">Đóng cửa sổ</string>
-    <string name="menu_undo">Hoàn tác</string>
-    <string name="menu_redo">Làm lại</string>
-    <string name="menu_cut">Cắt</string>
-    <string name="menu_copy">Sao chép</string>
     <string name="menu_paste">Dán</string>
-    <string name="menu_select_all">Chọn tất cả</string>
-    <string name="menu_play">Phát</string>
-    <string name="menu_pause">Tạm dừng</string>
-    <string name="menu_next">Tiếp theo</string>
-    <string name="menu_previous">Trước đó</string>
     <string name="menu_seek_forward">Tua tới</string>
     <string name="menu_seek_backward">Tua lui</string>
-    <string name="menu_shuffle">Trộn bài</string>
     <string name="menu_repeat">Lặp lại</string>
     <string name="menu_repeat_off">Tắt</string>
     <string name="menu_repeat_all">Tất cả</string>
     <string name="menu_repeat_one">Một bài</string>
-    <string name="menu_increase_volume">Tăng âm lượng</string>
-    <string name="menu_decrease_volume">Giảm âm lượng</string>
-    <string name="menu_mute">Tắt tiếng</string>
-    <string name="menu_unmute">Bật tiếng</string>
-    <string name="menu_switch_account">Chuyển tài khoản…</string>
-    <string name="menu_sign_out">Đăng xuất</string>
-    <string name="menu_sign_in">Đăng nhập…</string>
-    <string name="menu_show_lyrics">Hiện lời bài hát</string>
-    <string name="menu_hide_lyrics">Ẩn lời bài hát</string>
-    <string name="menu_show_playing_next">Hiện bài tiếp theo</string>
-    <string name="menu_hide_playing_next">Ẩn bài tiếp theo</string>
-    <string name="menu_fullscreen_player">Trình phát toàn màn hình</string>
-    <string name="menu_library">Thư viện</string>
-    <string name="menu_enter_full_screen">Vào toàn màn hình</string>
-    <string name="menu_exit_full_screen">Thoát toàn màn hình</string>
-    <string name="menu_minimize">Thu nhỏ</string>
-    <string name="menu_zoom">Thu phóng</string>
-    <string name="menu_miniplayer">Trình phát thu nhỏ</string>
-    <string name="menu_keyboard_shortcuts">Phím tắt</string>
-    <string name="menu_application_logs">Nhật ký ứng dụng</string>
-    <string name="menu_report_issue">Báo cáo sự cố…</string>
-    <string name="menu_about_megaplayer">Giới thiệu MegaPlayer</string>
-    <string name="menu_song">Bài hát</string>
     <string name="menu_stop">Dừng</string>
-    <string name="menu_go_to_current_song">Đến bài hát hiện tại</string>
-    <string name="menu_set_volume_maximum">Đặt âm lượng tối đa</string>
-    <string name="menu_set_volume_minimum">Đặt âm lượng tối thiểu</string>
-    <string name="menu_shuffle_on">Bật</string>
-    <string name="menu_shuffle_off">Tắt</string>
-    <string name="menu_back">Quay lại</string>
-    <string name="menu_forward">Tiến tới</string>
-    <string name="menu_new_playlist">Danh sách phát mới</string>
-    <string name="menu_add_to_playlist">Thêm vào danh sách phát</string>
-    <string name="menu_share">Chia sẻ</string>
-    <string name="menu_copy_link">Sao chép liên kết</string>
-    <string name="menu_create_station">Tạo đài</string>
-    <string name="menu_play_next">Phát tiếp theo</string>
-    <string name="menu_add_to_queue">Thêm vào hàng đợi</string>
-    <string name="menu_show_artist_in_library">Hiện nghệ sĩ trong thư viện</string>
-    <string name="menu_show_album_in_library">Hiện album trong thư viện</string>
-    <string name="menu_show_in_youtube_music">Hiện trong YouTube Music</string>
     <string name="menu_love_song">Thêm vào bài hát đã thích</string>
     <string name="menu_unlove_song">Xóa khỏi bài hát đã thích</string>
-    <string name="menu_download">Tải xuống</string>
-    <string name="menu_remove_download">Xóa tệp tải xuống</string>
     <string name="menu_history">Lịch sử</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sleep_timer_end_of_song">Cuối bài hát</string>
-    <string name="sign_in_to_add_playlists">Đăng nhập để thêm vào danh sách phát</string>
     <string name="sign_in">Đăng nhập</string>
-    <string name="stats_for_nerds">Thông số kỹ thuật</string>
-    <string name="copy_debug_info">Sao chép thông tin gỡ lỗi</string>
-    <string name="copy_url_at_current_time">Sao chép URL tại thời điểm hiện tại</string>
     <string name="offset_ms">%1$d ms</string>
-    <string name="retry_cleanup">Thử dọn dẹp lại</string>
-    <string name="windows_login_helper">Trình hỗ trợ đăng nhập Windows</string>
-    <string name="start_login_process">Bắt đầu đăng nhập</string>
     <string name="complete_sign_in">Hoàn tất đăng nhập</string>
-    <string name="youtube_login_webview_unwritable">Không thể bắt đầu đăng nhập YouTube vì thư mục dữ liệu WebView không thể ghi.</string>
-    <string name="confirm_delete_stored_audio">Các tệp âm thanh đã lưu được chọn sẽ bị xóa.</string>
-    <string name="clear_collection_confirm">Xóa %1$s?</string>
-    <string name="confirm_clear_collection">Tất cả tệp âm thanh đã lưu trong bộ sưu tập này sẽ bị xóa.</string>
     <string name="logout">Đăng xuất</string>
     <string name="library">Thư viện</string>
     <string name="lyrics">Lời bài hát</string>
     <string name="error">Lỗi</string>
     <string name="start">Bắt đầu</string>
-    <plurals name="remove_songs_from_device_confirm">
-        <item quantity="other">Xóa %1$d bài hát khỏi thiết bị này?</item>
-    </plurals>
     <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Nhật ký máy chủ</string>
@@ -1714,118 +1570,49 @@
     <string name="enable_song_cache">Bộ nhớ đệm bài hát</string>
     <string name="enable_song_cache_desc">Tự động lưu đệm bài hát trong khi phát</string>
     <!-- Desktop: application logs -->
-    <string name="app_logs">Nhật ký ứng dụng</string>
-    <string name="no_logs_available">Không có nhật ký</string>
     <string name="export_logs">Xuất nhật ký</string>
     <!-- Desktop: backup & restore -->
     <string name="create_backup">Tạo bản sao lưu</string>
-    <string name="create_backup_desc">Xuất tất cả cài đặt, tài khoản, thông tin xác thực và dữ liệu thư viện</string>
     <string name="restore_backup">Khôi phục bản sao lưu</string>
-    <string name="restore_backup_desc">Nhập bản sao lưu MegaPlayer trên Android hoặc máy tính và khởi động lại</string>
-    <string name="sensitive_backup">Bản sao lưu nhạy cảm</string>
-    <string name="restore_backup_confirm">Khôi phục bản sao lưu?</string>
     <string name="restore">Khôi phục</string>
-    <string name="restoring_backup">Đang khôi phục bản sao lưu của bạn…\nMegaPlayer sẽ tự động khởi động lại.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="hidden_items_count">Mục đã ẩn (%1$d)</string>
-    <string name="hidden_library_items">Mục thư viện đã ẩn</string>
-    <string name="delete_playlist_confirm">Xóa danh sách phát?</string>
     <!-- Desktop: Listen Together -->
     <string name="join_room">Vào phòng</string>
     <!-- Desktop: onboarding -->
     <string name="privacy_policy">Đọc chính sách quyền riêng tư của chúng tôi</string>
     <string name="log_in">Đăng nhập</string>
     <string name="restore_from_backup">Khôi phục từ bản sao lưu</string>
-    <string name="onboarding_backup_picker_title">Khôi phục bản sao lưu MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">Không thể mở trình chọn bản sao lưu: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Khôi phục thất bại: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="edit_sidebar">Chỉnh sửa thanh bên</string>
     <string name="exit_fullscreen">Thoát toàn màn hình</string>
     <string name="fullscreen">Toàn màn hình</string>
     <string name="go_back">Quay lại</string>
     <string name="search_music">Tìm nhạc</string>
     <string name="clear_search">Xóa tìm kiếm</string>
-    <string name="remove_from_search_history">Xóa %1$s khỏi lịch sử tìm kiếm</string>
     <string name="downloading">Đang tải xuống</string>
-    <string name="downloading_count">Đang tải xuống (%1$d)</string>
     <string name="queued">Trong hàng đợi</string>
     <string name="stop_downloading">Dừng tải xuống</string>
     <string name="drag_to_reorder_x">Kéo để sắp xếp lại %1$s</string>
-    <string name="close_fullscreen_player">Đóng trình phát toàn màn hình</string>
-    <string name="exit_expanded_mode">Thoát chế độ mở rộng</string>
-    <string name="close_search">Đóng tìm kiếm</string>
-    <string name="search_for_music">Tìm nhạc…</string>
-    <string name="close_video_fullscreen">Đóng video toàn màn hình</string>
     <string name="switch_to_audio">Chuyển sang âm thanh</string>
     <string name="prefer_word_synced_lyrics">Ưu tiên lời đồng bộ theo từ</string>
     <string name="prefer_word_synced_lyrics_description">Tìm trong các nguồn đã bật để lấy thời gian theo từ trước khi dùng lời đồng bộ theo dòng hoặc lời thường</string>
     <string name="thumbnail">Ảnh thu nhỏ</string>
     <string name="miniplayer">Trình phát thu nhỏ</string>
-    <string name="no_track_playing">Không phát</string>
-    <string name="enter_focus_mode">Vào chế độ tập trung</string>
-    <string name="close_miniplayer">Đóng trình phát thu nhỏ</string>
-    <string name="exit_focus_mode">Thoát chế độ tập trung</string>
     <string name="more_options_for">Tùy chọn khác cho %1$s</string>
-    <string name="keyboard_shortcuts_sheet">Bảng phím tắt</string>
-    <string name="keyboard_shortcuts">Phím tắt</string>
-    <string name="press_x_or_esc_to_dismiss">Nhấn %1$s ` hoặc Esc để đóng</string>
-    <string name="search_shortcuts">Tìm phím tắt…</string>
-    <string name="no_shortcuts_matching">Không có phím tắt nào khớp với “%1$s”</string>
     <string name="or">hoặc</string>
-    <string name="no_lyrics_for_this_track">Không có lời cho bài hát này</string>
     <!-- Desktop: keyboard shortcuts sheet -->
-    <string name="shortcuts_playback">Phát nhạc</string>
-    <string name="shortcuts_volume">Âm lượng</string>
-    <string name="shortcuts_music_video">Video nhạc</string>
-    <string name="shortcuts_navigation_interface">Điều hướng &amp; giao diện</string>
-    <string name="shortcut_play_pause">Phát / tạm dừng</string>
-    <string name="shortcut_seek_backward_forward">Tua lùi / tới 5 giây</string>
-    <string name="shortcut_jump_percent" formatted="false">Nhảy đến 0% – 90%</string>
-    <string name="shortcut_next_track">Bài tiếp theo</string>
-    <string name="shortcut_previous_track">Bài trước</string>
-    <string name="shortcut_toggle_shuffle">Bật/tắt trộn bài</string>
-    <string name="shortcut_cycle_repeat">Chuyển đổi chế độ lặp lại</string>
-    <string name="shortcut_volume_up_down">Tăng / giảm âm lượng 10%</string>
-    <string name="shortcut_volume_step">Tăng / giảm âm lượng từng nấc</string>
-    <string name="shortcut_mute_unmute">Tắt tiếng / bật tiếng</string>
-    <string name="shortcut_toggle_video">Bật/tắt chế độ video / trình xem</string>
-    <string name="shortcut_toggle_fullscreen_video">Bật/tắt video toàn màn hình</string>
-    <string name="shortcut_toggle_captions">Bật/tắt phụ đề</string>
-    <string name="shortcut_open_search">Mở tìm kiếm</string>
-    <string name="shortcut_toggle_lyrics">Bật/tắt bảng / ngăn lời bài hát</string>
-    <string name="shortcut_toggle_queue">Bật/tắt bảng / ngăn hàng đợi</string>
-    <string name="shortcut_toggle_device_connect">Bật/tắt bảng Kết nối thiết bị</string>
     <string name="shortcut_open_settings">Mở cài đặt</string>
-    <string name="shortcut_toggle_shortcuts">Bật/tắt bảng phím tắt</string>
-    <string name="shortcut_developer_log">Trình xem nhật ký nhà phát triển</string>
-    <string name="shortcut_dismiss_dialogs">Đóng hộp thoại hoặc toàn màn hình</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Thêm chữ Latinh dưới lời bài hát</string>
     <string name="allow_song_to_be_liked_again">Cho phép thích lại bài hát này</string>
-    <string name="display_gaps_between_sections">Hiện khoảng cách giữa các đoạn lời bài hát</string>
     <string name="downloading_percent">Đang tải xuống… %1$d%2$s</string>
-    <string name="follow_agent_positioning_hints">Theo gợi ý căn vị trí theo ca sĩ</string>
-    <string name="hide_lyrics">Ẩn lời bài hát</string>
-    <string name="hide_queue">Ẩn hàng đợi</string>
     <string name="lyrics_menu">Menu lời bài hát</string>
-    <string name="make_available_offline">Cho phép phát ngoại tuyến</string>
-    <string name="media_details">Chi tiết phương tiện</string>
     <string name="no_provider_results_found">Không tìm thấy kết quả từ nhà cung cấp</string>
     <string name="remove_from_playlist">Xoá khỏi danh sách phát</string>
     <string name="remove_from_saved_podcasts">Xóa khỏi podcast đã lưu</string>
-    <string name="romanize_track">Latinh hóa bài hát</string>
     <string name="save_podcast">Lưu podcast</string>
-    <string name="select_to_cancel">Chọn để hủy</string>
-    <string name="show_interval_indicator">Chỉ báo khoảng nghỉ</string>
-    <string name="show_lyrics">Hiện lời bài hát</string>
-    <string name="show_queue">Hiện hàng đợi</string>
-    <string name="sleep_label">Hẹn giờ</string>
-    <string name="stopping_after_current_song">Sẽ dừng sau bài hát hiện tại</string>
-    <string name="stop_music_after_set_time">Dừng nhạc sau một khoảng thời gian đã đặt</string>
     <string name="unsubscribe">Hủy đăng ký</string>
     <!-- Desktop media details dialog -->
     <string name="detail_add_token">Thêm mã thông báo</string>
@@ -1833,7 +1620,6 @@
     <string name="detail_in_library">Trong thư viện</string>
     <string name="detail_remove_token">Xóa mã thông báo</string>
     <string name="dislike_this_song_on_youtube_music">Không thích bài hát này trên YouTube Music</string>
-    <string name="technical_information">Thông tin kỹ thuật</string>
     <!-- Desktop queue / context menu descriptions -->
     <plurals name="n_hidden_song">
         <item quantity="other">%1$d đã ẩn</item>
@@ -1842,13 +1628,6 @@
         <item quantity="other">%1$d bài hát</item>
     </plurals>
     <!-- Desktop: misc additions for i18n -->
-    <string name="app_data">Dữ liệu ứng dụng</string>
-    <string name="backup_picker_title">Khôi phục bản sao lưu MegaPlayer</string>
-    <string name="create_backup_dialog_title">Tạo bản sao lưu MegaPlayer</string>
-    <string name="backup_created">Đã tạo bản sao lưu</string>
-    <string name="backup_failed">Sao lưu thất bại: %1$s</string>
-    <string name="could_not_open_file_picker">Không thể mở bộ chọn tệp: %1$s</string>
-    <string name="restore_replaces_data">Thao tác này thay thế cài đặt, thông tin xác thực, tài khoản và dữ liệu thư viện hiện tại của bạn. MegaPlayer sẽ tự động khởi động lại.</string>
     <string name="create_backup_countdown">Tạo bản sao lưu (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Cách hoạt động</string>
@@ -1861,7 +1640,6 @@
     <string name="lastfm_login_session_invalid">Phản hồi phiên không hợp lệ</string>
     <string name="listenbrainz_description">Kết nối ListenBrainz và điều chỉnh cài đặt scrobble</string>
     <string name="listenbrainz_connected_as">Đã kết nối với tên %1$s</string>
-    <string name="update_downloading_manager">Đang tải trình quản lý cập nhật</string>
     <string name="update_failed">Cập nhật thất bại</string>
     <string name="listenbrainz_connect_failed">Kết nối thất bại</string>
     <!-- Desktop: history screen -->
@@ -1871,32 +1649,12 @@
     <string name="radio">Đài phát</string>
     <string name="artist_actions">Hành động với nghệ sĩ</string>
     <!-- Desktop: library screen -->
-    <string name="create_playlist_dialog_title">Tạo danh sách phát</string>
-    <string name="playlist_create_action">Tạo</string>
     <!-- Desktop: local playlist screens -->
-    <string name="liked_songs_title">Bài hát đã thích</string>
-    <string name="liked_songs_subtitle">Những bài hát yêu thích của bạn</string>
     <string name="liked_songs_empty">Chưa có bài hát nào được thích</string>
-    <string name="liked_songs_empty_hint">Các bài hát bạn thích sẽ xuất hiện tại đây.\nChạm vào biểu tượng trái tim trên bất kỳ bài hát nào để thêm vào bài hát đã thích.</string>
-    <string name="top_playlist_title">Top 100 của tôi</string>
-    <string name="top_playlist_subtitle">Dựa trên lịch sử phát của bạn</string>
-    <string name="top_playlist_empty">Chưa có bài hát nào</string>
-    <string name="top_playlist_empty_hint">Hãy phát nhạc để tạo top 100 của bạn.</string>
     <string name="downloaded_songs_title">Bài hát đã tải xuống</string>
     <string name="downloaded_songs_subtitle">Có thể nghe ngoại tuyến</string>
     <string name="downloaded_songs_empty">Chưa tải xuống bài hát nào</string>
     <string name="downloaded_songs_empty_hint">Nhấp vào nút tải xuống trên bất kỳ bài hát nào để lưu bài đó phát ngoại tuyến.</string>
-    <string name="cached_songs_title">Bài hát đã lưu đệm</string>
-    <string name="cached_songs_subtitle">Đã lưu đệm %1$s MB khi phát trực tuyến</string>
-    <string name="cached_songs_empty">Chưa có bài hát nào được lưu đệm</string>
-    <string name="cached_songs_empty_hint">Các bài hát được lưu đệm trong khi phát sẽ xuất hiện tại đây.</string>
-    <string name="uploaded_songs_title">Bài hát đã tải lên</string>
-    <string name="uploaded_songs_subtitle">Các bài hát bạn đã tải lên YouTube Music</string>
-    <string name="uploaded_songs_empty">Chưa có bài hát nào được tải lên</string>
-    <string name="uploaded_songs_empty_hint">Các bài hát bạn tải lên YouTube Music sẽ xuất hiện tại đây.</string>
-    <string name="upload_action">Tải lên</string>
-    <string name="uploading_action">Đang tải lên</string>
-    <string name="remove_from_device_desc">Xóa khỏi thiết bị</string>
     <!-- Desktop: podcast screen -->
     <string name="podcast_actions">Hành động với podcast</string>
     <string name="no_episode_description">Không có mô tả cho tập này.</string>
@@ -1908,48 +1666,15 @@
     </plurals>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_unknown">Không rõ</string>
-    <string name="tray_unknown_title">Tiêu đề không rõ</string>
-    <string name="tray_by">bởi %1$s</string>
-    <string name="tray_tooltip_playing">Đang phát: %1$s • %2$s</string>
-    <string name="tray_tooltip_paused">Tạm dừng: %1$s • %2$s</string>
-    <string name="tray_pause">Tạm dừng</string>
-    <string name="tray_play">Phát</string>
-    <string name="tray_next_track">Bài tiếp theo</string>
-    <string name="tray_previous_track">Bài trước</string>
-    <string name="tray_hide_window">Ẩn cửa sổ</string>
-    <string name="tray_show_window">Hiện cửa sổ</string>
-    <string name="desktop_minimize_to_tray">Thu nhỏ xuống khay</string>
-    <string name="desktop_minimize_to_tray_desc">Đóng cửa sổ sẽ thu nhỏ MegaPlayer xuống khay thay vì thoát</string>
-    <string name="desktop_tray_toggle_on_click">Ẩn hoặc hiện khi nhấp vào khay</string>
-    <string name="desktop_tray_toggle_on_click_desc">Nhấp chuột trái vào biểu tượng khay sẽ mở hoặc đóng cửa sổ MegaPlayer</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Nhấp chuột phải vào biểu tượng khay sẽ mở hoặc đóng cửa sổ MegaPlayer</string>
-    <string name="tray_show_miniplayer">Hiện trình phát thu nhỏ</string>
-    <string name="tray_settings">Cài đặt</string>
-    <string name="tray_quit_megaplayer">Thoát MegaPlayer</string>
     <!-- Desktop: YouTube login -->
-    <string name="sign_in_youtube_music">Đăng nhập YouTube Music</string>
-    <string name="webview_cleanup_failed">Không thể xóa hồ sơ đăng nhập WebView.</string>
-    <string name="clearing_signin_session">Đang xóa phiên đăng nhập chưa hoàn tất…</string>
-    <string name="signin_cleanup_failed">Dọn dẹp phiên đăng nhập thất bại.</string>
     <string name="channel_switch_unavailable">Không thể chuyển kênh</string>
     <string name="channel_switch_recovery_hint">Không thể tải các kênh YouTube của bạn. Hãy đăng nhập lại để làm mới phiên, rồi chọn một kênh.</string>
     <string name="channel_switch_sign_in_again">Đăng nhập lại</string>
     <string name="channel_switch_browse_hint">Mở menu ảnh hồ sơ trên trang YouTube Music và chọn kênh của bạn, sau đó chọn %1$s.</string>
-    <string name="youtube_signin_unavailable">Đăng nhập YouTube không khả dụng</string>
-    <string name="ready_to_start_login">Sẵn sàng bắt đầu đăng nhập.</string>
-    <string name="launching_external_login">Đang mở cửa sổ đăng nhập bên ngoài…</string>
-    <string name="login_helper_not_found">Lỗi: Không tìm thấy trình hỗ trợ. Đã tìm trong tài nguyên và các đường dẫn dự phòng.</string>
-    <string name="login_successful_syncing">Đã đăng nhập. Đang đồng bộ…</string>
-    <string name="login_window_closed_unfinished">Cửa sổ đăng nhập đã đóng khi chưa hoàn tất.</string>
-    <string name="login_window_closed_or_failed">Cửa sổ đăng nhập đã đóng hoặc thất bại.</string>
-    <string name="login_helper_failed">Trình hỗ trợ thất bại: %1$s</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <string name="default_app_storage">Bộ nhớ mặc định của ứng dụng</string>
-    <string name="select_download_directory">Chọn thư mục tải xuống</string>
     <string name="change_folder">Đổi thư mục</string>
-    <string name="cached_resolutions">Độ phân giải đã lưu đệm: %1$d</string>
     <!-- Shared UI components -->
     <string name="pinned">Đã ghim</string>
     <string name="link_copied_to_clipboard">Đã sao chép liên kết vào bộ nhớ tạm</string>
@@ -1965,15 +1690,8 @@
     <string name="playback_error_network">Không thể kết nối đến YouTube để lấy dữ liệu luồng.</string>
     <string name="playback_error_unknown_resolution">Lỗi không xác định về độ phân giải luồng.</string>
     <string name="playback_error_unknown">Lỗi phát nhạc không xác định.</string>
-    <string name="playback_error_track_not_found">Không tìm thấy bài hát được yêu cầu.</string>
     <string name="playback_error_unable_to_play_link">Không thể phát liên kết được yêu cầu.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
-    <string name="could_not_download_update_manager">Không thể tải trình quản lý cập nhật</string>
-    <string name="update_not_published_stable">Bản cập nhật đã chọn không phải bản ổn định đã phát hành</string>
-    <string name="error_with_message">Lỗi: %1$s</string>
-    <string name="failed_to_load_logs">Không thể tải nhật ký: %1$s</string>
-    <string name="logs_exported_to">Đã xuất nhật ký tới: %1$s</string>
-    <string name="failed_to_export_logs">Không thể xuất nhật ký</string>
     <string name="imported_playlist">Đã nhập danh sách phát</string>
     <string name="song_type">Bài hát</string>
     <!-- Playlist Imports -->
@@ -1998,24 +1716,11 @@
     <string name="import_paste_amazon_prompt">Dán liên kết Amazon Music</string>
     <string name="apple_music_sign_in">Đăng nhập Apple Music</string>
     <string name="apple_music_login_failed">Đăng nhập Apple Music thất bại</string>
-    <string name="apple_music_session_sign_in">Đăng nhập bằng Apple ID của bạn trong cửa sổ phía trên để tiếp tục.</string>
     <string name="import_connect_deezer_account">Đăng nhập bằng tài khoản Deezer</string>
-    <string name="import_deezer_session_sign_in">Đăng nhập bằng tài khoản Deezer của bạn trong cửa sổ phía trên để tiếp tục.</string>
-    <string name="import_deezer_picker_title">Chọn từ thư viện Deezer</string>
-    <string name="import_deezer_picker_description">Chọn các danh sách phát bạn muốn nhập</string>
-    <string name="import_deezer_selected_count">Đã chọn %1$d</string>
     <string name="deezer_login_failed">Đăng nhập Deezer thất bại</string>
     <string name="import_connect_tidal_account">Đăng nhập bằng tài khoản Tidal</string>
-    <string name="import_tidal_session_sign_in">Đăng nhập bằng tài khoản Tidal của bạn trong cửa sổ phía trên để tiếp tục.</string>
-    <string name="import_tidal_picker_title">Chọn từ thư viện Tidal</string>
-    <string name="import_tidal_picker_description">Chọn các danh sách phát bạn muốn nhập</string>
-    <string name="import_tidal_selected_count">Đã chọn %1$d</string>
     <string name="tidal_login_failed">Đăng nhập Tidal thất bại</string>
     <string name="import_connect_amazon_music_account">Đăng nhập bằng tài khoản Amazon Music</string>
-    <string name="import_amazon_music_session_sign_in">Đăng nhập bằng tài khoản Amazon của bạn trong cửa sổ phía trên để tiếp tục.</string>
-    <string name="import_amazon_picker_title">Chọn từ thư viện Amazon Music</string>
-    <string name="import_amazon_picker_description">Chọn các danh sách phát bạn muốn nhập</string>
-    <string name="import_amazon_selected_count">Đã chọn %1$d</string>
     <string name="amazon_music_login_failed">Đăng nhập Amazon Music thất bại</string>
     <string name="import_notifier_title">Đang nhập danh sách phát</string>
     <string name="import_status_fetching_metadata">Đang lấy siêu dữ liệu danh sách phát…</string>
@@ -2032,9 +1737,7 @@
     <string name="import_notification_failed">Không thể nhập "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Liên kết này không được nhận diện hoặc không được hỗ trợ.</string>
     <string name="import_error_empty_playlist">Danh sách phát không có bài hát nào nhập được.</string>
-    <string name="import_error_load_failed">Không thể tải danh sách phát: %1$s</string>
     <string name="import_error_details_title">Chi tiết &amp; lỗi khi nhập</string>
-    <string name="import_error_details_summary">Không thể tải hoặc khớp %1$d bài hát:</string>
     <string name="import_duplicate_playlist_title">Danh sách phát đã tồn tại</string>
     <string name="import_duplicate_playlist_message">Đã có danh sách phát tên "%1$s" với %2$d bài hát. Vẫn nhập?</string>
     <string name="import_duplicate_playlist_import_anyway">Vẫn nhập</string>
@@ -2056,24 +1759,10 @@
     <!-- Player control button labels -->
     <string name="video_viewer">Trình xem video</string>
     <string name="subtitles">Phụ đề</string>
-    <string name="open_miniplayer">Mở trình phát thu nhỏ</string>
     <string name="active">Đang dùng</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_video_id_cpn">ID video / CPN</string>
-    <string name="video_stats_na">Không có</string>
-    <string name="video_stats_mv_source">Nguồn MV</string>
     <string name="video_stats_video_codec">Codec video</string>
-    <string name="video_stats_container_format">Định dạng container</string>
     <string name="video_stats_resolution">Độ phân giải</string>
-    <string name="video_stats_current_fps">FPS hiện tại</string>
-    <string name="video_stats_dropped_frames">Khung hình bị rớt</string>
-    <string name="video_stats_av_sync">Đồng bộ A/V (độ lệch)</string>
-    <string name="video_stats_render_latency">Độ trễ kết xuất</string>
-    <string name="video_stats_color_space">Không gian màu</string>
-    <string name="video_stats_stream_source">Nguồn luồng</string>
-    <string name="video_stats_media_stream">Luồng phương tiện</string>
-    <string name="video_stats_position_vol">Vị trí / âm lượng</string>
-    <string name="video_stats_date">Ngày</string>
     <!-- Album / item type fallbacks -->
     <string name="music_video_type">Video nhạc</string>
     <string name="artist_type">Nghệ sĩ</string>
@@ -2305,23 +1994,6 @@
     <string name="updates_notification_settings">Cài đặt thông báo của Android</string>
     <string name="widget_recognizer_open_result">Mở bài hát đã nhận diện</string>
     <string name="statistics_load_failed">Không thể làm mới thống kê. Hãy thử lại.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer không hỗ trợ hệ điều hành này. Hãy dùng Windows 10 trở lên, macOS hoặc bản phân phối Linux khác Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">MegaPlayer không chạy trên Omarchy. Hãy dùng bản phân phối Linux khác, Windows 10 trở lên hoặc macOS.</string>
-    <string name="learn_more">Tìm hiểu thêm</string>
-    <string name="shortcut_toggle_expanded">Mở rộng hoặc thu gọn trình phát</string>
-    <string name="desktop_display_unavailable">MegaPlayer không thể kết nối với màn hình X của phiên này. Hãy khởi chạy từ phiên làm việc trên màn hình nền với biến DISPLAY đã được đặt.</string>
-    <string name="webkit_install_hint">Tính năng đăng nhập tích hợp yêu cầu WebKitGTK 4.1 (%1$s). Hãy cài đặt bằng trình quản lý gói của hệ thống.</string>
-    <string name="webkit_install_command">Cài đặt bằng lệnh:\n%1$s</string>
-    <string name="webkit_appimage_hint">Các bản AppImage cũng sử dụng thư viện WebKitGTK của hệ thống để đăng nhập.</string>
-    <string name="search_history_keyboard_hint">Dùng ↑/↓ để chọn, Enter để tìm kiếm hoặc Delete để xóa.</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (Tối ưu: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s danh định</string>
-    <string name="video_stats_dropped_frames_value">Đã bỏ %1$d / %2$d khung hình (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Âm thanh: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Âm lượng: %2$s</string>
-    <string name="download_folder_unavailable">Không thể dùng thư mục này. Hãy chọn thư mục có quyền ghi mà hệ thống hoặc môi trường cách ly cho phép MegaPlayer truy cập.</string>
-    <string name="window_maximize">Phóng to</string>
-    <string name="window_restore">Khôi phục cửa sổ</string>
     <string name="equalizer_stream_unavailable">Bộ chỉnh âm và bộ tiền khuếch đại không khả dụng cho luồng này. Các thay đổi sẽ được áp dụng khi phát bài hát được hỗ trợ.</string>
     <string name="sleep_timer_end_current_song_description">Hẹn giờ ngủ: cuối bài hát hiện tại</string>
     <string name="repeat_mode_description">Lặp lại: %1$s</string>
@@ -2384,7 +2056,6 @@
     <string name="download_filter_not_in_playlist">Không có trong danh sách phát</string>
     <string name="download_filter_unavailable">Không thể tải đầy đủ danh sách phát. Đang hiện tất cả tệp tải xuống. Hãy thử lại để áp dụng bộ lọc danh sách phát.</string>
     <string name="statistics_share">Chia sẻ thống kê nghe nhạc</string>
-    <string name="statistics_save_image">Lưu ảnh thống kê</string>
     <string name="statistics_share_failed">Không thể tạo hoặc chia sẻ ảnh thống kê. Vui lòng thử lại.</string>
     <string name="queue_move">Di chuyển</string>
     <string name="queue_multi_select">Chọn nhiều</string>
@@ -2443,7 +2114,6 @@
     <string name="playback_reconnecting">Đang kết nối lại...</string>
     <string name="keep_paused_on_song_change">Giữ tạm dừng khi đổi bài</string>
     <string name="keep_paused_on_song_change_description">Giữ trạng thái tạm dừng khi bỏ qua hoặc chọn bài khác trên thiết bị này</string>
-    <string name="error_audio_output_unavailable">Đầu ra âm thanh không khả dụng. Hãy kiểm tra cài đặt âm thanh hệ thống rồi thử phát lại.</string>
     <string name="playlist_removed_from_youtube">Danh sách phát này không còn trên YouTube Music và đã bị xóa khỏi thư viện của bạn. Các bài hát đã tải xuống vẫn dùng được.</string>
     <string name="mini_player_cookie_artwork">Ảnh bìa hình bánh quy</string>
     <string name="mini_player_shape_motion">Xoay hình bánh quy khi đang phát</string>
@@ -2496,12 +2166,9 @@
     <string name="settings_artist_banner_summary">Chọn ảnh biểu ngữ từ YouTube, Apple Music, Last.fm hoặc ảnh tùy chỉnh</string>
     <string name="settings_auto_playlist_summary">Hiện danh sách phát tự động này trong thư viện</string>
     <string name="settings_palette_style_summary">Đổi cách ứng dụng kết hợp các màu giao diện được tạo</string>
-    <string name="settings_library_density_summary">Số cột trong lưới thư viện</string>
-    <string name="settings_library_grid_columns">Số cột lưới thư viện</string>
     <string name="settings_interface_density_summary">Kích thước chữ, biểu tượng và nút điều khiển trong toàn ứng dụng</string>
     <string name="settings_initial_tab_summary">Chọn thẻ được mở khi khởi động ứng dụng</string>
     <string name="settings_bottom_navigation_summary">Giữ thanh điều hướng ở dưới trên màn hình rộng</string>
-    <string name="settings_app_layout_summary">Chọn cách nội dung và trình phát chia sẻ cửa sổ</string>
     <string name="settings_swipe_sensitivity_summary">Điều chỉnh độ nhạy của thao tác vuốt để đổi bài</string>
     <string name="settings_player_control_summary">Hiện nút điều khiển này trong trình phát mở rộng</string>
     <string name="settings_mini_player_control_summary">Hiện nút điều khiển này trong trình phát thu nhỏ</string>
@@ -2520,12 +2187,7 @@
     <string name="settings_room_help_summary">Mã phòng, quyền điều khiển của chủ phòng và đề xuất bài hát</string>
     <string name="settings_room_address_summary">Thêm và quản lý máy chủ phòng tùy chỉnh</string>
     <string name="settings_download_folder_summary">Chọn nơi lưu bài hát đã tải xuống</string>
-    <string name="settings_reset_download_folder_summary">Dùng thư mục mặc định cho bài hát đã tải xuống</string>
-    <string name="settings_diagnostic_logs_summary">Đọc và sao chép nhật ký chẩn đoán của ứng dụng</string>
-    <string name="settings_log_directory_summary">Duyệt tệp nhật ký đã lưu trong trình quản lý tệp</string>
-    <string name="settings_check_releases_summary">Kiểm tra phiên bản MegaPlayer mới hơn trên GitHub</string>
     <string name="settings_share_apk_summary">Chia sẻ gói ứng dụng đã cài đặt dưới dạng tệp</string>
-    <string name="settings_system_font_summary">Dùng phông chữ do hệ điều hành cung cấp</string>
     <string name="settings_thumbnail_shape_summary">Chọn hình dạng ảnh bìa trong trình phát mở rộng</string>
     <string name="settings_audio_quality_summary">Chất lượng cao hơn dùng nhiều dữ liệu và dung lượng lưu trữ hơn</string>
     <string name="settings_resume_prompt_summary">Hỏi trước khi tiếp tục hàng đợi đã lưu lúc khởi động ứng dụng</string>

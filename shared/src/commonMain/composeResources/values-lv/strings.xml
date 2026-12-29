@@ -156,9 +156,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Atjaunot MegaPlayer dublējumu</string>
-    <string name="onboarding_backup_picker_error">Neizdevās atvērt dublējuma atlasītāju: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Atjaunošana neizdevās: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -268,21 +265,6 @@
     <string name="updates_notification_settings">Android paziņojumu iestatījumi</string>
     <string name="widget_recognizer_open_result">Atvērt atpazīto dziesmu</string>
     <string name="statistics_load_failed">Neizdevās atsvaidzināt statistiku. Mēģiniet vēlreiz.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer neatbalsta šo operētājsistēmu. Izmantojiet Windows 10 vai jaunāku versiju, macOS vai Linux izplatījumu, kas nav Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Izvērst vai sakļaut atskaņotāju</string>
-    <string name="desktop_display_unavailable">MegaPlayer neizdevās izveidot savienojumu ar šīs sesijas X displeju. Palaidiet to no darbvirsmas sesijas ar iestatītu DISPLAY mainīgo.</string>
-    <string name="webkit_install_hint">Iebūvētajai pierakstīšanās funkcijai nepieciešams WebKitGTK 4.1 (%1$s). Instalējiet to ar sistēmas pakotņu pārvaldnieku.</string>
-    <string name="webkit_install_command">Instalējiet ar komandu:\n%1$s</string>
-    <string name="webkit_appimage_hint">Arī AppImage versijās pierakstīšanai tiek izmantotas sistēmas WebKitGTK bibliotēkas.</string>
-    <string name="search_history_keyboard_hint">Izmantojiet ↑/↓, lai atlasītu, Enter, lai meklētu, vai Delete, lai noņemtu.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kbit/s)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (optimālā: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nomināli</string>
-    <string name="video_stats_dropped_frames_value">Izlaisti %1$d / %2$d (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | Skaļums: %2$s</string>
-    <string name="download_folder_unavailable">Neizdevās izmantot šo mapi. Izvēlieties mapi ar rakstīšanas piekļuvi, kurai sistēma vai izolētā vide ļauj piekļūt lietotnei MegaPlayer.</string>
-    <string name="window_maximize">Maksimizēt</string>
-    <string name="window_restore">Atjaunot logu</string>
     <string name="equalizer_stream_unavailable">Ekvalaizers un priekšpastiprinātājs šai straumei nav pieejami. Izmaiņas tiks piemērotas, kad tiks atskaņota atbalstīta dziesma.</string>
     <string name="sleep_timer_end_current_song_description">Miega taimeris: pašreizējās dziesmas beigas</string>
     <string name="repeat_mode_description">Atkārtošana: %1$s</string>

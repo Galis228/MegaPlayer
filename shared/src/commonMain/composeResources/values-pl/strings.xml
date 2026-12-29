@@ -126,7 +126,6 @@
     <string name="artist_list_separator">, </string>
     <string name="view_artist">Pokaż wykonawcę</string>
     <string name="view_artists">Wyświetl wykonawców</string>
-    <string name="view_song_info">Zobacz informacje o utworze</string>
     <string name="view_album">Pokaż album</string>
     <string name="refetch">Odśwież</string>
     <string name="share">Udostępnij</string>
@@ -226,7 +225,6 @@
     <string name="sleep_timer_fade">Stopniowe wyciszanie</string>
     <string name="sleep_timer_fade_description">Stopniowo zmniejszaj głośność przez ostatnią minutę</string>
     <string name="sleep_timer_end_of_playlist_description">Wyłącznik czasowy: koniec playlisty</string>
-    <string name="stopping_at_end_of_playlist">Odtwarzanie zakończy się na końcu playlisty</string>
     <string name="error_unknown">Nieznany błąd</string>
     <string name="external_activity_unavailable">Żadna dostępna aplikacja nie może obsłużyć tej czynności lub odmówiono dostępu.</string>
     <!-- Player action -->
@@ -430,13 +428,6 @@
     <string name="metro_easter_egg_disabled">Wyłączono tryb metra</string>
     <string name="metro_easter_egg_title">Tryb metra</string>
     <string name="metro_easter_egg_description">Przejedź się pociągiem MP14 po pasku postępu odtwarzania. Grafika pociągu: @ipsumhh (x.com/ipsumhh).</string>
-    <string name="devtools_render_backend">Silnik renderowania</string>
-    <string name="devtools_render_backend_description">Zmiany zaczną obowiązywać po ponownym uruchomieniu. Nadpisania API renderowania ze zmiennych środowiskowych oraz JVM mają pierwszeństwo. Skiko może przełączyć się na tryb awaryjny, jeśli wybrany silnik nie będzie mógł zostać zainicjowany.</string>
-    <string name="devtools_render_backend_auto">Automatyczny</string>
-    <string name="devtools_render_backend_direct3d">Direct3D</string>
-    <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">Programowy</string>
-    <string name="devtools_render_backend_metal">Metal</string>
     <string name="devtools_playback_log_title">Dziennik zdarzeń aplikacji</string>
     <string name="devtools_playback_log_count">Zarejestrowane zdarzenia: %1$d</string>
     <string name="devtools_playback_log_cleared">Wyczyszczono dziennik aplikacji</string>
@@ -456,8 +447,6 @@
     <string name="material_you_description">Używa wygenerowanego schematu kolorów Material</string>
     <string name="song_artwork_colors">Kolory z okładki utworu</string>
     <string name="song_artwork_colors_description">Zastępuje kolory aplikacji kolorami z okładki bieżącego utworu, gdy jest dostępna</string>
-    <string name="matugen_colors">Kolory Matugen</string>
-    <string name="matugen_colors_description">Używa palety kolorów z tapety zapisywanej przez program Matugen w pliku ~/.config/megaplayer/matugen.properties</string>
     <string name="theme_palette_content">Zawartość</string>
     <string name="theme_palette_dynamic">Dynamiczna</string>
     <string name="theme_palette_style">Styl palety kolorów</string>
@@ -710,7 +699,6 @@
     <string name="automatic_backup_location">Kopie zapasowe pozostają na tym urządzeniu. Mobilne systemy operacyjne mogą opóźniać ich tworzenie. Na komputerach kopie zapasowe są tworzone, gdy aplikacja MegaPlayer jest otwarta.</string>
     <string name="automatic_backup_restore">Przywróć automatyczną kopię zapasową</string>
     <string name="automatic_backup_restore_empty">Brak dostępnych automatycznych kopii zapasowych.</string>
-    <string name="automatic_backup_restore_desc">Wybierz zapisaną automatyczną kopię zapasową do przywrócenia.</string>
     <string name="megaplayer_merge_title">Scal kopię zapasową MegaPlayer</string>
     <string name="megaplayer_merge_desc">Dodaje polubienia, playlisty, obserwowanych wykonawców, zapisane albumy i historię odtwarzania z innego urządzenia. Obecna biblioteka i ustawienia pozostają bez zmian.</string>
     <string name="foreign_import_title">Importuj z innej aplikacji</string>
@@ -980,7 +968,6 @@
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">Nieznane urządzenie</string>
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
-    <string name="device_connect_picker_title">Połącz z urządzeniem</string>
     <string name="device_connect_available">Dostępne</string>
     <string name="device_connect_server_port_label">Stały port serwera</string>
     <string name="device_connect_server_port_hint">Wpisz liczbę od 1024 do 65535 lub 0, aby wybrać port automatycznie.</string>
@@ -1074,14 +1061,12 @@
     <string name="play_oldest_first">Odtwarzaj od najstarszego</string>
     <string name="compact_rounded">Kompaktowy zaokrąglony</string>
     <string name="configured">Skonfigurowany</string>
-    <string name="could_not_add_to_playlist">Nie udało się dodać do playlisty %1$s: %2$s</string>
     <string name="could_not_finish_adding_song">Nie udało się zakończyć dodawania %1$s: %2$s</string>
     <string name="could_not_finish_removing_songs">Nie udało się zakończyć usuwania utworów: %1$s</string>
     <string name="could_not_queue_download">Nie udało się dodać pobierania do kolejki</string>
     <string name="deepl_api_key">Klucz API DeepL</string>
     <string name="delete_all_recent_from_searches_question">Usunąć wszystkie utwory z ostatnich wyszukiwań?</string>
     <string name="delete_all_recent_searches_question">Usunąć wszystkie ostatnie wyszukiwania?</string>
-    <string name="delete_downloaded_audio">Usuń pobrane utwory</string>
     <string name="delete_downloaded_episodes">Usuń pobrane odcinki</string>
     <string name="delete_failed">Usuwanie nie powiodło się</string>
     <string name="delete_playlist">Usuń playlistę</string>
@@ -1108,8 +1093,6 @@
     <string name="explicit">Wulgarne</string>
     <string name="export_album">Eksportuj album</string>
     <string name="export_collection">Eksportuj %1$s</string>
-    <string name="export_format_csv_description">Lista utworów do arkuszy kalkulacyjnych</string>
-    <string name="export_format_m3u_description">Plik playlisty z linkami do YouTube Music</string>
     <string name="export_as_format">Eksportuj jako „%1$s”</string>
     <string name="exporting_collection">Eksportowanie: %1$s</string>
     <string name="export_saved">Eksport został zapisany</string>
@@ -1199,7 +1182,6 @@
     <string name="move_to_bottom">Przenieś na dół</string>
     <string name="move_to_top">Przenieś na górę</string>
     <string name="move_up">Przesuń w górę</string>
-    <string name="no_editable_playlists">Brak edytowalnych playlist</string>
     <string name="no_matches">Brak dopasowań</string>
     <string name="no_newer_metadata">Nie znaleziono nowszych metadanych</string>
     <string name="no_playable_items">Nie znaleziono elementów do odtworzenia</string>
@@ -1518,8 +1500,6 @@
     <string name="token_login_sensitive_warning_generic">NIGDY nie udostępniaj tego tokena innym osobom, ponieważ daje on dostęp do Twojego konta.</string>
     <string name="token_login_guide">1. Na urządzeniu z zalogowanym kontem otwórz menu konta w MegaPlayer i wybierz „%1$s”. Włącz „%2$s” i skopiuj cały token.\n2. Na tym urządzeniu włącz „%2$s”, zastąp całą zawartość pola skopiowanym tokenem i wybierz „%3$s”.\n\nJeśli weryfikacja się nie powiedzie, sprawdź połączenie z internetem i upewnij się, że token został skopiowany w całości. Jeśli logowanie tokenem nadal nie działa, wybierz „%4$s” w menu konta.\n\nKażdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
     <string name="token_login_error_missing_auth_cookie">Token musi zawierać niepusty plik cookie SAPISID, __Secure-1PAPISID lub __Secure-3PAPISID.</string>
-    <string name="account_picker_title">Wybierz kanał YouTube</string>
-    <string name="account_picker_subtitle">To konto Google ma wiele kanałów. Wybierz ten, którego chcesz używać.</string>
     <string name="statistics">Statystyki</string>
     <string name="save_changes">Zapisz zmiany</string>
     <string name="general">Ogólne</string>
@@ -1892,91 +1872,31 @@
     <string name="account_logout_confirm">Wylogować?</string>
     <string name="account_logout_message">Nastąpi wylogowanie z Twojego konta YouTube Music na tym urządzeniu. Pobrane i lokalne treści pozostaną dostępne.</string>
     <string name="account_sign_in">Zaloguj się</string>
-    <string name="account_keyring_required">Odblokuj systemowy pęk kluczy, aby przywrócić Twoje konto.</string>
-    <string name="account_linux_keyring_required">Aby przywrócić Twoje konto, zainstaluj narzędzie secret-tool (libsecret) i odblokuj pęk kluczy.</string>
-    <string name="account_keyring_save_required">Odblokuj lub utwórz systemowy pęk kluczy, aby bezpiecznie zapisać dane Twojego konta.</string>
-    <string name="account_unlock_keyring">Odblokuj pęk kluczy</string>
-    <string name="account_logout_webview_failed">Wylogowano, ale nie udało się usunąć profilu logowania WebView.</string>
-    <string name="account_webview_remove_failed">Nie udało się usunąć profilu logowania WebView.</string>
-    <string name="account_retry_cleanup">Ponów czyszczenie</string>
     <string name="account_login_with_token">Zaloguj się za pomocą tokena</string>
     <string name="account_login_with_token_hint">Stuknij, aby wyświetlić lub edytować tokeny</string>
-    <string name="account_downloading_update">Pobieranie wersji %1$s</string>
-    <string name="account_downloading_nightly_update">Pobieranie aktualizacji Nightly</string>
-    <string name="account_update_available">Wersja %1$s jest dostępna</string>
-    <string name="account_nightly_update_available">Nowa aktualizacja Nightly jest dostępna</string>
     <string name="cd_playback_position">Pozycja odtwarzania</string>
-    <string name="cd_account_menu">Menu konta</string>
     <string name="playback_error">Błąd odtwarzania</string>
-    <string name="spotify_login_title">Zaloguj się do Spotify</string>
-    <string name="spotify_login_unavailable">Logowanie do Spotify niedostępne</string>
-    <string name="webview_runtime_unavailable">Nie udało się uruchomić wbudowanej przeglądarki. Zainstaluj lub napraw środowisko Microsoft Edge WebView2 Runtime, a następnie uruchom ponownie aplikację MegaPlayer.</string>
-    <string name="spotify_session_read_failed">Nie udało się odczytać sesji Spotify.</string>
-    <string name="spotify_session_sign_in">Zaloguj się do Spotify, aby kontynuować</string>
-    <string name="spotify_login_sign_in">Logowanie do Spotify</string>
-    <string name="spotify_login_ready">Logowanie do Spotify jest gotowe do rozpoczęcia.</string>
-    <string name="spotify_login_waiting">Oczekiwanie na logowanie do Spotify…</string>
-    <string name="spotify_login_open">Ekran logowania otwarty</string>
-    <string name="spotify_login_button">Otwórz logowanie do Spotify</string>
     <string name="spotify_import_picker_title">Wybierz playlisty Spotify</string>
-    <string name="spotify_import_picker_description">Wybierz jedną playlistę, aby dodać ją do istniejącego miejsca docelowego, lub kilka, aby utworzyć je osobno.</string>
-    <string name="spotify_import_selected_count">Wybrano: %1$d</string>
-    <string name="spotify_import_playlist_label">Playlista Spotify</string>
     <string name="spotify_import_review">Przejrzyj (%1$d)</string>
-    <string name="spotify_import_limit_warning">Import ze Spotify jest ograniczony do pierwszych 5000 pozycji na każdej playliście.</string>
-    <string name="spotify_import_choose_destination">Wybierz miejsce docelowe</string>
-    <string name="spotify_import_destination_description">Utwórz zsynchronizowaną playlistę YouTube Music lub dodaj te utwory do playlisty, którą możesz edytować.</string>
     <string name="spotify_import_create_new_playlist">Utwórz nową playlistę YouTube Music</string>
-    <string name="spotify_import_create_new_local_playlist">Utwórz nową lokalną playlistę</string>
-    <string name="spotify_import_existing_playlists">Istniejące playlisty</string>
-    <string name="spotify_import_loading_library">Wczytywanie Twojej biblioteki Spotify</string>
-    <string name="spotify_import_loading_playlists">Wczytywanie playlist Spotify</string>
-    <string name="spotify_import_error_no_playlists">Nie znaleziono playlist na Spotify.</string>
-    <string name="spotify_import_error_sign_in_failed">Logowanie do Spotify nie powiodło się.</string>
-    <string name="spotify_import_error_load_playlists">Nie udało się wczytać wybranych playlist ze Spotify.</string>
-    <string name="spotify_import_error_no_matched_songs">Nie udało się dopasować żadnych utworów z tej playlisty.</string>
-    <string name="spotify_import_error_import_failed">Import playlisty Spotify nie powiódł się.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">Pominięto %1$d playlistę Spotify, która nie zawierała żadnych utworów do importu.</item>
         <item quantity="few">Pominięto %1$d playlisty Spotify, które nie zawierały żadnych utworów do importu.</item>
         <item quantity="many">Pominięto %1$d playlist Spotify, które nie zawierały żadnych utworów do importu.</item>
         <item quantity="other">Pominięto %1$d playlist Spotify, które nie zawierały żadnych utworów do importu.</item>
     </plurals>
-    <string name="spotify_import_imported_all">Import ze Spotify zakończony. Liczba playlist: %1$d. Liczba utworów: %2$d.</string>
     <string name="spotify_import_imported_partial">Zaimportowane playlisty: %1$d z %2$d. Liczba utworów: %3$d. Nieudane importy: %4$d.</string>
-    <string name="spotify_import_imported_none">Nie udało się zaimportować żadnej z wybranych playlist ze Spotify.</string>
-    <string name="spotify_import_canceled">Anulowano import ze Spotify. Przetworzone playlisty: %1$d z %2$d.</string>
-    <string name="spotify_import_all_already_in_destination">Wszystkie dopasowane utwory są już na docelowej playliście.</string>
-    <string name="spotify_import_alert_title">Import ze Spotify</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">Język i region</string>
     <string name="settings_content_language">Domyślny język treści</string>
     <string name="settings_content_country">Domyślny kraj treści</string>
-    <string name="settings_layouts">Układy</string>
-    <string name="settings_app_layout">Układ aplikacji</string>
-    <string name="settings_layout_canvas">Płótno</string>
-    <string name="settings_layout_stage">Scena</string>
-    <string name="settings_floating_search">Pływające wyszukiwanie</string>
-    <string name="settings_floating_search_description">Otwiera wyszukiwanie w pływającym oknie</string>
-    <string name="settings_system_window_frame">Pokaż systemową ramkę okna</string>
-    <string name="settings_system_window_frame_description">Używa systemowej ramki okna zamiast własnego obramowania. Wymaga ponownego uruchomienia.</string>
-    <string name="settings_disable_wayland_fix">Wyłącz korektę skali Wayland</string>
-    <string name="settings_disable_wayland_fix_description">Wyłącza automatyczne wykrywanie skalowania w sesjach Wayland. Wymaga ponownego uruchomienia.</string>
-    <string name="settings_crop_album_art">Przytnij okładkę albumu</string>
-    <string name="settings_crop_album_art_description">Przycina okładkę albumu, aby dopasować ją do interfejsu odtwarzacza</string>
     <string name="settings_solid">Jednolity</string>
-    <string name="settings_swap_player_controls">Zamień miejscami przyciski odtwarzacza i informacje o utworze</string>
-    <string name="settings_swap_player_controls_description">Umieszcza przyciski odtwarzacza na środku, a informacje o utworze po lewej</string>
     <string name="settings_artist_sources">Źródła grafik wykonawców</string>
     <string name="settings_artist_icon_source">Źródło ikon wykonawców</string>
     <string name="settings_artist_banner_source">Źródło banerów wykonawców</string>
-    <string name="settings_artist_source_custom">Własne</string>
     <string name="settings_seconds_value">%1$d s</string>
-    <string name="settings_playback_speed_locked_listen_together">Prędkość odtwarzania jest stała podczas korzystania z funkcji Słuchaj razem</string>
     <string name="settings_diagnostic_logging">Rejestrowanie diagnostyczne</string>
     <string name="settings_diagnostic_logging_description">Zapisuje diagnostykę aplikacji w lokalnym pliku dziennika</string>
-    <string name="settings_view_application_logs">Podgląd dzienników aplikacji</string>
-    <string name="settings_open_log_folder">Otwórz folder dzienników</string>
     <string name="settings_theme_color">Kolor motywu</string>
     <string name="settings_theme_color_description">Wybierz kolor używany do generowania palety aplikacji</string>
     <string name="settings_color_hex">Kod Hex koloru</string>
@@ -1987,106 +1907,29 @@
     <string name="settings_home_section_items">Liczba elementów: %1$d</string>
     <string name="settings_home_section_dynamic">Dynamiczna sekcja ze strony głównej</string>
     <!-- macOS Application Menu Bar strings -->
-    <string name="menu_file">Plik</string>
-    <string name="menu_edit">Edycja</string>
     <string name="menu_controls">Sterowanie</string>
-    <string name="menu_account">Konto</string>
-    <string name="menu_view">Widok</string>
-    <string name="menu_window">Okno</string>
-    <string name="menu_help">Pomoc</string>
-    <string name="menu_reload">Odśwież</string>
-    <string name="menu_close_window">Zamknij okno</string>
-    <string name="menu_undo">Cofnij</string>
-    <string name="menu_redo">Ponów</string>
-    <string name="menu_cut">Wytnij</string>
-    <string name="menu_copy">Kopiuj</string>
     <string name="menu_paste">Wklej</string>
-    <string name="menu_select_all">Zaznacz wszystko</string>
-    <string name="menu_play">Odtwórz</string>
-    <string name="menu_pause">Pauza</string>
-    <string name="menu_next">Następny</string>
-    <string name="menu_previous">Poprzedni</string>
     <string name="menu_seek_forward">Przewiń do przodu</string>
     <string name="menu_seek_backward">Przewiń do tyłu</string>
-    <string name="menu_shuffle">Losuj</string>
     <string name="menu_repeat">Powtarzaj</string>
     <string name="menu_repeat_off">Wył.</string>
     <string name="menu_repeat_all">Wszystko</string>
     <string name="menu_repeat_one">Powtarzaj jeden</string>
-    <string name="menu_increase_volume">Zwiększ głośność</string>
-    <string name="menu_decrease_volume">Zmniejsz głośność</string>
-    <string name="menu_mute">Wycisz</string>
-    <string name="menu_unmute">Wyłącz wyciszenie</string>
-    <string name="menu_switch_account">Zmień konto…</string>
-    <string name="menu_sign_out">Wyloguj</string>
-    <string name="menu_sign_in">Zaloguj się…</string>
-    <string name="menu_show_lyrics">Pokaż tekst utworu</string>
-    <string name="menu_hide_lyrics">Ukryj tekst utworu</string>
-    <string name="menu_show_playing_next">Pokaż kolejne utwory</string>
-    <string name="menu_hide_playing_next">Ukryj kolejne utwory</string>
-    <string name="menu_fullscreen_player">Odtwarzacz pełnoekranowy</string>
-    <string name="menu_library">Biblioteka</string>
-    <string name="menu_enter_full_screen">Włącz tryb pełnoekranowy</string>
-    <string name="menu_exit_full_screen">Wyłącz tryb pełnoekranowy</string>
-    <string name="menu_minimize">Minimalizuj</string>
-    <string name="menu_zoom">Powiększ</string>
-    <string name="menu_miniplayer">Miniodtwarzacz</string>
-    <string name="menu_keyboard_shortcuts">Skróty klawiaturowe</string>
-    <string name="menu_application_logs">Dzienniki zdarzeń aplikacji</string>
-    <string name="menu_report_issue">Zgłoś problem…</string>
-    <string name="menu_about_megaplayer">O MegaPlayer</string>
-    <string name="menu_song">Utwór</string>
     <string name="menu_stop">Stop</string>
-    <string name="menu_go_to_current_song">Przejdź do bieżącego utworu</string>
-    <string name="menu_set_volume_maximum">Ustaw głośność na maksimum</string>
-    <string name="menu_set_volume_minimum">Ustaw głośność na minimum</string>
-    <string name="menu_shuffle_on">Losowanie wł.</string>
-    <string name="menu_shuffle_off">Losowanie wył.</string>
-    <string name="menu_back">Wróć</string>
-    <string name="menu_forward">Dalej</string>
-    <string name="menu_new_playlist">Nowa playlista</string>
-    <string name="menu_add_to_playlist">Dodaj do playlisty</string>
-    <string name="menu_share">Udostępnij</string>
-    <string name="menu_copy_link">Kopiuj link</string>
-    <string name="menu_create_station">Utwórz stację</string>
-    <string name="menu_play_next">Odtwórz jako następny</string>
-    <string name="menu_add_to_queue">Dodaj do kolejki</string>
-    <string name="menu_show_artist_in_library">Pokaż wykonawcę w bibliotece</string>
-    <string name="menu_show_album_in_library">Pokaż album w bibliotece</string>
-    <string name="menu_show_in_youtube_music">Pokaż w YouTube Music</string>
     <string name="menu_love_song">Dodaj do polubionych</string>
     <string name="menu_unlove_song">Usuń z polubionych</string>
-    <string name="menu_download">Pobierz</string>
-    <string name="menu_remove_download">Usuń pobrany utwór</string>
     <string name="menu_history">Historia</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sleep_timer_end_of_song">Po zakończeniu utworu</string>
-    <string name="sign_in_to_add_playlists">Zaloguj się, aby dodać do playlist</string>
     <string name="sign_in">Zaloguj się</string>
-    <string name="stats_for_nerds">Statystyki dla nerdów</string>
-    <string name="copy_debug_info">Kopiuj informacje do debugowania</string>
-    <string name="copy_url_at_current_time">Kopiuj URL z bieżącym czasem</string>
     <string name="offset_ms">%1$d ms</string>
-    <string name="retry_cleanup">Ponów czyszczenie</string>
-    <string name="windows_login_helper">Pomocnik logowania Windows</string>
-    <string name="start_login_process">Rozpocznij proces logowania</string>
     <string name="complete_sign_in">Zakończ logowanie</string>
     <string name="login_webview_unavailable">Nie udało się otworzyć strony logowania. Włącz lub zaktualizuj Android System WebView albo Chrome, a następnie spróbuj ponownie.</string>
-    <string name="youtube_login_webview_unwritable">Nie można rozpocząć logowania do YouTube, ponieważ brak uprawnień do zapisu w folderze danych WebView.</string>
-    <string name="confirm_delete_stored_audio">Wybrane zapisane pliki audio zostaną usunięte.</string>
-    <string name="clear_collection_confirm">Wyczyścić %1$s?</string>
-    <string name="confirm_clear_collection">Wszystkie zapisane pliki audio w tej kolekcji zostaną usunięte.</string>
     <string name="logout">Wyloguj</string>
     <string name="library">Biblioteka</string>
     <string name="lyrics">Teksty</string>
     <string name="error">Błąd</string>
     <string name="start">Start</string>
-    <plurals name="remove_songs_from_device_confirm">
-        <item quantity="one">Usunąć %1$d utwór z tego urządzenia?</item>
-        <item quantity="few">Usunąć %1$d utwory z tego urządzenia?</item>
-        <item quantity="many">Usunąć %1$d utworów z tego urządzenia?</item>
-        <item quantity="other">Usunąć %1$d utworów z tego urządzenia?</item>
-    </plurals>
     <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Dzienniki serwera</string>
@@ -2096,123 +1939,50 @@
     <string name="enable_song_cache">Pamięć podręczna utworów</string>
     <string name="enable_song_cache_desc">Automatycznie zapisuje utwory w pamięci podręcznej podczas odtwarzania</string>
     <!-- Desktop: application logs -->
-    <string name="app_logs">Dzienniki zdarzeń aplikacji</string>
-    <string name="no_logs_available">Brak dostępnych dzienników</string>
     <string name="export_logs">Eksportuj dzienniki</string>
     <!-- Desktop: backup & restore -->
     <string name="create_backup">Utwórz kopię zapasową</string>
-    <string name="create_backup_desc">Eksportuj wszystkie ustawienia, konta, dane uwierzytelniające oraz dane biblioteki</string>
     <string name="restore_backup">Przywróć kopię zapasową</string>
-    <string name="restore_backup_desc">Importuj kopię zapasową MegaPlayer z Androida lub komputera i uruchom ponownie</string>
-    <string name="sensitive_backup">Kopia zapasowa zawiera poufne dane</string>
-    <string name="restore_backup_confirm">Przywrócić kopię zapasową?</string>
     <string name="restore">Przywróć</string>
-    <string name="restoring_backup">Przywracanie kopii zapasowej…\nMegaPlayer uruchomi się ponownie automatycznie.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="hidden_items_count">Ukryte elementy (%1$d)</string>
-    <string name="hidden_library_items">Ukryte elementy biblioteki</string>
-    <string name="delete_playlist_confirm">Usunąć playlistę?</string>
     <!-- Desktop: Listen Together -->
     <string name="join_room">Dołącz do pokoju</string>
     <!-- Desktop: onboarding -->
     <string name="privacy_policy">Zapoznaj się z naszą polityką prywatności</string>
     <string name="log_in">Zaloguj</string>
     <string name="restore_from_backup">Przywróć z kopii zapasowej</string>
-    <string name="onboarding_backup_picker_title">Przywróć kopię zapasową MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">Nie udało się otworzyć okna wyboru kopii zapasowej: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Nie udało się przywrócić: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="edit_sidebar">Edytuj pasek boczny</string>
-    <string name="edit_sidebar_summary">Pozwala pokazywać, ukrywać i zmieniać kolejność elementów paska bocznego</string>
     <string name="exit_fullscreen">Wyjdź z trybu pełnoekranowego</string>
     <string name="fullscreen">Tryb pełnoekranowy</string>
     <string name="go_back">Wróć</string>
-    <string name="go_forward">Przejdź dalej</string>
     <string name="search_music">Szukaj utworów</string>
     <string name="clear_search">Wyczyść wyszukiwanie</string>
-    <string name="remove_from_search_history">Usuń %1$s z historii wyszukiwania</string>
     <string name="downloading">Pobieranie</string>
-    <string name="downloading_count">Pobieranie (%1$d)</string>
     <string name="queued">W kolejce</string>
     <string name="stop_downloading">Zatrzymaj pobieranie</string>
     <string name="drag_to_reorder_x">Przeciągnij, aby zmienić kolejność %1$s</string>
-    <string name="close_fullscreen_player">Wyjdź z trybu pełnoekranowego</string>
-    <string name="exit_expanded_mode">Wyjdź z trybu rozszerzonego</string>
-    <string name="close_search">Zamknij wyszukiwanie</string>
-    <string name="search_for_music">Szukaj muzyki…</string>
-    <string name="close_video_fullscreen">Wyjdź z trybu pełnoekranowego wideo</string>
     <string name="switch_to_audio">Przełącz na dźwięk</string>
     <string name="switch_to_video">Przełącz na wideo</string>
     <string name="prefer_word_synced_lyrics">Preferuj teksty synchronizowane co do słowa</string>
     <string name="prefer_word_synced_lyrics_description">Przeszukuje włączone źródła pod kątem synchronizacji poszczególnych słów przed użyciem tekstów synchronizowanych wierszami lub zwykłego tekstu</string>
     <string name="thumbnail">Miniaturka</string>
     <string name="miniplayer">Miniodtwarzacz</string>
-    <string name="pin_miniplayer_on_hyprland">Pokazuj miniodtwarzacz na wszystkich obszarach roboczych</string>
-    <string name="pin_miniplayer_on_hyprland_description">Przypina pływające okno w Hyprlandzie przy następnym otwarciu miniodtwarzacza</string>
-    <string name="no_track_playing">Nic nie jest odtwarzane</string>
-    <string name="enter_focus_mode">Wejdź w tryb skupienia</string>
-    <string name="close_miniplayer">Zamknij miniodtwarzacz</string>
-    <string name="exit_focus_mode">Wyjdź z trybu skupienia</string>
     <string name="more_options_for">Więcej opcji dla %1$s</string>
-    <string name="keyboard_shortcuts_sheet">Tablica skrótów klawiszowych</string>
-    <string name="keyboard_shortcuts">Skróty klawiszowe</string>
-    <string name="press_x_or_esc_to_dismiss">Naciśnij %1$s ` lub Esc, aby zamknąć</string>
-    <string name="search_shortcuts">Szukaj skrótów…</string>
-    <string name="no_shortcuts_matching">Brak skrótów pasujących do %1$s</string>
     <string name="or">lub</string>
-    <string name="no_lyrics_for_this_track">Brak tekstu do tego utworu</string>
     <!-- Desktop: keyboard shortcuts sheet -->
-    <string name="shortcuts_playback">Odtwarzanie</string>
-    <string name="shortcuts_volume">Głośność</string>
-    <string name="shortcuts_music_video">Teledysk</string>
-    <string name="shortcuts_navigation_interface">Nawigacja i interfejs</string>
-    <string name="shortcut_play_pause">Odtwórz / wstrzymaj</string>
-    <string name="shortcut_seek_backward_forward">Przewiń wstecz / do przodu o 5 s</string>
-    <string name="shortcut_jump_percent" formatted="false">Przeskocz do 0% – 90%</string>
-    <string name="shortcut_next_track">Następny utwór</string>
-    <string name="shortcut_previous_track">Poprzedni utwór</string>
-    <string name="shortcut_toggle_shuffle">Przełącz losowanie</string>
-    <string name="shortcut_cycle_repeat">Zmień tryb powtarzania</string>
-    <string name="shortcut_volume_up_down">Zwiększ / zmniejsz głośność o 10%</string>
-    <string name="shortcut_volume_step">Zwiększ / zmniejsz głośność o jeden poziom</string>
-    <string name="shortcut_mute_unmute">Wycisz / włącz dźwięk</string>
-    <string name="shortcut_toggle_video">Przełącz tryb wideo / widok filmu</string>
-    <string name="shortcut_toggle_fullscreen_video">Przełącz tryb pełnoekranowy wideo</string>
-    <string name="shortcut_toggle_captions">Przełącz napisy dla niesłyszących / dialogowe</string>
-    <string name="shortcut_open_search">Otwórz wyszukiwanie</string>
-    <string name="shortcut_toggle_lyrics">Przełącz panel / panel boczny z tekstem utworu</string>
-    <string name="shortcut_toggle_queue">Przełącz panel / panel boczny kolejki</string>
-    <string name="shortcut_toggle_device_connect">Przełącz panel Device Connect</string>
     <string name="shortcut_open_settings">Otwórz ustawienia</string>
-    <string name="shortcut_toggle_shortcuts">Przełącz panel skrótów</string>
-    <string name="shortcut_developer_log">Podgląd dzienników deweloperskich</string>
-    <string name="shortcut_dismiss_dialogs">Zamknij okna dialogowe / wyjdź z trybu pełnoekranowego</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Dodaj romanizację pod tekstem</string>
     <string name="allow_song_to_be_liked_again">Zezwól na ponowne polubienie utworu</string>
-    <string name="display_gaps_between_sections">Wyświetlaj przerwy między sekcjami tekstu</string>
     <string name="downloading_percent">Pobieranie… %1$d%2$s</string>
-    <string name="follow_agent_positioning_hints">Uwzględniaj wskazówki dotyczące rozmieszczenia tekstu według wykonawców</string>
-    <string name="hide_lyrics">Ukryj tekst</string>
-    <string name="hide_queue">Ukryj kolejkę</string>
     <string name="lyrics_menu">Menu tekstu</string>
-    <string name="make_available_offline">Pobierz do odtwarzania offline</string>
-    <string name="media_details">Szczegóły multimediów</string>
     <string name="no_provider_results_found">Nie znaleziono wyników ze źródeł</string>
     <string name="remove_from_playlist">Usuń z playlisty</string>
     <string name="remove_from_saved_podcasts">Usuń z zapisanych podcastów</string>
-    <string name="romanize_track">Zromanizuj utwór</string>
     <string name="save_podcast">Zapisz podcast</string>
-    <string name="select_to_cancel">Wybierz, aby anulować</string>
-    <string name="show_interval_indicator">Wskaźnik interwału</string>
-    <string name="show_lyrics">Pokaż tekst</string>
-    <string name="show_queue">Pokaż kolejkę</string>
-    <string name="sleep_label">Uśpienie</string>
-    <string name="stopping_after_current_song">Zatrzymanie po bieżącym utworze</string>
-    <string name="stop_music_after_set_time">Zatrzymaj odtwarzanie po ustalonym czasie</string>
     <string name="unsubscribe">Anuluj subskrypcję</string>
     <!-- Desktop media details dialog -->
     <string name="detail_add_token">Dodaj token</string>
@@ -2220,7 +1990,6 @@
     <string name="detail_in_library">W bibliotece</string>
     <string name="detail_remove_token">Usuń token</string>
     <string name="dislike_this_song_on_youtube_music">Oznacz jako nielubiany w YouTube Music</string>
-    <string name="technical_information">Informacje techniczne</string>
     <!-- Desktop queue / context menu descriptions -->
     <string name="song_count_with_hidden">%1$s, %2$s</string>
     <plurals name="n_hidden_song">
@@ -2236,13 +2005,6 @@
         <item quantity="other">%1$d utworów</item>
     </plurals>
     <!-- Desktop: misc additions for i18n -->
-    <string name="app_data">Dane aplikacji</string>
-    <string name="backup_picker_title">Przywróć kopię zapasową MegaPlayer</string>
-    <string name="create_backup_dialog_title">Utwórz kopię zapasową MegaPlayer</string>
-    <string name="backup_created">Kopia zapasowa utworzona</string>
-    <string name="backup_failed">Niepowodzenie tworzenia kopii zapasowej: %1$s</string>
-    <string name="could_not_open_file_picker">Nie można otworzyć okna wyboru pliku: %1$s</string>
-    <string name="restore_replaces_data">Zastąpi to Twoje obecne ustawienia, dane uwierzytelniające, konta oraz dane biblioteki. Aplikacja MegaPlayer uruchomi się ponownie automatycznie.</string>
     <string name="create_backup_countdown">Utwórz kopię zapasową (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Jak to działa</string>
@@ -2258,7 +2020,6 @@
     <string name="lastfm_login_session_invalid">Nieprawidłowa odpowiedź sesji</string>
     <string name="listenbrainz_description">Połącz z ListenBrainz i dostosuj ustawienia scrobblowania</string>
     <string name="listenbrainz_connected_as">Połączono jako %1$s</string>
-    <string name="update_downloading_manager">Pobieranie menedżera aktualizacji</string>
     <string name="update_failed">Aktualizacja nie powiodła się</string>
     <string name="listenbrainz_connect_failed">Błąd połączenia</string>
     <!-- Desktop: history screen -->
@@ -2268,33 +2029,13 @@
     <string name="radio">Radio</string>
     <string name="artist_actions">Opcje wykonawcy</string>
     <!-- Desktop: library screen -->
-    <string name="create_playlist_dialog_title">Utwórz playlistę</string>
-    <string name="playlist_create_action">Utwórz</string>
     <!-- Desktop: local playlist screens -->
-    <string name="liked_songs_title">Polubione utwory</string>
-    <string name="liked_songs_subtitle">Twoje ulubione utwory</string>
     <string name="liked_songs_empty">Brak polubionych utworów</string>
-    <string name="liked_songs_empty_hint">Tutaj pojawią się utwory, które lubisz.\nStuknij ikonę serca przy dowolnym utworze, aby dodać go do polubionych.</string>
-    <string name="top_playlist_title">Moje Top 100</string>
-    <string name="top_playlist_subtitle">Na podstawie Twojej historii odtwarzania</string>
-    <string name="top_playlist_empty">Brak utworów</string>
-    <string name="top_playlist_empty_hint">Odtwarzaj utwory, aby stworzyć swoje top 100.</string>
     <string name="downloaded_songs_title">Pobrane utwory</string>
     <string name="downloaded_songs_subtitle">Dostępne offline</string>
     <string name="downloaded_songs_empty">Brak pobranych utworów</string>
     <string name="downloaded_songs_empty_hint">Kliknij przycisk pobierania przy dowolnym utworze, aby zapisać go do odtwarzania offline.</string>
-    <string name="cached_songs_title">Utwory w pamięci podręcznej</string>
-    <string name="cached_songs_subtitle">%1$s MB w pamięci podręcznej podczas strumieniowania</string>
-    <string name="cached_songs_empty">Brak utworów w pamięci podręcznej</string>
-    <string name="cached_songs_empty_hint">Tutaj pojawią się utwory zapisane w pamięci podręcznej podczas odtwarzania.</string>
-    <string name="uploaded_songs_title">Przesłane utwory</string>
-    <string name="uploaded_songs_subtitle">Utwory przesłane do YouTube Music</string>
-    <string name="uploaded_songs_empty">Brak przesłanych utworów</string>
-    <string name="uploaded_songs_empty_hint">Utwory, które prześlesz do YouTube Music, pojawią się tutaj.</string>
-    <string name="upload_action">Prześlij</string>
-    <string name="uploading_action">Przesyłanie</string>
     <string name="menu">Menu</string>
-    <string name="remove_from_device_desc">Usuń z urządzenia</string>
     <!-- Desktop: podcast screen -->
     <string name="podcast_actions">Opcje podcastu</string>
     <string name="no_episode_description">Brak dostępnego opisu dla tego odcinka.</string>
@@ -2312,53 +2053,15 @@
     </plurals>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_unknown">Nieznany</string>
-    <string name="tray_unknown_title">Nieznany tytuł</string>
-    <string name="tray_by">W wykonaniu %1$s</string>
-    <string name="tray_tooltip_playing">Odtwarzanie: %1$s • %2$s</string>
-    <string name="tray_tooltip_paused">Wstrzymano: %1$s • %2$s</string>
-    <string name="window_title_now_playing">%1$s • %2$s</string>
-    <string name="tray_pause">Pauza</string>
-    <string name="tray_play">Odtwórz</string>
-    <string name="tray_next_track">Następny utwór</string>
-    <string name="tray_previous_track">Poprzedni utwór</string>
-    <string name="tray_hide_window">Ukryj okno</string>
-    <string name="tray_show_window">Pokaż okno</string>
-    <string name="desktop_minimize_to_tray">Minimalizuj do zasobnika</string>
-    <string name="desktop_minimize_to_tray_desc">Zamknięcie okna zminimalizuje aplikację MegaPlayer do zasobnika systemowego</string>
-    <string name="desktop_tray_toggle_on_click">Ukryj lub pokaż po kliknięciu ikony w zasobniku</string>
-    <string name="desktop_tray_toggle_on_click_desc">Kliknięcie lewym przyciskiem myszy ikony w zasobniku otworzy lub zamknie okno aplikacji MegaPlayer</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Kliknięcie prawym przyciskiem myszy ikony na pasku menu otworzy lub zamknie okno aplikacji MegaPlayer</string>
-    <string name="desktop_show_taskbar_progress">Pokaż postęp odtwarzania na pasku zadań</string>
-    <string name="desktop_show_taskbar_progress_desc">Wyświetla postęp bieżącego utworu na ikonie na pasku zadań</string>
-    <string name="tray_show_miniplayer">Pokaż miniodtwarzacz</string>
-    <string name="tray_hide_miniplayer">Ukryj miniodtwarzacz</string>
-    <string name="tray_settings">Ustawienia</string>
-    <string name="tray_quit_megaplayer">Wyjdź z MegaPlayer</string>
     <!-- Desktop: YouTube login -->
-    <string name="sign_in_youtube_music">Zaloguj się do YouTube Music</string>
-    <string name="webview_cleanup_failed">Profil logowania WebView nie mógł zostać usunięty.</string>
-    <string name="clearing_signin_session">Czyszczenie nieukończonej sesji logowania…</string>
-    <string name="signin_cleanup_failed">Czyszczenie sesji logowania nie powiodło się.</string>
     <string name="channel_switch_unavailable">Przełączanie kanału niedostępne</string>
     <string name="channel_switch_recovery_hint">Nie udało się wczytać Twoich kanałów YouTube. Zaloguj się ponownie, aby odświeżyć sesję, a następnie wybierz kanał.</string>
     <string name="channel_switch_sign_in_again">Zaloguj się ponownie</string>
     <string name="channel_switch_browse_hint">Na stronie YouTube Music otwórz menu zdjęcia profilowego i wybierz swój kanał, a następnie wybierz %1$s.</string>
-    <string name="youtube_signin_unavailable">Logowanie do YouTube niedostępne</string>
-    <string name="ready_to_start_login">Można rozpocząć logowanie.</string>
-    <string name="launching_external_login">Uruchamianie okna logowania zewnętrznego…</string>
-    <string name="login_helper_not_found">Błąd: Nie znaleziono pomocnika logowania. Przeszukiwano zasoby i ścieżki zapasowe.</string>
-    <string name="login_successful_syncing">Zalogowano. Trwa synchronizacja…</string>
-    <string name="login_window_closed_unfinished">Okno logowania zamknięte bez ukończenia logowania.</string>
-    <string name="login_window_closed_or_failed">Okno logowania zamknięte lub logowanie nieudane.</string>
-    <string name="login_webview2_unavailable">Na tym komputerze brakuje składnika Microsoft Edge WebView2 lub jest on zablokowany, więc nie można otworzyć okna logowania. Wybierz opcję „Logowanie tokenem”, aby się zalogować.</string>
-    <string name="login_helper_failed">Niepowodzenie pomocnika logowania: %1$s</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <string name="default_app_storage">Domyślne miejsce zapisu danych aplikacji</string>
-    <string name="select_download_directory">Wybierz folder pobierania</string>
     <string name="change_folder">Zmień folder</string>
-    <string name="cached_resolutions">Dopasowania teledysków w pamięci podręcznej: %1$d</string>
     <!-- Shared UI components -->
     <string name="pinned">Przypięte</string>
     <string name="link_copied_to_clipboard">Link skopiowany do schowka</string>
@@ -2374,15 +2077,8 @@
     <string name="playback_error_network">Nie udało się połączyć z YouTube w celu pobrania danych strumienia.</string>
     <string name="playback_error_unknown_resolution">Nieznany błąd podczas ustalania źródła strumienia.</string>
     <string name="playback_error_unknown">Nieznany błąd odtwarzania.</string>
-    <string name="playback_error_track_not_found">Nie znaleziono żądanego utworu.</string>
     <string name="playback_error_unable_to_play_link">Nie można odtworzyć żądanego linku.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
-    <string name="could_not_download_update_manager">Nie udało się pobrać menedżera aktualizacji</string>
-    <string name="update_not_published_stable">Wybrana aktualizacja nie jest oficjalną wersją stabilną</string>
-    <string name="error_with_message">Błąd: %1$s</string>
-    <string name="failed_to_load_logs">Nie udało się załadować dzienników: %1$s</string>
-    <string name="logs_exported_to">Wyeksportowano dzienniki do: %1$s</string>
-    <string name="failed_to_export_logs">Nie udało się wyeksportować dzienników</string>
     <string name="imported_playlist">Zaimportowana playlista</string>
     <string name="song_type">Utwór</string>
     <!-- Playlist Imports -->
@@ -2407,24 +2103,11 @@
     <string name="import_paste_amazon_prompt">Wklej link do Amazon Music</string>
     <string name="apple_music_sign_in">Zaloguj się do Apple Music</string>
     <string name="apple_music_login_failed">Nie udało się zalogować do Apple Music</string>
-    <string name="apple_music_session_sign_in">Zaloguj się za pomocą Apple ID w oknie powyżej, aby kontynuować.</string>
     <string name="import_connect_deezer_account">Zaloguj się na konto Deezer</string>
-    <string name="import_deezer_session_sign_in">Zaloguj się na swoje konto Deezer w oknie powyżej, aby kontynuować.</string>
-    <string name="import_deezer_picker_title">Wybierz z biblioteki Deezer</string>
-    <string name="import_deezer_picker_description">Wybierz playlisty, które chcesz zaimportować</string>
-    <string name="import_deezer_selected_count">Wybrano: %1$d</string>
     <string name="deezer_login_failed">Nie udało się zalogować do Deezera</string>
     <string name="import_connect_tidal_account">Zaloguj się za pomocą konta Tidal</string>
-    <string name="import_tidal_session_sign_in">Zaloguj się na swoje konto Tidal w oknie powyżej, aby kontynuować.</string>
-    <string name="import_tidal_picker_title">Wybierz z biblioteki Tidal</string>
-    <string name="import_tidal_picker_description">Wybierz playlisty, które chcesz zaimportować</string>
-    <string name="import_tidal_selected_count">Wybrano: %1$d</string>
     <string name="tidal_login_failed">Nie udało się zalogować do Tidala</string>
     <string name="import_connect_amazon_music_account">Zaloguj się za pomocą konta Amazon Music</string>
-    <string name="import_amazon_music_session_sign_in">Zaloguj się za pomocą konta Amazon w oknie powyżej, aby kontynuować.</string>
-    <string name="import_amazon_picker_title">Wybierz z biblioteki Amazon Music</string>
-    <string name="import_amazon_picker_description">Wybierz playlisty, które chcesz zaimportować</string>
-    <string name="import_amazon_selected_count">Wybrano: %1$d</string>
     <string name="amazon_music_login_failed">Nie udało się zalogować do Amazon Music</string>
     <string name="import_notifier_title">Importowanie playlisty</string>
     <string name="import_status_fetching_metadata">Pobieranie metadanych playlisty…</string>
@@ -2433,12 +2116,6 @@
     <string name="import_status_search_paused">YouTube Music ogranicza liczbę wyszukiwań. Sprawdzono %1$d z %2$d, oczekiwanie na kontynuację…</string>
     <string name="import_status_saving_tracks">Zapisywanie do biblioteki: %1$d / %2$d…</string>
     <string name="import_status_completed">Import zakończony pomyślnie</string>
-    <plurals name="import_unresolved_songs">
-        <item quantity="one">Nie udało się wczytać ani dopasować %1$d utworu.</item>
-        <item quantity="few">Nie udało się wczytać ani dopasować %1$d utworów.</item>
-        <item quantity="many">Nie udało się wczytać ani dopasować %1$d utworów.</item>
-        <item quantity="other">Nie udało się wczytać ani dopasować %1$d utworów.</item>
-    </plurals>
     <string name="import_status_failed">Import nie powiódł się</string>
     <string name="import_notification_progress_channel_name">Postęp importowania playlist</string>
     <string name="import_notification_channel_name">Import playlist</string>
@@ -2449,9 +2126,7 @@
     <string name="import_notification_failed">Nie udało się zaimportować „%1$s”: %2$s</string>
     <string name="import_error_unsupported_link">Ten link nie jest obsługiwany lub nie został rozpoznany.</string>
     <string name="import_error_empty_playlist">Playlista nie zawiera utworów do zaimportowania.</string>
-    <string name="import_error_load_failed">Nie udało się załadować playlisty: %1$s</string>
     <string name="import_error_details_title">Szczegóły importu i błędy</string>
-    <string name="import_error_details_summary">Nie udało się wczytać lub dopasować następujących utworów (%1$d):</string>
     <string name="import_duplicate_playlist_title">Playlista już istnieje</string>
     <string name="import_duplicate_playlist_message">Playlista „%1$s” już istnieje. Liczba utworów: %2$d. Zaimportować mimo to?</string>
     <string name="import_duplicate_playlist_import_anyway">Importuj mimo to</string>
@@ -2474,25 +2149,10 @@
     <!-- Player control button labels -->
     <string name="video_viewer">Widok wideo</string>
     <string name="subtitles">Napisy</string>
-    <string name="open_miniplayer">Otwórz miniodtwarzacz</string>
     <string name="active">Aktywne</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_video_id_cpn">ID wideo / CPN</string>
-    <string name="video_stats_na">Brak danych</string>
-    <string name="video_stats_close">[x]</string>
-    <string name="video_stats_mv_source">Źródło teledysku</string>
     <string name="video_stats_video_codec">Kodek wideo</string>
-    <string name="video_stats_container_format">Format kontenera</string>
     <string name="video_stats_resolution">Rozdzielczość</string>
-    <string name="video_stats_current_fps">Bieżąca liczba klatek na sekundę</string>
-    <string name="video_stats_dropped_frames">Odrzucone klatki</string>
-    <string name="video_stats_av_sync">Synchronizacja A/V (przesunięcie)</string>
-    <string name="video_stats_render_latency">Opóźnienie renderowania</string>
-    <string name="video_stats_color_space">Przestrzeń kolorów</string>
-    <string name="video_stats_stream_source">Źródło strumienia</string>
-    <string name="video_stats_media_stream">Strumień multimediów</string>
-    <string name="video_stats_position_vol">Pozycja / głośność</string>
-    <string name="video_stats_date">Data</string>
     <!-- Album / item type fallbacks -->
     <string name="album_type">Album</string>
     <string name="music_video_type">Teledysk</string>
@@ -2629,7 +2289,6 @@
     <string name="file_size_unit_gigabyte">GB</string>
     <string name="file_size_unit_terabyte">TB</string>
     <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="recognition_match_found">Rozpoznano utwór</string>
     <string name="recognition_resolving_youtube">Wyszukiwanie w YouTube Music…</string>
     <string name="recognition_not_on_youtube">Nie znaleziono dopasowania w YouTube Music</string>
@@ -2785,28 +2444,6 @@
     <string name="updates_notification_settings">Ustawienia powiadomień Androida</string>
     <string name="widget_recognizer_open_result">Otwórz rozpoznany utwór</string>
     <string name="statistics_load_failed">Nie udało się odświeżyć statystyk. Spróbuj ponownie.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer nie obsługuje tego systemu operacyjnego. Użyj systemu Windows 10 lub nowszego, macOS albo dystrybucji Linuksa innej niż Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">MegaPlayer nie działa w systemie Omarchy. Użyj innej dystrybucji Linuksa, systemu Windows 10 lub nowszego albo systemu macOS.</string>
-    <string name="learn_more">Dowiedz się więcej</string>
-    <string name="shortcut_toggle_expanded">Rozwiń lub zwiń odtwarzacz</string>
-    <string name="desktop_display_unavailable">Aplikacja MegaPlayer nie mogła połączyć się z ekranem X tej sesji. Uruchom ją w sesji pulpitu z ustawioną zmienną DISPLAY.</string>
-    <string name="desktop_wayland_unavailable">Aplikacja MegaPlayer nie mogła otworzyć okna w środowisku Wayland, a X11 nie jest dostępny jako tryb zapasowy. Zaktualizuj sterowniki graficzne lub zaloguj się do sesji X11.</string>
-    <string name="desktop_wayland_unavailable_flatpak">Aplikacja MegaPlayer nie mogła otworzyć okna w środowisku Wayland, a ten pakiet Flatpak nie może użyć X11 jako trybu zapasowego. Aby zezwolić na X11, uruchom w terminalu poniższe polecenie i ponownie uruchom aplikację MegaPlayer:\n\n%1$s</string>
-    <string name="webkit_install_hint">Wbudowane logowanie wymaga WebKitGTK 4.1 (%1$s). Zainstaluj go za pomocą systemowego menedżera pakietów.</string>
-    <string name="webkit_install_command">Zainstaluj poleceniem:\n%1$s</string>
-    <string name="webkit_appimage_hint">Wersje AppImage również używają systemowych bibliotek WebKitGTK do logowania.</string>
-    <string name="search_history_keyboard_hint">Użyj ↑/↓, aby wybrać, Enter, aby wyszukać, lub Delete, aby usunąć.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kb/s)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (optymalna: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominalnie</string>
-    <string name="video_stats_dropped_frames_value">Pominięto %1$d / %2$d (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Dźwięk: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ms</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | Głośność: %2$s</string>
-    <string name="download_folder_unavailable">Nie można użyć tego folderu. Wybierz folder z prawem do zapisu, do którego system lub piaskownica zezwala aplikacji MegaPlayer na dostęp.</string>
-    <string name="window_maximize">Maksymalizuj</string>
-    <string name="window_restore">Przywróć okno</string>
     <string name="equalizer_stream_unavailable">Korektor i przedwzmacniacz są niedostępne dla tego strumienia. Zmiany zostaną zastosowane podczas odtwarzania obsługiwanego utworu.</string>
     <string name="sleep_timer_end_current_song_description">Wyłącznik czasowy: koniec bieżącego utworu</string>
     <string name="repeat_mode_description">Powtarzanie: %1$s</string>
@@ -2885,7 +2522,6 @@
     <string name="download_filter_not_in_playlist">Poza playlistą</string>
     <string name="download_filter_unavailable">Nie udało się załadować całej playlisty. Wyświetlane są wszystkie pobrane utwory. Spróbuj ponownie, aby zastosować filtr playlisty.</string>
     <string name="statistics_share">Udostępnij statystyki słuchania</string>
-    <string name="statistics_save_image">Zapisz grafikę ze statystykami</string>
     <string name="statistics_share_failed">Nie udało się utworzyć lub udostępnić grafiki ze statystykami. Spróbuj ponownie.</string>
     <string name="queue_move">Przenieś</string>
     <string name="queue_multi_select">Zaznacz wiele</string>
@@ -2948,7 +2584,6 @@
     <string name="keep_paused_on_song_change_description">Pozostaje w stanie wstrzymania po pominięciu lub wybraniu innego utworu na tym urządzeniu</string>
     <string name="play_alongside_other_apps">Odtwarzaj równolegle z innymi aplikacjami</string>
     <string name="play_alongside_other_apps_description">Utrzymuje odtwarzanie muzyki, gdy inne aplikacje odtwarzają dźwięk lub korzystają z mikrofonu. Aplikacja MegaPlayer nie będzie żądać priorytetu dźwięku.</string>
-    <string name="error_audio_output_unavailable">Wyjście audio jest niedostępne. Sprawdź systemowe ustawienia dźwięku, a następnie spróbuj odtworzyć ponownie.</string>
     <string name="playlist_removed_from_youtube">Ta playlista nie jest już dostępna w YouTube Music i została usunięta z Twojej biblioteki. Pobrane utwory są nadal dostępne.</string>
     <string name="mini_player_cookie_artwork">Okładka w kształcie ciastka</string>
     <string name="mini_player_shape_motion">Obracaj kształt ciastka podczas odtwarzania</string>
@@ -3003,12 +2638,9 @@
     <string name="settings_artist_banner_summary">Wybierz banery z YouTube, Apple Music, Last.fm lub własne</string>
     <string name="settings_auto_playlist_summary">Pokaż tę automatyczną playlistę w bibliotece</string>
     <string name="settings_palette_style_summary">Zmień sposób łączenia wygenerowanych kolorów motywu</string>
-    <string name="settings_library_density_summary">Liczba kolumn w siatce biblioteki</string>
-    <string name="settings_library_grid_columns">Liczba kolumn siatki w bibliotece</string>
     <string name="settings_interface_density_summary">Rozmiar tekstu, ikon i elementów sterowania w całej aplikacji</string>
     <string name="settings_initial_tab_summary">Wybierz kartę otwieraną przy uruchomieniu aplikacji</string>
     <string name="settings_bottom_navigation_summary">Zachowaj nawigację na dole na szerokich ekranach</string>
-    <string name="settings_app_layout_summary">Wybierz podział okna między treść a odtwarzacz</string>
     <string name="settings_swipe_sensitivity_summary">Dostosuj łatwość zmiany utworu gestem przesunięcia</string>
     <string name="settings_player_control_summary">Pokaż ten element sterowania w rozwiniętym odtwarzaczu</string>
     <string name="settings_mini_player_control_summary">Pokaż ten element sterowania w miniodtwarzaczu</string>
@@ -3027,12 +2659,7 @@
     <string name="settings_room_help_summary">Kody pokoi, opcje sterowania dla hosta i propozycje utworów</string>
     <string name="settings_room_address_summary">Dodawaj własne serwery pokoi i zarządzaj nimi</string>
     <string name="settings_download_folder_summary">Wybierz miejsce zapisu pobranych utworów</string>
-    <string name="settings_reset_download_folder_summary">Użyj domyślnego folderu dla pobranych utworów</string>
-    <string name="settings_diagnostic_logs_summary">Czytaj i kopiuj dziennik diagnostyczny aplikacji</string>
-    <string name="settings_log_directory_summary">Przeglądaj zapisane dzienniki w menedżerze plików</string>
-    <string name="settings_check_releases_summary">Sprawdź na GitHubie, czy jest nowsza wersja MegaPlayer</string>
     <string name="settings_share_apk_summary">Udostępnij pakiet zainstalowanej aplikacji jako plik</string>
-    <string name="settings_system_font_summary">Użyj czcionki dostarczonej przez system operacyjny</string>
     <string name="settings_thumbnail_shape_summary">Wybierz kształt okładek w rozwiniętym odtwarzaczu</string>
     <string name="settings_audio_quality_summary">Wyższa jakość zużywa więcej danych i miejsca</string>
     <string name="settings_resume_prompt_summary">Dotyczy tylko sytuacji, gdy podczas zamykania aplikacji trwało odtwarzanie</string>
@@ -3163,7 +2790,6 @@
     <string name="car_lights_send_now">Wyślij kolory teraz</string>
     <string name="car_lights_send_now_description">Wyślij ponownie bieżące kolory motywu</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="linux_audio_legacy_fallback">MegaPlayer używa systemu PipeWire do odtwarzania dźwięku w Linuksie. PipeWire jest niedostępny, więc odtwarzanie korzysta ze starszego wyjścia audio. Użytkownicy PulseAudio mogą dalej słuchać lub przejść na PipeWire.</string>
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
     <string name="remote_api_title">Zdalne API</string>
     <string name="settings_remote_api_overview">Pozwala skryptom i asystentom AI zarządzać playlistami oraz odtwarzaniem</string>

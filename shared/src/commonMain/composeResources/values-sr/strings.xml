@@ -97,7 +97,6 @@
     <string name="remove_all_downloads">Ukloni sva preuzimanja</string>
     <string name="add_to_playlist">Dodaj u plejlistu</string>
     <string name="view_artist">Pogledaj izvođača</string>
-    <string name="view_song_info">Pogledaj informacije pesme</string>
     <string name="view_album">Pogledaj album</string>
     <string name="refetch">Preuzmi ponovo</string>
     <string name="share">Podeli</string>
@@ -325,7 +324,6 @@
     <string name="settings_content_title">Sadržaj</string>
     <string name="settings_updates_title">Ažuriranja</string>
     <string name="settings_about_title">O MegaPlayer-u</string>
-    <string name="devtools_render_backend_software">Softver</string>
     <string name="settings_search_placeholder">Pretraži podešavanja</string>
     <string name="back">Nazad</string>
     <!-- Appearance Settings -->
@@ -803,74 +801,25 @@
     <string name="action_import">Uvezi</string>
     <string name="account_user_icon">Korisnik</string>
     <string name="account_sign_in">Prijavi se</string>
-    <string name="account_retry_cleanup">Pokušaj čišćenje ponovo</string>
-    <string name="account_downloading_update">Preuzima se v%1$s</string>
-    <string name="account_update_available">v%1$s je dostupan</string>
     <string name="cd_playback_position">Pozicija reprodukcije</string>
-    <string name="cd_account_menu">Meni naloga</string>
-    <string name="spotify_login_button">Otvori Spotify prijavu</string>
-    <string name="spotify_import_selected_count">%1$d izabrano</string>
     <string name="spotify_import_review">Pregled (%1$d)</string>
-    <string name="spotify_import_choose_destination">Odaberi destinaciju</string>
-    <string name="spotify_import_existing_playlists">Postojeće plejliste</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">Lokalizacija</string>
-    <string name="settings_layouts">Rasporedi</string>
-    <string name="settings_layout_canvas">Platno</string>
-    <string name="settings_layout_stage">Faza</string>
     <string name="settings_solid">Ispunjeno</string>
-    <string name="settings_artist_source_custom">Prilagođeno</string>
     <string name="settings_seconds_value">%1$d sekundi</string>
     <string name="settings_color_hex">Hex boja</string>
     <string name="settings_home_section_items">%1$d stavki</string>
     <!-- macOS Application Menu Bar strings -->
-    <string name="menu_file">Datoteka</string>
-    <string name="menu_edit">Uredi</string>
     <string name="menu_controls">Kontrole</string>
-    <string name="menu_account">Nalog</string>
-    <string name="menu_view">Pogledaj</string>
-    <string name="menu_window">Prozor</string>
-    <string name="menu_help">Pomoć</string>
-    <string name="menu_reload">Ponovo učitaj</string>
-    <string name="menu_close_window">Zatvori prozor</string>
-    <string name="menu_undo">Poništi</string>
-    <string name="menu_redo">Ponovi</string>
-    <string name="menu_cut">Iseci</string>
-    <string name="menu_copy">Kopiraj</string>
     <string name="menu_paste">Nalepi</string>
-    <string name="menu_select_all">Izaberi sve</string>
-    <string name="menu_play">Pusti</string>
-    <string name="menu_pause">Pauziraj</string>
-    <string name="menu_next">Sledeće</string>
-    <string name="menu_previous">Prethodno</string>
-    <string name="menu_shuffle">Pomešaj</string>
     <string name="menu_repeat">Ponovi</string>
     <string name="menu_repeat_off">Isključeno</string>
     <string name="menu_repeat_all">Sve</string>
     <string name="menu_repeat_one">Jedan</string>
-    <string name="menu_mute">Isključi zvuk</string>
-    <string name="menu_unmute">Uključi zvuk</string>
-    <string name="menu_fullscreen_player">Plejer preko celog ekrana</string>
-    <string name="menu_library">Biblioteka</string>
-    <string name="menu_minimize">Minimiziraj</string>
-    <string name="menu_zoom">Uvećaj</string>
-    <string name="menu_miniplayer">Miniplejer</string>
-    <string name="menu_song">Pesma</string>
     <string name="menu_stop">Stopiraj</string>
-    <string name="menu_shuffle_on">Uključeno</string>
-    <string name="menu_shuffle_off">Isključeno</string>
-    <string name="menu_back">Nazad</string>
-    <string name="menu_forward">Napred</string>
-    <string name="menu_share">Podeli</string>
-    <string name="menu_copy_link">Kopiraj link</string>
-    <string name="menu_show_in_youtube_music">Prikaži u YouTube Music</string>
-    <string name="menu_download">Preuzmi</string>
-    <string name="menu_remove_download">Obriši preuzimanja</string>
     <string name="menu_history">Istorija</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sign_in">Uloguj se</string>
-    <string name="retry_cleanup">Pokušaj čišćenje ponovo</string>
-    <string name="clear_collection_confirm">Obriši %1$s?</string>
     <string name="logout">Izloguj se</string>
     <string name="library">Biblioteka</string>
     <string name="lyrics">Tekst</string>
@@ -881,24 +830,18 @@
     <string name="server_logs">Zapisi servera</string>
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
-    <string name="app_logs">Zapisi aplikacije</string>
     <string name="export_logs">Izvezi zapise</string>
     <!-- Desktop: backup & restore -->
     <string name="create_backup">Napravi rezervnu kopiju</string>
     <string name="restore">Vrati</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="delete_playlist_confirm">Izbriši plejlistu?</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
     <string name="log_in">Uloguj se</string>
-    <string name="onboarding_backup_picker_title">Vrati rezervnu kopiju MegaPlayera</string>
-    <string name="onboarding_backup_picker_error">Nije moguće otvoriti birač rezervne kopije: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Vraćanje nije uspelo: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="edit_sidebar">Uredi bočnu traku</string>
     <string name="exit_fullscreen">Izađi iz režima celog ekrana</string>
     <string name="fullscreen">Ceo ekran</string>
     <string name="go_back">Idi nazad</string>
@@ -906,24 +849,18 @@
     <string name="downloading">Preuzima se</string>
     <string name="queued">U redu</string>
     <string name="stop_downloading">Zaustavi preuzimanje</string>
-    <string name="close_search">Zatvori pretragu</string>
     <string name="thumbnail">Sličica</string>
     <string name="miniplayer">Miniplejer</string>
     <string name="or">ili</string>
     <!-- Desktop: keyboard shortcuts sheet -->
-    <string name="shortcuts_playback">Reprodukcija</string>
-    <string name="shortcuts_volume">Jačina zvuka</string>
-    <string name="shortcut_next_track">Sledeća pesma</string>
     <!-- Desktop player & lyrics menu -->
     <string name="lyrics_menu">Meni teksta</string>
     <string name="remove_from_playlist">Ukloni iz plejliste</string>
-    <string name="sleep_label">Spavaj</string>
     <string name="unsubscribe">Otkaži pretplatu</string>
     <!-- Desktop media details dialog -->
     <string name="detail_available">Dostupno</string>
     <!-- Desktop queue / context menu descriptions -->
     <!-- Desktop: misc additions for i18n -->
-    <string name="backup_created">Rezervna kopija napravljena</string>
     <string name="create_backup_countdown">Napravi rezervnu kopiju (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works_body">Slušaj muziku istovremeno sa prijateljima. Domaćin upravlja reprodukcijom, a gosti je automatski prate.</string>
@@ -934,24 +871,13 @@
     <!-- Desktop: artist screen -->
     <string name="top_tracks">Најпопуларније нумере</string>
     <!-- Desktop: library screen -->
-    <string name="playlist_create_action">Napravi</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_empty">Nema lajkovanih pesama</string>
     <string name="downloaded_songs_title">Preuzete pesme</string>
-    <string name="cached_songs_title">Keširane pesme</string>
-    <string name="cached_songs_empty">Nema keširanih pesama</string>
-    <string name="uploaded_songs_title">Otpremljene pesme</string>
-    <string name="upload_action">Otpremi</string>
-    <string name="uploading_action">Otpremanje</string>
     <string name="menu">Meni</string>
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_unknown">Nepoznato</string>
-    <string name="tray_pause">Pauziraj</string>
-    <string name="tray_play">Pusti</string>
-    <string name="tray_next_track">Sledeća pesma</string>
-    <string name="tray_settings">Podešavanja</string>
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -964,8 +890,6 @@
     <string name="song_type">Pesma</string>
     <!-- Playlist Imports -->
     <string name="playlist_imports_title">Uvozi plejliste</string>
-    <string name="import_deezer_selected_count">%1$d izabrano</string>
-    <string name="import_tidal_selected_count">%1$d izabrano</string>
     <string name="import_status_failed">Uvoz nije uspeo</string>
     <string name="import_notification_progress_channel_name">Napredak uvoza plejlista</string>
     <string name="import_notification_channel_name">Uvoz plejliste</string>
@@ -977,17 +901,10 @@
     <!-- Player control button labels -->
     <string name="video_viewer">Pregledač videa</string>
     <string name="subtitles">Titlovi</string>
-    <string name="open_miniplayer">Otvori miniplejer</string>
     <string name="active">Aktivno</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_mv_source">MV izvor</string>
     <string name="video_stats_video_codec">Kodek videa</string>
-    <string name="video_stats_container_format">Format kontejnera</string>
     <string name="video_stats_resolution">Rezolucija</string>
-    <string name="video_stats_current_fps">Trenutni FPS</string>
-    <string name="video_stats_dropped_frames">Ispušteni kadrovi</string>
-    <string name="video_stats_media_stream">Medijski strim</string>
-    <string name="video_stats_date">Datum</string>
     <!-- Album / item type fallbacks -->
     <string name="music_video_type">Spot</string>
     <string name="artist_type">Izvođač</string>
@@ -1079,22 +996,6 @@
     <string name="updates_notification_settings">Podešavanja obaveštenja na Androidu</string>
     <string name="widget_recognizer_open_result">Otvori prepoznatu pesmu</string>
     <string name="statistics_load_failed">Nije moguće osvežiti statistiku. Pokušajte ponovo.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer ne podržava ovaj operativni sistem. Koristite Windows 10 ili noviji, macOS ili distribuciju Linuxa koja nije Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Proširi ili skupi plejer</string>
-    <string name="desktop_display_unavailable">MegaPlayer ne može da se poveže s X prikazom ove sesije. Pokrenite ga iz sesije radne površine s podešenom promenljivom DISPLAY.</string>
-    <string name="webkit_install_hint">Ugrađena prijava zahteva WebKitGTK 4.1 (%1$s). Instalirajte ga pomoću sistemskog upravljača paketima.</string>
-    <string name="webkit_install_command">Instalirajte naredbom:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage izdanja takođe koriste sistemske WebKitGTK biblioteke za prijavu.</string>
-    <string name="search_history_keyboard_hint">Koristite ↑/↓ za izbor, Enter za pretragu ili Delete za uklanjanje.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kb/s)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (optimalno: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominalno</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d preskočeno (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Zvuk: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Jačina zvuka: %2$s</string>
-    <string name="download_folder_unavailable">Nije moguće koristiti ovu fasciklu. Izaberite fasciklu u koju je moguće pisati i kojoj sistem ili izolovano okruženje dozvoljava pristup aplikaciji MegaPlayer.</string>
-    <string name="window_maximize">Maksimizuj</string>
-    <string name="window_restore">Vrati prozor</string>
     <string name="equalizer_stream_unavailable">Ekvilajzer i pretpojačalo nisu dostupni za ovaj tok. Promene će se primeniti pri reprodukciji podržane pesme.</string>
     <string name="sleep_timer_end_current_song_description">Tajmer za spavanje: kraj trenutne pesme</string>
     <string name="repeat_mode_description">Ponavljanje: %1$s</string>
@@ -1177,11 +1078,9 @@
     <string name="settings_artist_banner_summary">Izaberite banere sa YouTube, Apple Music, Last.fm ili sopstvene</string>
     <string name="settings_auto_playlist_summary">Prikaži ovu automatsku plejlistu u biblioteci</string>
     <string name="settings_palette_style_summary">Promeni način kombinovanja generisanih boja teme</string>
-    <string name="settings_library_density_summary">Broj kolona u mreži biblioteke</string>
     <string name="settings_interface_density_summary">Veličina teksta, ikona i kontrola u celoj aplikaciji</string>
     <string name="settings_initial_tab_summary">Izaberite karticu koja se otvara pri pokretanju aplikacije</string>
     <string name="settings_bottom_navigation_summary">Zadrži navigaciju na dnu na širokim ekranima</string>
-    <string name="settings_app_layout_summary">Izaberite kako sadržaj i plejer dele prozor</string>
     <string name="settings_swipe_sensitivity_summary">Podesite koliko lako prevlačenje menja pesmu</string>
     <string name="settings_player_control_summary">Prikaži ovu kontrolu u proširenom plejeru</string>
     <string name="settings_mini_player_control_summary">Prikaži ovu kontrolu u mini-plejeru</string>
@@ -1200,12 +1099,7 @@
     <string name="settings_room_help_summary">Kodovi soba, kontrole domaćina i predlozi pesama</string>
     <string name="settings_room_address_summary">Dodajte i upravljajte sopstvenim serverima soba</string>
     <string name="settings_download_folder_summary">Izaberite gde se čuvaju preuzete pesme</string>
-    <string name="settings_reset_download_folder_summary">Koristi podrazumevanu fasciklu za preuzete pesme</string>
-    <string name="settings_diagnostic_logs_summary">Čitajte i kopirajte dijagnostički dnevnik aplikacije</string>
-    <string name="settings_log_directory_summary">Pregledajte sačuvane dnevnike u upravljaču datoteka</string>
-    <string name="settings_check_releases_summary">Potražite noviju verziju MegaPlayer na GitHub</string>
     <string name="settings_share_apk_summary">Podeli paket instalirane aplikacije kao datoteku</string>
-    <string name="settings_system_font_summary">Koristi font koji obezbeđuje operativni sistem</string>
     <string name="settings_thumbnail_shape_summary">Izaberite oblik omota u proširenom plejeru</string>
     <string name="settings_audio_quality_summary">Viši kvalitet troši više podataka i prostora</string>
     <string name="settings_resume_prompt_summary">Pitaj pre nastavljanja sačuvanog reda pri pokretanju aplikacije</string>

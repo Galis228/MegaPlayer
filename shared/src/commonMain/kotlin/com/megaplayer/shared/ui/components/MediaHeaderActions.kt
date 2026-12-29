@@ -79,7 +79,6 @@ import com.megaplayer.shared.generated.resources.clear_search
 import com.megaplayer.shared.generated.resources.search_songs
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -316,7 +315,6 @@ fun CompactSearchBar(
                         Modifier
                             .fillMaxWidth()
                             .semantics { contentDescription = placeholder }
-                            .retainPlaybackKeyFocus()
                             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     onKeyboardAction = {

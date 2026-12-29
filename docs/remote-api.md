@@ -1,6 +1,6 @@
 # Remote API
 
-Android and desktop can expose a local HTTP API so scripts and AI assistants can control playback, the queue, the library, downloads and a few settings. The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is an optional adapter on top of the same operations. Both are off by default and live in Integrations > Remote API. iOS does not offer them.
+Android can expose a local HTTP API so scripts and AI assistants can control playback, the queue, the library, downloads and a few settings. The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is an optional adapter on top of the same operations. Both are off by default and live in Integrations > Remote API. iOS does not offer them.
 
 The server runs inside the app process while the main UI exists, so it stops when MegaPlayer is closed. To reach the API from another device, use your own network, VPN or SSH tunnel.
 
@@ -19,7 +19,7 @@ To add an operation, add an `ApiOperation` to the list of its area and call the 
 
 The listener can fail to start, for example when the port is taken. The page then shows the error and the app keeps running.
 
-Credentials are kept in the secure settings (platform secret store on desktop) and are not included in backups. Requests that carry an `Origin` header are refused, which keeps web pages and DNS-rebinding attacks away.
+Credentials are kept in the secure settings and are not included in backups. Requests that carry an `Origin` header are refused, which keeps web pages and DNS-rebinding attacks away.
 
 ## Network access
 

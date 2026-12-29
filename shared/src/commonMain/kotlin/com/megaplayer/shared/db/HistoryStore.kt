@@ -5,10 +5,7 @@ import com.megaplayer.shared.api.YouTubeHistoryEntry
 import com.megaplayer.shared.api.YouTubeRepository
 import com.megaplayer.shared.db.daos.HistoryRow
 import com.megaplayer.shared.db.entities.Event
-import com.megaplayer.shared.db.entities.HistoryProvenance
 import com.megaplayer.shared.db.entities.HistorySnapshot
-import com.megaplayer.shared.model.AlbumTiny
-import com.megaplayer.shared.model.ArtistTiny
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
@@ -30,20 +27,6 @@ import kotlin.time.Instant
 data class RemoteHistoryDate(
     val startMs: Long,
     val label: String,
-)
-
-data class StoredHistoryPlay(
-    val legacyId: Long,
-    val songId: String,
-    val title: String,
-    val artists: String,
-    val album: String?,
-    val duration: Long?,
-    val thumbnailUrl: String?,
-    val playedAt: Long,
-    val source: String,
-    val remoteFeedbackToken: String?,
-    val remoteSynced: Boolean,
 )
 
 data class StoredHistoryRow(
@@ -356,88 +339,6 @@ internal suspend fun MusicDatabase.applyYouTubeHistoryEntry(
         HistorySyncRow(id, entry.song.id, date.startMs, "YOUTUBE", token, null, true, accountKey, date.label, remoteOrder),
     )
     return true
-}
-
-suspend fun MusicDatabase.importHistorySources(
-    sources: List<Pair<String, List<StoredHistoryPlay>>>,
-    afterInsert: (suspend (Int) -> Unit)? = null,
-) {
-    withDatabaseTransaction {
-        val dao = dao()
-        check(dao.historyImportEnabled() != false) { "Legacy history import is disabled for this restored backup" }
-        var index = 0
-        sources.forEach { (source, plays) ->
-            plays.forEach { play ->
-                if (dao.historyProvenance(source, play.legacyId) != null) return@forEach
-                val copied = dao.copiedHistoryProvenance(source, play.legacyId, play.songId, play.playedAt, play.remoteFeedbackToken)
-                val eventId =
-                    if (copied != null) {
-                        copied.eventId?.let {
-                            dao.updateCopiedHistoryEvent(it, play.playedAt.historyTimestamp(), play.source, play.remoteSynced)
-                            dao.insert(
-                                HistorySnapshot(
-                                    it,
-                                    play.title,
-                                    play.artists,
-                                    play.album,
-                                    play.duration,
-                                    play.thumbnailUrl,
-                                    play.remoteFeedbackToken,
-                                    Json.encodeToString(listOf(play.artists.trim()).filter(String::isNotBlank)),
-                                ),
-                            )
-                        }
-                        copied.eventId
-                    } else {
-                        if (dao.getSongById(play.songId) == null) {
-                            dao.upsertHistorySong(
-                                SongItem(
-                                    id = play.songId,
-                                    title = play.title,
-                                    thumbnail = play.thumbnailUrl,
-                                    artists =
-                                        play.artists
-                                            .takeIf(String::isNotBlank)
-                                            ?.let { listOf(ArtistTiny(null, it)) }
-                                            .orEmpty(),
-                                    album = play.album?.let { AlbumTiny(null, it) },
-                                    duration = play.duration,
-                                ),
-                            )
-                        }
-                        val token = play.remoteFeedbackToken?.takeIf { dao.eventIdForToken(it) == null }
-                        val inserted =
-                            dao.insert(
-                                Event(
-                                    songId = play.songId,
-                                    timestamp = play.playedAt.historyTimestamp(),
-                                    playTime = 0,
-                                    playTimeKnown = false,
-                                    source = play.source,
-                                    remoteFeedbackToken = token,
-                                    remoteSynced = play.remoteSynced,
-                                ),
-                            )
-                        check(inserted > 0) { "Failed to import history event" }
-                        dao.insert(
-                            HistorySnapshot(
-                                inserted,
-                                play.title,
-                                play.artists,
-                                play.album,
-                                play.duration,
-                                play.thumbnailUrl,
-                                play.remoteFeedbackToken,
-                                Json.encodeToString(listOf(play.artists.trim()).filter(String::isNotBlank)),
-                            ),
-                        )
-                        inserted
-                    }
-                dao.insert(HistoryProvenance(source, play.legacyId, play.songId, play.playedAt, play.remoteFeedbackToken, eventId))
-                afterInsert?.invoke(index++)
-            }
-        }
-    }
 }
 
 suspend fun MusicDatabase.recordHistoryPlay(

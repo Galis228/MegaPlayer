@@ -111,7 +111,6 @@
     <string name="artist_list_separator">, </string>
     <string name="view_artist">아티스트 보기</string>
     <string name="view_artists">아티스트 보기</string>
-    <string name="view_song_info">노래 정보 보기</string>
     <string name="view_album">앨범 보기</string>
     <string name="refetch">새로고침</string>
     <string name="share">공유</string>
@@ -196,7 +195,6 @@
     <string name="sleep_timer_fade">페이드 아웃</string>
     <string name="sleep_timer_fade_description">마지막 1분 동안 음량을 서서히 줄이기</string>
     <string name="sleep_timer_end_of_playlist_description">수면 타이머: 재생목록이 끝날 때</string>
-    <string name="stopping_at_end_of_playlist">재생목록이 끝나면 중지</string>
     <string name="error_unknown">알 수 없는 오류</string>
     <string name="external_activity_unavailable">이 작업을 열 수 있는 앱이 없거나 접근이 거부되었습니다.</string>
     <!-- Player action -->
@@ -395,13 +393,6 @@
     <string name="metro_easter_egg_disabled">메트로 모드 꺼짐</string>
     <string name="metro_easter_egg_title">메트로 모드</string>
     <string name="metro_easter_egg_description">재생 진행 표시줄을 따라 MP14 열차를 타 보세요. 열차 그림: @ipsumhh (x.com/ipsumhh).</string>
-    <string name="devtools_render_backend">렌더링 백엔드</string>
-    <string name="devtools_render_backend_description">다시 시작한 후에 적용됩니다. 환경 변수와 JVM 렌더링 API 재정의가 우선합니다. 선택한 백엔드를 초기화할 수 없으면 Skiko가 다른 백엔드로 대체할 수 있습니다.</string>
-    <string name="devtools_render_backend_auto">자동</string>
-    <string name="devtools_render_backend_direct3d">Direct3D</string>
-    <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">소프트웨어</string>
-    <string name="devtools_render_backend_metal">Metal</string>
     <string name="devtools_playback_log_title">앱 이벤트 로그</string>
     <string name="devtools_playback_log_count">이벤트 %1$d개 기록됨</string>
     <string name="devtools_playback_log_cleared">앱 로그를 지웠습니다</string>
@@ -421,8 +412,6 @@
     <string name="material_you_description">생성된 Material 색 구성표 사용</string>
     <string name="song_artwork_colors">노래 아트워크 색상</string>
     <string name="song_artwork_colors_description">사용 가능한 경우 현재 노래의 아트워크 색상으로 앱 색상 대체</string>
-    <string name="matugen_colors">Matugen 색상</string>
-    <string name="matugen_colors_description">Matugen이 ~/.config/megaplayer/matugen.properties에 기록하는 배경화면 팔레트 사용</string>
     <string name="theme_palette_content">콘텐츠</string>
     <string name="theme_palette_dynamic">다이내믹</string>
     <string name="theme_palette_style">팔레트 스타일</string>
@@ -646,7 +635,6 @@
     <string name="automatic_backup_location">백업은 이 기기에 저장됩니다. 모바일 운영체제에서는 백업이 늦어질 수 있습니다. 데스크톱에서는 MegaPlayer가 열려 있는 동안 백업합니다.</string>
     <string name="automatic_backup_restore">자동 백업 복원</string>
     <string name="automatic_backup_restore_empty">사용할 수 있는 자동 백업이 없습니다.</string>
-    <string name="automatic_backup_restore_desc">복원할 자동 백업을 선택하세요.</string>
     <string name="megaplayer_merge_title">MegaPlayer 백업 합치기</string>
     <string name="megaplayer_merge_desc">다른 기기의 좋아요, 재생목록, 구독한 아티스트, 저장한 앨범, 재생 기록을 추가합니다. 현재 보관함과 설정은 그대로 유지됩니다.</string>
     <string name="foreign_import_title">다른 앱에서 가져오기</string>
@@ -913,7 +901,6 @@
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">알 수 없는 기기</string>
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
-    <string name="device_connect_picker_title">기기에 연결</string>
     <string name="device_connect_available">연결 가능</string>
     <string name="device_connect_server_port_label">고정 서버 포트</string>
     <string name="device_connect_server_port_hint">1024에서 65535 사이 값을 입력하세요. 자동으로 정하려면 0을 입력하세요.</string>
@@ -1007,14 +994,12 @@
     <string name="play_oldest_first">오래된 순서로 재생</string>
     <string name="compact_rounded">둥근 컴팩트형</string>
     <string name="configured">설정됨</string>
-    <string name="could_not_add_to_playlist">%1$s에 추가하지 못했습니다: %2$s</string>
     <string name="could_not_finish_adding_song">%1$s 추가를 완료하지 못했습니다: %2$s</string>
     <string name="could_not_finish_removing_songs">노래 제거를 완료하지 못했습니다: %1$s</string>
     <string name="could_not_queue_download">다운로드 대기열에 추가하지 못했습니다</string>
     <string name="deepl_api_key">DeepL API 키</string>
     <string name="delete_all_recent_from_searches_question">최근 검색의 노래를 모두 삭제할까요?</string>
     <string name="delete_all_recent_searches_question">최근 검색을 모두 삭제할까요?</string>
-    <string name="delete_downloaded_audio">다운로드한 오디오 삭제</string>
     <string name="delete_downloaded_episodes">다운로드한 에피소드 삭제</string>
     <string name="delete_failed">삭제하지 못했습니다</string>
     <string name="delete_playlist">재생목록 삭제</string>
@@ -1041,8 +1026,6 @@
     <string name="explicit">성인용</string>
     <string name="export_album">앨범 내보내기</string>
     <string name="export_collection">%1$s 내보내기</string>
-    <string name="export_format_csv_description">스프레드시트용 노래 목록</string>
-    <string name="export_format_m3u_description">YouTube Music 링크가 담긴 재생목록 파일</string>
     <string name="export_as_format">“%1$s” 형식으로 내보내기</string>
     <string name="exporting_collection">%1$s 내보내는 중</string>
     <string name="export_saved">내보낸 파일 저장됨</string>
@@ -1132,7 +1115,6 @@
     <string name="move_to_bottom">맨 아래로 이동</string>
     <string name="move_to_top">맨 위로 이동</string>
     <string name="move_up">위로 이동</string>
-    <string name="no_editable_playlists">편집할 수 있는 재생목록 없음</string>
     <string name="no_matches">일치하는 항목 없음</string>
     <string name="no_newer_metadata">새 메타데이터 없음</string>
     <string name="no_playable_items">재생할 수 있는 항목 없음</string>
@@ -1391,8 +1373,6 @@
     <string name="token_login_sensitive_warning_generic">토큰을 절대 공유하지 마세요.</string>
     <string name="token_login_guide">1. 로그인된 기기에서 MegaPlayer 계정 메뉴를 열고 “%1$s” 항목을 선택하세요. “%2$s” 옵션을 켜고 토큰 전체를 복사하세요.\n2. 이 기기에서 “%2$s” 옵션을 켜고 모든 텍스트를 복사한 토큰으로 바꾼 다음 “%3$s” 버튼을 선택하세요.\n\n확인에 실패하면 연결 상태를 확인하고 토큰을 빠짐없이 복사했는지 확인하세요. 그래도 로그아웃 상태라면 계정 메뉴에서 “%4$s” 항목을 선택하세요.\n\n토큰을 가진 사람은 누구나 내 계정에 접근할 수 있습니다.</string>
     <string name="token_login_error_missing_auth_cookie">비어 있지 않은 SAPISID, __Secure-1PAPISID 또는 __Secure-3PAPISID 쿠키를 포함하세요.</string>
-    <string name="account_picker_title">YouTube 채널 선택</string>
-    <string name="account_picker_subtitle">이 Google 계정에는 채널이 여러 개 있습니다. 사용할 채널을 선택하세요.</string>
     <string name="statistics">통계</string>
     <string name="save_changes">변경 사항 저장</string>
     <string name="general">일반</string>
@@ -1756,88 +1736,28 @@
     <string name="account_logout_confirm">로그아웃할까요?</string>
     <string name="account_logout_message">이 기기에서 YouTube Music 계정이 로그아웃됩니다. 다운로드한 콘텐츠와 로컬 콘텐츠는 계속 사용할 수 있습니다.</string>
     <string name="account_sign_in">로그인</string>
-    <string name="account_keyring_required">계정을 복원하려면 시스템 키링의 잠금을 해제하세요.</string>
-    <string name="account_linux_keyring_required">계정을 복원하려면 secret-tool(libsecret)을 설치하고 키링의 잠금을 해제하세요.</string>
-    <string name="account_keyring_save_required">계정 정보를 안전하게 저장하려면 시스템 키링의 잠금을 해제하거나 키링을 새로 만드세요.</string>
-    <string name="account_unlock_keyring">키링 잠금 해제</string>
-    <string name="account_logout_webview_failed">로그아웃했지만 WebView 로그인 프로필을 제거하지 못했습니다.</string>
-    <string name="account_webview_remove_failed">WebView 로그인 프로필을 제거하지 못했습니다.</string>
-    <string name="account_retry_cleanup">정리 다시 시도</string>
     <string name="account_login_with_token">토큰으로 로그인</string>
     <string name="account_login_with_token_hint">탭하여 토큰 보기 또는 편집</string>
-    <string name="account_downloading_update">v%1$s 다운로드 중</string>
-    <string name="account_downloading_nightly_update">Nightly 업데이트 다운로드 중</string>
-    <string name="account_update_available">v%1$s 사용 가능</string>
-    <string name="account_nightly_update_available">새 Nightly 사용 가능</string>
     <string name="cd_playback_position">재생 위치</string>
-    <string name="cd_account_menu">계정 메뉴</string>
     <string name="playback_error">재생 오류</string>
-    <string name="spotify_login_title">Spotify에 로그인</string>
-    <string name="spotify_login_unavailable">Spotify 로그인을 사용할 수 없음</string>
-    <string name="webview_runtime_unavailable">내장 브라우저를 시작하지 못했습니다. Microsoft Edge WebView2 Runtime을 설치하거나 복구한 후 MegaPlayer를 다시 시작하세요.</string>
-    <string name="spotify_session_read_failed">Spotify 세션을 읽지 못했습니다.</string>
-    <string name="spotify_session_sign_in">계속하려면 Spotify에 로그인하세요</string>
-    <string name="spotify_login_sign_in">Spotify 로그인</string>
-    <string name="spotify_login_ready">Spotify 로그인을 열 준비가 되었습니다.</string>
-    <string name="spotify_login_waiting">Spotify 로그인 기다리는 중…</string>
-    <string name="spotify_login_open">로그인 창 열림</string>
-    <string name="spotify_login_button">Spotify 로그인 열기</string>
     <string name="spotify_import_picker_title">Spotify 재생목록 선택</string>
-    <string name="spotify_import_picker_description">기존 저장 위치에 추가하려면 재생목록을 하나만 선택하고, 각각 새 재생목록으로 만들려면 여러 개를 선택하세요.</string>
-    <string name="spotify_import_selected_count">%1$d개 선택됨</string>
-    <string name="spotify_import_playlist_label">Spotify 재생목록</string>
     <string name="spotify_import_review">검토 (%1$d)</string>
-    <string name="spotify_import_limit_warning">Spotify 가져오기는 재생목록마다 처음 5,000개 항목까지만 가능합니다.</string>
-    <string name="spotify_import_choose_destination">저장 위치 선택</string>
-    <string name="spotify_import_destination_description">동기화되는 YouTube Music 재생목록을 새로 만들거나, 편집할 수 있는 기존 재생목록에 이 노래들을 추가하세요.</string>
     <string name="spotify_import_create_new_playlist">새 YouTube Music 재생목록 만들기</string>
-    <string name="spotify_import_create_new_local_playlist">새 로컬 재생목록 만들기</string>
-    <string name="spotify_import_existing_playlists">기존 재생목록</string>
-    <string name="spotify_import_loading_library">Spotify 보관함 불러오는 중</string>
-    <string name="spotify_import_loading_playlists">Spotify 재생목록 불러오는 중</string>
-    <string name="spotify_import_error_no_playlists">Spotify 재생목록을 찾을 수 없습니다.</string>
-    <string name="spotify_import_error_sign_in_failed">Spotify에 로그인하지 못했습니다.</string>
-    <string name="spotify_import_error_load_playlists">선택한 Spotify 재생목록을 불러오지 못했습니다.</string>
-    <string name="spotify_import_error_no_matched_songs">이 재생목록에서 일치하는 노래를 찾지 못했습니다.</string>
-    <string name="spotify_import_error_import_failed">Spotify 재생목록을 가져오지 못했습니다.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="other">가져올 수 있는 노래가 없는 Spotify 재생목록 %1$d개를 건너뛰었습니다.</item>
     </plurals>
-    <string name="spotify_import_imported_all">Spotify 재생목록 %1$d개(노래 %2$d곡)를 가져왔습니다.</string>
     <string name="spotify_import_imported_partial">재생목록 %2$d개 중 %1$d개(노래 %3$d곡)를 가져왔습니다. %4$d개는 실패했습니다.</string>
-    <string name="spotify_import_imported_none">선택한 Spotify 재생목록을 하나도 가져오지 못했습니다.</string>
-    <string name="spotify_import_canceled">재생목록 %2$d개 중 %1$d개를 가져온 뒤 Spotify 가져오기가 취소되었습니다.</string>
-    <string name="spotify_import_all_already_in_destination">일치하는 노래가 이미 모두 저장 위치에 있습니다.</string>
-    <string name="spotify_import_alert_title">Spotify 가져오기</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">언어 및 지역</string>
     <string name="settings_content_language">기본 콘텐츠 언어</string>
     <string name="settings_content_country">기본 콘텐츠 국가</string>
-    <string name="settings_layouts">레이아웃</string>
-    <string name="settings_app_layout">앱 레이아웃</string>
-    <string name="settings_layout_canvas">캔버스</string>
-    <string name="settings_layout_stage">스테이지</string>
-    <string name="settings_floating_search">플로팅 검색</string>
-    <string name="settings_floating_search_description">스포트라이트 팝업에서 검색 열기</string>
-    <string name="settings_system_window_frame">시스템 창 테두리</string>
-    <string name="settings_system_window_frame_description">자체 창 장식 대신 시스템 창 테두리를 사용합니다. 다시 시작해야 적용됩니다.</string>
-    <string name="settings_disable_wayland_fix">Wayland 배율 보정 끄기</string>
-    <string name="settings_disable_wayland_fix_description">Wayland 세션에서 자동 배율 감지를 끕니다. 다시 시작해야 적용됩니다.</string>
-    <string name="settings_crop_album_art">앨범 아트 자르기</string>
-    <string name="settings_crop_album_art_description">플레이어 화면에 맞게 앨범 아트워크 자르기</string>
     <string name="settings_solid">단색</string>
-    <string name="settings_swap_player_controls">플레이어 버튼과 노래 정보 위치 바꾸기</string>
-    <string name="settings_swap_player_controls_description">플레이어 컨트롤은 가운데에, 노래 정보는 왼쪽에 배치</string>
     <string name="settings_artist_sources">아티스트 아트워크 소스</string>
     <string name="settings_artist_icon_source">아티스트 아이콘 소스</string>
     <string name="settings_artist_banner_source">아티스트 배너 소스</string>
-    <string name="settings_artist_source_custom">사용자 지정</string>
     <string name="settings_seconds_value">%1$d초</string>
-    <string name="settings_playback_speed_locked_listen_together">같이 듣기를 사용하는 동안에는 재생 속도가 고정됩니다</string>
     <string name="settings_diagnostic_logging">진단 로그 기록</string>
     <string name="settings_diagnostic_logging_description">앱 진단 정보를 로컬 로그 파일에 저장</string>
-    <string name="settings_view_application_logs">앱 로그 보기</string>
-    <string name="settings_open_log_folder">로그 폴더 열기</string>
     <string name="settings_theme_color">테마 색상</string>
     <string name="settings_theme_color_description">앱 팔레트를 만들 때 사용할 색상 선택</string>
     <string name="settings_color_hex">Hex 색상</string>
@@ -1848,103 +1768,29 @@
     <string name="settings_home_section_items">항목 %1$d개</string>
     <string name="settings_home_section_dynamic">홈 화면의 동적 섹션</string>
     <!-- macOS Application Menu Bar strings -->
-    <string name="menu_file">파일</string>
-    <string name="menu_edit">편집</string>
     <string name="menu_controls">컨트롤</string>
-    <string name="menu_account">계정</string>
-    <string name="menu_view">보기</string>
-    <string name="menu_window">창</string>
-    <string name="menu_help">도움말</string>
-    <string name="menu_reload">새로고침</string>
-    <string name="menu_close_window">창 닫기</string>
-    <string name="menu_undo">실행 취소</string>
-    <string name="menu_redo">다시 실행</string>
-    <string name="menu_cut">잘라내기</string>
-    <string name="menu_copy">복사</string>
     <string name="menu_paste">붙여넣기</string>
-    <string name="menu_select_all">모두 선택</string>
-    <string name="menu_play">재생</string>
-    <string name="menu_pause">일시중지</string>
-    <string name="menu_next">다음</string>
-    <string name="menu_previous">이전</string>
     <string name="menu_seek_forward">빨리 감기</string>
     <string name="menu_seek_backward">되감기</string>
-    <string name="menu_shuffle">셔플</string>
     <string name="menu_repeat">반복</string>
     <string name="menu_repeat_off">꺼짐</string>
     <string name="menu_repeat_all">전체</string>
     <string name="menu_repeat_one">한 곡</string>
-    <string name="menu_increase_volume">음량 높이기</string>
-    <string name="menu_decrease_volume">음량 낮추기</string>
-    <string name="menu_mute">음소거</string>
-    <string name="menu_unmute">음소거 해제</string>
-    <string name="menu_switch_account">계정 전환…</string>
-    <string name="menu_sign_out">로그아웃</string>
-    <string name="menu_sign_in">로그인…</string>
-    <string name="menu_show_lyrics">가사 표시</string>
-    <string name="menu_hide_lyrics">가사 숨기기</string>
-    <string name="menu_show_playing_next">다음 곡 표시</string>
-    <string name="menu_hide_playing_next">다음 곡 숨기기</string>
-    <string name="menu_fullscreen_player">전체 화면 플레이어</string>
-    <string name="menu_library">보관함</string>
-    <string name="menu_enter_full_screen">전체 화면으로 전환</string>
-    <string name="menu_exit_full_screen">전체 화면 종료</string>
-    <string name="menu_minimize">최소화</string>
-    <string name="menu_zoom">확대/축소</string>
-    <string name="menu_miniplayer">미니 플레이어</string>
-    <string name="menu_keyboard_shortcuts">키보드 단축키</string>
-    <string name="menu_application_logs">앱 로그</string>
-    <string name="menu_report_issue">문제 신고…</string>
-    <string name="menu_about_megaplayer">MegaPlayer 정보</string>
-    <string name="menu_song">노래</string>
     <string name="menu_stop">중지</string>
-    <string name="menu_go_to_current_song">현재 노래로 이동</string>
-    <string name="menu_set_volume_maximum">음량 최대로</string>
-    <string name="menu_set_volume_minimum">음량 최소로</string>
-    <string name="menu_shuffle_on">켜짐</string>
-    <string name="menu_shuffle_off">꺼짐</string>
-    <string name="menu_back">뒤로</string>
-    <string name="menu_forward">앞으로</string>
-    <string name="menu_new_playlist">새 재생목록</string>
-    <string name="menu_add_to_playlist">재생목록에 추가</string>
-    <string name="menu_share">공유</string>
-    <string name="menu_copy_link">링크 복사</string>
-    <string name="menu_create_station">라디오 시작</string>
-    <string name="menu_play_next">다음에 재생</string>
-    <string name="menu_add_to_queue">대기열에 추가</string>
-    <string name="menu_show_artist_in_library">보관함에서 아티스트 보기</string>
-    <string name="menu_show_album_in_library">보관함에서 앨범 보기</string>
-    <string name="menu_show_in_youtube_music">YouTube Music에서 보기</string>
     <string name="menu_love_song">좋아요 표시한 노래에 추가</string>
     <string name="menu_unlove_song">좋아요 표시한 노래에서 제거</string>
-    <string name="menu_download">다운로드</string>
-    <string name="menu_remove_download">다운로드 제거</string>
     <string name="menu_history">기록</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sleep_timer_end_of_song">노래가 끝날 때</string>
-    <string name="sign_in_to_add_playlists">재생목록에 추가하려면 로그인하세요</string>
     <string name="sign_in">로그인</string>
-    <string name="stats_for_nerds">전문가용 통계</string>
-    <string name="copy_debug_info">디버그 정보 복사</string>
-    <string name="copy_url_at_current_time">현재 재생 위치의 URL 복사</string>
     <string name="offset_ms">%1$d ms</string>
-    <string name="retry_cleanup">정리 다시 시도</string>
-    <string name="windows_login_helper">Windows 로그인 도우미</string>
-    <string name="start_login_process">로그인 시작</string>
     <string name="complete_sign_in">로그인 완료</string>
     <string name="login_webview_unavailable">로그인 페이지를 열지 못했습니다. Android System WebView 또는 Chrome을 사용 설정하거나 업데이트한 뒤 다시 시도하세요.</string>
-    <string name="youtube_login_webview_unwritable">WebView 데이터 디렉터리에 쓸 수 없어 YouTube 로그인을 시작할 수 없습니다.</string>
-    <string name="confirm_delete_stored_audio">선택한 오디오 파일을 기기에서 삭제합니다.</string>
-    <string name="clear_collection_confirm">%1$s 항목을 모두 지울까요?</string>
-    <string name="confirm_clear_collection">이 컬렉션에 저장된 오디오 파일이 모두 삭제됩니다.</string>
     <string name="logout">로그아웃</string>
     <string name="library">보관함</string>
     <string name="lyrics">가사</string>
     <string name="error">오류</string>
     <string name="start">시작</string>
-    <plurals name="remove_songs_from_device_confirm">
-        <item quantity="other">이 기기에서 노래 %1$d곡을 삭제할까요?</item>
-    </plurals>
     <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">서버 로그</string>
@@ -1954,123 +1800,50 @@
     <string name="enable_song_cache">노래 캐시</string>
     <string name="enable_song_cache_desc">재생하는 노래를 자동으로 캐시에 저장</string>
     <!-- Desktop: application logs -->
-    <string name="app_logs">앱 로그</string>
-    <string name="no_logs_available">로그 없음</string>
     <string name="export_logs">로그 내보내기</string>
     <!-- Desktop: backup & restore -->
     <string name="create_backup">백업 만들기</string>
-    <string name="create_backup_desc">모든 설정, 계정, 인증 정보, 보관함 데이터 내보내기</string>
     <string name="restore_backup">백업 복원</string>
-    <string name="restore_backup_desc">Android 또는 데스크톱 MegaPlayer 백업을 가져오고 다시 시작</string>
-    <string name="sensitive_backup">민감한 정보가 포함된 백업</string>
-    <string name="restore_backup_confirm">백업을 복원할까요?</string>
     <string name="restore">복원</string>
-    <string name="restoring_backup">백업을 복원하는 중…\nMegaPlayer가 자동으로 다시 시작됩니다.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="hidden_items_count">숨긴 항목 (%1$d)</string>
-    <string name="hidden_library_items">숨긴 보관함 항목</string>
-    <string name="delete_playlist_confirm">재생목록을 삭제할까요?</string>
     <!-- Desktop: Listen Together -->
     <string name="join_room">방 참가</string>
     <!-- Desktop: onboarding -->
     <string name="privacy_policy">개인정보 처리방침 읽기</string>
     <string name="log_in">로그인</string>
     <string name="restore_from_backup">백업에서 복원</string>
-    <string name="onboarding_backup_picker_title">MegaPlayer 백업 복원</string>
-    <string name="onboarding_backup_picker_error">백업 선택기를 열지 못했습니다: %1$s</string>
-    <string name="onboarding_backup_restore_failed">복원 실패: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="edit_sidebar">사이드바 편집</string>
-    <string name="edit_sidebar_summary">사이드바 항목 표시, 숨기기, 순서 변경</string>
     <string name="exit_fullscreen">전체 화면 종료</string>
     <string name="fullscreen">전체 화면</string>
     <string name="go_back">뒤로</string>
-    <string name="go_forward">앞으로</string>
     <string name="search_music">음악 검색</string>
     <string name="clear_search">검색어 지우기</string>
-    <string name="remove_from_search_history">검색 기록에서 %1$s 삭제</string>
     <string name="downloading">다운로드 중</string>
-    <string name="downloading_count">다운로드 중 (%1$d)</string>
     <string name="queued">대기 중</string>
     <string name="stop_downloading">다운로드 중지</string>
     <string name="drag_to_reorder_x">%1$s 드래그하여 순서 변경</string>
-    <string name="close_fullscreen_player">전체 화면 플레이어 닫기</string>
-    <string name="exit_expanded_mode">확장 모드 종료</string>
-    <string name="close_search">검색 닫기</string>
-    <string name="search_for_music">음악 검색…</string>
-    <string name="close_video_fullscreen">동영상 전체 화면 닫기</string>
     <string name="switch_to_audio">오디오로 전환</string>
     <string name="switch_to_video">동영상으로 전환</string>
     <string name="prefer_word_synced_lyrics">단어 단위 동기화 가사 우선</string>
     <string name="prefer_word_synced_lyrics_description">줄 단위 동기화 가사나 일반 가사를 쓰기 전에 사용 설정된 소스에서 단어별 타이밍을 먼저 찾습니다</string>
     <string name="thumbnail">섬네일</string>
     <string name="miniplayer">미니 플레이어</string>
-    <string name="pin_miniplayer_on_hyprland">모든 작업 공간에서 미니 플레이어 표시</string>
-    <string name="pin_miniplayer_on_hyprland_description">다음에 미니 플레이어를 열 때부터 Hyprland에서 플로팅 창 고정</string>
-    <string name="no_track_playing">재생 중인 노래 없음</string>
-    <string name="enter_focus_mode">집중 모드 시작</string>
-    <string name="close_miniplayer">미니 플레이어 닫기</string>
-    <string name="exit_focus_mode">집중 모드 종료</string>
     <string name="more_options_for">%1$s 추가 옵션</string>
-    <string name="keyboard_shortcuts_sheet">키보드 단축키 창</string>
-    <string name="keyboard_shortcuts">키보드 단축키</string>
-    <string name="press_x_or_esc_to_dismiss">%1$s ` 또는 Esc 키를 눌러 닫기</string>
-    <string name="search_shortcuts">단축키 검색…</string>
-    <string name="no_shortcuts_matching">“%1$s”에 해당하는 단축키 없음</string>
     <string name="or">또는</string>
-    <string name="no_lyrics_for_this_track">이 곡의 가사 없음</string>
     <!-- Desktop: keyboard shortcuts sheet -->
-    <string name="shortcuts_playback">재생</string>
-    <string name="shortcuts_volume">음량</string>
-    <string name="shortcuts_music_video">뮤직비디오</string>
-    <string name="shortcuts_navigation_interface">탐색 및 인터페이스</string>
-    <string name="shortcut_play_pause">재생 / 일시중지</string>
-    <string name="shortcut_seek_backward_forward">5초 뒤로 / 앞으로 이동</string>
-    <string name="shortcut_jump_percent" formatted="false">0%~90% 위치로 이동</string>
-    <string name="shortcut_next_track">다음 곡</string>
-    <string name="shortcut_previous_track">이전 곡</string>
-    <string name="shortcut_toggle_shuffle">셔플 켜기/끄기</string>
-    <string name="shortcut_cycle_repeat">반복 모드 전환</string>
-    <string name="shortcut_volume_up_down">음량 10% 높이기 / 낮추기</string>
-    <string name="shortcut_volume_step">음량 한 단계 높이기 / 낮추기</string>
-    <string name="shortcut_mute_unmute">음소거 / 음소거 해제</string>
-    <string name="shortcut_toggle_video">동영상 모드 / 뷰어 전환</string>
-    <string name="shortcut_toggle_fullscreen_video">동영상 전체 화면 전환</string>
-    <string name="shortcut_toggle_captions">자막 켜기/끄기</string>
-    <string name="shortcut_open_search">검색 열기</string>
-    <string name="shortcut_toggle_lyrics">가사 패널·드로어 열기/닫기</string>
-    <string name="shortcut_toggle_queue">대기열 패널·드로어 열기/닫기</string>
-    <string name="shortcut_toggle_device_connect">기기 연결 패널 열기/닫기</string>
     <string name="shortcut_open_settings">설정 열기</string>
-    <string name="shortcut_toggle_shortcuts">단축키 창 열기/닫기</string>
-    <string name="shortcut_developer_log">개발자 로그 뷰어</string>
-    <string name="shortcut_dismiss_dialogs">대화상자 또는 전체 화면 닫기</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">가사 아래에 로마자 표기 추가</string>
     <string name="allow_song_to_be_liked_again">이 노래에 다시 좋아요를 표시할 수 있게 합니다</string>
-    <string name="display_gaps_between_sections">가사 사이의 간주 구간 표시</string>
     <string name="downloading_percent">다운로드 중… %1$d%2$s</string>
-    <string name="follow_agent_positioning_hints">가수별 위치 힌트 따르기</string>
-    <string name="hide_lyrics">가사 숨기기</string>
-    <string name="hide_queue">대기열 숨기기</string>
     <string name="lyrics_menu">가사 메뉴</string>
-    <string name="make_available_offline">오프라인 재생용으로 저장</string>
-    <string name="media_details">미디어 세부 정보</string>
     <string name="no_provider_results_found">제공업체 검색 결과 없음</string>
     <string name="remove_from_playlist">재생목록에서 제거</string>
     <string name="remove_from_saved_podcasts">저장한 팟캐스트에서 삭제</string>
-    <string name="romanize_track">이 곡 가사 로마자 표기</string>
     <string name="save_podcast">팟캐스트 저장</string>
-    <string name="select_to_cancel">선택하면 타이머가 취소됩니다</string>
-    <string name="show_interval_indicator">간주 표시</string>
-    <string name="show_lyrics">가사 표시</string>
-    <string name="show_queue">대기열 표시</string>
-    <string name="sleep_label">수면 타이머</string>
-    <string name="stopping_after_current_song">현재 노래가 끝나면 중지</string>
-    <string name="stop_music_after_set_time">설정한 시간이 지나면 음악 중지</string>
     <string name="unsubscribe">구독 취소</string>
     <!-- Desktop media details dialog -->
     <string name="detail_add_token">보관함 추가 토큰</string>
@@ -2078,7 +1851,6 @@
     <string name="detail_in_library">보관함에 있음</string>
     <string name="detail_remove_token">보관함 삭제 토큰</string>
     <string name="dislike_this_song_on_youtube_music">YouTube Music에서 이 노래에 싫어요 표시</string>
-    <string name="technical_information">기술 정보</string>
     <!-- Desktop queue / context menu descriptions -->
     <string name="song_count_with_hidden">%1$s, %2$s</string>
     <plurals name="n_hidden_song">
@@ -2088,13 +1860,6 @@
         <item quantity="other">%1$d곡</item>
     </plurals>
     <!-- Desktop: misc additions for i18n -->
-    <string name="app_data">앱 데이터</string>
-    <string name="backup_picker_title">MegaPlayer 백업 복원</string>
-    <string name="create_backup_dialog_title">MegaPlayer 백업 만들기</string>
-    <string name="backup_created">백업을 생성했습니다</string>
-    <string name="backup_failed">백업 실패: %1$s</string>
-    <string name="could_not_open_file_picker">파일 선택기를 열지 못했습니다: %1$s</string>
-    <string name="restore_replaces_data">현재 설정, 인증 정보, 계정 및 보관함 데이터를 덮어씁니다. MegaPlayer가 자동으로 다시 시작됩니다.</string>
     <string name="create_backup_countdown">백업 만들기 (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">사용 방법</string>
@@ -2110,7 +1875,6 @@
     <string name="lastfm_login_session_invalid">잘못된 세션 응답</string>
     <string name="listenbrainz_description">ListenBrainz를 연결하고 스크로블 설정을 조정합니다</string>
     <string name="listenbrainz_connected_as">연결된 계정: %1$s</string>
-    <string name="update_downloading_manager">업데이트 관리자 다운로드 중</string>
     <string name="update_failed">업데이트 실패</string>
     <string name="listenbrainz_connect_failed">연결 실패</string>
     <!-- Desktop: history screen -->
@@ -2120,33 +1884,13 @@
     <string name="radio">라디오</string>
     <string name="artist_actions">아티스트 작업</string>
     <!-- Desktop: library screen -->
-    <string name="create_playlist_dialog_title">재생목록 만들기</string>
-    <string name="playlist_create_action">만들기</string>
     <!-- Desktop: local playlist screens -->
-    <string name="liked_songs_title">좋아요 표시한 노래</string>
-    <string name="liked_songs_subtitle">내가 좋아하는 노래</string>
     <string name="liked_songs_empty">좋아요 표시한 노래 없음</string>
-    <string name="liked_songs_empty_hint">좋아요 표시한 노래가 여기에 표시됩니다.\n노래의 하트 아이콘을 탭하면 좋아요 표시한 노래에 추가됩니다.</string>
-    <string name="top_playlist_title">내 Top 100</string>
-    <string name="top_playlist_subtitle">재생 기록 기반</string>
-    <string name="top_playlist_empty">아직 노래 없음</string>
-    <string name="top_playlist_empty_hint">음악을 재생하면 Top 100이 만들어집니다.</string>
     <string name="downloaded_songs_title">다운로드한 노래</string>
     <string name="downloaded_songs_subtitle">오프라인 재생 가능</string>
     <string name="downloaded_songs_empty">다운로드한 노래 없음</string>
     <string name="downloaded_songs_empty_hint">노래의 다운로드 버튼을 클릭하면 오프라인 재생용으로 저장됩니다.</string>
-    <string name="cached_songs_title">캐시된 노래</string>
-    <string name="cached_songs_subtitle">스트리밍 중 %1$s MB 캐시됨</string>
-    <string name="cached_songs_empty">캐시된 노래 없음</string>
-    <string name="cached_songs_empty_hint">재생 중에 캐시된 노래가 여기에 표시됩니다.</string>
-    <string name="uploaded_songs_title">업로드한 노래</string>
-    <string name="uploaded_songs_subtitle">YouTube Music에 업로드한 노래</string>
-    <string name="uploaded_songs_empty">업로드한 노래 없음</string>
-    <string name="uploaded_songs_empty_hint">YouTube Music에 업로드한 노래가 여기에 표시됩니다.</string>
-    <string name="upload_action">업로드</string>
-    <string name="uploading_action">업로드 중</string>
     <string name="menu">메뉴</string>
-    <string name="remove_from_device_desc">기기에서 삭제</string>
     <!-- Desktop: podcast screen -->
     <string name="podcast_actions">팟캐스트 작업</string>
     <string name="no_episode_description">이 에피소드에 대한 설명이 없습니다.</string>
@@ -2158,53 +1902,15 @@
     </plurals>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_unknown">알 수 없음</string>
-    <string name="tray_unknown_title">알 수 없는 제목</string>
-    <string name="tray_by">%1$s</string>
-    <string name="tray_tooltip_playing">재생 중: %1$s • %2$s</string>
-    <string name="tray_tooltip_paused">일시중지됨: %1$s • %2$s</string>
-    <string name="window_title_now_playing">%1$s • %2$s</string>
-    <string name="tray_pause">일시중지</string>
-    <string name="tray_play">재생</string>
-    <string name="tray_next_track">다음 곡</string>
-    <string name="tray_previous_track">이전 곡</string>
-    <string name="tray_hide_window">창 숨기기</string>
-    <string name="tray_show_window">창 표시</string>
-    <string name="desktop_minimize_to_tray">트레이로 최소화</string>
-    <string name="desktop_minimize_to_tray_desc">창을 닫으면 MegaPlayer가 종료되지 않고 트레이로 최소화됩니다</string>
-    <string name="desktop_tray_toggle_on_click">트레이 클릭으로 숨기기/표시</string>
-    <string name="desktop_tray_toggle_on_click_desc">트레이 아이콘을 왼쪽 클릭하면 MegaPlayer 창을 열거나 닫습니다</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">트레이 아이콘을 오른쪽 클릭하면 MegaPlayer 창을 열거나 닫습니다</string>
-    <string name="desktop_show_taskbar_progress">작업 표시줄에 재생 진행 상황 표시</string>
-    <string name="desktop_show_taskbar_progress_desc">작업 표시줄 아이콘에 현재 곡의 진행 상황을 표시합니다</string>
-    <string name="tray_show_miniplayer">미니 플레이어 표시</string>
-    <string name="tray_hide_miniplayer">미니 플레이어 숨기기</string>
-    <string name="tray_settings">설정</string>
-    <string name="tray_quit_megaplayer">MegaPlayer 종료</string>
     <!-- Desktop: YouTube login -->
-    <string name="sign_in_youtube_music">YouTube Music에 로그인</string>
-    <string name="webview_cleanup_failed">WebView 로그인 프로필을 제거하지 못했습니다.</string>
-    <string name="clearing_signin_session">완료되지 않은 로그인 세션을 지우는 중…</string>
-    <string name="signin_cleanup_failed">로그인 세션을 정리하지 못했습니다.</string>
     <string name="channel_switch_unavailable">채널 전환 불가</string>
     <string name="channel_switch_recovery_hint">YouTube 채널을 불러오지 못했습니다. 다시 로그인해 세션을 새로 고친 다음 채널을 선택하세요.</string>
     <string name="channel_switch_sign_in_again">다시 로그인</string>
     <string name="channel_switch_browse_hint">YouTube Music 페이지에서 프로필 사진 메뉴를 열어 채널을 고른 다음 %1$s 버튼을 누르세요.</string>
-    <string name="youtube_signin_unavailable">YouTube 로그인 사용 불가</string>
-    <string name="ready_to_start_login">로그인 준비가 되었습니다.</string>
-    <string name="launching_external_login">외부 로그인 창을 여는 중…</string>
-    <string name="login_helper_not_found">오류: 도우미를 찾을 수 없습니다. 리소스와 대체 경로를 모두 검색했습니다.</string>
-    <string name="login_successful_syncing">로그인했습니다. 동기화 중…</string>
-    <string name="login_window_closed_unfinished">로그인을 마치지 않은 채 로그인 창이 닫혔습니다.</string>
-    <string name="login_window_closed_or_failed">로그인 창이 닫혔거나 로그인에 실패했습니다.</string>
-    <string name="login_webview2_unavailable">이 컴퓨터에 Microsoft Edge WebView2가 없거나 차단되어 로그인 창을 열 수 없습니다. 대신 토큰 로그인으로 로그인하세요.</string>
-    <string name="login_helper_failed">도우미 오류: %1$s</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <string name="default_app_storage">기본 앱 저장공간</string>
-    <string name="select_download_directory">다운로드 폴더 선택</string>
     <string name="change_folder">폴더 변경</string>
-    <string name="cached_resolutions">캐시된 연결 정보: %1$d</string>
     <!-- Shared UI components -->
     <string name="pinned">고정됨</string>
     <string name="link_copied_to_clipboard">링크가 클립보드에 복사됨</string>
@@ -2222,15 +1928,8 @@
     <string name="playback_error_youtube_server">YouTube가 오류로 응답해 이 노래를 재생할 수 없습니다. 나중에 다시 시도하세요.</string>
     <string name="playback_error_unknown_resolution">스트림을 가져오는 중 알 수 없는 오류가 발생했습니다.</string>
     <string name="playback_error_unknown">알 수 없는 재생 오류입니다.</string>
-    <string name="playback_error_track_not_found">요청한 곡을 찾을 수 없습니다.</string>
     <string name="playback_error_unable_to_play_link">요청한 링크를 재생할 수 없습니다.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
-    <string name="could_not_download_update_manager">업데이트 관리자를 다운로드하지 못했습니다</string>
-    <string name="update_not_published_stable">선택한 업데이트는 게시된 안정 버전이 아닙니다</string>
-    <string name="error_with_message">오류: %1$s</string>
-    <string name="failed_to_load_logs">로그를 불러오지 못했습니다: %1$s</string>
-    <string name="logs_exported_to">로그를 내보낸 위치: %1$s</string>
-    <string name="failed_to_export_logs">로그를 내보내지 못했습니다</string>
     <string name="imported_playlist">가져온 재생목록</string>
     <string name="song_type">노래</string>
     <!-- Playlist Imports -->
@@ -2255,24 +1954,11 @@
     <string name="import_paste_amazon_prompt">Amazon Music 링크 붙여넣기</string>
     <string name="apple_music_sign_in">Apple Music 로그인</string>
     <string name="apple_music_login_failed">Apple Music 로그인 실패</string>
-    <string name="apple_music_session_sign_in">계속하려면 위 창에서 Apple ID로 로그인하세요.</string>
     <string name="import_connect_deezer_account">Deezer 계정으로 로그인</string>
-    <string name="import_deezer_session_sign_in">계속하려면 위 창에서 Deezer 계정으로 로그인하세요.</string>
-    <string name="import_deezer_picker_title">Deezer 보관함에서 선택</string>
-    <string name="import_deezer_picker_description">가져올 재생목록을 선택하세요</string>
-    <string name="import_deezer_selected_count">%1$d개 선택됨</string>
     <string name="deezer_login_failed">Deezer 로그인 실패</string>
     <string name="import_connect_tidal_account">Tidal 계정으로 로그인</string>
-    <string name="import_tidal_session_sign_in">계속하려면 위 창에서 Tidal 계정으로 로그인하세요.</string>
-    <string name="import_tidal_picker_title">Tidal 보관함에서 선택</string>
-    <string name="import_tidal_picker_description">가져올 재생목록을 선택하세요</string>
-    <string name="import_tidal_selected_count">%1$d개 선택됨</string>
     <string name="tidal_login_failed">Tidal 로그인 실패</string>
     <string name="import_connect_amazon_music_account">Amazon Music 계정으로 로그인</string>
-    <string name="import_amazon_music_session_sign_in">계속하려면 위 창에서 Amazon 계정으로 로그인하세요.</string>
-    <string name="import_amazon_picker_title">Amazon Music 보관함에서 선택</string>
-    <string name="import_amazon_picker_description">가져올 재생목록을 선택하세요</string>
-    <string name="import_amazon_selected_count">%1$d개 선택됨</string>
     <string name="amazon_music_login_failed">Amazon Music 로그인 실패</string>
     <string name="import_notifier_title">재생목록 가져오는 중</string>
     <string name="import_status_fetching_metadata">재생목록 메타데이터를 가져오는 중…</string>
@@ -2281,9 +1967,6 @@
     <string name="import_status_search_paused">YouTube Music에서 검색을 제한하고 있습니다. %2$d곡 중 %1$d곡 확인, 검색 재개 대기 중…</string>
     <string name="import_status_saving_tracks">보관함에 저장 중: %1$d / %2$d…</string>
     <string name="import_status_completed">가져오기 완료</string>
-    <plurals name="import_unresolved_songs">
-        <item quantity="other">%1$d곡을 불러오거나 매칭하지 못했습니다.</item>
-    </plurals>
     <string name="import_status_failed">가져오기 실패</string>
     <string name="import_notification_progress_channel_name">재생목록 가져오기 진행 상황</string>
     <string name="import_notification_channel_name">재생목록 가져오기</string>
@@ -2294,9 +1977,7 @@
     <string name="import_notification_failed">“%1$s” 가져오기 실패: %2$s</string>
     <string name="import_error_unsupported_link">인식할 수 없거나 지원하지 않는 링크입니다.</string>
     <string name="import_error_empty_playlist">재생목록에 가져올 수 있는 노래가 없습니다.</string>
-    <string name="import_error_load_failed">재생목록을 불러오지 못했습니다: %1$s</string>
     <string name="import_error_details_title">가져오기 세부 정보 및 오류</string>
-    <string name="import_error_details_summary">%1$d곡을 불러오거나 매칭하지 못했습니다:</string>
     <string name="import_duplicate_playlist_title">재생목록이 이미 있습니다</string>
     <string name="import_duplicate_playlist_message">이름이 “%1$s”인 재생목록(%2$d곡)이 이미 있습니다. 그래도 가져올까요?</string>
     <string name="import_duplicate_playlist_import_anyway">그래도 가져오기</string>
@@ -2319,25 +2000,10 @@
     <!-- Player control button labels -->
     <string name="video_viewer">동영상 뷰어</string>
     <string name="subtitles">자막</string>
-    <string name="open_miniplayer">미니 플레이어 열기</string>
     <string name="active">사용 중</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_video_id_cpn">동영상 ID / CPN</string>
-    <string name="video_stats_na">없음</string>
-    <string name="video_stats_close">[x]</string>
-    <string name="video_stats_mv_source">뮤직비디오 소스</string>
     <string name="video_stats_video_codec">동영상 코덱</string>
-    <string name="video_stats_container_format">컨테이너 형식</string>
     <string name="video_stats_resolution">해상도</string>
-    <string name="video_stats_current_fps">현재 FPS</string>
-    <string name="video_stats_dropped_frames">누락된 프레임</string>
-    <string name="video_stats_av_sync">A/V 동기화 (편차)</string>
-    <string name="video_stats_render_latency">렌더링 지연</string>
-    <string name="video_stats_color_space">색 공간</string>
-    <string name="video_stats_stream_source">스트림 소스</string>
-    <string name="video_stats_media_stream">미디어 스트림</string>
-    <string name="video_stats_position_vol">위치 / 음량</string>
-    <string name="video_stats_date">날짜</string>
     <!-- Album / item type fallbacks -->
     <string name="album_type">앨범</string>
     <string name="music_video_type">뮤직비디오</string>
@@ -2474,7 +2140,6 @@
     <string name="file_size_unit_gigabyte">GB</string>
     <string name="file_size_unit_terabyte">TB</string>
     <string name="partial_song_count">%1$s 이상</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="recognition_match_found">일치하는 곡 찾음</string>
     <string name="recognition_resolving_youtube">YouTube Music에서 찾는 중…</string>
     <string name="recognition_not_on_youtube">YouTube Music에 일치하는 곡 없음</string>
@@ -2621,28 +2286,6 @@
     <string name="updates_notification_settings">Android 알림 설정</string>
     <string name="widget_recognizer_open_result">인식한 노래 열기</string>
     <string name="statistics_load_failed">통계를 새로고침하지 못했습니다. 다시 시도하세요.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer에서 지원하지 않는 운영체제입니다. Windows 10 이상, macOS 또는 Omarchy 이외의 Linux 배포판을 사용하세요.</string>
-    <string name="desktop_omarchy_unsupported">MegaPlayer는 Omarchy에서 실행되지 않습니다. 다른 Linux 배포판, Windows 10 이상 또는 macOS를 사용하세요.</string>
-    <string name="learn_more">자세히 알아보기</string>
-    <string name="shortcut_toggle_expanded">확장된 플레이어 열기/닫기</string>
-    <string name="desktop_display_unavailable">MegaPlayer가 이 세션의 X 디스플레이에 연결하지 못했습니다. DISPLAY를 설정한 데스크톱 세션에서 실행하세요.</string>
-    <string name="desktop_wayland_unavailable">MegaPlayer가 Wayland에서 창을 열지 못했고, 대신 사용할 X11도 없습니다. 그래픽 드라이버를 업데이트하거나 X11 세션으로 로그인하세요.</string>
-    <string name="desktop_wayland_unavailable_flatpak">MegaPlayer가 Wayland에서 창을 열지 못했고, 이 Flatpak에서는 대신 X11을 사용할 수 없습니다. X11을 허용하려면 터미널에서 다음 명령을 실행한 후 MegaPlayer를 다시 시작하세요:\n\n%1$s</string>
-    <string name="webkit_install_hint">앱 내 로그인에는 WebKitGTK 4.1(%1$s)이 필요합니다. 시스템 패키지 관리자로 설치하세요.</string>
-    <string name="webkit_install_command">다음 명령으로 설치하세요:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage 버전도 로그인에 시스템의 WebKitGTK 라이브러리를 사용합니다.</string>
-    <string name="search_history_keyboard_hint">↑/↓로 선택하고, Enter로 검색하거나 Delete로 삭제하세요.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kbps)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (최적: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / 기준 %2$s</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d 프레임 누락 (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | 오디오: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ms</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | 음량: %2$s</string>
-    <string name="download_folder_unavailable">이 폴더를 사용할 수 없습니다. 시스템이나 샌드박스에서 MegaPlayer의 접근을 허용하는 쓰기 가능한 폴더를 선택하세요.</string>
-    <string name="window_maximize">최대화</string>
-    <string name="window_restore">창 복원</string>
     <string name="equalizer_stream_unavailable">이 스트림에서는 이퀄라이저와 프리앰프를 사용할 수 없습니다. 지원되는 곡이 재생되면 변경 사항이 적용됩니다.</string>
     <string name="sleep_timer_end_current_song_description">수면 타이머: 현재 노래가 끝날 때</string>
     <string name="repeat_mode_description">반복: %1$s</string>
@@ -2719,7 +2362,6 @@
     <string name="download_filter_not_in_playlist">재생목록에 없음</string>
     <string name="download_filter_unavailable">전체 재생목록을 불러오지 못해 모든 다운로드를 표시합니다. 재생목록 필터를 적용하려면 다시 시도하세요.</string>
     <string name="statistics_share">청취 통계 공유</string>
-    <string name="statistics_save_image">통계 이미지 저장</string>
     <string name="statistics_share_failed">통계 이미지를 만들거나 공유하지 못했습니다. 다시 시도하세요.</string>
     <string name="queue_move">이동</string>
     <string name="queue_multi_select">여러 개 선택</string>
@@ -2782,7 +2424,6 @@
     <string name="keep_paused_on_song_change_description">이 기기에서 건너뛰거나 다른 노래를 선택해도 일시중지 상태 유지</string>
     <string name="play_alongside_other_apps">다른 앱과 함께 재생</string>
     <string name="play_alongside_other_apps_description">다른 앱이 오디오를 재생하거나 마이크를 써도 음악을 계속 재생합니다. 소리를 내려면 오디오 포커스가 필요한 차량에서만 MegaPlayer가 오디오 포커스를 요청합니다.</string>
-    <string name="error_audio_output_unavailable">오디오 출력을 사용할 수 없습니다. 시스템 오디오 설정을 확인한 뒤 다시 재생하세요.</string>
     <string name="playlist_removed_from_youtube">이 재생목록은 YouTube Music에서 더 이상 사용할 수 없어 보관함에서 삭제되었습니다. 다운로드한 노래는 계속 들을 수 있습니다.</string>
     <string name="mini_player_cookie_artwork">쿠키 모양 아트워크</string>
     <string name="mini_player_shape_motion">재생 중 쿠키 모양 회전</string>
@@ -2837,12 +2478,9 @@
     <string name="settings_artist_banner_summary">YouTube, Apple Music, Last.fm 또는 사용자 지정 배너 이미지 선택</string>
     <string name="settings_auto_playlist_summary">보관함에 이 자동 재생목록 표시</string>
     <string name="settings_palette_style_summary">앱에서 생성된 테마 색상을 조합하는 방식 변경</string>
-    <string name="settings_library_density_summary">보관함 격자의 열 수</string>
-    <string name="settings_library_grid_columns">보관함 격자 열 수</string>
     <string name="settings_interface_density_summary">앱 전체의 글자, 아이콘 및 컨트롤 크기</string>
     <string name="settings_initial_tab_summary">앱을 시작할 때 열 탭 선택</string>
     <string name="settings_bottom_navigation_summary">넓은 화면에서도 탐색 바를 아래쪽에 유지</string>
-    <string name="settings_app_layout_summary">창에서 콘텐츠와 플레이어를 배치하는 방식 선택</string>
     <string name="settings_swipe_sensitivity_summary">밀어서 곡을 바꾸는 민감도 조절</string>
     <string name="settings_player_control_summary">확장된 플레이어에 이 컨트롤 표시</string>
     <string name="settings_mini_player_control_summary">미니 플레이어에 이 컨트롤 표시</string>
@@ -2861,12 +2499,7 @@
     <string name="settings_room_help_summary">방 코드, 호스트 제어 및 노래 제안</string>
     <string name="settings_room_address_summary">사용자 지정 방 서버 추가 및 관리</string>
     <string name="settings_download_folder_summary">다운로드한 노래를 저장할 위치 선택</string>
-    <string name="settings_reset_download_folder_summary">다운로드한 노래에 기본 폴더 사용</string>
-    <string name="settings_diagnostic_logs_summary">앱 진단 로그 읽기 및 복사</string>
-    <string name="settings_log_directory_summary">파일 관리자에서 저장된 로그 파일 찾아보기</string>
-    <string name="settings_check_releases_summary">GitHub에서 새 MegaPlayer 버전 확인</string>
     <string name="settings_share_apk_summary">설치된 앱 패키지를 파일로 공유</string>
-    <string name="settings_system_font_summary">운영체제에서 제공하는 글꼴 사용</string>
     <string name="settings_thumbnail_shape_summary">확장된 플레이어에서 아트워크 모양 선택</string>
     <string name="settings_audio_quality_summary">음질이 높을수록 데이터와 저장공간을 더 사용합니다</string>
     <string name="settings_resume_prompt_summary">앱을 닫을 때 재생 중이었던 경우에만 적용됩니다</string>
@@ -2997,7 +2630,6 @@
     <string name="car_lights_send_now">지금 색상 보내기</string>
     <string name="car_lights_send_now_description">현재 테마 색상 다시 보내기</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="linux_audio_legacy_fallback">MegaPlayer는 Linux에서 오디오에 PipeWire를 사용합니다. PipeWire를 사용할 수 없어 기존 오디오 출력으로 재생 중입니다. PulseAudio 사용자는 그대로 들어도 되고 PipeWire로 전환해도 됩니다.</string>
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
     <string name="remote_api_title">원격 API</string>
     <string name="settings_remote_api_overview">스크립트와 AI 어시스턴트로 재생목록과 재생 관리</string>

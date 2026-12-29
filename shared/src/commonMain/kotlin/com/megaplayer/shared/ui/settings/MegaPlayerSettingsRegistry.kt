@@ -70,10 +70,7 @@ fun rememberMegaPlayerSettingsRegistry(
                                     ),
                                 )
                             }
-                            if (host.platform == SettingsPlatform.DESKTOP) {
-                                add(Res.string.music_video_cache)
-                            }
-                            if (host.platform == SettingsPlatform.ANDROID || host.platform == SettingsPlatform.DESKTOP) {
+                            if (host.platform == SettingsPlatform.ANDROID) {
                                 addAll(
                                     listOf(
                                         Res.string.change_folder,

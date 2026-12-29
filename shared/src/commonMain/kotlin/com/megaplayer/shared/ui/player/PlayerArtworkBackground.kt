@@ -13,13 +13,11 @@ import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -37,7 +35,6 @@ import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -51,15 +48,12 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
@@ -67,9 +61,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -250,35 +242,6 @@ internal fun PlayerBlurredArtworkBackground(
         lyricsGradient = isLyricsVisible,
         pendingScrimAlpha = 0.5f,
     )
-}
-
-@Composable
-fun PlayerFullscreenArtworkBackground(
-    thumbnailUrl: String,
-    playerBackground: PlayerBackgroundStyle,
-    backgroundColor: Color,
-    gradientColors: List<Color>,
-    active: Boolean,
-    textBounds: Rect?,
-    canvasKey: Pair<String, String>?,
-    canvasReady: Boolean,
-    canvasContent: (@Composable (Modifier) -> Unit)?,
-) {
-    CompositionLocalProvider(LocalPlayerBackgroundAnimating provides active) {
-        FullscreenThumbnailBackground(
-            thumbnailUrl = thumbnailUrl,
-            playerBackground = playerBackground,
-            backgroundColor = backgroundColor,
-            gradientColorStops = playerGradientStops(gradientColors),
-            alpha = 1f,
-            transitionBounds = null,
-            isLandscape = false,
-            textBounds = textBounds,
-            canvasKey = canvasKey,
-            canvasReady = canvasReady,
-            canvasContent = canvasContent?.let { render -> @Composable { modifier, _ -> render(modifier) } },
-        )
-    }
 }
 
 @Composable
@@ -798,25 +761,6 @@ private val FullscreenBackdropBlurRadius = 48.dp
 // Animated covers fade in over the bleed's top band and out into its continuation, as shares of the player height.
 private const val VIDEO_TOP_FADE_FRACTION = 0.03f
 private const val VIDEO_BOTTOM_FADE_FRACTION = 0.12f
-
-@Composable
-fun PlayerGradientBackground(
-    colors: List<Color>,
-    animate: Boolean,
-    modifier: Modifier = Modifier,
-    active: Boolean = true,
-    content: @Composable () -> Unit = {},
-) {
-    val stops = rememberAnimatedGradientStops(remember(colors) { playerGradientStops(colors) }, animate, active)
-    Box(
-        modifier.fillMaxSize().drawBehind {
-            val colorStops = stops()
-            if (colorStops.isNotEmpty()) drawRect(Brush.verticalGradient(colorStops = colorStops))
-        },
-    ) {
-        content()
-    }
-}
 
 internal fun playerGradientStops(colors: List<Color>): Array<Pair<Float, Color>> =
     when {

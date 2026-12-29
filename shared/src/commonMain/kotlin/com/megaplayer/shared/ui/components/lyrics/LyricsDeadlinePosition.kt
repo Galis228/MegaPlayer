@@ -19,7 +19,6 @@ import com.megaplayer.shared.model.LyricsEntry
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.LocalVisualWorkActive
 import com.megaplayer.shared.ui.components.lyrics.words.LyricsAnimationStyle
-import com.megaplayer.shared.utils.pacesLyricsFrames
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -266,7 +265,7 @@ internal fun rememberDeadlineLyricsPositionState(
             anchor = anchor,
             positionReader = if (hasLiveReader && !isCasting) ({ readPosition?.invoke() ?: positionFlow.value }) else null,
             displayLeadMs = presentationLead::leadMs,
-            awaitFrame = if (!pacesLyricsFrames) ({ block -> withFrameNanos(block) }) else null,
+            awaitFrame = { block -> withFrameNanos(block) },
             onPosition = { position.value = it },
         )
     }

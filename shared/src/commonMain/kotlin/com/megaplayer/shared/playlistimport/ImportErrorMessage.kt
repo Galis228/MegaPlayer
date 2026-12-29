@@ -18,7 +18,7 @@ import com.megaplayer.shared.generated.resources.import_error_unsupported_playli
 import com.megaplayer.shared.generated.resources.import_error_youtube_dedicated_flow
 import org.jetbrains.compose.resources.getString
 
-/** Message for a failed import in the Android and desktop backup settings. */
+/** Message for a failed import in the backup settings. */
 suspend fun importErrorMessage(throwable: Throwable?): String {
     val key = (throwable as? ImportException)?.errorKey ?: (throwable?.cause as? ImportException)?.errorKey
     return when (key) {

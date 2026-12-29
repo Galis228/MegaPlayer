@@ -31,8 +31,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.megaplayer.shared.ui.utils.LocalDesktopScrollableBox
-import com.megaplayer.shared.utils.isDesktop
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -43,14 +41,9 @@ internal fun ScrollableListBox(
     scrollbarPadding: PaddingValues = PaddingValues(0.dp),
     content: @Composable () -> Unit,
 ) {
-    val container = LocalDesktopScrollableBox.current
-    if (container != null) {
-        container(state, modifier, scrollbarPadding, content)
-    } else {
-        Box(modifier) {
-            content()
-            LazyListScrollbar(state, Modifier.align(Alignment.CenterEnd).padding(scrollbarPadding))
-        }
+    Box(modifier) {
+        content()
+        LazyListScrollbar(state, Modifier.align(Alignment.CenterEnd).padding(scrollbarPadding))
     }
 }
 
@@ -89,8 +82,8 @@ private fun Scrollbar(
     var isDragging by remember(state) { mutableStateOf(false) }
     val alphaState =
         animateFloatAsState(
-            targetValue = if (isDesktop || state.isScrollInProgress || isDragging) 1f else 0f,
-            animationSpec = tween(durationMillis = if (isDesktop) 0 else 400),
+            targetValue = if (state.isScrollInProgress || isDragging) 1f else 0f,
+            animationSpec = tween(durationMillis = 400),
             label = "Scrollbar visibility",
         )
     val interactive by remember(alphaState) { derivedStateOf { alphaState.value > 0f } }

@@ -102,7 +102,6 @@
     <string name="add_to_playlist">Afegeix a una llista</string>
     <string name="artist_list_separator">, </string>
     <string name="view_artist">Visualitza l’artista</string>
-    <string name="view_song_info">Veure la informació de la cançó</string>
     <string name="view_album">Visualitza l’àlbum</string>
     <string name="refetch">Torna a carregar</string>
     <string name="share">Comparteix</string>
@@ -374,10 +373,6 @@
     <string name="settings_updates_title">Actualitzacions</string>
     <string name="settings_updates_available_description">Hi ha una nova actualització de MegaPlayer disponible</string>
     <string name="settings_about_title">Quant a MegaPlayer</string>
-    <string name="devtools_render_backend">Motor de renderització</string>
-    <string name="devtools_render_backend_description">Els canvis s’apliquen en reiniciar. Els ajustos de l’API de renderització de l’entorn i de la JVM tenen prioritat. Skiko pot recórrer a una alternativa si el motor seleccionat no es pot inicialitzar.</string>
-    <string name="devtools_render_backend_auto">Automàtic</string>
-    <string name="devtools_render_backend_software">Programari</string>
     <string name="settings_search_placeholder">Cerca als paràmetres</string>
     <string name="settings_search_no_results">No s’han trobat paràmetres</string>
     <string name="settings_search_no_results_desc">No s’han trobat coincidències per %1$s</string>
@@ -761,7 +756,6 @@
     <string name="device_connect_device_type_android_phone">Telèfon Android</string>
     <string name="device_connect_device_type_desktop">Escriptori</string>
     <string name="device_connect_device_type_unknown">Dispositiu desconegut</string>
-    <string name="device_connect_picker_title">Connecta’t a un dispositiu</string>
     <string name="device_connect_available">Disponible</string>
     <!-- Crash report -->
     <!-- Side Menu -->
@@ -840,14 +834,12 @@
     <string name="play_oldest_first">Reprodueix des de les més antigues</string>
     <string name="compact_rounded">Compacte arrodonit</string>
     <string name="configured">Configurat</string>
-    <string name="could_not_add_to_playlist">No s’ha pogut afegir a %1$s: %2$s</string>
     <string name="could_not_finish_adding_song">No s’ha pogut completar l’afegida de %1$s: %2$s</string>
     <string name="could_not_finish_removing_songs">No s’ha pogut completar l’eliminació de cançons: %1$s</string>
     <string name="could_not_queue_download">No s’ha pogut afegir a la cua de descàrrega</string>
     <string name="deepl_api_key">clau API de DeepL</string>
     <string name="delete_all_recent_from_searches_question">Eliminar totes les cançons de les cerques recents?</string>
     <string name="delete_all_recent_searches_question">Eliminar totes les cerques recents?</string>
-    <string name="delete_downloaded_audio">Eliminar àudio descarregat</string>
     <string name="delete_downloaded_episodes">Eliminar episodis descarregats</string>
     <string name="delete_failed">Eliminació fallida</string>
     <string name="delete_playlist">Eliminar llista de reproducció</string>
@@ -874,8 +866,6 @@
     <string name="explicit">Explícit</string>
     <string name="export_album">Exporta àlbum</string>
     <string name="export_collection">Exporta %1$s</string>
-    <string name="export_format_csv_description">Llista de cançons per a fulls de càlcul</string>
-    <string name="export_format_m3u_description">Fitxer de llista de reproducció amb enllaços de YouTube Music</string>
     <string name="export_as_format">Exporta com a "%1$s"</string>
     <string name="exporting_collection">S’està exportant %1$s</string>
     <string name="export_saved">Exportació guardada</string>
@@ -952,7 +942,6 @@
     <string name="move_to_bottom">Mou al final</string>
     <string name="move_to_top">Mou al principi</string>
     <string name="move_up">Puja</string>
-    <string name="no_editable_playlists">Cap llista de reproducció editable</string>
     <string name="no_matches">Cap coincidència</string>
     <string name="no_newer_metadata">No s’han trobat metadades més noves</string>
     <string name="no_playable_items">No s’han trobat elements reproduïbles</string>
@@ -1224,8 +1213,6 @@
     <string name="token_login_sensitive_warning_title">Aquest testimoni conté dades sensibles.</string>
     <string name="token_login_sensitive_warning_generic">NO comparteixis el testimoni.</string>
     <string name="token_login_error_missing_auth_cookie">Inclou una galeta SAPISID, __Secure-1PAPISID o __Secure-3PAPISID que no estigui buida.</string>
-    <string name="account_picker_title">Tria un canal de YouTube</string>
-    <string name="account_picker_subtitle">Aquest compte de Google té diversos canals. Tria el que vols utilitzar.</string>
     <string name="statistics">Estadístiques</string>
     <string name="save_changes">Desa els canvis</string>
     <string name="legacy_shuffle">Reproducció aleatòria clàssica</string>
@@ -1427,81 +1414,30 @@
     <string name="account_user_icon">Usuari</string>
     <string name="account_logout_confirm">Segur que vols tancar la sessió?</string>
     <string name="account_sign_in">Inicia sessió</string>
-    <string name="account_logout_webview_failed">S’ha tancat la sessió, però no s’ha pogut eliminar el perfil d’inici de sessió de WebView.</string>
-    <string name="account_webview_remove_failed">No s’ha pogut eliminar el perfil d’inici de sessió de WebView.</string>
-    <string name="account_retry_cleanup">Torna a netejar</string>
     <string name="account_login_with_token">Inicia sessió amb token</string>
     <string name="account_login_with_token_hint">Toca per veure o editar tokens</string>
-    <string name="account_downloading_update">Descarregant v%1$s</string>
-    <string name="account_update_available">v%1$s disponible</string>
     <string name="cd_playback_position">Posició de reproducció</string>
-    <string name="cd_account_menu">Menú de compte</string>
     <string name="playback_error">Error de reproducció</string>
-    <string name="spotify_login_title">Inicia sessió - Spotify</string>
-    <string name="spotify_login_unavailable">Inici de sessió de Spotify no disponible</string>
-    <string name="spotify_session_read_failed">No s’ha pogut llegir la sessió de Spotify.</string>
-    <string name="spotify_session_sign_in">Inicia sessió a Spotify per continuar</string>
-    <string name="spotify_login_sign_in">Inici de sessió de Spotify</string>
-    <string name="spotify_login_ready">A punt per obrir l’inici de sessió de Spotify.</string>
-    <string name="spotify_login_waiting">Esperant l’inici de sessió de Spotify…</string>
-    <string name="spotify_login_open">Inici de sessió obert</string>
-    <string name="spotify_login_button">Obre l’inici de sessió de Spotify</string>
     <string name="spotify_import_picker_title">Tria les llistes de reproducció de Spotify</string>
-    <string name="spotify_import_picker_description">Selecciona una llista de reproducció per afegir-la a una destinació existent, o selecciona’n diverses per crear-les per separat.</string>
-    <string name="spotify_import_selected_count">%1$d seleccionades</string>
-    <string name="spotify_import_playlist_label">llista de reproducció de Spotify</string>
     <string name="spotify_import_review">Revisar (%1$d)</string>
-    <string name="spotify_import_limit_warning">Les importacions de Spotify estan limitades als primers 5.000 elements de cada llista.</string>
-    <string name="spotify_import_choose_destination">Tria destí</string>
-    <string name="spotify_import_destination_description">Crea una llista de reproducció sincronitzada de YouTube Music o afegeix aquestes cançons a una que pugis editar.</string>
     <string name="spotify_import_create_new_playlist">Crea una nova llista de reproducció de YouTube Music</string>
-    <string name="spotify_import_existing_playlists">Llistes de reproducció existents</string>
-    <string name="spotify_import_loading_library">Carregant la teva biblioteca de Spotify</string>
-    <string name="spotify_import_loading_playlists">Carregant les llistes de reproducció de Spotify</string>
-    <string name="spotify_import_error_no_playlists">No s’han trobat llistes de reproducció de Spotify.</string>
-    <string name="spotify_import_error_sign_in_failed">Ha fallat l’inici de sessió de Spotify.</string>
-    <string name="spotify_import_error_load_playlists">No s’han pogut carregar les llistes de reproducció de Spotify seleccionades.</string>
-    <string name="spotify_import_error_no_matched_songs">No s’ha pogut emparellar cap cançó d’aquesta llista de reproducció.</string>
-    <string name="spotify_import_error_import_failed">Ha fallat la importació de la llista de reproducció de Spotify.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">S’ha ignorat %1$d llista de reproducció de Spotify que no tenia cap cançó importable.</item>
         <item quantity="many">S’han ignorat %1$d llistes de reproducció de Spotify que no tenien cap cançó importable.</item>
         <item quantity="other">S’han ignorat %1$d llistes de reproducció de Spotify que no tenien cap cançó importable.</item>
     </plurals>
-    <string name="spotify_import_imported_all">S’han importat %1$d llistes de reproducció de Spotify amb %2$d cançons.</string>
     <string name="spotify_import_imported_partial">S’han importat %1$d de %2$d llistes de reproducció amb %3$d cançons. %4$d han fallat.</string>
-    <string name="spotify_import_imported_none">No s’ha pogut importar cap de les llistes de reproducció de Spotify seleccionades.</string>
-    <string name="spotify_import_canceled">S’ha cancel·lat la importació de Spotify després de %1$d de %2$d llistes de reproducció.</string>
-    <string name="spotify_import_all_already_in_destination">Totes les cançons coincidents ja eren a la llista de destinació.</string>
-    <string name="spotify_import_alert_title">Importació de Spotify</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">Idioma i regió</string>
     <string name="settings_content_language">Idioma del contingut predeterminat</string>
     <string name="settings_content_country">País del contingut predeterminat</string>
-    <string name="settings_layouts">Disposicions</string>
-    <string name="settings_app_layout">Disposició de l’aplicació</string>
-    <string name="settings_layout_stage">Escenari</string>
-    <string name="settings_floating_search">Cerca flotant</string>
-    <string name="settings_floating_search_description">Obre la cerca en una finestra emergent de spotlight</string>
-    <string name="settings_system_window_frame">Marc de finestra del sistema</string>
-    <string name="settings_system_window_frame_description">Utilitza el marc de finestra del sistema en lloc de les decoracions personalitzades. Requereix un reinici.</string>
-    <string name="settings_disable_wayland_fix">Desactivar la correcció d’escala de Wayland</string>
-    <string name="settings_disable_wayland_fix_description">Desactivar la detecció automàtica d’escala per a les sessions de Wayland. Requereix un reinici.</string>
-    <string name="settings_crop_album_art">Retalla la caràtula de l’àlbum</string>
-    <string name="settings_crop_album_art_description">Retalla la caràtula de l’àlbum per ajustar-la a la interfície del reproductor</string>
     <string name="settings_solid">Sòlid</string>
-    <string name="settings_swap_player_controls">Intercanvia els botons del reproductor i la informació de la cançó</string>
-    <string name="settings_swap_player_controls_description">Col·loca els controls del reproductor al mig i la informació de la cançó a l’esquerra</string>
     <string name="settings_artist_sources">Fonts d’imatges de l’artista</string>
     <string name="settings_artist_icon_source">Font de la icona de l’artista</string>
     <string name="settings_artist_banner_source">Font de la capçalera de l’artista</string>
-    <string name="settings_artist_source_custom">Personalitzat</string>
     <string name="settings_seconds_value">%1$d segons</string>
-    <string name="settings_playback_speed_locked_listen_together">La velocitat de reproducció és fixa mentre es fa servir Escoltar junts</string>
     <string name="settings_diagnostic_logging">Registre de diagnòstic</string>
     <string name="settings_diagnostic_logging_description">Escriu els informes de diagnòstic de l’aplicació al fitxer de registre local</string>
-    <string name="settings_view_application_logs">Visualitza els registres de l’aplicació</string>
-    <string name="settings_open_log_folder">Obre la carpeta de registres</string>
     <string name="settings_theme_color">Color del tema</string>
     <string name="settings_theme_color_description">Trieu el color utilitzat per generar la paleta de l’aplicació</string>
     <string name="settings_color_hex">Color hexadecimal</string>
@@ -1510,100 +1446,25 @@
     <string name="settings_home_section_items">%1$d elements</string>
     <string name="settings_home_section_dynamic">Secció dinàmica de la pàgina d’inici</string>
     <!-- macOS Application Menu Bar strings -->
-    <string name="menu_file">Fitxer</string>
-    <string name="menu_edit">Edita</string>
-    <string name="menu_account">Compte</string>
-    <string name="menu_view">Visualització</string>
-    <string name="menu_window">Finestra</string>
-    <string name="menu_help">Ajuda</string>
-    <string name="menu_reload">Recarrega</string>
-    <string name="menu_close_window">Tanca finestra</string>
-    <string name="menu_undo">Desfés</string>
-    <string name="menu_redo">Refés</string>
-    <string name="menu_cut">Retalla</string>
-    <string name="menu_copy">Copia</string>
     <string name="menu_paste">Enganxa</string>
-    <string name="menu_select_all">Selecciona tot</string>
-    <string name="menu_play">Reprodueix</string>
-    <string name="menu_pause">Pausa</string>
-    <string name="menu_next">Següent</string>
-    <string name="menu_previous">Anterior</string>
     <string name="menu_seek_forward">Avança en la reproducció</string>
     <string name="menu_seek_backward">Retrocedeix en la reproducció</string>
-    <string name="menu_shuffle">Reproducció aleatòria</string>
     <string name="menu_repeat">Repetir</string>
     <string name="menu_repeat_off">Apagat</string>
     <string name="menu_repeat_all">Tot</string>
     <string name="menu_repeat_one">Una</string>
-    <string name="menu_increase_volume">Augmenta el volum</string>
-    <string name="menu_decrease_volume">Baixa el volum</string>
-    <string name="menu_mute">Silenciar</string>
-    <string name="menu_unmute">Activar so</string>
-    <string name="menu_switch_account">Canviar compte…</string>
-    <string name="menu_sign_out">Tancar sessió</string>
-    <string name="menu_sign_in">Iniciar sessió…</string>
-    <string name="menu_show_lyrics">Mostra lletra</string>
-    <string name="menu_hide_lyrics">Amaga lletra</string>
-    <string name="menu_show_playing_next">Mostra el següent</string>
-    <string name="menu_hide_playing_next">Amaga el següent</string>
-    <string name="menu_fullscreen_player">Reproductor en pantalla completa</string>
-    <string name="menu_library">Biblioteca</string>
-    <string name="menu_enter_full_screen">Pantalla completa</string>
-    <string name="menu_exit_full_screen">Sortir de pantalla completa</string>
-    <string name="menu_minimize">Minimitza</string>
-    <string name="menu_miniplayer">Mini-reproductor</string>
-    <string name="menu_keyboard_shortcuts">Dreceres de teclat</string>
-    <string name="menu_application_logs">Registres de l’aplicació</string>
-    <string name="menu_report_issue">Informa d’un problema…</string>
-    <string name="menu_about_megaplayer">Quant a MegaPlayer</string>
-    <string name="menu_song">Cançó</string>
     <string name="menu_stop">Atura</string>
-    <string name="menu_go_to_current_song">Ves a la cançó actual</string>
-    <string name="menu_set_volume_maximum">Estableix el volum al màxim</string>
-    <string name="menu_set_volume_minimum">Estableix el volum al mínim</string>
-    <string name="menu_shuffle_on">Activat</string>
-    <string name="menu_shuffle_off">Apagat</string>
-    <string name="menu_back">Enrere</string>
-    <string name="menu_forward">Endavant</string>
-    <string name="menu_new_playlist">Nova llista</string>
-    <string name="menu_add_to_playlist">Afegeix a la llista</string>
-    <string name="menu_share">Comparteix</string>
-    <string name="menu_copy_link">Copia enllaç</string>
-    <string name="menu_create_station">Crear estació</string>
-    <string name="menu_play_next">Reprodueix a continuació</string>
-    <string name="menu_add_to_queue">Afegir a la cua</string>
-    <string name="menu_show_artist_in_library">Mostra l’artista a la biblioteca</string>
-    <string name="menu_show_album_in_library">Mostra l’àlbum a la biblioteca</string>
-    <string name="menu_show_in_youtube_music">Mostra a YouTube Music</string>
     <string name="menu_love_song">Afegeix a les cançons preferides</string>
     <string name="menu_unlove_song">Elimina de les cançons preferides</string>
-    <string name="menu_download">Descarregar</string>
-    <string name="menu_remove_download">Eliminar descàrrega</string>
     <string name="menu_history">Historial</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sleep_timer_end_of_song">Fi de la cançó actual</string>
-    <string name="sign_in_to_add_playlists">Inicia sessió per afegir a les llistes de reproducció</string>
     <string name="sign_in">Inicia sessió</string>
-    <string name="stats_for_nerds">Estadístiques per als experts</string>
-    <string name="copy_debug_info">Copia la informació de depuració</string>
-    <string name="copy_url_at_current_time">Copia URL en el moment actual</string>
-    <string name="retry_cleanup">Torna a intentar la neteja</string>
-    <string name="windows_login_helper">Assistent d’inici de sessió de Windows</string>
-    <string name="start_login_process">Inicia el procés d’inici de sessió</string>
     <string name="complete_sign_in">Completa l’inici de sessió</string>
-    <string name="youtube_login_webview_unwritable">No es pot iniciar la sessió a YouTube perquè no es pot escriure al directori de dades del WebView.</string>
-    <string name="confirm_delete_stored_audio">S’esborraran els fitxers d’àudio emmagatzemats seleccionats.</string>
-    <string name="clear_collection_confirm">Esborrar %1$s?</string>
-    <string name="confirm_clear_collection">Tots els fitxers d’àudio emmagatzemats d’aquesta col·lecció seran esborrats.</string>
     <string name="logout">Tanca sessió</string>
     <string name="library">Biblioteca</string>
     <string name="lyrics">Lletra</string>
     <string name="start">Inicia</string>
-    <plurals name="remove_songs_from_device_confirm">
-        <item quantity="one">Suprimir %1$d cançó d’aquest dispositiu?</item>
-        <item quantity="many">Suprimir %1$d cançons d’aquest dispositiu?</item>
-        <item quantity="other">Suprimir %1$d cançons d’aquest dispositiu?</item>
-    </plurals>
     <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Registres del servidor</string>
@@ -1613,118 +1474,49 @@
     <string name="enable_song_cache">Memòria cau de cançons</string>
     <string name="enable_song_cache_desc">Emmagatzema automàticament les cançons durant la reproducció</string>
     <!-- Desktop: application logs -->
-    <string name="app_logs">Registres de l’aplicació</string>
-    <string name="no_logs_available">No hi ha registres disponibles</string>
     <string name="export_logs">Exporta registres</string>
     <!-- Desktop: backup & restore -->
     <string name="create_backup">Crea còpia de seguretat</string>
-    <string name="create_backup_desc">Exporta tots els ajustos, comptes, credencials i dades de la biblioteca</string>
     <string name="restore_backup">Restaura còpia de seguretat</string>
-    <string name="restore_backup_desc">Importa una còpia de seguretat de MegaPlayer d’Android o d’escriptori i reinicia</string>
-    <string name="sensitive_backup">Còpia de seguretat sensible</string>
-    <string name="restore_backup_confirm">Restaurar la còpia de seguretat?</string>
     <string name="restore">Restaura</string>
-    <string name="restoring_backup">S’està restaurant la còpia de seguretat…\nMegaPlayer es reiniciarà automàticament.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="hidden_items_count">Elements ocults (%1$d)</string>
-    <string name="hidden_library_items">Elements de biblioteca ocults</string>
-    <string name="delete_playlist_confirm">Eliminar llista de reproducció</string>
     <!-- Desktop: Listen Together -->
     <string name="join_room">Unir-se a la sala</string>
     <!-- Desktop: onboarding -->
     <string name="privacy_policy">Llegeix la nostra política de privadesa</string>
     <string name="log_in">Inicia la sessió</string>
     <string name="restore_from_backup">Restaura des de còpia de seguretat</string>
-    <string name="onboarding_backup_picker_title">Restaura la còpia de seguretat de MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">No s’ha pogut obrir el selector de còpia de seguretat: %1$s</string>
-    <string name="onboarding_backup_restore_failed">La restauració ha fallat: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="edit_sidebar">Edita la barra lateral</string>
     <string name="exit_fullscreen">Sortir de pantalla completa</string>
     <string name="fullscreen">Pantalla completa</string>
     <string name="go_back">Enrere</string>
     <string name="search_music">Cerca música…</string>
     <string name="clear_search">Neteja la cerca</string>
-    <string name="remove_from_search_history">Elimina %1$s de l’historial de cerca</string>
     <string name="downloading">S’està descarregant</string>
-    <string name="downloading_count">Descarregant (%1$d)</string>
     <string name="queued">En cua</string>
     <string name="stop_downloading">Atura la descàrrega</string>
     <string name="drag_to_reorder_x">Arrossega per reordenar %1$s</string>
-    <string name="close_fullscreen_player">Tancar reproductor a pantalla completa</string>
-    <string name="exit_expanded_mode">Sortir del mode expandit</string>
-    <string name="close_search">Tancar la cerca</string>
-    <string name="search_for_music">Cerca de música…</string>
-    <string name="close_video_fullscreen">Tancar el vídeo en pantalla completa</string>
     <string name="switch_to_audio">Canvia a àudio</string>
     <string name="prefer_word_synced_lyrics">Dona preferència a les lletres sincronitzades paraula per paraula</string>
     <string name="prefer_word_synced_lyrics_description">Cerca les marques de temps de cada paraula a les fonts activades abans de fer servir lletres sincronitzades per línies o sense sincronitzar</string>
     <string name="thumbnail">Miniatura</string>
     <string name="miniplayer">Mini-reproductor</string>
-    <string name="no_track_playing">Cap cançó en reproducció</string>
-    <string name="enter_focus_mode">Entra al mode de concentració</string>
-    <string name="close_miniplayer">Tanca el minireproductor</string>
-    <string name="exit_focus_mode">Surt del mode de concentració</string>
     <string name="more_options_for">Més opcions per a %1$s</string>
-    <string name="keyboard_shortcuts_sheet">Full de dreceres de teclat</string>
-    <string name="keyboard_shortcuts">Dreceres de teclat</string>
-    <string name="press_x_or_esc_to_dismiss">Prem %1$s ` o Esc per descartar</string>
-    <string name="search_shortcuts">Cerca dreceres…</string>
-    <string name="no_shortcuts_matching">No hi ha dreceres que coincideixin amb %1$s</string>
     <string name="or">o</string>
-    <string name="no_lyrics_for_this_track">No hi ha lletra per a aquesta pista</string>
     <!-- Desktop: keyboard shortcuts sheet -->
-    <string name="shortcuts_playback">Reproducció</string>
-    <string name="shortcuts_volume">Volum</string>
-    <string name="shortcuts_music_video">Vídeo musical</string>
-    <string name="shortcuts_navigation_interface">Navegació i interfície</string>
-    <string name="shortcut_play_pause">Reproduir / Pausa</string>
-    <string name="shortcut_seek_backward_forward">Retrocedeix o avança 5 s</string>
-    <string name="shortcut_jump_percent" formatted="false">Salta al 0\u0025 – 90\u0025</string>
-    <string name="shortcut_next_track">Pista següent</string>
-    <string name="shortcut_previous_track">Pista anterior</string>
-    <string name="shortcut_toggle_shuffle">Commuta l’aleatori</string>
-    <string name="shortcut_cycle_repeat">Canvia el mode de repetició</string>
-    <string name="shortcut_volume_up_down">Volum amunt / avall 10\u0025</string>
-    <string name="shortcut_volume_step">Pas de volum amunt / avall</string>
-    <string name="shortcut_mute_unmute">Silencia o reactiva el so</string>
-    <string name="shortcut_toggle_video">Canvia mode de vídeo / visor</string>
-    <string name="shortcut_toggle_fullscreen_video">Commuta vídeo en pantalla completa</string>
-    <string name="shortcut_toggle_captions">Activa o desactiva els subtítols</string>
-    <string name="shortcut_open_search">Obre cerca</string>
-    <string name="shortcut_toggle_lyrics">Commuta el panell / calaix de lletra</string>
-    <string name="shortcut_toggle_queue">Commuta el panell / calaix de la cua</string>
-    <string name="shortcut_toggle_device_connect">Commutar el panell de connexió de dispositius</string>
     <string name="shortcut_open_settings">Obre els paràmetres</string>
-    <string name="shortcut_toggle_shortcuts">Commuta el panell de dreceres</string>
-    <string name="shortcut_developer_log">Visor de registre de desenvolupador</string>
-    <string name="shortcut_dismiss_dialogs">Tanca els diàlegs o surt de pantalla completa</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Afegeix la romanització sota la lletra</string>
     <string name="allow_song_to_be_liked_again">Permet tornar a marcar aquesta cançó amb m’agrada.</string>
-    <string name="display_gaps_between_sections">Mostra els espais entre seccions de lletra</string>
     <string name="downloading_percent">Descarregant… %1$d%2$s</string>
-    <string name="follow_agent_positioning_hints">Segueix les indicacions de posicionament de l’agent</string>
-    <string name="hide_lyrics">Amaga la lletra</string>
-    <string name="hide_queue">Amaga la cua</string>
     <string name="lyrics_menu">Menú de lletra</string>
-    <string name="make_available_offline">Fes que estigui disponible per a la reproducció sense connexió</string>
-    <string name="media_details">Detalls multimèdia</string>
     <string name="no_provider_results_found">No s’han trobat resultats del proveïdor</string>
     <string name="remove_from_playlist">Elimina de la llista</string>
     <string name="remove_from_saved_podcasts">Elimina dels pòdcasts guardats</string>
-    <string name="romanize_track">Romanitzar pista</string>
     <string name="save_podcast">Guarda pòdcast</string>
-    <string name="select_to_cancel">Selecciona per cancel·lar</string>
-    <string name="show_interval_indicator">Indicador d’interval</string>
-    <string name="show_lyrics">Mostra lletres</string>
-    <string name="show_queue">Mostra cua</string>
-    <string name="sleep_label">Dormir</string>
-    <string name="stopping_after_current_song">Aturar després de la cançó actual</string>
-    <string name="stop_music_after_set_time">Atura la música després d’un temps establert</string>
     <string name="unsubscribe">Cancel·la la subscripció</string>
     <!-- Desktop media details dialog -->
     <string name="detail_add_token">Afegeix Token</string>
@@ -1732,7 +1524,6 @@
     <string name="detail_in_library">A la biblioteca</string>
     <string name="detail_remove_token">Suprimeix el token</string>
     <string name="dislike_this_song_on_youtube_music">No m’agrada aquesta cançó a YouTube Music</string>
-    <string name="technical_information">Informació tècnica</string>
     <!-- Desktop queue / context menu descriptions -->
     <plurals name="n_hidden_song">
         <item quantity="one">%1$d amagada</item>
@@ -1745,13 +1536,6 @@
         <item quantity="other">%1$d cançons</item>
     </plurals>
     <!-- Desktop: misc additions for i18n -->
-    <string name="app_data">Dades de l’aplicació</string>
-    <string name="backup_picker_title">Restaura la còpia de seguretat de MegaPlayer</string>
-    <string name="create_backup_dialog_title">Crea la còpia de seguretat de MegaPlayer</string>
-    <string name="backup_created">Còpia de seguretat creada</string>
-    <string name="backup_failed">Ha fallat la còpia de seguretat: %1$s</string>
-    <string name="could_not_open_file_picker">No s’ha pogut obrir el seleccionador de fitxers: %1$s</string>
-    <string name="restore_replaces_data">Això substitueix la configuració actual, les credencials, els comptes i les dades de la biblioteca. MegaPlayer es reiniciarà automàticament.</string>
     <string name="create_backup_countdown">Crea còpia de seguretat (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Com funciona</string>
@@ -1764,7 +1548,6 @@
     <string name="lastfm_login_session_invalid">Resposta de sessió invàlida</string>
     <string name="listenbrainz_description">Connecta ListenBrainz i ajusta el registre de reproduccions</string>
     <string name="listenbrainz_connected_as">Connectat com a %1$s</string>
-    <string name="update_downloading_manager">S’està descarregant el gestor d’actualitzacions</string>
     <string name="update_failed">L’actualització ha fallat</string>
     <string name="listenbrainz_connect_failed">Connexió fallida</string>
     <!-- Desktop: history screen -->
@@ -1774,33 +1557,13 @@
     <string name="radio">Ràdio</string>
     <string name="artist_actions">Accions de l’artista</string>
     <!-- Desktop: library screen -->
-    <string name="create_playlist_dialog_title">Crea una llista</string>
-    <string name="playlist_create_action">Crea</string>
     <!-- Desktop: local playlist screens -->
-    <string name="liked_songs_title">Cançons que t’agraden</string>
-    <string name="liked_songs_subtitle">Les teves cançons favorites</string>
     <string name="liked_songs_empty">No hi ha cap cançó que t’agradi</string>
-    <string name="liked_songs_empty_hint">Les cançons que marquis amb m’agrada apareixeran aquí.\nToca el cor de qualsevol cançó per afegir-la a la llista.</string>
-    <string name="top_playlist_title">El meu Top 100</string>
-    <string name="top_playlist_subtitle">Basat en el teu historial de reproducció</string>
-    <string name="top_playlist_empty">Encara no hi ha cançons</string>
-    <string name="top_playlist_empty_hint">Escolta música per crear la llista de les 100 cançons més escoltades.</string>
     <string name="downloaded_songs_title">Cançons descarregades</string>
     <string name="downloaded_songs_subtitle">Disponible sense connexió</string>
     <string name="downloaded_songs_empty">Cap cançó descarregada</string>
     <string name="downloaded_songs_empty_hint">Fes clic al botó de descàrrega de qualsevol cançó per guardar-la per escoltar-la sense connexió.</string>
-    <string name="cached_songs_title">Cançons a la memòria cau</string>
-    <string name="cached_songs_subtitle">%1$s MB emmagatzemats mentre es reprodueix en línia</string>
-    <string name="cached_songs_empty">Cap cançó en memòria cau</string>
-    <string name="cached_songs_empty_hint">Les cançons desades a la memòria cau durant la reproducció apareixeran aquí.</string>
-    <string name="uploaded_songs_title">Cançons carregades</string>
-    <string name="uploaded_songs_subtitle">Cançons que has carregat a YouTube Music</string>
-    <string name="uploaded_songs_empty">Cap cançó carregada</string>
-    <string name="uploaded_songs_empty_hint">Les cançons que carregues a YouTube Music apareixeran aquí.</string>
-    <string name="upload_action">Pujar</string>
-    <string name="uploading_action">Pujant…</string>
     <string name="menu">Menú</string>
-    <string name="remove_from_device_desc">Suprimeix del dispositiu</string>
     <!-- Desktop: podcast screen -->
     <string name="podcast_actions">Accions del pòdcast</string>
     <string name="no_episode_description">No hi ha descripció disponible per a aquest episodi.</string>
@@ -1811,47 +1574,15 @@
     </plurals>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_unknown">Desconegut</string>
-    <string name="tray_unknown_title">Títol desconegut</string>
-    <string name="tray_by">de %1$s</string>
-    <string name="tray_tooltip_playing">Reproduint: %1$s • %2$s</string>
-    <string name="tray_tooltip_paused">Pausat: %1$s • %2$s</string>
-    <string name="tray_pause">Pausa</string>
-    <string name="tray_play">Reprodueix</string>
-    <string name="tray_next_track">Pista següent</string>
-    <string name="tray_previous_track">Pista anterior</string>
-    <string name="tray_hide_window">Amaga la finestra</string>
-    <string name="tray_show_window">Mostra la finestra</string>
-    <string name="desktop_minimize_to_tray">Minimitza a la safata del sistema</string>
-    <string name="desktop_minimize_to_tray_desc">En tancar la finestra, MegaPlayer es minimitzarà a la safata del sistema en lloc de tancar-se</string>
-    <string name="desktop_tray_toggle_on_click">Amaga o mostra en fer clic a la icona de la safata</string>
-    <string name="desktop_tray_toggle_on_click_desc">En fer clic amb el botó esquerre a la icona de la safata, es mostrarà o s’amagarà la finestra de MegaPlayer</string>
-    <string name="tray_show_miniplayer">Mostra el minireproductor</string>
-    <string name="tray_settings">Paràmetres</string>
-    <string name="tray_quit_megaplayer">Tanca MegaPlayer</string>
     <!-- Desktop: YouTube login -->
-    <string name="sign_in_youtube_music">Inicia sessió - YouTube Music</string>
-    <string name="webview_cleanup_failed">No s’ha pogut eliminar el perfil d’inici de sessió de WebView.</string>
-    <string name="clearing_signin_session">S’està netejant la sessió d’inici de sessió incompleta…</string>
-    <string name="signin_cleanup_failed">Ha fallat la neteja de la sessió d’inici de sessió.</string>
     <string name="channel_switch_unavailable">Canvi de canal no disponible</string>
     <string name="channel_switch_recovery_hint">No s’han pogut carregar els teus canals de YouTube. Torna a iniciar la sessió per actualitzar-la i, després, tria un canal.</string>
     <string name="channel_switch_sign_in_again">Torna a iniciar la sessió</string>
     <string name="channel_switch_browse_hint">Obre el menú de la foto de perfil a la pàgina de YouTube Music, tria el teu canal i selecciona %1$s.</string>
-    <string name="youtube_signin_unavailable">Inici de sessió a YouTube no disponible</string>
-    <string name="ready_to_start_login">Llest per començar l’inici de sessió.</string>
-    <string name="launching_external_login">S’està obrint la finestra d’inici de sessió externa…</string>
-    <string name="login_helper_not_found">Error: No s’ha trobat l’auxiliar. S’ha cercat als recursos i als camins de reserva.</string>
-    <string name="login_successful_syncing">Sessió iniciada. S’està sincronitzant…</string>
-    <string name="login_window_closed_unfinished">Finestra d’inici de sessió tancada sense finalitzar.</string>
-    <string name="login_window_closed_or_failed">Finestra d’inici de sessió tancada o ha fallat.</string>
-    <string name="login_helper_failed">L’auxiliar ha fallat: %1$s</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <string name="default_app_storage">Emmagatzematge de l’aplicació per defecte</string>
-    <string name="select_download_directory">Selecciona el directori de descàrregues</string>
     <string name="change_folder">Canvia carpeta</string>
-    <string name="cached_resolutions">Resolucions en memòria cau: %1$d</string>
     <!-- Shared UI components -->
     <string name="pinned">Fixat</string>
     <string name="link_copied_to_clipboard">Enllaç copiat al porta-retalls</string>
@@ -1867,14 +1598,8 @@
     <string name="playback_error_network">No s’ha pogut connectar a YouTube per obtenir les dades del flux.</string>
     <string name="playback_error_unknown_resolution">Error de resolució del flux desconegut.</string>
     <string name="playback_error_unknown">Error de reproducció desconegut.</string>
-    <string name="playback_error_track_not_found">No s’ha pogut trobar la pista sol·licitada.</string>
     <string name="playback_error_unable_to_play_link">No s’ha pogut reproduir l’enllaç sol·licitat.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
-    <string name="could_not_download_update_manager">No s’ha pogut descarregar el gestor d’actualitzacions</string>
-    <string name="update_not_published_stable">L’actualització seleccionada no és una versió estable publicada</string>
-    <string name="failed_to_load_logs">No s’ha pogut carregar els registres: %1$s</string>
-    <string name="logs_exported_to">Registres exportats a: %1$s</string>
-    <string name="failed_to_export_logs">No s’ha pogut exportar els registres</string>
     <string name="imported_playlist">Llista importada</string>
     <string name="song_type">Cançó</string>
     <!-- Playlist Imports -->
@@ -1899,24 +1624,11 @@
     <string name="import_paste_amazon_prompt">Enganxa un enllaç d’Amazon Music</string>
     <string name="apple_music_sign_in">Inicia sessió d’Apple Music</string>
     <string name="apple_music_login_failed">Ha fallat l’inici de sessió d’Apple Music</string>
-    <string name="apple_music_session_sign_in">Inicia sessió amb el teu Apple ID a la finestra superior per continuar.</string>
     <string name="import_connect_deezer_account">Inicia sessió amb el compte de Deezer</string>
-    <string name="import_deezer_session_sign_in">Inicia sessió amb el teu compte de Deezer a la finestra superior per continuar.</string>
-    <string name="import_deezer_picker_title">Tria de la biblioteca de Deezer</string>
-    <string name="import_deezer_picker_description">Selecciona les llistes de reproducció que vols importar</string>
-    <string name="import_deezer_selected_count">%1$d seleccionades</string>
     <string name="deezer_login_failed">Ha fallat l’inici de sessió de Deezer</string>
     <string name="import_connect_tidal_account">Inicia sessió amb un compte de Tidal</string>
-    <string name="import_tidal_session_sign_in">Inicia sessió amb el teu compte de Tidal a la finestra superior per continuar.</string>
-    <string name="import_tidal_picker_title">Tria de la biblioteca de Tidal</string>
-    <string name="import_tidal_picker_description">Selecciona les llistes de reproducció que vols importar</string>
-    <string name="import_tidal_selected_count">%1$d seleccionades</string>
     <string name="tidal_login_failed">L’inici de sessió a Tidal ha fallat</string>
     <string name="import_connect_amazon_music_account">Inicia sessió amb el compte d’Amazon Music</string>
-    <string name="import_amazon_music_session_sign_in">Inicia sessió amb el teu compte d’Amazon a la finestra de dalt per continuar.</string>
-    <string name="import_amazon_picker_title">Tria de la biblioteca d’Amazon Music</string>
-    <string name="import_amazon_picker_description">Selecciona les llistes de reproducció que vols importar</string>
-    <string name="import_amazon_selected_count">%1$d seleccionades</string>
     <string name="amazon_music_login_failed">L’inici de sessió d’Amazon Music ha fallat</string>
     <string name="import_notifier_title">S’està important la llista de reproducció</string>
     <string name="import_status_fetching_metadata">S’està obtenint les metadades de la llista de reproducció…</string>
@@ -1933,9 +1645,7 @@
     <string name="import_notification_failed">No s’ha pogut importar "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Aquest enllaç no s’ha reconegut o no és compatible.</string>
     <string name="import_error_empty_playlist">La llista de reproducció no té cap cançó importable.</string>
-    <string name="import_error_load_failed">No s’ha pogut carregar la llista de reproducció: %1$s</string>
     <string name="import_error_details_title">Detalls d’importació i errors</string>
-    <string name="import_error_details_summary">%1$d pistes no s’han pogut carregar o coincidir:</string>
     <string name="import_duplicate_playlist_title">La llista de reproducció ja existeix</string>
     <string name="import_duplicate_playlist_message">Una llista de reproducció anomenada "%1$s" ja existeix amb %2$d pistes. Importar igualment?</string>
     <string name="import_duplicate_playlist_import_anyway">Importar igualment</string>
@@ -1957,24 +1667,10 @@
     <!-- Player control button labels -->
     <string name="video_viewer">Visor de vídeo</string>
     <string name="subtitles">Subtítols</string>
-    <string name="open_miniplayer">Obre el miniplay</string>
     <string name="active">Actiu</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_video_id_cpn">ID del vídeo / CPN</string>
-    <string name="video_stats_na">No disponible</string>
-    <string name="video_stats_mv_source">MV Origen</string>
     <string name="video_stats_video_codec">Codec de vídeo</string>
-    <string name="video_stats_container_format">Format de contenidor</string>
     <string name="video_stats_resolution">Resolució</string>
-    <string name="video_stats_current_fps">FPS actual</string>
-    <string name="video_stats_dropped_frames">Fotogrames perduts</string>
-    <string name="video_stats_av_sync">Sincronització A/V (Deriva)</string>
-    <string name="video_stats_render_latency">Latència de renderització</string>
-    <string name="video_stats_color_space">Espai de color</string>
-    <string name="video_stats_stream_source">Font del flux</string>
-    <string name="video_stats_media_stream">Flux multimèdia</string>
-    <string name="video_stats_position_vol">Posició / Volum</string>
-    <string name="video_stats_date">Data</string>
     <!-- Album / item type fallbacks -->
     <string name="album_type">Àlbum</string>
     <string name="music_video_type">Vídeo musical</string>
@@ -2203,21 +1899,6 @@
     <string name="updates_notification_settings">Configuració de notificacions d’Android</string>
     <string name="widget_recognizer_open_result">Obre la cançó identificada</string>
     <string name="statistics_load_failed">No s’han pogut actualitzar les estadístiques. Torna-ho a intentar.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer no és compatible amb aquest sistema operatiu. Fes servir Windows 10 o posterior, macOS o una distribució de Linux que no sigui Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Mostra o amaga el reproductor ampliat</string>
-    <string name="desktop_display_unavailable">MegaPlayer no s’ha pogut connectar a la pantalla X d’aquesta sessió. Inicia’l des de la sessió d’escriptori amb DISPLAY definit.</string>
-    <string name="webkit_install_hint">L’inici de sessió integrat requereix WebKitGTK 4.1 (%1$s). Instal·la’l amb el gestor de paquets del sistema.</string>
-    <string name="webkit_install_command">Instal·la’l amb:\n%1$s</string>
-    <string name="webkit_appimage_hint">Les versions AppImage també fan servir les biblioteques WebKitGTK del sistema per iniciar sessió.</string>
-    <string name="search_history_keyboard_hint">Fes servir ↑/↓ per seleccionar, Retorn per cercar o Supr per eliminar.</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (Òptima: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominals</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d perduts (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Àudio: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Volum: %2$s</string>
-    <string name="download_folder_unavailable">No s’ha pogut fer servir aquesta carpeta. Tria una carpeta amb permís d’escriptura a la qual el sistema o l’entorn aïllat permeti accedir a MegaPlayer.</string>
-    <string name="window_maximize">Maximitza</string>
-    <string name="window_restore">Restaura la finestra</string>
     <string name="equalizer_stream_unavailable">L’equalitzador i el preamplificador no estan disponibles per a aquest flux. Els canvis s’aplicaran quan es reprodueixi una cançó compatible.</string>
     <string name="sleep_timer_end_current_song_description">Temporitzador d’aturada: final de la cançó actual</string>
     <string name="repeat_mode_description">Repetició: %1$s</string>
@@ -2282,7 +1963,6 @@
     <string name="download_filter_not_in_playlist">Fora de la llista de reproducció</string>
     <string name="download_filter_unavailable">No s’ha pogut carregar la llista de reproducció completa. Es mostren totes les descàrregues. Torna-ho a provar per aplicar el filtre de la llista.</string>
     <string name="statistics_share">Comparteix les estadístiques d’escolta</string>
-    <string name="statistics_save_image">Desa la imatge de les estadístiques</string>
     <string name="statistics_share_failed">No s’ha pogut crear ni compartir la imatge de les estadístiques. Torna-ho a provar.</string>
     <string name="queue_move">Mou</string>
     <string name="queue_multi_select">Selecció múltiple</string>
@@ -2341,7 +2021,6 @@
     <string name="playback_reconnecting">S’està tornant a connectar...</string>
     <string name="keep_paused_on_song_change">Mantén la pausa en canviar de cançó</string>
     <string name="keep_paused_on_song_change_description">Mantén la reproducció en pausa quan saltis o seleccionis una altra cançó en aquest dispositiu</string>
-    <string name="error_audio_output_unavailable">La sortida d’àudio no està disponible. Comprova la configuració d’àudio del sistema i torna a iniciar la reproducció.</string>
     <string name="playlist_removed_from_youtube">Aquesta llista de reproducció ja no està disponible a YouTube Music i s’ha eliminat de la teva biblioteca. Les cançons descarregades continuen disponibles.</string>
     <string name="mini_player_cookie_artwork">Portada amb forma de galeta</string>
     <string name="mini_player_shape_motion">Gira la forma de galeta durant la reproducció</string>
@@ -2394,12 +2073,9 @@
     <string name="settings_artist_banner_summary">Tria imatges de capçalera de YouTube, Apple Music, Last.fm o personalitzades</string>
     <string name="settings_auto_playlist_summary">Mostra aquesta llista automàtica a la biblioteca</string>
     <string name="settings_palette_style_summary">Canvia com l’aplicació combina els colors generats del tema</string>
-    <string name="settings_library_density_summary">Nombre de columnes de la graella de la biblioteca</string>
-    <string name="settings_library_grid_columns">Columnes de la quadrícula de la biblioteca</string>
     <string name="settings_interface_density_summary">Mida del text, les icones i els controls de tota l’aplicació</string>
     <string name="settings_initial_tab_summary">Tria quina pestanya s’obre en iniciar l’aplicació</string>
     <string name="settings_bottom_navigation_summary">Mantén la navegació a la part inferior en pantalles amples</string>
-    <string name="settings_app_layout_summary">Tria com el contingut i el reproductor es reparteixen la finestra</string>
     <string name="settings_swipe_sensitivity_summary">Ajusta la facilitat per canviar de cançó amb un lliscament</string>
     <string name="settings_player_control_summary">Mostra aquest control al reproductor ampliat</string>
     <string name="settings_mini_player_control_summary">Mostra aquest control al minireproductor</string>
@@ -2418,12 +2094,7 @@
     <string name="settings_room_help_summary">Codis de sala, controls de l’amfitrió i suggeriments de cançons</string>
     <string name="settings_room_address_summary">Afegeix i gestiona servidors de sala personalitzats</string>
     <string name="settings_download_folder_summary">Tria on es desen les cançons descàrregues</string>
-    <string name="settings_reset_download_folder_summary">Utilitza la carpeta predeterminada per a les cançons descàrregues</string>
-    <string name="settings_diagnostic_logs_summary">Llegeix i copia el registre de diagnòstic de l’aplicació</string>
-    <string name="settings_log_directory_summary">Explora els registres desats al gestor de fitxers</string>
-    <string name="settings_check_releases_summary">Cerca a GitHub una versió més recent de MegaPlayer</string>
     <string name="settings_share_apk_summary">Comparteix el paquet de l’aplicació instal·lada com a fitxer</string>
-    <string name="settings_system_font_summary">Utilitza la font que proporciona el sistema operatiu</string>
     <string name="settings_thumbnail_shape_summary">Tria la forma de les imatges al reproductor ampliat</string>
     <string name="settings_audio_quality_summary">Una qualitat més alta consumeix més dades i emmagatzematge</string>
     <string name="settings_resume_prompt_summary">Demana confirmació abans de reprendre la cua desada en iniciar l’aplicació</string>

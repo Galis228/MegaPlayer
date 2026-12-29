@@ -414,7 +414,6 @@ fun QueueScreen(
     reorderEnabled: Boolean = true,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     session: QueueSession? = null,
-    isDesktopPanel: Boolean = false,
     hideBarsOnScroll: Boolean = false,
     headerActions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -437,7 +436,7 @@ fun QueueScreen(
     var draggingEntryKey by remember { mutableStateOf<Long?>(null) }
     val isUnlocked = !Settings.shared.isQueueLocked
     val isTv = LocalIsTv.current
-    val swipeToRemoveWhenLocked = !isDesktopPanel && !isTv && Settings.shared.swipeToRemoveFromQueue
+    val swipeToRemoveWhenLocked = !isTv && Settings.shared.swipeToRemoveFromQueue
     val queueFocusRequester = remember { FocusRequester() }
     var tvMovement by remember { mutableStateOf(TvQueueMovement()) }
     var tvSelecting by remember { mutableStateOf(hasSelection) }
@@ -497,7 +496,7 @@ fun QueueScreen(
             emptyList()
         }
     var hasScrolledToCurrent by remember { mutableStateOf(false) }
-    val queueHeadingCount = if (!isDesktopPanel && state.tracks.isNotEmpty()) 1 else 0
+    val queueHeadingCount = if (state.tracks.isNotEmpty()) 1 else 0
     var tvScrollTarget by remember { mutableStateOf<TvReorderScrollTarget?>(null) }
     val trackKeys = remember(state.tracks) { state.tracks.map(QueueTrack::uniqueKey) }
     LaunchedEffect(tvScrollTarget, trackKeys, queueHeadingCount) {
@@ -622,11 +621,7 @@ fun QueueScreen(
                         PlaylistHeader(
                             playlist = state.playlist,
                             shape =
-                                if (isDesktopPanel) {
-                                    RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
-                                } else {
-                                    queueItemShape
-                                },
+                            queueItemShape,
                             isQueueLoading = state.isQueueLoading,
                             selectedCount = state.selectedEntryKeys.size,
                             allSelected =
@@ -1018,11 +1013,7 @@ fun QueueScreen(
                     isShuffleOn = state.isShuffleOn,
                     repeatMode = state.repeatMode,
                     collapseIcon =
-                        if (isDesktopPanel) {
-                            MegaPlayerIcons.AutoMirrored.Filled.KeyboardArrowRight
-                        } else {
-                            MegaPlayerIcons.Rounded.KeyboardArrowDown
-                        },
+                        MegaPlayerIcons.Rounded.KeyboardArrowDown,
                     selectionActions = queueSelectionActions.takeIf { hasSelection },
                     onEvent = onEvent,
                     modifier =

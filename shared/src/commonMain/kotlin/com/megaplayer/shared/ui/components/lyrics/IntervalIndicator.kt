@@ -144,7 +144,7 @@ internal fun IntervalIndicator(
     ) {
         if (surfaceVisible && hasVisibleRing) {
             WavyCircularProgressIndicator(
-                // Material3 reads this lambda for semantics and for the arc, in its draw (Android) or its draw cache (desktop, iOS).
+                // Material3 reads this lambda for semantics and for the arc, in its draw (Android) or its draw cache (iOS).
                 // Semantics observe only the step, so accessibility updates PROGRESS_SEMANTICS_STEPS times per gap. Reads made while
                 // the ring draws observe the exact value, so the arc stays smooth where the cache captures the progress.
                 progress = {

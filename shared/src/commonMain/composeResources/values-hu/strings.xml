@@ -319,9 +319,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">MegaPlayer biztonsági mentésének visszaállítása</string>
-    <string name="onboarding_backup_picker_error">Nem sikerült megnyitni a biztonsági mentés kiválasztóját: %1$s</string>
-    <string name="onboarding_backup_restore_failed">A visszaállítás sikertelen: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -439,21 +436,6 @@
     <string name="updates_notification_settings">Android-értesítési beállítások</string>
     <string name="widget_recognizer_open_result">Felismert dal megnyitása</string>
     <string name="statistics_load_failed">Nem sikerült frissíteni a statisztikákat. Próbáld újra.</string>
-    <string name="desktop_platform_unsupported">A MegaPlayer nem támogatja ezt az operációs rendszert. Használj Windows 10-et vagy újabbat, macOS-t, illetve az Omarchytól eltérő Linux-disztribúciót.</string>
-    <string name="shortcut_toggle_expanded">Kibontott lejátszó be- és kikapcsolása</string>
-    <string name="desktop_display_unavailable">A MegaPlayer nem tudott csatlakozni a munkamenet X-kijelzőjéhez. Indítsd az asztali munkamenetből, beállított DISPLAY változóval.</string>
-    <string name="webkit_install_hint">A beépített bejelentkezéshez WebKitGTK 4.1 szükséges (%1$s). Telepítsd a rendszer csomagkezelőjével.</string>
-    <string name="webkit_install_command">Telepítsd ezzel:\n%1$s</string>
-    <string name="webkit_appimage_hint">Az AppImage-kiadások is a rendszer WebKitGTK-könyvtárait használják a bejelentkezéshez.</string>
-    <string name="search_history_keyboard_hint">A ↑/↓ gombbal választhatsz, az Enter gombbal kereshetsz, a Delete gombbal törölhetsz.</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (Optimális: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s névleges</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d eldobva (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Hang: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Hangerő: %2$s</string>
-    <string name="download_folder_unavailable">Ez a mappa nem használható. Válassz olyan írható mappát, amelyhez a rendszer vagy az elkülönített környezet hozzáférést enged a MegaPlayer számára.</string>
-    <string name="window_maximize">Teljes méret</string>
-    <string name="window_restore">Ablak visszaállítása</string>
     <string name="equalizer_stream_unavailable">A hangszínszabályzó és az előerősítő nem érhető el ennél az adatfolyamnál. A módosítások egy támogatott dal lejátszásakor lépnek érvénybe.</string>
     <string name="sleep_timer_end_current_song_description">Alvásidőzítő: az aktuális dal vége</string>
     <string name="repeat_mode_description">Ismétlés: %1$s</string>
@@ -531,11 +513,9 @@
     <string name="settings_artist_banner_summary">Válassz fejlécképeket a YouTube, Apple Music, Last.fm kínálatából vagy saját képeidből</string>
     <string name="settings_auto_playlist_summary">Jelenjen meg ez az automatikus lejátszási lista a könyvtárban</string>
     <string name="settings_palette_style_summary">Módosítsd, hogyan kombinálja az alkalmazás a létrehozott témaszíneket</string>
-    <string name="settings_library_density_summary">Oszlopok száma a könyvtár rácsában</string>
     <string name="settings_interface_density_summary">A szöveg, ikonok és vezérlők mérete az egész alkalmazásban</string>
     <string name="settings_initial_tab_summary">Válaszd ki, melyik lap nyíljon meg az alkalmazás indításakor</string>
     <string name="settings_bottom_navigation_summary">Széles képernyőn is alul maradjon a navigáció</string>
-    <string name="settings_app_layout_summary">Válaszd ki a tartalom és a lejátszó elrendezését az ablakban</string>
     <string name="settings_swipe_sensitivity_summary">Állítsd be, milyen könnyen váltson dalt egy csúsztatás</string>
     <string name="settings_player_control_summary">Jelenjen meg ez a vezérlő a kibontott lejátszóban</string>
     <string name="settings_mini_player_control_summary">Jelenjen meg ez a vezérlő a minilejátszóban</string>
@@ -554,12 +534,7 @@
     <string name="settings_room_help_summary">Szobakódok, házigazdai vezérlők és daljavaslatok</string>
     <string name="settings_room_address_summary">Egyéni szobakiszolgálók hozzáadása és kezelése</string>
     <string name="settings_download_folder_summary">Válaszd ki a letöltött dalok mentési helyét</string>
-    <string name="settings_reset_download_folder_summary">Az alapértelmezett mappa használata a letöltött dalokhoz</string>
-    <string name="settings_diagnostic_logs_summary">Olvasd el és másold ki az alkalmazás diagnosztikai naplóját</string>
-    <string name="settings_log_directory_summary">Böngészd a mentett naplófájlokat a fájlkezelőben</string>
-    <string name="settings_check_releases_summary">Keress újabb MegaPlayer-verziót a GitHubon</string>
     <string name="settings_share_apk_summary">A telepített alkalmazáscsomag megosztása fájlként</string>
-    <string name="settings_system_font_summary">Az operációs rendszer betűtípusának használata</string>
     <string name="settings_thumbnail_shape_summary">Válaszd ki a borítók alakját a kibontott lejátszóban</string>
     <string name="settings_audio_quality_summary">A jobb minőség több adatot és tárhelyet használ</string>
     <string name="settings_resume_prompt_summary">Kérdezzen rá a mentett sor folytatására az alkalmazás indításakor</string>

@@ -100,7 +100,6 @@
     <string name="artist_list_separator">, </string>
     <string name="view_artist">Toon artiest</string>
     <string name="view_artists">Toon artiesten</string>
-    <string name="view_song_info">Nummerinformatie bekijken</string>
     <string name="view_album">Toon album</string>
     <string name="refetch">Ververs</string>
     <string name="share">Delen</string>
@@ -190,7 +189,6 @@
     <string name="sleep_timer_fade">Verzachten van muziek</string>
     <string name="sleep_timer_fade_description">Verlaag het volume van in de laatste minuut</string>
     <string name="sleep_timer_end_of_playlist_description">Sleep timer: einde van afspeellijst</string>
-    <string name="stopping_at_end_of_playlist">Stoppend aan het einde van de afspeellijst</string>
     <string name="error_unknown">Onbekende fout</string>
     <string name="external_activity_unavailable">Geen beschikbare app kan deze actie uitvoeren, of de toegang was geweigerd.</string>
     <!-- Player action -->
@@ -547,14 +545,12 @@
     <string name="clear_section">Verwijder %1$s</string>
     <string name="clear_selection">Verwijder selectie</string>
     <string name="configured">Geconfigureerd</string>
-    <string name="could_not_add_to_playlist">Kon niet toevoegen aan %1$s: %2$s</string>
     <string name="could_not_finish_adding_song">Het toevoegen van %1$s is niet voltooid: %2$s</string>
     <string name="could_not_finish_removing_songs">Het verwijderen is niet voltooid: %1$s</string>
     <string name="could_not_queue_download">Download kon niet in de wachtrij worden geplaatst</string>
     <string name="deepl_api_key">DeepL API sleutel</string>
     <string name="delete_all_recent_from_searches_question">Verwijder alle nummers van recente zoekopdrachten?</string>
     <string name="delete_all_recent_searches_question">Verwijder alle recente zoekopdrachten?</string>
-    <string name="delete_downloaded_audio">Verwijder gedownloade audio</string>
     <string name="delete_downloaded_episodes">Verwijder gedownloade afleveringen</string>
     <string name="delete_failed">Verwijderen niet gelukt</string>
     <string name="delete_playlist">Verwijder afspeellijst</string>
@@ -579,8 +575,6 @@
     <string name="expanded">Uitgeklapt</string>
     <string name="collapsed">Ingeklapt</string>
     <string name="export_album">Album exporteren</string>
-    <string name="export_format_csv_description">Nummer lijst voor spreadsheets</string>
-    <string name="export_format_m3u_description">Afspeellijst bestand met Youtube Music links</string>
     <string name="export_saved">Export opgeslagen</string>
     <string name="full_screen">Volledig scherm</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Activeer volledig scherm</string>
@@ -649,7 +643,6 @@
     <string name="more_options">Meer opties</string>
     <string name="move_down">Naaronder bewegen</string>
     <string name="move_up">Naarboven bewegen</string>
-    <string name="no_editable_playlists">Geen aanpasbare afspeellijsten</string>
     <string name="no_matches">Geen overeenkomsten</string>
     <string name="no_newer_metadata">Geen nieuwere metadata gevonden</string>
     <string name="no_playable_items">Geen afspeelbare items gevonden</string>
@@ -883,8 +876,6 @@
     <string name="token_login_show_token">Laat token zien</string>
     <string name="token_login_sensitive_warning_title">Gevoelige data</string>
     <string name="token_login_error_missing_auth_cookie">De cookie ontbreekt de SAPISID/APISID authenticatievelden. Controleer of je de volledige cookie hebt gekopieerd.</string>
-    <string name="account_picker_title">Kies een Youtube kanaal</string>
-    <string name="account_picker_subtitle">Dit Google account heeft meerdere kanalen. Kies het kanaal dat je wilt gebruiken.</string>
     <string name="statistics">Statistieken</string>
     <string name="save_changes">Sla veranderingen op</string>
     <string name="general">Algemeen</string>
@@ -1062,57 +1053,21 @@
     <string name="account_user_icon">Gebruiker</string>
     <string name="account_logout_confirm">Ben je zeker dat je wilt uitloggen?</string>
     <string name="account_sign_in">Aanmelden</string>
-    <string name="account_logout_webview_failed">Afgemeld, maar het WebView login profiel kon niet worden verwijderd.</string>
-    <string name="account_webview_remove_failed">Het WebView login profiel kon niet worden verwijderd.</string>
-    <string name="account_retry_cleanup">Opruimen opnieuw proberen</string>
     <string name="account_login_with_token">Inloggen met token</string>
     <string name="account_login_with_token_hint">Tik om tokens te bekijken of te bewerken</string>
-    <string name="account_downloading_update">v%1$s aan het downloaden</string>
-    <string name="account_update_available">v%1$s is beschikbaar</string>
     <string name="cd_playback_position">Afspeel positie</string>
     <string name="playback_error">Afspeel fout</string>
-    <string name="spotify_login_title">Aanmelden - Spotify</string>
-    <string name="spotify_login_unavailable">Aanmelden met Spotify is niet beschikbaar</string>
-    <string name="spotify_session_read_failed">Kon de Spotify sessie niet lezen.</string>
-    <string name="spotify_session_sign_in">Meld je aan bij Spotify om verder te gaan</string>
-    <string name="spotify_login_sign_in">Aanmelden bij Spotify</string>
-    <string name="spotify_login_ready">Klaar om aan te melden bij Spotify.</string>
-    <string name="spotify_login_waiting">Wachten op het aanmelden bij Spotify…</string>
-    <string name="spotify_login_open">Aanmelden openen</string>
-    <string name="spotify_login_button">Spotify-aanmelding openen</string>
     <string name="spotify_import_picker_title">Kies Spotify afspeellijsten</string>
-    <string name="spotify_import_picker_description">Kies één afspeellijst om deze aan een bestaande bestemming toe te voegen, of kies er meerdere om ze afzonderlijk aan te maken.</string>
-    <string name="spotify_import_selected_count">%1$d geselecteerd</string>
-    <string name="spotify_import_playlist_label">Spotify afspeellijst</string>
-    <string name="spotify_import_limit_warning">Bij het importeren vanuit Spotify worden alleen de eerste 5.000 nummers uit elke afspeellijst meegenomen.</string>
-    <string name="spotify_import_choose_destination">Kies een bestemming</string>
-    <string name="spotify_import_destination_description">Maak een gesynchroniseerde YouTube Music afspeellijst aan of voeg deze nummers toe aan een afspeellijst die je kunt bewerken.</string>
     <string name="spotify_import_create_new_playlist">Maak een nieuwe Youtube Music afspeellijst aan</string>
-    <string name="spotify_import_existing_playlists">Bestaande afspeellijsten</string>
-    <string name="spotify_import_loading_library">Je Spotify bibliotheek aan het inladen</string>
-    <string name="spotify_import_loading_playlists">Spotify-afspeellijsten laden</string>
-    <string name="spotify_import_error_no_playlists">Geen Spotify-afspeellijsten gevonden.</string>
-    <string name="spotify_import_error_sign_in_failed">Aanmelden bij Spotify is mislukt.</string>
-    <string name="spotify_import_error_load_playlists">Kon de geselecteerde Spotify afspeellijst niet laden.</string>
-    <string name="spotify_import_error_no_matched_songs">Er konden geen nummers uit deze afspeellijst worden gevonden.</string>
-    <string name="spotify_import_error_import_failed">Importeren van Spotify afspeellijst is mislukt.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">%1$d Spotify afspeellijst overgeslagen omdat er geen nummers uit geïmporteerd konden worden.</item>
         <item quantity="other">%1$d Spotify afspeellijsten overgeslagen omdat er geen nummers uit geïmporteerd konden worden.</item>
     </plurals>
-    <string name="spotify_import_imported_all">%1$d Spotify afspeellijst met %2$d nummers geïmporteerd.</string>
     <string name="spotify_import_imported_partial">%1$d van de %2$d afspeellijsten met %3$d nummers geïmporteerd. %4$d mislukt.</string>
-    <string name="spotify_import_imported_none">Kon geen van de geselecteerde Spotify afspeellijsten importeren.</string>
-    <string name="spotify_import_canceled">Het importeren vanuit Spotify is geannuleerd na %1$d van de %2$d afspeellijsten.</string>
-    <string name="spotify_import_alert_title">Spotify importeren</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">Lokalisatie</string>
     <string name="settings_content_language">Standaard taal van de inhoud</string>
     <string name="settings_content_country">Standaard land voor inhoud</string>
-    <string name="settings_layouts">Indelingen</string>
-    <string name="settings_app_layout">App indelingen</string>
-    <string name="settings_crop_album_art">Albumhoes bijsnijden</string>
-    <string name="settings_swap_player_controls">Verwissel afspeelknoppen en informatie over het lied</string>
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Bediening</string>
     <!-- Desktop: player / sleep timer -->
@@ -1123,13 +1078,9 @@
     <!-- Desktop: backup & restore -->
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="delete_playlist_confirm">Playlist verwijderen?</string>
     <!-- Desktop: Listen Together -->
     <string name="join_room">Kamer bijwonen</string>
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">MegaPlayer-reservekopie herstellen</string>
-    <string name="onboarding_backup_picker_error">De reservekopiekiezer kon niet worden geopend: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Herstellen mislukt: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -1151,7 +1102,6 @@
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_settings">Instellingen</string>
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -1164,13 +1114,6 @@
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <string name="video_stats_resolution">Resolutie</string>
-    <string name="video_stats_current_fps">Huidige FPS</string>
-    <string name="video_stats_dropped_frames">Verloren beelden</string>
-    <string name="video_stats_render_latency">Render vertraging</string>
-    <string name="video_stats_color_space">Kleuren ruimte</string>
-    <string name="video_stats_stream_source">Stream oorsprong</string>
-    <string name="video_stats_position_vol">Positie/Vol</string>
-    <string name="video_stats_date">Datum</string>
     <!-- Album / item type fallbacks -->
     <string name="music_video_type">Muziekvideo</string>
     <string name="artist_type">Artiest</string>
@@ -1259,20 +1202,6 @@
     <string name="updates_notification_settings">Android-meldingsinstellingen</string>
     <string name="widget_recognizer_open_result">Herkend nummer openen</string>
     <string name="statistics_load_failed">Statistieken konden niet worden vernieuwd. Probeer het opnieuw.</string>
-    <string name="desktop_platform_unsupported">Dit besturingssysteem wordt niet ondersteund door MegaPlayer. Gebruik Windows 10 of nieuwer, macOS of een andere Linux-distributie dan Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Uitgevouwen speler in- of uitschakelen</string>
-    <string name="desktop_display_unavailable">MegaPlayer kon geen verbinding maken met het X-display van deze sessie. Start de app vanuit je desktopsessie met DISPLAY ingesteld.</string>
-    <string name="webkit_install_hint">Inloggen binnen de app vereist WebKitGTK 4.1 (%1$s). Installeer dit met de pakketbeheerder van je systeem.</string>
-    <string name="webkit_install_command">Installeer dit met:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage-versies gebruiken ook de WebKitGTK-bibliotheken van het systeem om in te loggen.</string>
-    <string name="search_history_keyboard_hint">Gebruik ↑/↓ om te selecteren, Enter om te zoeken of Delete om te verwijderen.</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (Optimaal: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominaal</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d frames overgeslagen (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | Volume: %2$s</string>
-    <string name="download_folder_unavailable">Deze map kon niet worden gebruikt. Kies een beschrijfbare map waartoe je systeem of sandbox MegaPlayer toegang geeft.</string>
-    <string name="window_maximize">Maximaliseren</string>
-    <string name="window_restore">Venster herstellen</string>
     <string name="equalizer_stream_unavailable">Equalizer en voorversterker zijn niet beschikbaar voor deze stream. Wijzigingen worden toegepast zodra een ondersteund nummer wordt afgespeeld.</string>
     <string name="sleep_timer_end_current_song_description">Slaaptimer: einde van het huidige nummer</string>
     <string name="repeat_mode_description">Herhalen: %1$s</string>
@@ -1349,11 +1278,9 @@
     <string name="settings_artist_banner_summary">Kies bannerafbeeldingen van YouTube, Apple Music, Last.fm of eigen afbeeldingen</string>
     <string name="settings_auto_playlist_summary">Toon deze automatische playlist in je bibliotheek</string>
     <string name="settings_palette_style_summary">Wijzig hoe de app de gegenereerde themakleuren combineert</string>
-    <string name="settings_library_density_summary">Aantal kolommen in het bibliotheekraster</string>
     <string name="settings_interface_density_summary">Grootte van tekst, pictogrammen en bedieningselementen in de hele app</string>
     <string name="settings_initial_tab_summary">Kies welk tabblad opent wanneer de app start</string>
     <string name="settings_bottom_navigation_summary">Houd de navigatie onderaan op brede schermen</string>
-    <string name="settings_app_layout_summary">Kies hoe de inhoud en speler het venster verdelen</string>
     <string name="settings_swipe_sensitivity_summary">Stel in hoe makkelijk een veegbeweging het nummer wisselt</string>
     <string name="settings_player_control_summary">Toon dit bedieningselement in de uitgeklapte speler</string>
     <string name="settings_mini_player_control_summary">Toon dit bedieningselement in de minispeler</string>
@@ -1372,12 +1299,7 @@
     <string name="settings_room_help_summary">Kamercodes, hostbediening en nummervoorstellen</string>
     <string name="settings_room_address_summary">Voeg eigen kamerservers toe en beheer ze</string>
     <string name="settings_download_folder_summary">Kies waar gedownloade nummers worden opgeslagen</string>
-    <string name="settings_reset_download_folder_summary">Gebruik de standaardmap voor gedownloade nummers</string>
-    <string name="settings_diagnostic_logs_summary">Lees en kopieer het diagnostische logboek van de app</string>
-    <string name="settings_log_directory_summary">Bekijk opgeslagen logbestanden in je bestandsbeheerder</string>
-    <string name="settings_check_releases_summary">Zoek op GitHub naar een nieuwere MegaPlayer-versie</string>
     <string name="settings_share_apk_summary">Deel het geïnstalleerde app-pakket als bestand</string>
-    <string name="settings_system_font_summary">Gebruik het lettertype van je besturingssysteem</string>
     <string name="settings_thumbnail_shape_summary">Kies de vorm van hoezen in de uitgeklapte speler</string>
     <string name="settings_audio_quality_summary">Hogere kwaliteit verbruikt meer data en opslagruimte</string>
     <string name="settings_resume_prompt_summary">Vraag om bevestiging voordat de opgeslagen wachtrij bij het starten wordt hervat</string>

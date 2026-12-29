@@ -77,7 +77,6 @@
     <string name="remove_download">Alisin ang download</string>
     <string name="add_to_playlist">Idagdag sa playlist</string>
     <string name="view_artist">Tingnan ang artista</string>
-    <string name="view_song_info">Tingnan ang impormasyon ng kanta</string>
     <string name="view_album">Tingnan ang album</string>
     <string name="refetch">Kunin muli</string>
     <string name="share">Ibahagi</string>
@@ -565,7 +564,6 @@
     <string name="device_connect_forget">Kalimutan</string>
     <string name="device_connect_forget_message">Kailangang i-pair ulit ang device na ito bago ito muling makakonekta.</string>
     <string name="device_connect_device_type_unknown">Hindi kilalang device</string>
-    <string name="device_connect_picker_title">Ikonekta sa device</string>
     <string name="device_connect_available">Magagamit</string>
     <!-- Crash report -->
     <!-- Side Menu -->
@@ -607,13 +605,11 @@
     <string name="clear_selection">I-clear ang napili</string>
     <string name="client">Kliyente</string>
     <string name="configured">Naka-configure</string>
-    <string name="could_not_add_to_playlist">Hindi maidagdag sa %1$s: %2$s</string>
     <string name="could_not_finish_adding_song">Hindi matapos ang pagdaragdag ng %1$s: %2$s</string>
     <string name="could_not_finish_removing_songs">Hindi matapos ang pag-alis ng mga kanta: %1$s</string>
     <string name="could_not_queue_download">Hindi ma-queue ang pag-download</string>
     <string name="delete_all_recent_from_searches_question">Burahin ang lahat ng kanta mula sa mga kamakailang paghahanap?</string>
     <string name="delete_all_recent_searches_question">Burahin ang lahat ng kamakailang paghahanap?</string>
-    <string name="delete_downloaded_audio">Burahin ang na-download na audio</string>
     <string name="delete_downloaded_episodes">Burahin ang mga na-download na episode</string>
     <string name="delete_failed">Nabigo ang pagbura</string>
     <string name="delete_playlist">Burahin ang playlist</string>
@@ -639,8 +635,6 @@
     <string name="explicit">Tahasang</string>
     <string name="export_album">I-export ang album</string>
     <string name="export_collection">I-export ang %1$s</string>
-    <string name="export_format_csv_description">Listahan ng kanta para sa spreadsheet</string>
-    <string name="export_format_m3u_description">File ng playlist na may mga link sa YouTube Music</string>
     <string name="export_saved">Na-save ang export</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Pumasok sa fullscreen</string>
     <string name="hidden_item_type_auto">Awtomatikong playlist</string>
@@ -695,7 +689,6 @@
     <string name="more_options">Higit pang opsyon</string>
     <string name="move_down">Ilipat pababa</string>
     <string name="move_up">Ilipat pataas</string>
-    <string name="no_editable_playlists">Walang mae-edit na playlist</string>
     <string name="no_matches">Walang tugma</string>
     <string name="no_newer_metadata">Walang nakitang mas bagong metadata</string>
     <string name="no_playable_items">Walang nakitang item na puwedeng i-play</string>
@@ -901,8 +894,6 @@
     <string name="token_login_show_token">Ipakita ang token</string>
     <string name="token_login_sensitive_warning_title">Sensitibong data</string>
     <string name="token_login_error_missing_auth_cookie">Ang cookie ay walang SAPISID/APISID auth fields. Siguraduhin na kinopya mo nang buo ang cookie.</string>
-    <string name="account_picker_title">Pumili ng YouTube channel</string>
-    <string name="account_picker_subtitle">May maraming channel ang Google account na ito. Piliin ang gusto mong gamitin.</string>
     <string name="save_changes">I-save ang changes</string>
     <string name="persistent_shuffle_title">Patuloy na shuffle</string>
     <string name="persistent_shuffle_desc">Panatilihing naka-enable ang shuffle kapag nag-uumpisa ng bagong kanta o playlist</string>
@@ -1057,74 +1048,27 @@
     <string name="app_language">Wika ng app</string>
     <string name="search_placeholder">Maghanap ng musika…</string>
     <string name="account_logout_confirm">Sigurado ka bang gusto mong mag-logout?</string>
-    <string name="account_logout_webview_failed">Naka-sign out na, pero hindi maalis ang WebView login profile.</string>
-    <string name="account_webview_remove_failed">Hindi maalis ang login profile sa WebView.</string>
-    <string name="account_retry_cleanup">Subukang maglinis muli</string>
     <string name="account_login_with_token">Login gamit ang token</string>
     <string name="account_login_with_token_hint">I-tap para tingnan o i-edit ang mga token</string>
-    <string name="account_downloading_update">Dina-download ang v%1$s</string>
-    <string name="account_update_available">Available ang v%1$s</string>
     <string name="cd_playback_position">Posisyon ng playback</string>
-    <string name="cd_account_menu">Menu ng account</string>
     <string name="playback_error">Error sa playback</string>
-    <string name="spotify_login_unavailable">Hindi available ang Spotify sign-in</string>
-    <string name="spotify_session_read_failed">Hindi mabasa ang Spotify session.</string>
-    <string name="spotify_session_sign_in">Sign in sa Spotify para magpatuloy</string>
-    <string name="spotify_login_ready">Handa nang buksan ang pag-sign in sa Spotify.</string>
-    <string name="spotify_login_waiting">Naghihintay sa Spotify sign-in…</string>
-    <string name="spotify_login_open">Bukas ang sign-in</string>
-    <string name="spotify_login_button">Buksan ang Spotify sign-in</string>
     <string name="spotify_import_picker_title">Pumili ng Spotify playlist</string>
-    <string name="spotify_import_picker_description">Pumili ng isang playlist para idagdag ito sa kasalukuyang destination, o pumili ng ilan para gawin ang mga ito nang hiwalay.</string>
-    <string name="spotify_import_selected_count">%1$d napili</string>
-    <string name="spotify_import_limit_warning">Limitado ang pag-import mula sa Spotify sa unang 5,000 item ng bawat playlist.</string>
-    <string name="spotify_import_choose_destination">Pumili ng patutunguhan</string>
-    <string name="spotify_import_destination_description">Gumawa ng naka-sync na YouTube Music playlist o idagdag ang mga kantang ito sa playlist na maaari mong i-edit.</string>
     <string name="spotify_import_create_new_playlist">Gumawa ng bagong YouTube Music playlist</string>
-    <string name="spotify_import_existing_playlists">Kasalukuyang playlist</string>
-    <string name="spotify_import_loading_library">Nilo-load ang iyong Spotify library</string>
-    <string name="spotify_import_loading_playlists">Nilo-load ang mga Spotify playlist</string>
-    <string name="spotify_import_error_no_playlists">Walang nakitang Spotify playlist.</string>
-    <string name="spotify_import_error_sign_in_failed">Nabigo ang Spotify sign-in.</string>
-    <string name="spotify_import_error_load_playlists">Hindi ma-load ang napiling Spotify playlist.</string>
-    <string name="spotify_import_error_no_matched_songs">Walang kantang maitugma mula sa playlist na ito.</string>
-    <string name="spotify_import_error_import_failed">Nabigo ang pag-import ng Spotify playlist.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">Nilaktawan ang %1$d Spotify playlist na walang kantang maaaring i-import.</item>
         <item quantity="other">Nilaktawan ang %1$d Spotify playlist na walang kantang maaaring i-import.</item>
     </plurals>
-    <string name="spotify_import_imported_all">Na-import ang %1$d Spotify playlist na may %2$d kanta.</string>
     <string name="spotify_import_imported_partial">Na-import ang %1$d sa %2$d playlist na may %3$d kanta. Nabigo ang %4$d.</string>
-    <string name="spotify_import_imported_none">Hindi ma-import ang alinman sa napiling Spotify playlist.</string>
-    <string name="spotify_import_canceled">Kinansela ang pag-import mula sa Spotify matapos ang %1$d sa %2$d playlist.</string>
-    <string name="spotify_import_all_already_in_destination">Nasa patutunguhang playlist na ang lahat ng naitugmang kanta.</string>
-    <string name="spotify_import_alert_title">Pag-import ng Spotify</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">Lokalisasyon</string>
     <string name="settings_content_language">Default na wika ng content</string>
     <string name="settings_content_country">Default na bansa ng content</string>
-    <string name="settings_layouts">Mga layout</string>
-    <string name="settings_app_layout">Layout ng app</string>
-    <string name="settings_floating_search">Lumulutang na paghahanap</string>
-    <string name="settings_floating_search_description">Buksan ang paghahanap sa isang spotlight popup</string>
-    <string name="settings_system_window_frame">Frame ng system window</string>
-    <string name="settings_system_window_frame_description">Gamitin ang system window frame sa halip na custom na decorations. Kailangang i-restart ang app.</string>
-    <string name="settings_disable_wayland_fix">I-disable ang Wayland scale fix</string>
-    <string name="settings_disable_wayland_fix_description">I-off ang awtomatikong pagtukoy ng scaling para sa mga Wayland session. Kailangang i-restart ang app.</string>
-    <string name="settings_crop_album_art">I-crop ang album art</string>
-    <string name="settings_crop_album_art_description">I-crop ang album art para magkasya sa interface ng player</string>
-    <string name="settings_swap_player_controls">Pagpalitin ang mga button ng player at impormasyon ng kanta</string>
-    <string name="settings_swap_player_controls_description">Ilagay ang mga control ng player sa gitna at impormasyon ng kanta sa kaliwa</string>
     <string name="settings_artist_sources">Mga source ng likhang sining ng artist</string>
     <string name="settings_artist_icon_source">Source ng icon ng artist</string>
     <string name="settings_artist_banner_source">Source ng banner ng artist</string>
-    <string name="settings_artist_source_custom">Pasadya</string>
     <string name="settings_seconds_value">%1$d segundo</string>
-    <string name="settings_playback_speed_locked_listen_together">Nakatakda ang bilis ng playback habang ginagamit ang Listen Together</string>
     <string name="settings_diagnostic_logging">Pagtatala para sa pagsusuri ng mga problema</string>
     <string name="settings_diagnostic_logging_description">Isulat ang mga diagnostic ng application sa lokal na log file</string>
-    <string name="settings_view_application_logs">Tingnan ang mga log ng aplikasyon</string>
-    <string name="settings_open_log_folder">Buksan ang log folder</string>
     <string name="settings_theme_color">Kulay ng theme</string>
     <string name="settings_theme_color_description">Piliin ang kulay na gagamitin upang makabuo ng palette ng app</string>
     <string name="settings_color_hex">Hex na kulay</string>
@@ -1134,75 +1078,19 @@
     <string name="settings_home_section_dynamic">Dynamic seksyon mula sa Home page</string>
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">Mga kontrol</string>
-    <string name="menu_view">Tignan</string>
-    <string name="menu_help">Tulong</string>
-    <string name="menu_close_window">Isara ang window</string>
-    <string name="menu_copy">Kopyahin</string>
-    <string name="menu_select_all">Piliin lahat</string>
-    <string name="menu_next">Sunod</string>
-    <string name="menu_previous">Nakaraan</string>
-    <string name="menu_shuffle">Ihalo</string>
     <string name="menu_repeat">Ulitin</string>
     <string name="menu_repeat_all">Lahat</string>
     <string name="menu_repeat_one">Isa</string>
-    <string name="menu_increase_volume">Lakasan ang volume</string>
-    <string name="menu_decrease_volume">Hinaan ang volume</string>
-    <string name="menu_switch_account">Lipat ng account…</string>
-    <string name="menu_sign_out">Mag-sign out</string>
-    <string name="menu_sign_in">Mag-sign in…</string>
-    <string name="menu_show_lyrics">Ipakita ang liriko</string>
-    <string name="menu_hide_lyrics">Itago ang liriko</string>
-    <string name="menu_show_playing_next">Ipakita ang susunod na tutugtog</string>
-    <string name="menu_hide_playing_next">Itago ang susunod na tutugtog</string>
-    <string name="menu_fullscreen_player">Fullscreen na player</string>
-    <string name="menu_enter_full_screen">Pasok sa fullscreen</string>
-    <string name="menu_exit_full_screen">Labas sa fullscreen</string>
-    <string name="menu_application_logs">Logs ng aplikasyon</string>
-    <string name="menu_report_issue">Mag-report ng problema…</string>
-    <string name="menu_about_megaplayer">Tungkol sa MegaPlayer</string>
-    <string name="menu_song">Kanta</string>
     <string name="menu_stop">Hinto</string>
-    <string name="menu_go_to_current_song">Pumunta sa kasalukuyang kanta</string>
-    <string name="menu_set_volume_maximum">Itakda ang volume sa pinakamataas</string>
-    <string name="menu_set_volume_minimum">Itakda ang volume sa minimum</string>
-    <string name="menu_back">Balik</string>
-    <string name="menu_forward">Pasulong</string>
-    <string name="menu_new_playlist">Bagong playlist</string>
-    <string name="menu_add_to_playlist">Idagdag sa playlist</string>
-    <string name="menu_share">Ibahagi</string>
-    <string name="menu_copy_link">Kopyahin ang link</string>
-    <string name="menu_create_station">Gawa ng station</string>
-    <string name="menu_play_next">I-play sunod</string>
-    <string name="menu_add_to_queue">Idagdag sa pila</string>
-    <string name="menu_show_artist_in_library">Ipakita ang artist sa Library</string>
-    <string name="menu_show_album_in_library">Ipakita ang album sa Library</string>
-    <string name="menu_show_in_youtube_music">Ipakita sa YouTube Music</string>
     <string name="menu_love_song">Idagdag sa Liked Songs</string>
     <string name="menu_unlove_song">Tanggalin sa Liked Songs</string>
-    <string name="menu_download">I-download</string>
-    <string name="menu_remove_download">Tanggalin ang download</string>
     <string name="menu_history">Kasaysayan</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sleep_timer_end_of_song">Sa katapusan ng kanta</string>
-    <string name="sign_in_to_add_playlists">Mag-sign in para magdagdag sa mga playlist</string>
-    <string name="stats_for_nerds">Stats para sa mga nerds</string>
-    <string name="copy_debug_info">I-kopya ang debug info</string>
-    <string name="copy_url_at_current_time">I-kopya ang URL sa kasalukuyang oras</string>
-    <string name="retry_cleanup">Subukang maglinis muli</string>
-    <string name="windows_login_helper">Windows Login Helper</string>
-    <string name="start_login_process">Simulan ang pag-login</string>
     <string name="complete_sign_in">Tapusin ang sign-in</string>
-    <string name="youtube_login_webview_unwritable">Hindi ma-start ang YouTube login dahil hindi writable ang WebView data directory nito.</string>
-    <string name="confirm_delete_stored_audio">Mabubura ang mga napiling na-save na audio file.</string>
-    <string name="clear_collection_confirm">Burahin ang %1$s?</string>
-    <string name="confirm_clear_collection">Ang lahat ng naka-save na audio file sa koleksyong ito ay mabubura.</string>
     <string name="logout">Logout</string>
     <string name="lyrics">Liriko</string>
     <string name="start">Simulan</string>
-    <plurals name="remove_songs_from_device_confirm">
-        <item quantity="one">Burahin ang %1$d kanta sa device na ito?</item>
-        <item quantity="other">Burahin ang %1$d na kanta sa device na ito?</item>
-    </plurals>
     <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Mga log ng server</string>
@@ -1212,126 +1100,54 @@
     <string name="enable_song_cache">I-enable ang song cache</string>
     <string name="enable_song_cache_desc">Awtomatikong i-cache ang mga kanta habang nagpapatugtog</string>
     <!-- Desktop: application logs -->
-    <string name="app_logs">Logs ng application</string>
-    <string name="no_logs_available">Walang available na logs</string>
     <string name="export_logs">I-export ang mga log</string>
     <!-- Desktop: backup & restore -->
     <string name="create_backup">Gumawa ng backup</string>
-    <string name="create_backup_desc">I-export ang lahat ng settings, accounts, credentials, at datos ng library</string>
     <string name="restore_backup">Ibalik ang backup</string>
-    <string name="restore_backup_desc">I-import ang Android o desktop MegaPlayer backup at i-restart</string>
-    <string name="sensitive_backup">Sensitive na backup</string>
-    <string name="restore_backup_confirm">Ibalik ang backup?</string>
     <string name="restore">Ibalik</string>
-    <string name="restoring_backup">Nire-restore ang iyong backup…\nAwtomatikong magre-restart ang MegaPlayer.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="hidden_items_count">Mga nakatago (%1$d)</string>
-    <string name="hidden_library_items">Mga nakatagong library item</string>
-    <string name="delete_playlist_confirm">Burahin ang playlist?</string>
     <!-- Desktop: Listen Together -->
     <string name="join_room">Sumali sa room</string>
     <!-- Desktop: onboarding -->
     <string name="privacy_policy">Basahin ang aming patakaran sa privacy</string>
     <string name="log_in">Mag-log in</string>
     <string name="restore_from_backup">Ibalik mula sa backup</string>
-    <string name="onboarding_backup_picker_title">I-restore ang MegaPlayer backup</string>
-    <string name="onboarding_backup_picker_error">Hindi mabuksan ang backup picker: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Hindi matagumpay ang pag-restore: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="edit_sidebar">I-edit ang sidebar</string>
     <string name="exit_fullscreen">Labas sa fullscreen</string>
     <string name="go_back">Balik</string>
     <string name="search_music">Maghanap ng kanta</string>
     <string name="clear_search">Burahin ang paghahanap</string>
-    <string name="remove_from_search_history">Alisin ang %1$s sa kasaysayan ng paghahanap</string>
     <string name="downloading">Nagda-download</string>
-    <string name="downloading_count">Nagda-download (%1$d)</string>
     <string name="queued">Nakapila</string>
     <string name="stop_downloading">Itigil ang pag-download</string>
     <string name="drag_to_reorder_x">I-drag para i-reorder ang %1$s</string>
-    <string name="close_fullscreen_player">Isara ang fullscreen player</string>
-    <string name="exit_expanded_mode">Labas sa expanded mode</string>
-    <string name="close_search">Isara ang paghahanap</string>
-    <string name="search_for_music">Maghanap ng musika…</string>
-    <string name="close_video_fullscreen">Isara ang fullscreen na video</string>
-    <string name="no_track_playing">Walang tumutugtog</string>
-    <string name="enter_focus_mode">Pumasok sa focus mode</string>
-    <string name="close_miniplayer">Isara ang miniplayer</string>
-    <string name="exit_focus_mode">Lumabas sa focus mode</string>
     <string name="more_options_for">Iba pang opsyon para sa %1$s</string>
-    <string name="keyboard_shortcuts_sheet">Listahan ng mga keyboard shortcut</string>
-    <string name="keyboard_shortcuts">Mga keyboard shortcut</string>
-    <string name="press_x_or_esc_to_dismiss">Pindutin ang %1$s ` o Esc para isara</string>
-    <string name="search_shortcuts">Maghanap ng shortcut…</string>
-    <string name="no_shortcuts_matching">Walang tugmang shortcut sa %1$s</string>
     <string name="or">o</string>
-    <string name="no_lyrics_for_this_track">Walang liriko para sa track na ito</string>
     <!-- Desktop: keyboard shortcuts sheet -->
-    <string name="shortcuts_navigation_interface">Nabigasyon at interface</string>
-    <string name="shortcut_play_pause">Play / Pause</string>
-    <string name="shortcut_seek_backward_forward">Umatras / umabante nang 5s</string>
-    <string name="shortcut_jump_percent" formatted="false">Tumalon sa 0\u0025 – 90\u0025</string>
-    <string name="shortcut_next_track">Susunod na track</string>
-    <string name="shortcut_previous_track">Nakaraang track</string>
-    <string name="shortcut_toggle_shuffle">I-toggle ang shuffle</string>
-    <string name="shortcut_cycle_repeat">Palit-palitin ang repeat mode</string>
-    <string name="shortcut_volume_up_down">Lakasan / hinaan ang volume ng 10\u0025</string>
-    <string name="shortcut_volume_step">Lakasan / hinaan ang volume</string>
-    <string name="shortcut_mute_unmute">I-mute / I-unmute</string>
-    <string name="shortcut_toggle_video">I-toggle ang video mode / viewer</string>
-    <string name="shortcut_toggle_fullscreen_video">I-toggle ang fullscreen video</string>
-    <string name="shortcut_toggle_captions">I-toggle ang mga caption / subtitle</string>
-    <string name="shortcut_open_search">Buksan ang paghahanap</string>
-    <string name="shortcut_toggle_lyrics">I-toggle ang panel / drawer ng lyrics</string>
-    <string name="shortcut_toggle_queue">I-toggle ang panel / drawer ng pila</string>
-    <string name="shortcut_toggle_device_connect">I-toggle ang panel ng Pagkonekta ng Device</string>
     <string name="shortcut_open_settings">Buksan ang mga setting</string>
-    <string name="shortcut_toggle_shortcuts">I-toggle ang sheet ng mga shortcut</string>
-    <string name="shortcut_developer_log">Viewer ng developer log</string>
-    <string name="shortcut_dismiss_dialogs">Isara ang mga dialog o fullscreen</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Magdagdag ng romanisasyon sa ibaba ng mga liriko</string>
     <string name="allow_song_to_be_liked_again">Payagang ma-like muli ang kantang ito</string>
-    <string name="display_gaps_between_sections">Ipakita ang mga puwang sa pagitan ng mga seksyon ng liriko</string>
     <string name="downloading_percent">Dina-download… %1$d%2$s</string>
-    <string name="follow_agent_positioning_hints">Sundin ang mga pahiwatig sa pagpoposisyon ng ahente</string>
-    <string name="hide_lyrics">Itago ang liriko</string>
-    <string name="hide_queue">Itago ang pila</string>
     <string name="lyrics_menu">Menu ng liriko</string>
-    <string name="make_available_offline">Gawing available para sa offline na pag-playback</string>
-    <string name="media_details">Detalye ng media</string>
     <string name="no_provider_results_found">Walang nakitang resulta ng provider</string>
     <string name="remove_from_playlist">Alisin mula sa playlist</string>
     <string name="remove_from_saved_podcasts">Alisin sa mga naka-save na podcast</string>
-    <string name="romanize_track">I-romanize ang track</string>
     <string name="save_podcast">I-save ang podcast</string>
-    <string name="select_to_cancel">Piliin para kanselahin</string>
-    <string name="show_interval_indicator">Ipakita ang interval indicator</string>
-    <string name="show_lyrics">Ipakita ang liriko</string>
-    <string name="show_queue">Ipakita ang pila</string>
-    <string name="stopping_after_current_song">Humihinto pagkatapos ng kasalukuyang kanta</string>
-    <string name="stop_music_after_set_time">Itigil ang musika pagkatapos ng itinakdang oras</string>
     <!-- Desktop media details dialog -->
     <string name="detail_add_token">Idagdag ang token</string>
     <string name="detail_in_library">Nasa Library</string>
     <string name="detail_remove_token">Tanggalin ang token</string>
     <string name="dislike_this_song_on_youtube_music">I-dislike ang kantang ito sa YouTube Music</string>
-    <string name="technical_information">Teknikal na impormasyon</string>
     <!-- Desktop queue / context menu descriptions -->
     <plurals name="n_song">
         <item quantity="one">%1$d kanta</item>
         <item quantity="other">%1$d kanta</item>
     </plurals>
     <!-- Desktop: misc additions for i18n -->
-    <string name="backup_picker_title">I-restore ang MegaPlayer backup</string>
-    <string name="create_backup_dialog_title">Gumawa ng backup ng MegaPlayer</string>
-    <string name="backup_created">Nagawa na ang backup</string>
-    <string name="backup_failed">Nabigo ang pag-backup: %1$s</string>
-    <string name="could_not_open_file_picker">Hindi mabuksan ang tagapili ng file: %1$s</string>
-    <string name="restore_replaces_data">Papalitan nito ang kasalukuyan mong mga setting, kredensyal, account, at data ng library. Awtomatikong magre-restart ang MegaPlayer.</string>
     <string name="create_backup_countdown">Gawa ng backup (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Paano ito gumagana</string>
@@ -1344,7 +1160,6 @@
     <string name="lastfm_login_session_invalid">Hindi valid ang tugon ng session</string>
     <string name="listenbrainz_description">Ikonekta ang ListenBrainz at ayusin ang mga setting ng scrobble</string>
     <string name="listenbrainz_connected_as">Nakakonekta bilang %1$s</string>
-    <string name="update_downloading_manager">Nagda-download ng update manager</string>
     <string name="update_failed">Nabigo ang pag-update</string>
     <string name="listenbrainz_connect_failed">Nabigo ang koneksyon</string>
     <!-- Desktop: history screen -->
@@ -1354,66 +1169,22 @@
     <string name="radio">Radyo</string>
     <string name="artist_actions">Mga aksyon ng artist</string>
     <!-- Desktop: library screen -->
-    <string name="create_playlist_dialog_title">Gawa ng playlist</string>
-    <string name="playlist_create_action">Gawa</string>
     <!-- Desktop: local playlist screens -->
-    <string name="liked_songs_title">Nagustuhang kanta</string>
-    <string name="liked_songs_subtitle">Paborito mong kanta</string>
     <string name="liked_songs_empty">Walang ni-like na kanta</string>
-    <string name="liked_songs_empty_hint">Lalabas dito ang mga kantang gusto mo.\nI-tap ang icon na puso sa anumang kanta para idagdag ito sa mga nagustuhan mong kanta.</string>
-    <string name="top_playlist_title">Top 100 ko</string>
-    <string name="top_playlist_subtitle">Batay sa kasaysayan ng pag-play mo</string>
-    <string name="top_playlist_empty">Wala pang mga kanta</string>
-    <string name="top_playlist_empty_hint">Magpatugtog ng musika para mabuo ang iyong top 100.</string>
     <string name="downloaded_songs_title">Mga na-download na kanta</string>
     <string name="downloaded_songs_subtitle">Magagamit offline</string>
     <string name="downloaded_songs_empty">Walang na-download na kanta</string>
     <string name="downloaded_songs_empty_hint">Pindutin ang button na "download" sa isang kanta para i-save ito para sa offline playback.</string>
-    <string name="cached_songs_title">Cached na kanta</string>
-    <string name="cached_songs_subtitle">%1$s MB na-cache habang nag-stream</string>
-    <string name="cached_songs_empty">Walang naka-cache na mga kanta</string>
-    <string name="cached_songs_empty_hint">Lalabas dito ang mga kantang na-cache habang pinapatugtog.</string>
-    <string name="uploaded_songs_title">Mga na-upload na kanta</string>
-    <string name="uploaded_songs_subtitle">Mga kantang na-upload mo sa YouTube Music</string>
-    <string name="uploaded_songs_empty">Walang na-upload na mga kanta</string>
-    <string name="uploaded_songs_empty_hint">Lalabas dito ang mga kantang ia-upload mo sa YouTube Music.</string>
-    <string name="uploading_action">Nag-a-upload</string>
-    <string name="remove_from_device_desc">Tanggalin mula sa device</string>
     <!-- Desktop: podcast screen -->
     <string name="podcast_actions">Aksyon sa podcast</string>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_unknown">Hindi matukoy</string>
-    <string name="tray_unknown_title">Hindi matukoy ang pamagat</string>
-    <string name="tray_tooltip_playing">Nagpapatugtog: %1$s • %2$s</string>
-    <string name="tray_tooltip_paused">Naka-pause: %1$s • %2$s</string>
-    <string name="tray_next_track">Susunod na track</string>
-    <string name="tray_previous_track">Nakaraang track</string>
-    <string name="tray_hide_window">Itago ang window</string>
-    <string name="tray_show_window">Ipakita ang window</string>
-    <string name="tray_show_miniplayer">Ipakita ang miniplayer</string>
-    <string name="tray_settings">Mga setting</string>
-    <string name="tray_quit_megaplayer">I-quit ang MegaPlayer</string>
     <!-- Desktop: YouTube login -->
-    <string name="sign_in_youtube_music">Mag-sign in sa YouTube Music</string>
-    <string name="webview_cleanup_failed">Hindi maalis ang login profile sa WebView.</string>
-    <string name="clearing_signin_session">Binu-bura ang hindi natapos na sign-in session…</string>
-    <string name="signin_cleanup_failed">Nabigo ang pagbura ng sign-in session.</string>
     <string name="channel_switch_unavailable">Hindi available ang channel switch</string>
-    <string name="youtube_signin_unavailable">Unavailable ang YouTube sign-in</string>
-    <string name="ready_to_start_login">Handa na magsimula ang pag-login.</string>
-    <string name="launching_external_login">Binubuksan ang external login window…</string>
-    <string name="login_helper_not_found">Error: Hindi nahanap ang helper. Hinanap sa resources at fallback paths.</string>
-    <string name="login_successful_syncing">Naka-login na! Nagsi-sync…</string>
-    <string name="login_window_closed_unfinished">Isinara ang login window bago matapos.</string>
-    <string name="login_window_closed_or_failed">Nagsara o nag-fail ang login window.</string>
-    <string name="login_helper_failed">Nag-fail ang helper: %1$s</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <string name="default_app_storage">Default na imbakan ng app</string>
-    <string name="select_download_directory">Piliin ang download directory</string>
     <string name="change_folder">Palitan ang folder</string>
-    <string name="cached_resolutions">Naka-cache na resolution: %1$d</string>
     <!-- Shared UI components -->
     <string name="link_copied_to_clipboard">Nakopya ang link sa clipboard</string>
     <string name="downloaded">Na-download</string>
@@ -1428,14 +1199,8 @@
     <string name="playback_error_network">Hindi makakonekta sa YouTube para kunin ang stream data.</string>
     <string name="playback_error_unknown_resolution">Hindi kilalang error sa stream resolution.</string>
     <string name="playback_error_unknown">Hindi kilalang playback error.</string>
-    <string name="playback_error_track_not_found">Hindi mahanap ang hiniling na kanta.</string>
     <string name="playback_error_unable_to_play_link">Hindi ma-play ang hiniling na link.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
-    <string name="could_not_download_update_manager">Hindi ma-download ang update manager</string>
-    <string name="update_not_published_stable">Ang napiling update ay hindi pa opisyal na stable release</string>
-    <string name="failed_to_load_logs">Hindi ma-load ang mga log: %1$s</string>
-    <string name="logs_exported_to">Na-export ang mga log sa: %1$s</string>
-    <string name="failed_to_export_logs">Hindi ma-export ang mga log</string>
     <string name="imported_playlist">Na-import na playlist</string>
     <string name="song_type">Kanta</string>
     <!-- Playlist Imports -->
@@ -1460,24 +1225,11 @@
     <string name="import_paste_amazon_prompt">I-paste ang link ng Amazon Music</string>
     <string name="apple_music_sign_in">Pag-sign in sa Apple Music</string>
     <string name="apple_music_login_failed">Nabigo ang pag-sign in sa Apple Music</string>
-    <string name="apple_music_session_sign_in">Mag-sign in gamit ang iyong Apple ID sa window sa itaas para magpatuloy.</string>
     <string name="import_connect_deezer_account">Mag-sign in gamit ang Deezer account</string>
-    <string name="import_deezer_session_sign_in">Mag-sign in gamit ang iyong Deezer account sa window sa itaas para magpatuloy.</string>
-    <string name="import_deezer_picker_title">Pumili mula sa Deezer library</string>
-    <string name="import_deezer_picker_description">Piliin ang mga playlist na gusto mong i-import</string>
-    <string name="import_deezer_selected_count">%1$d ang napili</string>
     <string name="deezer_login_failed">Nabigo ang pag-sign in sa Deezer</string>
     <string name="import_connect_tidal_account">Mag-sign in gamit ang Tidal account</string>
-    <string name="import_tidal_session_sign_in">Mag-sign in gamit ang iyong Tidal account sa window sa itaas para magpatuloy.</string>
-    <string name="import_tidal_picker_title">Pumili mula sa Tidal library</string>
-    <string name="import_tidal_picker_description">Piliin ang mga playlist na gusto mong i-import</string>
-    <string name="import_tidal_selected_count">%1$d ang napili</string>
     <string name="tidal_login_failed">Nabigo ang pag-sign in sa Tidal</string>
     <string name="import_connect_amazon_music_account">Mag-sign in gamit ang Amazon Music account</string>
-    <string name="import_amazon_music_session_sign_in">Mag-sign in gamit ang iyong Amazon account sa window sa itaas para magpatuloy.</string>
-    <string name="import_amazon_picker_title">Pumili mula sa library ng Amazon Music</string>
-    <string name="import_amazon_picker_description">Piliin ang mga playlist na gusto mong i-import</string>
-    <string name="import_amazon_selected_count">%1$d ang napili</string>
     <string name="amazon_music_login_failed">Nabigo ang pag-sign in sa Amazon Music</string>
     <string name="import_notifier_title">Ini-import ang playlist</string>
     <string name="import_status_fetching_metadata">Kinukuha ang metadata ng playlist…</string>
@@ -1494,9 +1246,7 @@
     <string name="import_notification_failed">Nabigong i-import ang "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Hindi kinikilala o hindi sinusuportahan ang link na ito.</string>
     <string name="import_error_empty_playlist">Walang mga kantang maaaring i-import sa playlist.</string>
-    <string name="import_error_load_failed">Nabigong i-load ang playlist: %1$s</string>
     <string name="import_error_details_title">Mga detalye at error sa pag-import</string>
-    <string name="import_error_details_summary">Hindi mai-load o maitugma ang %1$d na mga track:</string>
     <string name="import_duplicate_playlist_title">Mayroon nang playlist</string>
     <string name="import_duplicate_playlist_message">Mayroon nang playlist na pinangalanang "%1$s" na may %2$d na kanta. I-import pa rin?</string>
     <string name="import_duplicate_playlist_import_anyway">I-import pa rin</string>
@@ -1515,22 +1265,10 @@
     <string name="import_error_generic">Hindi na-import</string>
     <!-- Player control button labels -->
     <string name="subtitles">Mga subtitle</string>
-    <string name="open_miniplayer">Buksan ang miniplayer</string>
     <string name="active">Aktibo</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_mv_source">MV Source</string>
     <string name="video_stats_video_codec">Video Codec</string>
-    <string name="video_stats_container_format">Container Format</string>
     <string name="video_stats_resolution">Resolusyon</string>
-    <string name="video_stats_current_fps">Kasalukuyang FPS</string>
-    <string name="video_stats_dropped_frames">Mga nahulog na frame</string>
-    <string name="video_stats_av_sync">A/V Sync (Drift)</string>
-    <string name="video_stats_render_latency">Latency ng pag-render</string>
-    <string name="video_stats_color_space">Color Space</string>
-    <string name="video_stats_stream_source">Stream Source</string>
-    <string name="video_stats_media_stream">Media Stream</string>
-    <string name="video_stats_position_vol">Posisyon / Vol</string>
-    <string name="video_stats_date">Petsa</string>
     <!-- Album / item type fallbacks -->
     <string name="artist_type">Artista</string>
     <string name="favorites">Mga paborito</string>
@@ -1621,20 +1359,6 @@
     <string name="updates_notification_settings">Mga setting ng abiso sa Android</string>
     <string name="widget_recognizer_open_result">Buksan ang nakilalang kanta</string>
     <string name="statistics_load_failed">Hindi ma-refresh ang mga istatistika. Subukan muli.</string>
-    <string name="desktop_platform_unsupported">Hindi sinusuportahan ng MegaPlayer ang operating system na ito. Gumamit ng Windows 10 o mas bago, macOS, o distribusyon ng Linux bukod sa Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Palawakin o paliitin ang player</string>
-    <string name="desktop_display_unavailable">Hindi makakonekta ang MegaPlayer sa X display ng session na ito. Buksan ito mula sa desktop session mo na may nakatakdang DISPLAY.</string>
-    <string name="webkit_install_hint">Kailangan ng WebKitGTK 4.1 (%1$s) para makapag-sign in sa loob ng app. I-install ito gamit ang tagapamahala ng pakete ng system mo.</string>
-    <string name="webkit_install_command">I-install gamit ang:\n%1$s</string>
-    <string name="webkit_appimage_hint">Ginagamit din ng mga bersyong AppImage ang mga library ng WebKitGTK sa system para sa pag-sign in.</string>
-    <string name="search_history_keyboard_hint">Gamitin ang ↑/↓ para pumili, Enter para maghanap, o Delete para mag-alis.</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (Pinakamainam: %2$s)</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d frame ang nalaktawan (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Tunog: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Lakas ng tunog: %2$s</string>
-    <string name="download_folder_unavailable">Hindi magamit ang folder na ito. Pumili ng folder na puwedeng sulatan at pinapayagan ng system o sandbox na ma-access ng MegaPlayer.</string>
-    <string name="window_maximize">Lakihan</string>
-    <string name="window_restore">Ibalik ang laki ng window</string>
     <string name="equalizer_stream_unavailable">Hindi magagamit ang equalizer at preamp para sa stream na ito. Ilalapat ang mga pagbabago kapag may tumugtog na suportadong kanta.</string>
     <string name="sleep_timer_end_current_song_description">Oras ng pagtulog: pagtatapos ng kasalukuyang kanta</string>
     <string name="repeat_mode_description">Ulitin: %1$s</string>
@@ -1712,11 +1436,9 @@
     <string name="settings_artist_banner_summary">Pumili ng larawan sa banner mula sa YouTube, Apple Music, Last.fm, o sariling larawan</string>
     <string name="settings_auto_playlist_summary">Ipakita ang awtomatikong playlist na ito sa iyong library</string>
     <string name="settings_palette_style_summary">Baguhin kung paano pinagsasama ng app ang mga nabuong kulay ng tema</string>
-    <string name="settings_library_density_summary">Bilang ng mga column sa grid ng library</string>
     <string name="settings_interface_density_summary">Laki ng teksto, mga icon, at kontrol sa buong app</string>
     <string name="settings_initial_tab_summary">Piliin kung aling tab ang bubukas kapag sinimulan ang app</string>
     <string name="settings_bottom_navigation_summary">Panatilihin sa ibaba ang navigation sa malalapad na screen</string>
-    <string name="settings_app_layout_summary">Piliin kung paano paghahatian ng content at player ang window</string>
     <string name="settings_swipe_sensitivity_summary">Ayusin kung gaano kadaling magpalit ng kanta sa pag-swipe</string>
     <string name="settings_player_control_summary">Ipakita ang kontrol na ito sa pinalaking player</string>
     <string name="settings_mini_player_control_summary">Ipakita ang kontrol na ito sa mini player</string>
@@ -1735,12 +1457,7 @@
     <string name="settings_room_help_summary">Mga code ng kuwarto, kontrol ng host, at mungkahing kanta</string>
     <string name="settings_room_address_summary">Magdagdag at mamahala ng mga custom na server ng kuwarto</string>
     <string name="settings_download_folder_summary">Piliin kung saan ise-save ang mga na-download na kanta</string>
-    <string name="settings_reset_download_folder_summary">Gamitin ang default na folder para sa mga na-download na kanta</string>
-    <string name="settings_diagnostic_logs_summary">Basahin at kopyahin ang diagnostic log ng app</string>
-    <string name="settings_log_directory_summary">Tingnan ang mga naka-save na log file sa file manager</string>
-    <string name="settings_check_releases_summary">Tingnan sa GitHub kung may mas bagong bersyon ng MegaPlayer</string>
     <string name="settings_share_apk_summary">Ibahagi ang package ng naka-install na app bilang file</string>
-    <string name="settings_system_font_summary">Gamitin ang font na ibinibigay ng iyong operating system</string>
     <string name="settings_thumbnail_shape_summary">Piliin ang hugis ng mga cover sa pinalaking player</string>
     <string name="settings_audio_quality_summary">Mas maraming data at storage ang gamit ng mas mataas na kalidad</string>
     <string name="settings_resume_prompt_summary">Magtanong bago ipagpatuloy ang naka-save na queue kapag sinimulan ang app</string>

@@ -9,7 +9,6 @@ data class PlaybackFailure(
     val sourceName: String? = null,
     val code: String? = null,
     val httpStatusCode: Int? = cause?.findPlaybackHttpStatusCode(),
-    val isReportable: Boolean = true,
     val videoId: String? = null,
     val playbackInstanceId: Long? = null,
     val sabrFailureKind: SabrFailureKind? = null,

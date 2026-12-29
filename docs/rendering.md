@@ -10,8 +10,6 @@ Apple Music animated covers match versioned tracks against their full catalog ti
 
 Spotify Canvas searches in the selected content language because Spotify localizes artist names and search results. It tries tracks from the requested album first, then other releases that pass the same title, artist and duration checks. This lets an EP or album track use a Canvas available on its single. Each Spotify track ID is queried at most once per lookup.
 
-Desktop tries enabled Spotify Canvas and Apple Music providers in the configured source order and stops at the first result. A miss or provider failure starts the next lookup; cancellation stops the request. This avoids unused fallback requests on a preferred-provider hit, while misses wait for the preferred lookup before trying the fallback. Desktop asks Apple Music for the square result without resolving a separate tall variant. Existing complete Apple cache entries remain reusable; square-only results use separate cache keys so they cannot suppress tall artwork for other callers. Android keeps its existing lookup flow and square/tall resolution.
-
 During a Mix blend the shared player hides the animated cover and closes its decoder. The two cookies only redraw while they move, at the start and the end of the blend.
 
 Artwork lookups reject title, artist or album fields longer than 4,096 characters before normalization. Album suffix parsing is iterative and does not use recursive regular-expression matching.
@@ -24,7 +22,7 @@ Android mini-player video crops to its artwork slot. Expanded-player video fits 
 
 Android full-player artwork uses software bitmaps so Compose and image decoding can share pixels. Export code copies hardware images when a software canvas requires it.
 
-Official YouTube artwork hosts keep system DNS results, including VPN mappings; arbitrary artwork hosts still require public addresses. Android and desktop share the network interceptor that requires HTTPS on port 443, rejects URL credentials and limits artwork responses to 12 MiB. HTTPS certificate checks remain in place.
+Official YouTube artwork hosts keep system DNS results, including VPN mappings; arbitrary artwork hosts still require public addresses. Android uses a network interceptor that requires HTTPS on port 443, rejects URL credentials and limits artwork responses to 12 MiB. HTTPS certificate checks remain in place.
 
 Notification requests decode at 512 px but fetch the canonical source when they use its disk-cache key, so full-player requests do not reuse a smaller encoded cover. Online requests refresh undersized images left under larger cache keys by earlier notification loads; offline requests and failed online refreshes retain their cached fallback. Refreshes replace the saved disk bytes only after the new response decodes, so an invalid HTTP 200 response cannot destroy a valid offline cover. Successful image decodes record their source in memory and disk metadata. A source that remains small then reuses its verified cache across loads and restarts instead of refreshing again.
 
@@ -34,9 +32,9 @@ Android has no `ColorSpace` for some embedded ICC profiles, and System UI crashe
 
 Dimension-based recovery requires positive image dimensions. Prefetch requests keep cached bytes without attempting that recovery. Cache lookups preserve explicit precision and bitmap limits, including iOS now-playing artwork at 600 px.
 
-Desktop and iOS decode covers with `FilteredSkiaImageDecoder`, because Coil's own Skia decoder resizes with nearest-neighbor sampling. Artwork composables pass `FilterQuality.Medium`, which adds mipmaps on Skia, so a large cached cover stays smooth in a small slot. Android draws `Medium` the same way as `Low`.
+iOS decodes covers with `FilteredSkiaImageDecoder`, because Coil's own Skia decoder resizes with nearest-neighbor sampling. Artwork composables pass `FilterQuality.Medium`, which adds mipmaps on Skia, so a large cached cover stays smooth in a small slot. Android draws `Medium` the same way as `Low`.
 
-Android, desktop and iOS use the same artwork sizing and cache recovery interceptor. Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again.
+Android and iOS use the same artwork sizing and cache recovery interceptor. Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again.
 
 When skipping in the expanded player, keep the displayed track and decoded cover until the next cover or mini-player preview is ready. First open shows metadata immediately. Failed or missing covers advance to the new track without keeping old metadata. Keep the background fades and crossfade the title and artist together. Android's pause control follows playback intent between tracks, including a pause requested during loading.
 
@@ -71,31 +69,21 @@ The following audit covers API 29 and 30. A missing or failed artwork request st
 
 The background-style settings still select solid, gradient or blurred artwork. Expressive style still uses its own Material container. Lyrics progressive blur retains its existing setting and API 31+ behavior.
 
-## Desktop artwork blur
-
-`ArtworkBlur.desktop.kt` keeps one viewport-sized raster snapshot per drawing node for expanded-player, lyrics-drawer and mini-player artwork blurs. A 1080 by 720 RGBA snapshot uses about 3 MB; a 4K snapshot about 32 MiB. Artwork, painter animation, crossfade, size, density and theme changes redraw the snapshot. Other redraws reuse it. Replacing the snapshot or detaching the node releases the previous image. The first blur and each invalidation still pay the full rasterization cost.
-
-The cache applies Compose's `BlurEffect` filter, including its radius-to-sigma conversion, and draws the scrim into the snapshot. It keeps the original crop, scale, saturation, source background and clip. Apply the modifier directly to artwork drawing; child graphics layers can update independently of their raster parent. The shared mini-player uses this cache on desktop, native blur on Android API 31+ and iOS, and the artwork bitmap fallback on older Android. Shared shader backgrounds use their own preblurred texture cache.
-
-On GPU backends the raster path can differ from the GPU filter by one channel step from rounding.
+## Decorative animation
 
 Wavy, Squiggly and Now Playing bars advance their phase from monotonic time at 30 updates per second. A phase write schedules its own rendering; waiting on the frame clock first schedules another render of the previous phase. Liquid, artwork-shape rotation and animated gradients write their drawing state after a monotonic delay, without requesting an intermediate frame. Their repaints share the playback clock's grid. Lifecycle and window visibility suspend hidden work.
 
-Desktop live-badge pulses and Wrapped's decorative loops step at 20 updates per second. Visible unfocused windows reduce these loops, artwork-shape rotation, animated gradients and Liquid to 5 updates per second; each detached mini player uses its own window's focus. Playback progress, lyrics timing and user-driven transitions retain their cadence. Other platforms keep their existing decorative animation cadence. The Wrapped Home card's badge uses artwork-shape rotation: it spins only while music plays and settles when paused.
+Android live-badge pulses and Wrapped's decorative loops step at 20 updates per second. A visible unfocused window reduces these loops, artwork-shape rotation, animated gradients and Liquid to 5 updates per second. Playback progress, lyrics timing and user-driven transitions retain their cadence. iOS keeps its existing decorative animation cadence. The Wrapped Home card's badge uses artwork-shape rotation: it spins only while music plays and settles when paused.
 
 Turn covers and badges with `Modifier.turn`. Compose clips its layers through an outline, which Android's renderer ignores when it works out what to repaint, so one turning cover used to repaint the whole window on every step. On API 29 and later `turn` draws the layer into a platform `RenderNode` that clips to its bounds, and a step repaints only the area between the turning elements. Older Android versions still repaint the window. This only helps layer property changes such as rotation. Redrawing the content of a layer still repaints the window. Artwork-shape rotation also stops under the expanded player and other content that covers it.
-
-## Desktop software rendering
-
-Skiko's `SOFTWARE_*` backends rasterise the whole window on the CPU for every repaint, including each seek bar step. `softwareRendering` records the backend the main window actually got. When it is set, the Liquid background uses the 128 px blur cache in place of the artwork shader, which costs about 95 ms per 1080 by 720 frame on one core, and static artwork backdrops draw the shader once into a downscaled raster snapshot until artwork, size or style change. On GPU backends, desktop Liquid (capped at 160 px on the longest side) and non-mirror static blurred shader backdrops (downscaled up to 4x and capped at 512 px) rasterize into a reused downscaled snapshot that the GPU upscales linearly, while full-resolution mirror-seam backdrops reuse a cached picture shader; this avoids running full-viewport shader passes and prevents 20 Hz Liquid ticks from churning the 32 MiB GPU cache.
 
 ## Icons and attribution
 
 Shared glyphs come from Google's [Material Symbols](https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/symbols/web) under [Apache 2.0](../assets/material-symbols/LICENSE). `scripts/generate_material_symbols.py` pins the source revision and glyph mapping. Keep weight 400, grade 0, optical size 24, fill and mirroring consistent with that mapping.
 
-Run `python3 scripts/generate_material_symbols.py regen`, then `verify`. For an upstream refresh, pass `--revision <full-sha>`, update `UPSTREAM_REVISION` and record the SHA in the commit body. `taskbar` regenerates Windows ICOs with `rsvg-convert` and Pillow. Run `python3 scripts/test_generate_material_symbols.py` after generator changes.
+Run `python3 scripts/generate_material_symbols.py regen`, then `verify`. For an upstream refresh, pass `--revision <full-sha>`, update `UPSTREAM_REVISION` and record the SHA in the commit body. Run `python3 scripts/test_generate_material_symbols.py` after generator changes.
 
-Gradient artwork lives in `assets/app-icons/gradient/`; the alternate icons are by Kayé and Tenzor. Launcher, brand and tray art are separate from Material Symbols. Preserve their source artwork and notices. Last.fm artist biographies keep their attribution link to Last.fm.
+Gradient artwork lives in `assets/app-icons/gradient/`; the alternate icons are by Kayé and Tenzor. Launcher and brand art are separate from Material Symbols. Preserve their source artwork and notices. Last.fm artist biographies keep their attribution link to Last.fm.
 
 ## Motion and visibility
 
@@ -111,9 +99,9 @@ The portrait player's canvas controls fade and expand or shrink. Its queue toolb
 
 Player expansion clips both content layers to the moving container. Check reversing expansion and collapse, short drags and navigation insets. DEFAULT seek sliders must follow the [agent rule](../AGENTS.md#implementation-rules).
 
-Animated artwork and lyrics run only while their content is visible. Hidden players must release frame work while keeping playback. Check resumption at the current position after backgrounding, minimizing or switching workspaces. Hyprland window handling is in [desktop rendering](desktop.md#implementation-notes).
+Animated artwork and lyrics run only while their content is visible. Hidden players must release frame work while keeping playback. Check resumption at the current position after backgrounding or minimizing.
 
-Desktop seek bars update their progress value once per pixel of travel, based on duration, measured width and playback speed, within 16 to 250 ms. Time labels read the same clock as the seek bar and update when the displayed second changes, so a label change shares a repaint with a progress step. WAVY and SQUIGGLY tracks keep their playing animation; lyrics have their own frame rate. Bottom-bar titles and artists scroll once per track, like the mobile mini-players; the expanded player title scrolls continuously. Android and desktop marquees move in whole pixels at most 30 times a second on the playback animation clock, and stop while the window is hidden. Each step records the text into one layer, draws it twice and repaints the whole window.
+Android marquees move in whole pixels at most 30 times a second on the playback animation clock, and stop while the window is hidden. Each step records the text into one layer, draws it twice and repaints the whole window.
 
 The expressive mini-player title and artist stay on one line and show an ellipsis when space runs out, before and after their marquee pass, including with custom fonts.
 
@@ -127,7 +115,7 @@ Scrolling Add buttons keep trailing padding outside the animated label so expans
 
 Expressive and Braccato active lines request wall-clock frames only while playing. Their positions are snapshot state, so a paused line still redraws after a seek. Animation visibility is separate from playback ownership. Pausing or hiding a view must not alter the queue or playback clock. Test line changes, word timing, scrolling, selection and returning from a covered player with the affected style.
 
-Lyrics animations start inside `withLyricsMotion`, which fixes the motion duration scale. On Linux and macOS desktop builds, it also paces animations on displays above about 83 Hz: each step waits for the next 16 ms grid tick after the last frame, the same grid that the smooth lyrics position uses. Without it, every word, line and scroll animation steps on each vsync, so a 180 Hz display runs the animation work three times as often as the position changes. Each animation starts unpaced and measures its first three frames to recognize a fast display. Slower displays stay on vsync, because a wait for the grid ends too late for some vsyncs and the scroll then skips frames, most of all when the UI thread is busy. Windows skips the pacing because Swing timer delays round up to the system's ~15.6 ms tick, which makes frames miss vsync. Start new lyrics animations inside `withLyricsMotion` instead of calling `withFrameNanos` directly.
+Lyrics animations start inside `withLyricsMotion`, which fixes the motion duration scale. Start new lyrics animations inside `withLyricsMotion` instead of calling `withFrameNanos` directly.
 
 Progressive lyrics blur creates its boundary animations only while blur is supported, enabled and visible, outside manual scrolling and selection. Its 350 ms transitions use `withLyricsMotion`, and the platform modifiers read the boundaries during layer updates instead of composition.
 
@@ -151,11 +139,9 @@ Android status bar icons follow the full player's foreground contrast while the 
 
 Artwork palettes request a fixed source and decode at 128 px with a separate memory-cache key. Google artwork uses 256 px sources; YouTube video thumbnails use the bar-free `mqdefault` source. Palette requests do not reuse larger display thumbnails, so artwork load order and URL size variants cannot change the sampled colors. Animated covers do not supply palette frames.
 
-Seeds use Material's Score over exact color counts from samples of up to 128 pixels per side. Keeping the sampled colors avoids merging sparse accents into neutrals. Grayscale artwork uses Material's blue fallback. Desktop samples the current track once, independently of displayed artwork. Track changes cancel the previous palette request and keep the current colors until the next palette loads. The main window, player controls, dialogs, snackbars and detached mini player share one animated scheme. Windows accent colors apply only when a system palette is requested and no artwork seed is active; they never replace a custom or artwork seed that happens to match the default color.
+Seeds use Material's Score over exact color counts from samples of up to 128 pixels per side. Keeping the sampled colors avoids merging sparse accents into neutrals. Grayscale artwork uses Material's blue fallback. Track changes cancel the previous palette request and keep the current colors until the next palette loads. Player controls, dialogs and snackbars share one animated scheme.
 
 Car lights take the primary, secondary and tertiary roles of the scheme the app is showing, but resolve it in `CarLights` without the UI so the lights keep following the music while the screen is off. The tracker repeats the scheme selection of `MegaPlayerApp` and `MegaPlayerTheme` from the artwork seed, the theme settings, Android's contrast setting and system configuration changes. Change both places together when theme selection changes. A configuration change also writes the system dark mode to shared settings, as `MegaPlayerApp` does. Vivid colors keep the hue of a role and raise its saturation, because pale Material tones show as near white on RGB LEDs.
-
-On desktop, the Full screen thumbnail style keeps its cover while lyrics are open. In wide windows the cover shrinks towards the top start corner and fades out above the controls, which move over its faded end, and the lyrics take the controls' place. In narrow and portrait windows the cover blurs and darkens behind the lyrics, which sit above the controls. The Compact style shows a small cover over the controls, beside the lyrics in wide windows and above them otherwise.
 
 On iOS, wide windows can show artwork beside the controls. Portrait windows keep the single-column layout for canvas playback, the active lyric line and full lyrics. In landscape the lyrics get the wider pane, with the playback and queue controls grouped alongside them.
 

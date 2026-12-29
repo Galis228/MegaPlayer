@@ -806,21 +806,6 @@ interface SongDao {
         inLibrary: LocalDateTime?,
     )
 
-    @Transaction
-    @Query(
-        """
-        SELECT song.*
-        FROM (SELECT *
-              FROM related_song_map
-              GROUP BY relatedSongId) map
-                 JOIN
-             song
-             ON song.id = map.relatedSongId
-        WHERE songId = :songId
-        """,
-    )
-    suspend fun relatedSongs(songId: String): List<Song>
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(song: SongEntity): Long
 

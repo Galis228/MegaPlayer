@@ -136,7 +136,6 @@ import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.artworkVerticalProgressiveBlur
 import com.megaplayer.shared.ui.utils.fadingEdge
 import com.megaplayer.shared.ui.utils.supportsNativeBlur
-import com.megaplayer.shared.utils.isDesktop
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -316,7 +315,7 @@ fun LyricsView(
     val onToggleSelection: (Int) -> Unit = selection::toggle
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(isSelectionMode) { if (isSelectionMode) focusRequester.requestFocus() }
-    if (!isDesktop) NavigationBackHandler(enabled = isSelectionMode, onBack = selection::clear)
+    NavigationBackHandler(enabled = isSelectionMode, onBack = selection::clear)
     val currentSongKey = songId?.toString()
     val isLrcSynced = remember(lyrics) { LyricsUtils.hasPlaybackTiming(lyrics) }
     var isAutoScrollEnabled by remember(currentSongKey, lyrics) { mutableStateOf(Settings.shared.lyricsAutoScroll) }
@@ -655,12 +654,9 @@ fun LyricsView(
                     available: Offset,
                     source: NestedScrollSource,
                 ): Offset {
-                    if (source == NestedScrollSource.UserInput &&
-                        !isSelectionMode &&
-                        !isFirstPass &&
-                        !scrollInCode.value &&
+                    if (source == NestedScrollSource.UserInput && !isSelectionMode && !isFirstPass && !scrollInCode.value &&
                         abs(consumed.y) > 0.5f &&
-                        (isDragged.value || isDesktop)
+                        (isDragged.value)
                     ) {
                         pendingSeekLineIndex = null
                         isAutoScrollEnabled = false

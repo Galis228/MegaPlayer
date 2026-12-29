@@ -38,7 +38,6 @@ import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.SliderDetents
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 import org.jetbrains.compose.resources.stringResource
 
 // Hide overlapping tick marks without changing the snap points.
@@ -98,7 +97,6 @@ internal fun SettingsGroupRegistryBuilder.inlineSlider(
                     },
                 modifier =
                     Modifier
-                        .retainPlaybackKeyFocus()
                         .fillMaxWidth()
                         .padding(end = 8.dp)
                         .semantics { contentDescription = title },

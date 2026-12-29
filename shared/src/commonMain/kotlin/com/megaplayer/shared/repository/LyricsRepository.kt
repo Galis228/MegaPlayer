@@ -672,20 +672,6 @@ class LyricsRepository(
         val failed: Boolean = false,
     )
 
-    suspend fun getCachedLyricsMissExpiry(
-        videoId: String,
-        title: String,
-        artist: String,
-        duration: Long?,
-        album: String? = null,
-        preferredProviders: List<LyricsProvider>,
-        isVideoContext: Boolean = false,
-    ): Long? =
-        cachedMissExpiry(
-            databaseDao?.cachedLyrics(videoId),
-            lyricsLookupKey(videoId, title, artist, duration, album, preferredProviders, isVideoContext),
-        )
-
     private fun cachedMissExpiry(
         entity: LyricsEntity?,
         lookupKey: LyricsLookupKey,

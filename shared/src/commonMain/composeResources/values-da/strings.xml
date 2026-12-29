@@ -158,9 +158,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Gendan MegaPlayer-sikkerhedskopi</string>
-    <string name="onboarding_backup_picker_error">Kunne ikke åbne vælgeren til sikkerhedskopier: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Gendannelse mislykkedes: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -270,20 +267,6 @@
     <string name="updates_notification_settings">Androids notifikationsindstillinger</string>
     <string name="widget_recognizer_open_result">Åbn den genkendte sang</string>
     <string name="statistics_load_failed">Kunne ikke opdatere statistikken. Prøv igen.</string>
-    <string name="desktop_platform_unsupported">Dette operativsystem understøttes ikke af MegaPlayer. Brug Windows 10 eller nyere, macOS eller en anden Linux-distribution end Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Udvid eller sammenfold afspilleren</string>
-    <string name="desktop_display_unavailable">MegaPlayer kunne ikke oprette forbindelse til denne sessions X-skærm. Start appen fra din skrivebordssession med DISPLAY indstillet.</string>
-    <string name="webkit_install_hint">Indbygget login kræver WebKitGTK 4.1 (%1$s). Installér det med systemets pakkehåndtering.</string>
-    <string name="webkit_install_command">Installér det med:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage-versioner bruger også systemets WebKitGTK-biblioteker til login.</string>
-    <string name="search_history_keyboard_hint">Brug ↑/↓ til at vælge, Enter til at søge eller Delete til at fjerne.</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominelt</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d sprunget over (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Lyd: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Lydstyrke: %2$s</string>
-    <string name="download_folder_unavailable">Kunne ikke bruge denne mappe. Vælg en skrivbar mappe, som dit system eller din sandkasse giver MegaPlayer adgang til.</string>
-    <string name="window_maximize">Maksimér</string>
-    <string name="window_restore">Gendan vindue</string>
     <string name="equalizer_stream_unavailable">Equalizer og forforstærker er ikke tilgængelige for denne stream. Ændringerne træder i kraft, når et understøttet nummer afspilles.</string>
     <string name="sleep_timer_end_current_song_description">Søvntimer: slutningen af den aktuelle sang</string>
     <string name="repeat_mode_description">Gentag: %1$s</string>
@@ -360,11 +343,9 @@
     <string name="settings_artist_banner_summary">Vælg bannerbilleder fra YouTube, Apple Music, Last.fm eller dine egne</string>
     <string name="settings_auto_playlist_summary">Vis denne automatiske playliste i dit bibliotek</string>
     <string name="settings_palette_style_summary">Skift, hvordan appen kombinerer de genererede temafarver</string>
-    <string name="settings_library_density_summary">Antal kolonner i bibliotekets gitter</string>
     <string name="settings_interface_density_summary">Størrelse på tekst, ikoner og kontrolelementer i hele appen</string>
     <string name="settings_initial_tab_summary">Vælg den fane, der åbnes, når appen starter</string>
     <string name="settings_bottom_navigation_summary">Behold navigationen nederst på brede skærme</string>
-    <string name="settings_app_layout_summary">Vælg, hvordan indhold og afspiller deler vinduet</string>
     <string name="settings_swipe_sensitivity_summary">Justér, hvor let et strøg skifter nummer</string>
     <string name="settings_player_control_summary">Vis dette kontrolelement i den udvidede afspiller</string>
     <string name="settings_mini_player_control_summary">Vis dette kontrolelement i miniafspilleren</string>
@@ -383,12 +364,7 @@
     <string name="settings_room_help_summary">Rumkoder, værtskontroller og sangforslag</string>
     <string name="settings_room_address_summary">Tilføj og administrér dine egne rumservere</string>
     <string name="settings_download_folder_summary">Vælg, hvor downloadede sange gemmes</string>
-    <string name="settings_reset_download_folder_summary">Brug standardmappen til downloadede sange</string>
-    <string name="settings_diagnostic_logs_summary">Læs og kopiér appens diagnoselog</string>
-    <string name="settings_log_directory_summary">Gennemse gemte logfiler i din filhåndtering</string>
-    <string name="settings_check_releases_summary">Se efter en nyere MegaPlayer-version på GitHub</string>
     <string name="settings_share_apk_summary">Del den installerede apps pakke som en fil</string>
-    <string name="settings_system_font_summary">Brug den skrifttype, dit styresystem leverer</string>
     <string name="settings_thumbnail_shape_summary">Vælg omslagenes form i den udvidede afspiller</string>
     <string name="settings_audio_quality_summary">Højere kvalitet bruger mere data og lagerplads</string>
     <string name="settings_resume_prompt_summary">Spørg, før den gemte kø genoptages, når appen starter</string>

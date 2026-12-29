@@ -200,7 +200,6 @@ import com.megaplayer.shared.ui.tv.tvRevealWhole
 import com.megaplayer.shared.ui.tv.tvRowActions
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.carouselScroll
-import com.megaplayer.shared.ui.utils.desktopArrowScroll
 import com.megaplayer.shared.ui.utils.measureAtLookaheadSize
 import com.megaplayer.shared.ui.utils.rememberGalleryFlingBehavior
 import com.megaplayer.shared.ui.utils.turn
@@ -556,7 +555,6 @@ private fun ArtistScreenContent(
                     ),
         )
         DragScrollableColumn(
-            desktopScrollbar = true,
             state = listState,
             modifier =
                 Modifier
@@ -605,8 +603,7 @@ private fun ArtistScreenContent(
                                 size = Size(size.width, (size.height - top).coerceAtLeast(0f)),
                             )
                         }
-                    }.desktopArrowScroll(listState)
-                    .then(contentFocus)
+                    }.then(contentFocus)
                     .then(
                         if (isPlaceholder) {
                             Modifier.semantics {

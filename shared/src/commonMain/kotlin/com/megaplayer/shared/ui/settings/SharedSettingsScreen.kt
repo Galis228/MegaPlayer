@@ -99,14 +99,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.megaplayer.shared.generated.resources.*
-import com.megaplayer.shared.playlistimport.PlaylistImportProgressIndicator
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.CollapsingTopAppBar
 import com.megaplayer.shared.ui.components.ExpressiveSwitch
@@ -126,13 +124,10 @@ import com.megaplayer.shared.ui.navigation.rememberHingeSplitState
 import com.megaplayer.shared.ui.navigation.rememberNavigationMotion
 import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
-import com.megaplayer.shared.ui.utils.desktopArrowScroll
 import com.megaplayer.shared.ui.utils.segmentedGroupShape
 import com.megaplayer.shared.utils.isPullToRefreshSupported
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.absoluteValue
-import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -283,7 +278,7 @@ internal fun SharedSettingsRegistryScreen(
                                 targetState = detailPageId,
                                 transitionSpec = { navigationMotion.transition() },
                                 contentAlignment = Alignment.CenterStart,
-                                label = "desktopSettingsTitle",
+                                label = "settingsTitle",
                                 modifier = Modifier.weight(1f),
                             ) { pageId ->
                                 Text(
@@ -292,9 +287,6 @@ internal fun SharedSettingsRegistryScreen(
                                     maxLines = 1,
                                     modifier = Modifier.singleLineMarquee(),
                                 )
-                            }
-                            if (host.platform == SettingsPlatform.DESKTOP) {
-                                PlaylistImportProgressIndicator()
                             }
                             IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MegaPlayerIcons.Default.Close, stringResource(Res.string.close))
@@ -404,27 +396,17 @@ private fun CompactSettingsHome(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             CollapsingTopAppBar(
-                title = host.title ?: stringResource(Res.string.settings).takeUnless { host.platform == SettingsPlatform.DESKTOP },
+                title = host.title ?: stringResource(Res.string.settings),
                 navigationIcon = {
-                    if (host.platform != SettingsPlatform.DESKTOP) {
-                        IconButton(
-                            onClick = host.onClose,
-                            modifier =
-                                Modifier.focusProperties {
-                                    if (isTv) down = contentFocusRequester
-                                },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
-                        }
-                    }
-                },
-                actions = {
-                    if (host.platform == SettingsPlatform.DESKTOP) {
-                        PlaylistImportProgressIndicator()
-                        IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MegaPlayerIcons.Default.Close, stringResource(Res.string.close))
-                        }
+                    IconButton(
+                        onClick = host.onClose,
+                        modifier =
+                            Modifier.focusProperties {
+                                if (isTv) down = contentFocusRequester
+                            },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                     }
                 },
                 colors =
@@ -507,11 +489,6 @@ private fun CompactSettingsDetail(
                         Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                     }
                 },
-                actions = {
-                    if (platform == SettingsPlatform.DESKTOP) {
-                        PlaylistImportProgressIndicator()
-                    }
-                },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,
@@ -578,9 +555,8 @@ private fun SettingsNavigationPane(
             }
             val navigationListState = rememberLazyListState()
             DragScrollableColumn(
-                desktopScrollbar = true,
                 state = navigationListState,
-                modifier = Modifier.fillMaxSize().desktopArrowScroll(navigationListState),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -632,9 +608,8 @@ private fun SettingsHomeList(
     var query by rememberSaveable { mutableStateOf("") }
     val searchResults = rememberSettingsSearchResults(registry, query)
     DragScrollableColumn(
-        desktopScrollbar = true,
         state = listState,
-        modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(if (query.isBlank()) 16.dp else 4.dp),
     ) {
@@ -893,9 +868,8 @@ private fun SettingsPageList(
                 )
             } else {
                 DragScrollableColumn(
-                    desktopScrollbar = true,
                     state = listState,
-                    modifier = Modifier.weight(1f).fillMaxWidth().desktopArrowScroll(listState),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentPadding =
                         if (fixedPreview) {
                             PaddingValues(
@@ -983,9 +957,8 @@ private fun SettingsPullToRefreshPageList(
         modifier = Modifier.fillMaxSize(),
     ) {
         DragScrollableColumn(
-            desktopScrollbar = true,
             state = listState,
-            modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = contentPadding,
             content = content,
         )

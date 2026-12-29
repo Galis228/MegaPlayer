@@ -86,8 +86,6 @@ import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.theme.shelfEdgePadding
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.DragScrollableGrid
-import com.megaplayer.shared.ui.utils.desktopArrowScroll
-import com.megaplayer.shared.utils.isDesktop
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -122,8 +120,8 @@ fun BrowseContent(
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
     val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier
-    // Phones keep two category cards per row; desktop and TV fit as many as the width allows.
-    val fitCategories = isDesktop || isTv
+    // Phones keep two category cards per row; TV fits as many as the width allows.
+    val fitCategories = isTv
     // Loading and empty states have nothing to focus, so Down keeps the default search (for example to the mini player).
     // Retry buttons for the first page and for a failed next page count as content.
     val hasFocusableContent =
@@ -262,7 +260,6 @@ fun BrowseContent(
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val categorySpacing =
                         when {
-                            isDesktop -> GridTileSpacing
                             categoriesOnly -> 5.dp
                             else -> 3.dp
                         }
@@ -274,14 +271,12 @@ fun BrowseContent(
                         if (fitCategories) ((categoryWidth + GridTileSpacing) / (240.dp + GridTileSpacing)).toInt().coerceAtLeast(1) else 2
                     val gridState = rememberLazyGridState()
                     DragScrollableGrid(
-                        desktopScrollbar = true,
                         state = gridState,
                         columns = if (sectionPage) SectionGridCells else currentGridCells(),
                         modifier =
                             Modifier
                                 .fillMaxSize()
                                 .padding(horizontal = if (categoriesOnly) 16.dp else 0.dp)
-                                .desktopArrowScroll(gridState)
                                 .then(contentFocus),
                         contentPadding =
                             PaddingValues(
@@ -324,7 +319,7 @@ fun BrowseContent(
                                             .fillMaxWidth()
                                             .padding(
                                                 horizontal = if (categoriesOnly) 6.dp else 22.dp,
-                                            ).padding(bottom = if (categoriesOnly || isDesktop) 0.dp else 3.dp),
+                                            ).padding(bottom = if (categoriesOnly) 0.dp else 3.dp),
                                         horizontalArrangement = Arrangement.spacedBy(categorySpacing),
                                     ) {
                                         items.forEachIndexed { column, item ->
@@ -344,7 +339,7 @@ fun BrowseContent(
                                         }
                                         // Hold the empty columns of a short last row so its cards keep the grid width.
                                         val emptyColumns = categoryColumns - items.size
-                                        if (!isDesktop && emptyColumns > 0) Spacer(Modifier.weight(emptyColumns.toFloat()))
+                                        if (emptyColumns > 0) Spacer(Modifier.weight(emptyColumns.toFloat()))
                                     }
                                 }
                             } else {

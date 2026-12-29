@@ -108,7 +108,6 @@
     <string name="artist_list_separator">,</string>
     <string name="view_artist">Перейти к исполнителю</string>
     <string name="view_artists">Показать исполнителей</string>
-    <string name="view_song_info">Показать информацию о треке</string>
     <string name="view_album">Перейти к альбому</string>
     <string name="refetch">Обновить</string>
     <string name="share">Поделиться</string>
@@ -208,7 +207,6 @@
     <string name="sleep_timer_fade">Плавное затухание</string>
     <string name="sleep_timer_fade_description">Снижать громкость в течение последней минуты</string>
     <string name="sleep_timer_end_of_playlist_description">Таймер сна: конец плейлиста</string>
-    <string name="stopping_at_end_of_playlist">Остановка в конце плейлиста</string>
     <string name="error_unknown">Неизвестная ошибка</string>
     <string name="external_activity_unavailable">Нет доступного приложения для выполнения этого действия, или в доступе отказано.</string>
     <!-- Player action -->
@@ -255,7 +253,6 @@
     <string name="auto_load_more_desc">Автоматически добавлять похожие песни в радио и очереди миксов, когда они подходят к концу</string>
     <string name="classic_recommendations">Классические рекомендации</string>
     <string name="classic_recommendations_desc">Формировать «Рекомендуем» на основе собственной истории прослушивания и воспроизводить персональную очередь «Далее» от YouTube по порядку</string>
-    <string name="classic_recommendations_desc_desktop">Воспроизводить персональную очередь «Далее» от YouTube по порядку</string>
     <string name="skip_silence">Пропускать тишину</string>
     <string name="audio_normalization">Нормализация аудио</string>
     <string name="auto_skip_next_on_error">Перейти к следующему треку при ошибке</string>
@@ -416,13 +413,6 @@
     <string name="metro_easter_egg_disabled">Режим «Метро» отключён</string>
     <string name="metro_easter_egg_title">Режим «Метро»</string>
     <string name="metro_easter_egg_description">Прокатитесь на поезде MP14 по шкале воспроизведения. Иллюстрация поезда: @ipsumhh (x.com/ipsumhh).</string>
-    <string name="devtools_render_backend">Бэкенд отрисовки</string>
-    <string name="devtools_render_backend_description">Изменения вступают в силу после перезапуска. Переопределения API среды и JVM имеют приоритет. Skiko может переключиться на резервный вариант, если выбранный бэкенд не сможет инициализироваться.</string>
-    <string name="devtools_render_backend_auto">Автоматически</string>
-    <string name="devtools_render_backend_direct3d">Direct3D</string>
-    <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">Программно</string>
-    <string name="devtools_render_backend_metal">Metal</string>
     <string name="devtools_playback_log_title">Журнал событий приложения</string>
     <string name="devtools_playback_log_count">Записано событий: %1$d</string>
     <string name="devtools_playback_log_cleared">Журнал приложения очищен</string>
@@ -442,8 +432,6 @@
     <string name="material_you_description">Использовать сгенерированную цветовую схему Material</string>
     <string name="song_artwork_colors">Цвета из обложки песни</string>
     <string name="song_artwork_colors_description">Переопределить цвета приложения цветами обложки текущей песни, если доступно</string>
-    <string name="matugen_colors">Цвета Matugen</string>
-    <string name="matugen_colors_description">Использовать палитру обоев, которую Matugen записывает в ~/.config/megaplayer/matugen.properties</string>
     <string name="theme_palette_content">Контент</string>
     <string name="theme_palette_dynamic">Динамический</string>
     <string name="theme_palette_style">Стиль палитры</string>
@@ -693,10 +681,9 @@
     <string name="automatic_backup_daily">Ежедневно</string>
     <string name="automatic_backup_weekly">Еженедельно</string>
     <string name="automatic_backup_monthly">Ежемесячно</string>
-    <string name="automatic_backup_location">Резервные копии хранятся на этом устройстве. Мобильные операционные системы могут откладывать их создание. На компьютере резервное копирование выполняется, пока открыт MegaPlayer.</string>
+    <string name="automatic_backup_location">Резервные копии хранятся на этом устройстве. Мобильные операционные системы могут откладывать их создание.</string>
     <string name="automatic_backup_restore">Восстановить автоматическую резервную копию</string>
     <string name="automatic_backup_restore_empty">Нет доступных автоматических резервных копий.</string>
-    <string name="automatic_backup_restore_desc">Выберите сохранённую автоматическую резервную копию для восстановления.</string>
     <string name="megaplayer_merge_title">Объединить с резервной копией MegaPlayer</string>
     <string name="megaplayer_merge_desc">Добавить понравившиеся, плейлисты, подписки на исполнителей, сохранённые альбомы и историю прослушивания с другого устройства. Текущая библиотека и настройки сохранятся.</string>
     <string name="foreign_import_title">Импорт из другого приложения</string>
@@ -966,7 +953,6 @@
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">Неизвестное устройство</string>
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
-    <string name="device_connect_picker_title">Подключиться к устройству</string>
     <string name="device_connect_available">Доступно</string>
     <string name="device_connect_server_port_label">Фиксированный порт сервера</string>
     <string name="device_connect_server_port_hint">Введите от 1024 до 65535 или 0 для автовыбора.</string>
@@ -1060,14 +1046,12 @@
     <string name="play_oldest_first">Проиграть с самого старого</string>
     <string name="compact_rounded">Компактный скруглённый</string>
     <string name="configured">Настроен</string>
-    <string name="could_not_add_to_playlist">Не удалось добавить в %1$s: %2$s</string>
     <string name="could_not_finish_adding_song">Не удалось завершить добавление %1$s: %2$s</string>
     <string name="could_not_finish_removing_songs">Не удалось завершить удаление песен: %1$s</string>
     <string name="could_not_queue_download">Не удалось добавить скачивание в очередь</string>
     <string name="deepl_api_key">Ключ API DeepL</string>
     <string name="delete_all_recent_from_searches_question">Удалить все треки из недавних запросов?</string>
     <string name="delete_all_recent_searches_question">Удалить все недавние запросы?</string>
-    <string name="delete_downloaded_audio">Удалить скачанное аудио</string>
     <string name="delete_downloaded_episodes">Удалить скачанные выпуски</string>
     <string name="delete_failed">Не удалось удалить</string>
     <string name="delete_playlist">Удалить плейлист</string>
@@ -1094,8 +1078,6 @@
     <string name="explicit">Нецензурно</string>
     <string name="export_album">Экспортировать альбом</string>
     <string name="export_collection">Экспорт %1$s</string>
-    <string name="export_format_csv_description">Список песен для электронных таблиц</string>
-    <string name="export_format_m3u_description">Файл плейлиста со ссылками на YouTube Music</string>
     <string name="export_as_format">Экспортировать в формате %1$s</string>
     <string name="exporting_collection">Экспорт %1$s</string>
     <string name="export_saved">Экспорт сохранен</string>
@@ -1185,7 +1167,6 @@
     <string name="move_to_bottom">Переместить вниз</string>
     <string name="move_to_top">Переместить вверх</string>
     <string name="move_up">Переместить вверх</string>
-    <string name="no_editable_playlists">Нет редактируемых плейлистов</string>
     <string name="no_matches">Нет совпадений</string>
     <string name="no_newer_metadata">Новые метаданные не обнаружены</string>
     <string name="no_playable_items">Не найдено воспроизводимых элементов</string>
@@ -1504,9 +1485,7 @@
     <string name="token_login_sensitive_warning_generic">НИКОМУ не передавайте этот токен.</string>
     <string name="token_login_guide">1. На устройстве, на котором вы вошли в аккаунт, откройте меню аккаунта MegaPlayer и выберите пункт «%1$s». Включите параметр «%2$s» и скопируйте токен целиком.\n2. На этом устройстве включите параметр «%2$s», замените весь текст своим токеном и нажмите «%3$s».\n\nЕсли проверка не пройдёт, проверьте подключение к сети и убедитесь, что скопировали весь токен. Если вы по-прежнему не вошли в аккаунт, выберите «%4$s» в меню аккаунта.\n\nЛюбой, у кого есть ваш токен, может получить доступ к вашему аккаунту.</string>
     <string name="token_login_error_missing_auth_cookie">Добавьте непустой файл cookie SAPISID, __Secure-1PAPISID или __Secure-3PAPISID.</string>
-    <string name="account_picker_title">Выберите YouTube канал</string>
     <string name="account_menu_videos">Видео на телефоне</string>
-    <string name="account_picker_subtitle">У этого аккаунта Google несколько каналов. Выберите нужный.</string>
     <string name="statistics">Статистика</string>
     <string name="save_changes">Сохранить изменения</string>
     <string name="general">Общий</string>
@@ -1879,91 +1858,31 @@
     <string name="account_logout_confirm">Вы уверены?</string>
     <string name="account_logout_message">Вы выйдете из аккаунта YouTube Music на этом устройстве. Скачанный и локальный контент останется доступным.</string>
     <string name="account_sign_in">Войти</string>
-    <string name="account_keyring_required">Разблокируйте системную связку ключей, чтобы восстановить аккаунт.</string>
-    <string name="account_linux_keyring_required">Чтобы восстановить аккаунт, установите secret-tool (libsecret) и разблокируйте связку ключей.</string>
-    <string name="account_keyring_save_required">Разблокируйте или создайте системную связку ключей для безопасного хранения данных аккаунта.</string>
-    <string name="account_unlock_keyring">Разблокировать связку ключей</string>
-    <string name="account_logout_webview_failed">Выход выполнен, но профиль входа WebView не удалось удалить.</string>
-    <string name="account_webview_remove_failed">Не удалось удалить профиль входа WebView.</string>
-    <string name="account_retry_cleanup">Повторить очистку</string>
     <string name="account_login_with_token">Вход с токеном</string>
     <string name="account_login_with_token_hint">Нажмите, чтобы посмотреть или изменить токены</string>
-    <string name="account_downloading_update">Скачивание v%1$s</string>
-    <string name="account_downloading_nightly_update">Загрузка ночной сборки</string>
-    <string name="account_update_available">v%1$s доступна</string>
-    <string name="account_nightly_update_available">Доступна новая ночная сборка</string>
     <string name="cd_playback_position">Позиция воспроизведения</string>
-    <string name="cd_account_menu">Меню аккаунта</string>
     <string name="playback_error">Ошибка воспроизведения</string>
-    <string name="spotify_login_title">Вход в Spotify</string>
-    <string name="spotify_login_unavailable">Авторизация Spotify недоступна</string>
-    <string name="webview_runtime_unavailable">Не удалось запустить встроенный браузер. Установите или восстановите Microsoft Edge WebView2 Runtime, а затем перезапустите MegaPlayer.</string>
-    <string name="spotify_session_read_failed">Не удалось прочесть сессию Spotify.</string>
-    <string name="spotify_session_sign_in">Войдите в Spotify, чтобы продолжить</string>
-    <string name="spotify_login_sign_in">Авторизация Spotify</string>
-    <string name="spotify_login_ready">Готов к открытию входа в Spotify.</string>
-    <string name="spotify_login_waiting">Ожидание входа в Spotify…</string>
-    <string name="spotify_login_open">Вход открыт</string>
-    <string name="spotify_login_button">Открыть вход в Spotify</string>
     <string name="spotify_import_picker_title">Выберите плейлисты Spotify</string>
-    <string name="spotify_import_picker_description">Выберите один плейлист чтобы добавить его в существующее место назначения, или выберите несколько чтобы создать их отдельно.</string>
-    <string name="spotify_import_selected_count">%1$d выбрано</string>
-    <string name="spotify_import_playlist_label">Плейлист Spotify</string>
     <string name="spotify_import_review">Просмотр (%1$d)</string>
-    <string name="spotify_import_limit_warning">Импорт из Spotify ограничен первыми 5,000 элементами в каждом плейлисте.</string>
-    <string name="spotify_import_choose_destination">Выберите место назначения</string>
-    <string name="spotify_import_destination_description">Создать синхронизированный плейлист YouTube Music, или добавить те песни которые вы можете редактировать.</string>
     <string name="spotify_import_create_new_playlist">Создать новый плейлист YouTube Music</string>
-    <string name="spotify_import_create_new_local_playlist">Создать новый локальный плейлист</string>
-    <string name="spotify_import_existing_playlists">Существующие плейлисты</string>
-    <string name="spotify_import_loading_library">Загрузка вашей библиотеки Spotify</string>
-    <string name="spotify_import_loading_playlists">Загрузка плейлистов Spotify</string>
-    <string name="spotify_import_error_no_playlists">Никаких плейлистов Spotify не обнаружено.</string>
-    <string name="spotify_import_error_sign_in_failed">Ошибка входа в Spotify.</string>
-    <string name="spotify_import_error_load_playlists">Не удалось загрузить выбранные плейлисты Spotify.</string>
-    <string name="spotify_import_error_no_matched_songs">Не удалось сопоставить ни одну песню из этого плейлиста.</string>
-    <string name="spotify_import_error_import_failed">Не удалось импортировать плейлист Spotify.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">Пропущен %1$d Spotify плейлист, который не имел сопоставимых песен.</item>
         <item quantity="few">Пропущено %1$d Spotify плейлиста, которые не имели сопоставимых песен.</item>
         <item quantity="many">Пропущено %1$d Spotify плейлистов, которые не имели сопоставимых песен.</item>
         <item quantity="other">Пропущено %1$d Spotify плейлистов, которые не имели сопоставимых песен.</item>
     </plurals>
-    <string name="spotify_import_imported_all">Импортировано %1$d Spotify плейлистов с %2$d песнями.</string>
     <string name="spotify_import_imported_partial">Импортировано %1$d из %2$d плейлистов с %3$d песнями. %4$d не удалось.</string>
-    <string name="spotify_import_imported_none">Не удалось импортировать ни один из выбранных Spotify плейлистов.</string>
-    <string name="spotify_import_canceled">Импорт Spotify отменен после %1$d из %2$d плейлистов.</string>
-    <string name="spotify_import_all_already_in_destination">Все сопоставленные песни уже были в назначенном плейлисте.</string>
-    <string name="spotify_import_alert_title">Импорт Spotify</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">Язык и регион</string>
     <string name="settings_content_language">Язык контента по умолчанию</string>
     <string name="settings_content_country">Страна контента по умолчанию</string>
-    <string name="settings_layouts">Оформления</string>
-    <string name="settings_app_layout">Оформление приложения</string>
-    <string name="settings_layout_canvas">Холст</string>
-    <string name="settings_layout_stage">Сцена</string>
-    <string name="settings_floating_search">Плавающий поиск</string>
-    <string name="settings_floating_search_description">Открыть поиск во всплывающем окне</string>
-    <string name="settings_system_window_frame">Системная рамка окна</string>
-    <string name="settings_system_window_frame_description">Использует системную рамку окна вместо собственного оформления. Требуется перезапуск.</string>
-    <string name="settings_disable_wayland_fix">Отключить исправление масштаба Wayland</string>
-    <string name="settings_disable_wayland_fix_description">Отключает автоматическое определение масштаба для сессий Wayland. Требуется перезапуск.</string>
-    <string name="settings_crop_album_art">Обрезать обложку альбома</string>
-    <string name="settings_crop_album_art_description">Обрезать обложку альбома под интерфейс плеера</string>
     <string name="settings_solid">Однотонный</string>
-    <string name="settings_swap_player_controls">Поменять местами кнопки плеера и информации песни</string>
-    <string name="settings_swap_player_controls_description">Ставит элементы управления плеером в центре, а информацию о песне - слева</string>
     <string name="settings_artist_sources">Источники изображений исполнителя</string>
     <string name="settings_artist_icon_source">Источник иконки исполнителя</string>
     <string name="settings_artist_banner_source">Источник баннера исполнителя</string>
-    <string name="settings_artist_source_custom">Пользовательский</string>
     <string name="settings_seconds_value">%1$d секунд</string>
-    <string name="settings_playback_speed_locked_listen_together">Скорость воспроизведения фиксирована при использовании Слушать Вместе</string>
     <string name="settings_diagnostic_logging">Диагностическое логирование</string>
     <string name="settings_diagnostic_logging_description">Записывать диагностику приложения в локальный лог</string>
-    <string name="settings_view_application_logs">Просмотреть логи приложения</string>
-    <string name="settings_open_log_folder">Открыть папку логов</string>
     <string name="settings_theme_color">Цвет темы</string>
     <string name="settings_theme_color_description">Выберите цвет для генерации палитры приложения</string>
     <string name="settings_color_hex">HEX-цвет</string>
@@ -1974,106 +1893,29 @@
     <string name="settings_home_section_items">%1$d элементов</string>
     <string name="settings_home_section_dynamic">Динамические секции для главной страницы</string>
     <!-- macOS Application Menu Bar strings -->
-    <string name="menu_file">Файл</string>
-    <string name="menu_edit">Редактировать</string>
     <string name="menu_controls">Управление</string>
-    <string name="menu_account">Аккаунт</string>
-    <string name="menu_view">Просмотр</string>
-    <string name="menu_window">Окно</string>
-    <string name="menu_help">Помощь</string>
-    <string name="menu_reload">Перезагрузить</string>
-    <string name="menu_close_window">Закрыть окно</string>
-    <string name="menu_undo">Отменить</string>
-    <string name="menu_redo">Повторить</string>
-    <string name="menu_cut">Вырезать</string>
-    <string name="menu_copy">Копировать</string>
     <string name="menu_paste">Вставить</string>
-    <string name="menu_select_all">Выбрать все</string>
-    <string name="menu_play">Играть</string>
-    <string name="menu_pause">Пауза</string>
-    <string name="menu_next">Следующий</string>
-    <string name="menu_previous">Предыдущий</string>
     <string name="menu_seek_forward">Перемотка вперед</string>
     <string name="menu_seek_backward">Перемотка назад</string>
-    <string name="menu_shuffle">Перемешать</string>
     <string name="menu_repeat">Повтор</string>
     <string name="menu_repeat_off">Выкл</string>
     <string name="menu_repeat_all">Все</string>
     <string name="menu_repeat_one">Один</string>
-    <string name="menu_increase_volume">Повысить громкость</string>
-    <string name="menu_decrease_volume">Понизить громкость</string>
-    <string name="menu_mute">Без звука</string>
-    <string name="menu_unmute">Вкл. звук</string>
-    <string name="menu_switch_account">Смена аккаунта…</string>
-    <string name="menu_sign_out">Выйти</string>
-    <string name="menu_sign_in">Вход…</string>
-    <string name="menu_show_lyrics">Показать текст песни</string>
-    <string name="menu_hide_lyrics">Скрыть текст песни</string>
-    <string name="menu_show_playing_next">Показывать очередь воспроизведения</string>
-    <string name="menu_hide_playing_next">Спрятать очередь воспроизведения</string>
-    <string name="menu_fullscreen_player">Полноэкранный плеер</string>
-    <string name="menu_library">Библиотека</string>
-    <string name="menu_enter_full_screen">На весь экран</string>
-    <string name="menu_exit_full_screen">Выйти из полноэкранного режима</string>
-    <string name="menu_minimize">Свернуть</string>
-    <string name="menu_zoom">Масштаб</string>
-    <string name="menu_miniplayer">Мини-плеер</string>
-    <string name="menu_keyboard_shortcuts">Сочетания клавиш</string>
-    <string name="menu_application_logs">Логи приложения</string>
-    <string name="menu_report_issue">Сообщить о проблеме…</string>
-    <string name="menu_about_megaplayer">О MegaPlayer</string>
-    <string name="menu_song">Песня</string>
     <string name="menu_stop">Стоп</string>
-    <string name="menu_go_to_current_song">Перейти к текущей песне</string>
-    <string name="menu_set_volume_maximum">Поставить громкость на максимум</string>
-    <string name="menu_set_volume_minimum">Поставить громкость на минимум</string>
-    <string name="menu_shuffle_on">Вкл</string>
-    <string name="menu_shuffle_off">Выкл</string>
-    <string name="menu_back">Назад</string>
-    <string name="menu_forward">Вперёд</string>
-    <string name="menu_new_playlist">Новый плейлист</string>
-    <string name="menu_add_to_playlist">Добавить в плейлист</string>
-    <string name="menu_share">Поделиться</string>
-    <string name="menu_copy_link">Скопировать ссылку</string>
-    <string name="menu_create_station">Создать станцию</string>
-    <string name="menu_play_next">Играть следующим</string>
-    <string name="menu_add_to_queue">Добавить в очередь</string>
-    <string name="menu_show_artist_in_library">Показать исполнителя в библиотеке</string>
-    <string name="menu_show_album_in_library">Показать альбом в библиотеке</string>
-    <string name="menu_show_in_youtube_music">Показать в YouTube Music</string>
     <string name="menu_love_song">Добавить в понравившиеся</string>
     <string name="menu_unlove_song">Удалить из понравившихся</string>
-    <string name="menu_download">Скачать</string>
-    <string name="menu_remove_download">Удалить из скачанных</string>
     <string name="menu_history">История</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sleep_timer_end_of_song">Конец песни</string>
-    <string name="sign_in_to_add_playlists">Войдите в аккаунт, чтобы добавить в плейлисты</string>
     <string name="sign_in">Войти</string>
-    <string name="stats_for_nerds">Статистика для гиков</string>
-    <string name="copy_debug_info">Скопировать информацию отладки</string>
-    <string name="copy_url_at_current_time">Скопировать URL с текущим временем</string>
     <string name="offset_ms">%1$d мс</string>
-    <string name="retry_cleanup">Повторить очистку</string>
-    <string name="windows_login_helper">Помощник авторизации Windows</string>
-    <string name="start_login_process">Начать процесс авторизации</string>
     <string name="complete_sign_in">Завершить вход</string>
     <string name="login_webview_unavailable">Не удалось открыть страницу входа. Включите или обновите Android System WebView либо Chrome и повторите попытку.</string>
-    <string name="youtube_login_webview_unwritable">Вход в YouTube не может начаться, так как его папка данных WebView недоступна для записи.</string>
-    <string name="confirm_delete_stored_audio">Выбранные сохраненные аудиофайлы будут удалены.</string>
-    <string name="clear_collection_confirm">Очистить %1$s?</string>
-    <string name="confirm_clear_collection">Все сохраненные аудиофайлы в этой коллекции будут удалены.</string>
     <string name="logout">Выйти</string>
     <string name="library">Библиотека</string>
     <string name="lyrics">Текст песни</string>
     <string name="error">Ошибка</string>
     <string name="start">Начать</string>
-    <plurals name="remove_songs_from_device_confirm">
-        <item quantity="one">Удалить %1$d песню с этого устройства?</item>
-        <item quantity="few">Удалить %1$d песни с этого устройства?</item>
-        <item quantity="many">Удалить %1$d песен с этого устройства?</item>
-        <item quantity="other">Удалить %1$d песен с этого устройства?</item>
-    </plurals>
     <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Логи сервера</string>
@@ -2083,123 +1925,50 @@
     <string name="enable_song_cache">Кэш песен</string>
     <string name="enable_song_cache_desc">Автоматически кэширует песни при воспроизведении</string>
     <!-- Desktop: application logs -->
-    <string name="app_logs">Логи приложения</string>
-    <string name="no_logs_available">Нет доступных логов</string>
     <string name="export_logs">Экспорт логов</string>
     <!-- Desktop: backup & restore -->
     <string name="create_backup">Создать бэкап</string>
-    <string name="create_backup_desc">Экспортировать все настройки, аккаунты, учётные данные и данные библиотеки</string>
     <string name="restore_backup">Восстановить резервную копию</string>
-    <string name="restore_backup_desc">Импортировать резервную копию MegaPlayer с Android или компьютера и перезапустить приложение</string>
-    <string name="sensitive_backup">Конфиденциальная резервная копия</string>
-    <string name="restore_backup_confirm">Восстановить резервную копию?</string>
     <string name="restore">Восстановить</string>
-    <string name="restoring_backup">Восстановление резервной копии…\nMegaPlayer перезапустится автоматически.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="hidden_items_count">Спрятанные элементы (%1$d)</string>
-    <string name="hidden_library_items">Спрятанные элементы библиотеки</string>
-    <string name="delete_playlist_confirm">Удалить плейлист?</string>
     <!-- Desktop: Listen Together -->
     <string name="join_room">Войти в комнату</string>
     <!-- Desktop: onboarding -->
     <string name="privacy_policy">Прочитать нашу политику конфиденциальности</string>
     <string name="log_in">Войти</string>
     <string name="restore_from_backup">Восстановить из резервной копии</string>
-    <string name="onboarding_backup_picker_title">Восстановить резервную копию MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">Не удалось открыть окно выбора резервной копии: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Не удалось восстановить бэкап: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="edit_sidebar">Редактировать боковую панель</string>
-    <string name="edit_sidebar_summary">Показать, скрыть или изменить порядок пунктов боковой панели</string>
     <string name="exit_fullscreen">Выйти из полноэкранного режима</string>
     <string name="fullscreen">Полноэкранный режим</string>
     <string name="go_back">Назад</string>
-    <string name="go_forward">Вперёд</string>
     <string name="search_music">Искать музыку</string>
     <string name="clear_search">Очистить поиск</string>
-    <string name="remove_from_search_history">Удалить %1$s из истории поиска</string>
     <string name="downloading">Скачивание</string>
-    <string name="downloading_count">Скачивание (%1$d)</string>
     <string name="queued">В очереди</string>
     <string name="stop_downloading">Остановить скачивание</string>
     <string name="drag_to_reorder_x">Перетащите %1$s для изменения порядка</string>
-    <string name="close_fullscreen_player">Закрыть полноэкранный плеер</string>
-    <string name="exit_expanded_mode">Выйти из расширенного режима</string>
-    <string name="close_search">Закрыть поиск</string>
-    <string name="search_for_music">Искать музыку…</string>
-    <string name="close_video_fullscreen">Закрыть полноэкранное видео</string>
     <string name="switch_to_audio">Переключить на аудио</string>
     <string name="switch_to_video">Переключиться на видео</string>
     <string name="prefer_word_synced_lyrics">Предпочитать текст с пословной синхронизацией</string>
     <string name="prefer_word_synced_lyrics_description">Сначала искать пословную синхронизацию во включённых источниках, прежде чем использовать построчную синхронизацию или обычный текст</string>
     <string name="thumbnail">Обложка</string>
     <string name="miniplayer">Мини-плеер</string>
-    <string name="pin_miniplayer_on_hyprland">Отображать мини-плеер на всех рабочих пространствах</string>
-    <string name="pin_miniplayer_on_hyprland_description">Закрепить окно мини-плеера на всех рабочих пространствах Hyprland при следующем открытии</string>
-    <string name="no_track_playing">Не играет</string>
-    <string name="enter_focus_mode">Войти в режим фокуса</string>
-    <string name="close_miniplayer">Закрыть мини-плеер</string>
-    <string name="exit_focus_mode">Выйти из режима фокуса</string>
     <string name="more_options_for">Больше настроек для %1$s</string>
-    <string name="keyboard_shortcuts_sheet">Список сочетаний клавиш</string>
-    <string name="keyboard_shortcuts">Сочетания клавиш</string>
-    <string name="press_x_or_esc_to_dismiss">Нажмите %1$s ` или Esc чтобы отменить</string>
-    <string name="search_shortcuts">Поиск сочетаний клавиш…</string>
-    <string name="no_shortcuts_matching">Нет сочетаний клавиш сочетающих %1$s</string>
     <string name="or">или</string>
-    <string name="no_lyrics_for_this_track">Нет текста для этого трека</string>
     <!-- Desktop: keyboard shortcuts sheet -->
-    <string name="shortcuts_playback">Воспроизведение</string>
-    <string name="shortcuts_volume">Громкость</string>
-    <string name="shortcuts_music_video">Клип</string>
-    <string name="shortcuts_navigation_interface">Навигация и интерфейс</string>
-    <string name="shortcut_play_pause">Играть / Пауза</string>
-    <string name="shortcut_seek_backward_forward">Перемотать назад / вперед на 5с</string>
-    <string name="shortcut_jump_percent" formatted="false">Перейти к 0\u0025 – 90\u0025</string>
-    <string name="shortcut_next_track">Следующий трек</string>
-    <string name="shortcut_previous_track">Предыдущий трек</string>
-    <string name="shortcut_toggle_shuffle">Переключить перемешивание</string>
-    <string name="shortcut_cycle_repeat">Режим цикличного повтора</string>
-    <string name="shortcut_volume_up_down">Увеличение / уменьшение громкости на 10\u0025</string>
-    <string name="shortcut_volume_step">Увеличение / уменьшение шага громкости</string>
-    <string name="shortcut_mute_unmute">Выкл. звук / Вкл. звук</string>
-    <string name="shortcut_toggle_video">Переключить режим видео / просмотра</string>
-    <string name="shortcut_toggle_fullscreen_video">Переключить полноэкранное видео</string>
-    <string name="shortcut_toggle_captions">Переключить субтитры</string>
-    <string name="shortcut_open_search">Открыть поиск</string>
-    <string name="shortcut_toggle_lyrics">Переключить панель / шторку текста</string>
-    <string name="shortcut_toggle_queue">Переключить панель / шторку очереди</string>
-    <string name="shortcut_toggle_device_connect">Переключить панель Device Connect</string>
     <string name="shortcut_open_settings">Открыть настройки</string>
-    <string name="shortcut_toggle_shortcuts">Переключить список сочетаний клавиш</string>
-    <string name="shortcut_developer_log">Просмотр лога разработчика</string>
-    <string name="shortcut_dismiss_dialogs">Закрыть диалоговые окна или выйти из полноэкранного режима</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Добавить романизацию под текстом</string>
     <string name="allow_song_to_be_liked_again">Разрешить снова ставить этому треку отметку «Нравится»</string>
-    <string name="display_gaps_between_sections">Показывать отступы между разделами текста</string>
     <string name="downloading_percent">Скачивание… %1$d%2$s</string>
-    <string name="follow_agent_positioning_hints">Учитывать расположение по ролям исполнителей</string>
-    <string name="hide_lyrics">Скрыть текст песни</string>
-    <string name="hide_queue">Скрыть очередь</string>
     <string name="lyrics_menu">Меню текста</string>
-    <string name="make_available_offline">Сделать доступным для офлайн воспроизведения</string>
-    <string name="media_details">Сведения о медиа</string>
     <string name="no_provider_results_found">Источник не вернул результатов</string>
     <string name="remove_from_playlist">Удалить из плейлиста</string>
     <string name="remove_from_saved_podcasts">Удалить из сохраненных подкастов</string>
-    <string name="romanize_track">Романизировать трек</string>
     <string name="save_podcast">Сохранить подкаст</string>
-    <string name="select_to_cancel">Выберите для отмены</string>
-    <string name="show_interval_indicator">Индикатор интервала</string>
-    <string name="show_lyrics">Показать текст песни</string>
-    <string name="show_queue">Показать очередь</string>
-    <string name="sleep_label">Сон</string>
-    <string name="stopping_after_current_song">Остановить после текущего трека</string>
-    <string name="stop_music_after_set_time">Остановить музыку через заданное время</string>
     <string name="unsubscribe">Отписаться</string>
     <!-- Desktop media details dialog -->
     <string name="detail_add_token">Добавить токен</string>
@@ -2207,7 +1976,6 @@
     <string name="detail_in_library">В библиотеке</string>
     <string name="detail_remove_token">Убрать токен</string>
     <string name="dislike_this_song_on_youtube_music">Поставить этому треку отметку «Не нравится» в YouTube Music</string>
-    <string name="technical_information">Техническая информация</string>
     <!-- Desktop queue / context menu descriptions -->
     <string name="song_count_with_hidden">%1$s, %2$s</string>
     <plurals name="n_hidden_song">
@@ -2223,13 +1991,6 @@
         <item quantity="other">%1$d песен</item>
     </plurals>
     <!-- Desktop: misc additions for i18n -->
-    <string name="app_data">Данные приложения</string>
-    <string name="backup_picker_title">Восстановить резервную копию MegaPlayer</string>
-    <string name="create_backup_dialog_title">Создать резервную копию MegaPlayer</string>
-    <string name="backup_created">Резервная копия создана</string>
-    <string name="backup_failed">Ошибка резервного копирования: %1$s</string>
-    <string name="could_not_open_file_picker">Не удалось открыть выбор файла: %1$s</string>
-    <string name="restore_replaces_data">Это заменяет ваши данные настройки, учетные данные, аккаунты и данные библиотеки. MegaPlayer перезапустится автоматически.</string>
     <string name="create_backup_countdown">Создание резервной копии (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Как это работает</string>
@@ -2245,7 +2006,6 @@
     <string name="lastfm_login_session_invalid">Недействительный ответ сессии</string>
     <string name="listenbrainz_description">Подключите ListenBrainz и настройте поведение скробблинга</string>
     <string name="listenbrainz_connected_as">Подключено как %1$s</string>
-    <string name="update_downloading_manager">Загрузка менеджера обновлений</string>
     <string name="update_failed">Обновление провалено</string>
     <string name="listenbrainz_connect_failed">Ошибка подключения</string>
     <!-- Desktop: history screen -->
@@ -2255,33 +2015,13 @@
     <string name="radio">Радио</string>
     <string name="artist_actions">Действия исполнителя</string>
     <!-- Desktop: library screen -->
-    <string name="create_playlist_dialog_title">Создать плейлист</string>
-    <string name="playlist_create_action">Создать</string>
     <!-- Desktop: local playlist screens -->
-    <string name="liked_songs_title">Понравившиеся треки</string>
-    <string name="liked_songs_subtitle">Ваши любимые треки</string>
     <string name="liked_songs_empty">Нет понравившихся треков</string>
-    <string name="liked_songs_empty_hint">Здесь появятся треки, которым вы поставили отметку «Нравится».\nНажмите на значок сердечка у любого трека, чтобы добавить его в понравившиеся.</string>
-    <string name="top_playlist_title">Мой топ-100</string>
-    <string name="top_playlist_subtitle">Основано на вашей истории воспроизведения</string>
-    <string name="top_playlist_empty">Нет треков</string>
-    <string name="top_playlist_empty_hint">Послушайте музыку, чтобы сформировать свой топ-100.</string>
     <string name="downloaded_songs_title">Скачанные треки</string>
     <string name="downloaded_songs_subtitle">Доступно офлайн</string>
     <string name="downloaded_songs_empty">Нет скачанных песен</string>
     <string name="downloaded_songs_empty_hint">Нажмите на кнопку скачивания под любой песней, чтобы сохранить её для офлайн-воспроизведения.</string>
-    <string name="cached_songs_title">Кэшированные песни</string>
-    <string name="cached_songs_subtitle">%1$s МБ кэшировано при потоковой передаче</string>
-    <string name="cached_songs_empty">Нет кэшированных песен</string>
-    <string name="cached_songs_empty_hint">Здесь будут отображаться треки, кэшированные во время воспроизведения.</string>
-    <string name="uploaded_songs_title">Загруженные песни</string>
-    <string name="uploaded_songs_subtitle">Песни, которые вы загрузили в YouTube Music</string>
-    <string name="uploaded_songs_empty">Нет загруженных песен</string>
-    <string name="uploaded_songs_empty_hint">Треки, которые вы загрузите в YouTube Music, появятся здесь.</string>
-    <string name="upload_action">Загрузить</string>
-    <string name="uploading_action">Загрузка</string>
     <string name="menu">Меню</string>
-    <string name="remove_from_device_desc">Удалить с устройства</string>
     <!-- Desktop: podcast screen -->
     <string name="podcast_actions">Действия подкаста</string>
     <string name="no_episode_description">Описание для этого выпуска отсутствует.</string>
@@ -2299,53 +2039,15 @@
     </plurals>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_unknown">Неизвестно</string>
-    <string name="tray_unknown_title">Неизвестное название</string>
-    <string name="tray_by">от %1$s</string>
-    <string name="tray_tooltip_playing">Играет: %1$s • %2$s</string>
-    <string name="tray_tooltip_paused">На паузе: %1$s• %2$s</string>
-    <string name="window_title_now_playing">%1$s • %2$s</string>
-    <string name="tray_pause">Пауза</string>
-    <string name="tray_play">Играть</string>
-    <string name="tray_next_track">Следующий трек</string>
-    <string name="tray_previous_track">Предыдущий трек</string>
-    <string name="tray_hide_window">Спрятать окно</string>
-    <string name="tray_show_window">Показать окно</string>
-    <string name="desktop_minimize_to_tray">Сворачивать в трей</string>
-    <string name="desktop_minimize_to_tray_desc">При закрытии окна MegaPlayer будет сворачиваться в трей вместо завершения работы</string>
-    <string name="desktop_tray_toggle_on_click">Показывать или скрывать при нажатии на значок в трее</string>
-    <string name="desktop_tray_toggle_on_click_desc">Щелчок левой кнопкой мыши по значку в трее откроет или скроет окно MegaPlayer</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Щелчок правой кнопкой мыши по значку в трее откроет или скроет окно MegaPlayer</string>
-    <string name="desktop_show_taskbar_progress">Показывать прогресс воспроизведения на панели задач</string>
-    <string name="desktop_show_taskbar_progress_desc">Отображать прогресс текущего трека на значке панели задач</string>
-    <string name="tray_show_miniplayer">Показать мини-плеер</string>
-    <string name="tray_hide_miniplayer">Скрыть мини-плеер</string>
-    <string name="tray_settings">Настройки</string>
-    <string name="tray_quit_megaplayer">Выйти из MegaPlayer</string>
     <!-- Desktop: YouTube login -->
-    <string name="sign_in_youtube_music">Войти в YouTube Music</string>
-    <string name="webview_cleanup_failed">Не удалось удалить профиль входа WebView.</string>
-    <string name="clearing_signin_session">Очистка незавершенной сессии входа…</string>
-    <string name="signin_cleanup_failed">Очистка сессии входа не удалась.</string>
     <string name="channel_switch_unavailable">Смена канала недоступна</string>
     <string name="channel_switch_recovery_hint">Не удалось загрузить ваши каналы YouTube. Войдите заново, чтобы обновить сессию, а затем выберите канал.</string>
     <string name="channel_switch_sign_in_again">Войти снова</string>
     <string name="channel_switch_browse_hint">Откройте меню с аватаром на странице YouTube Music, выберите свой канал, а затем выберите %1$s.</string>
-    <string name="youtube_signin_unavailable">Вход в YouTube недоступен</string>
-    <string name="ready_to_start_login">Готов для начала логина.</string>
-    <string name="launching_external_login">Запуск внешнего окна входа…</string>
-    <string name="login_helper_not_found">Ошибка: Вспомогательный модуль не найден. Поиск выполнен в ресурсах и альтернативных путях.</string>
-    <string name="login_successful_syncing">Вход выполнен! Синхронизация…</string>
-    <string name="login_window_closed_unfinished">Окно входа закрылось без завершения.</string>
-    <string name="login_window_closed_or_failed">Окно входа закрылось или не удалось.</string>
-    <string name="login_webview2_unavailable">На этом компьютере отсутствует или заблокирован компонент Microsoft Edge WebView2, поэтому не удаётся открыть окно входа. Используйте вместо этого «Токен авторизации».</string>
-    <string name="login_helper_failed">Ошибка вспомогательного модуля: %1$s</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <string name="default_app_storage">Хранилище приложения по умолчанию</string>
-    <string name="select_download_directory">Выбрать директорию для скачиваний</string>
     <string name="change_folder">Сменить папку</string>
-    <string name="cached_resolutions">Кэшированные разрешения: %1$d</string>
     <!-- Shared UI components -->
     <string name="pinned">Закрепленное</string>
     <string name="link_copied_to_clipboard">Ссылка скопирована в буфер обмена</string>
@@ -2361,15 +2063,8 @@
     <string name="playback_error_network">Не удалось связаться с YouTube для получения данных потока.</string>
     <string name="playback_error_unknown_resolution">Ошибка неизвестного разрешения потока.</string>
     <string name="playback_error_unknown">Неизвестная ошибка воспроизведения.</string>
-    <string name="playback_error_track_not_found">Запрошенный трек не найден.</string>
     <string name="playback_error_unable_to_play_link">Не удалось запустить воспроизведение по запрошенной ссылке.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
-    <string name="could_not_download_update_manager">Не удалось скачать менеджер обновлений</string>
-    <string name="update_not_published_stable">Выбранное обновление не является опубликованным стабильным релизом</string>
-    <string name="error_with_message">Ошибка: %1$s</string>
-    <string name="failed_to_load_logs">Не удалось загрузить логи: %1$s</string>
-    <string name="logs_exported_to">Логи экспортированы в: %1$s</string>
-    <string name="failed_to_export_logs">Не удалось экспортировать логи</string>
     <string name="imported_playlist">Импортированный плейлист</string>
     <string name="song_type">Песня</string>
     <!-- Playlist Imports -->
@@ -2394,24 +2089,11 @@
     <string name="import_paste_amazon_prompt">Вставить ссылку Amazon Music</string>
     <string name="apple_music_sign_in">Вход в Apple Music</string>
     <string name="apple_music_login_failed">Ошибка входа в Apple Music</string>
-    <string name="apple_music_session_sign_in">Войдите с вашим Apple ID в окне выше, чтобы продолжить.</string>
     <string name="import_connect_deezer_account">Войти в аккаунт Deezer</string>
-    <string name="import_deezer_session_sign_in">Войдите в ваш аккаунт Deezer в окне выше, чтобы продолжить.</string>
-    <string name="import_deezer_picker_title">Выбрать из библиотеки Deezer</string>
-    <string name="import_deezer_picker_description">Выберите плейлисты, которые вы хотите импортировать</string>
-    <string name="import_deezer_selected_count">%1$d выбрано</string>
     <string name="deezer_login_failed">Ошибка входа в Deezer</string>
     <string name="import_connect_tidal_account">Войти в аккаунт Tidal</string>
-    <string name="import_tidal_session_sign_in">Войдите в ваш аккаунт Tidal в окне выше, чтобы продолжить.</string>
-    <string name="import_tidal_picker_title">Выбрать из библиотеки Tidal</string>
-    <string name="import_tidal_picker_description">Выберите плейлисты, которые вы хотите импортировать</string>
-    <string name="import_tidal_selected_count">%1$d выбрано</string>
     <string name="tidal_login_failed">Ошибка входа в Tidal</string>
     <string name="import_connect_amazon_music_account">Войти в аккаунт Amazon Music</string>
-    <string name="import_amazon_music_session_sign_in">Войдите в свой аккаунт Amazon в окне выше, чтобы продолжить.</string>
-    <string name="import_amazon_picker_title">Выбрать из библиотеки Amazon Music</string>
-    <string name="import_amazon_picker_description">Выберите плейлисты, которые вы хотите импортировать</string>
-    <string name="import_amazon_selected_count">%1$d выбрано</string>
     <string name="amazon_music_login_failed">Ошибка входа в Amazon Music</string>
     <string name="import_notifier_title">Импортирование плейлиста</string>
     <string name="import_status_fetching_metadata">Запрос метаданных плейлиста…</string>
@@ -2420,12 +2102,6 @@
     <string name="import_status_search_paused">YouTube Music ограничивает поиск. Проверено %1$d из %2$d, ожидание продолжения…</string>
     <string name="import_status_saving_tracks">Сохранение в библиотеку: %1$d / %2$d…</string>
     <string name="import_status_completed">Импорт успешно завершен</string>
-    <plurals name="import_unresolved_songs">
-        <item quantity="one">Не удалось загрузить или сопоставить %1$d трек.</item>
-        <item quantity="few">Не удалось загрузить или сопоставить %1$d трека.</item>
-        <item quantity="many">Не удалось загрузить или сопоставить %1$d треков.</item>
-        <item quantity="other">Не удалось загрузить или сопоставить %1$d трека.</item>
-    </plurals>
     <string name="import_status_failed">Импорт не удался</string>
     <string name="import_notification_progress_channel_name">Ход импорта плейлистов</string>
     <string name="import_notification_channel_name">Импорты плейлиста</string>
@@ -2436,9 +2112,7 @@
     <string name="import_notification_failed">Не удалось импортировать "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Эта ссылка не распознана или не поддерживается.</string>
     <string name="import_error_empty_playlist">В плейлисте нет импортируемых песен.</string>
-    <string name="import_error_load_failed">Не удалось загрузить плейлист: %1$s</string>
     <string name="import_error_details_title">Сведения об импорте и ошибки</string>
-    <string name="import_error_details_summary">Не удалось загрузить или сопоставить %1$d треков:</string>
     <string name="import_duplicate_playlist_title">Плейлист уже существует</string>
     <string name="import_duplicate_playlist_message">Плейлист с названием "%1$s" и %2$d песнями уже существует. Все равно импортировать?</string>
     <string name="import_duplicate_playlist_import_anyway">Импорт в любом случае</string>
@@ -2461,25 +2135,10 @@
     <!-- Player control button labels -->
     <string name="video_viewer">Видеоплеер</string>
     <string name="subtitles">Субтитры</string>
-    <string name="open_miniplayer">Открыть мини-плеер</string>
     <string name="active">Активно</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_video_id_cpn">ID видео / CPN</string>
-    <string name="video_stats_na">Не указано</string>
-    <string name="video_stats_close">[x]</string>
-    <string name="video_stats_mv_source">Источник клипа</string>
     <string name="video_stats_video_codec">Видеокодек</string>
-    <string name="video_stats_container_format">Формат контейнера</string>
     <string name="video_stats_resolution">Разрешение</string>
-    <string name="video_stats_current_fps">Текущий FPS</string>
-    <string name="video_stats_dropped_frames">Пропущенные кадры</string>
-    <string name="video_stats_av_sync">A/V синхронизация (дрейф)</string>
-    <string name="video_stats_render_latency">Задержка рендеринга</string>
-    <string name="video_stats_color_space">Цветовое пространство</string>
-    <string name="video_stats_stream_source">Источник потока</string>
-    <string name="video_stats_media_stream">Медиапоток</string>
-    <string name="video_stats_position_vol">Позиция / Громкость</string>
-    <string name="video_stats_date">Дата</string>
     <!-- Album / item type fallbacks -->
     <string name="album_type">Альбом</string>
     <string name="music_video_type">Клип</string>
@@ -2490,7 +2149,7 @@
     <string name="user">Пользователь</string>
     <string name="bitrate_value">%1$d кбит/с</string>
     <string name="sample_rate_value">%1$d Гц</string>
-    <string name="import_error_unsupported_playlist_entries">Этот плейлист содержит локальные файлы или прямые ссылки, к которым Android не может получить доступ. Импортируйте плейлист со ссылками YouTube или выберите локальные файлы на компьютере.</string>
+    <string name="import_error_unsupported_playlist_entries">Этот плейлист содержит локальные файлы или прямые ссылки, к которым Android не может получить доступ. Импортируйте плейлист со ссылками YouTube.</string>
     <string name="import_error_local_files_require_local_playlist">Локальные аудиофайлы можно импортировать только в локальный плейлист.</string>
     <string name="import_error_file_read_failed">Не удалось прочитать файл плейлиста. Выберите его снова и предоставьте доступ к файлу.</string>
     <string name="device_connect_sync_conflict">Остановите удаленное воспроизведение перед трансляцией.</string>
@@ -2616,7 +2275,6 @@
     <string name="file_size_unit_gigabyte">ГБ</string>
     <string name="file_size_unit_terabyte">ТБ</string>
     <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="recognition_match_found">Найдено совпадение</string>
     <string name="recognition_resolving_youtube">Поиск в YouTube Music…</string>
     <string name="recognition_not_on_youtube">Совпадений в YouTube Music не найдено</string>
@@ -2771,28 +2429,6 @@
     <string name="updates_notification_settings">Настройки уведомлений Android</string>
     <string name="widget_recognizer_open_result">Открыть распознанный трек</string>
     <string name="statistics_load_failed">Не удалось обновить статистику. Повторите попытку.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer не поддерживает эту операционную систему. Используйте Windows 10 или новее, macOS или дистрибутив Linux, кроме Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">MegaPlayer не работает на Omarchy. Используйте другой дистрибутив Linux, Windows 10 и выше или macOS.</string>
-    <string name="learn_more">Узнать больше</string>
-    <string name="shortcut_toggle_expanded">Развернуть или свернуть плеер</string>
-    <string name="desktop_display_unavailable">MegaPlayer не удалось подключиться к X-дисплею этого сеанса. Запустите приложение из сеанса рабочего стола с заданной переменной DISPLAY.</string>
-    <string name="desktop_wayland_unavailable">MegaPlayer не удалось открыть окно в Wayland, а X11 недоступен как резервный вариант. Обновите графические драйверы или войдите в сеанс X11.</string>
-    <string name="desktop_wayland_unavailable_flatpak">MegaPlayer не удалось открыть окно в Wayland, а этот пакет Flatpak не может использовать X11 как резервный вариант. Чтобы разрешить X11, выполните эту команду в терминале и снова запустите MegaPlayer:\n\n%1$s</string>
-    <string name="webkit_install_hint">Для встроенного входа нужен WebKitGTK 4.1 (%1$s). Установите его через пакетный менеджер вашей системы.</string>
-    <string name="webkit_install_command">Установите командой:\n%1$s</string>
-    <string name="webkit_appimage_hint">Сборки AppImage также используют системные библиотеки WebKitGTK для входа.</string>
-    <string name="search_history_keyboard_hint">Выбирайте с помощью ↑/↓, нажмите Enter для поиска или Delete для удаления.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d кбит/с)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (оптимальное: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s номинально</string>
-    <string name="video_stats_dropped_frames_value">Пропущено %1$d / %2$d (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s мс (PTS: %2$s | Аудио: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s мс</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s МБ (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | Громкость: %2$s</string>
-    <string name="download_folder_unavailable">Не удалось использовать эту папку. Выберите папку с правом записи, к которой система или песочница разрешает доступ MegaPlayer.</string>
-    <string name="window_maximize">Развернуть</string>
-    <string name="window_restore">Восстановить размер окна</string>
     <string name="equalizer_stream_unavailable">Эквалайзер и предусилитель недоступны для этого потока. Изменения применятся при воспроизведении поддерживаемого трека.</string>
     <string name="sleep_timer_end_current_song_description">Таймер сна: конец текущей песни</string>
     <string name="repeat_mode_description">Повтор: %1$s</string>
@@ -2871,7 +2507,6 @@
     <string name="download_filter_not_in_playlist">Нет в плейлисте</string>
     <string name="download_filter_unavailable">Не удалось загрузить плейлист полностью. Отображаются все загруженные файлы. Повторите попытку, чтобы применить фильтр плейлиста.</string>
     <string name="statistics_share">Поделиться статистикой прослушивания</string>
-    <string name="statistics_save_image">Сохранить изображение со статистикой</string>
     <string name="statistics_share_failed">Не удалось создать или поделиться изображением со статистикой. Повторите попытку.</string>
     <string name="queue_move">Переместить</string>
     <string name="queue_multi_select">Множественный выбор</string>
@@ -2934,7 +2569,6 @@
     <string name="keep_paused_on_song_change_description">При пропуске или выборе другого трека на этом устройстве, воспроизведение останется в режиме паузы</string>
     <string name="play_alongside_other_apps">Воспроизводить одновременно с другими приложениями</string>
     <string name="play_alongside_other_apps_description">Не останавливать музыку, когда другие приложения воспроизводят звук или используют микрофон. MegaPlayer не будет запрашивать аудиофокус, кроме как в автомобилях, где он нужен для воспроизведения звука.</string>
-    <string name="error_audio_output_unavailable">Аудиовыход недоступен. Проверьте системные настройки звука и повторите попытку воспроизведения.</string>
     <string name="playlist_removed_from_youtube">Этот плейлист больше недоступен на YouTube Music и был удален из вашей библиотеки. Загруженные песни по-прежнему доступны.</string>
     <string name="mini_player_cookie_artwork">Обложка в форме «печеньки»</string>
     <string name="mini_player_shape_motion">Вращать «печеньку» во время воспроизведения</string>
@@ -2989,12 +2623,9 @@
     <string name="settings_artist_banner_summary">Выберите баннеры из YouTube, Apple Music, Last.fm или свои</string>
     <string name="settings_auto_playlist_summary">Показывать этот автоматический плейлист в библиотеке</string>
     <string name="settings_palette_style_summary">Изменить способ сочетания цветов темы</string>
-    <string name="settings_library_density_summary">Количество столбцов в сетке библиотеки</string>
-    <string name="settings_library_grid_columns">Столбцы библиотеки</string>
     <string name="settings_interface_density_summary">Размер текста, значков и элементов управления во всём приложении</string>
     <string name="settings_initial_tab_summary">Выберите вкладку, которая открывается при запуске приложения</string>
     <string name="settings_bottom_navigation_summary">Оставлять навигацию внизу на широких экранах</string>
-    <string name="settings_app_layout_summary">Выберите, как содержимое и плеер делят окно</string>
     <string name="settings_swipe_sensitivity_summary">Настройте, насколько легко переключать треки свайпом</string>
     <string name="settings_player_control_summary">Показывать этот элемент управления в развёрнутом плеере</string>
     <string name="settings_mini_player_control_summary">Показывать этот элемент управления в мини-плеере</string>
@@ -3013,12 +2644,7 @@
     <string name="settings_room_help_summary">Коды комнат, управление ведущего и предложения песен</string>
     <string name="settings_room_address_summary">Добавляйте собственные серверы комнат и управляйте ими</string>
     <string name="settings_download_folder_summary">Выберите, где сохранять скачанные песни</string>
-    <string name="settings_reset_download_folder_summary">Использовать папку по умолчанию для скачанных песен</string>
-    <string name="settings_diagnostic_logs_summary">Читайте и копируйте журнал диагностики приложения</string>
-    <string name="settings_log_directory_summary">Просматривайте сохранённые журналы в файловом менеджере</string>
-    <string name="settings_check_releases_summary">Проверьте наличие новой версии MegaPlayer на GitHub</string>
     <string name="settings_share_apk_summary">Поделиться пакетом установленного приложения как файлом</string>
-    <string name="settings_system_font_summary">Использовать шрифт операционной системы</string>
     <string name="settings_thumbnail_shape_summary">Выберите форму обложек в развёрнутом плеере</string>
     <string name="settings_audio_quality_summary">Более высокое качество требует больше трафика и места</string>
     <string name="settings_resume_prompt_summary">Применяется, только если в момент закрытия приложения воспроизводилась музыка</string>
@@ -3149,7 +2775,6 @@
     <string name="car_lights_send_now">Отправить цвета сейчас</string>
     <string name="car_lights_send_now_description">Повторно передать текущие цвета темы</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="linux_audio_legacy_fallback">MegaPlayer использует PipeWire для работы со звуком в Linux. PipeWire недоступен, поэтому для воспроизведения используется устаревший вывод звука. Пользователи PulseAudio могут и дальше слушать музыку или перейти на PipeWire.</string>
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
     <string name="remote_api_title">Удалённый API</string>
     <string name="settings_remote_api_overview">Позволяет скриптам и ИИ-ассистентам управлять плейлистами и воспроизведением</string>

@@ -148,7 +148,7 @@ private val SECRET_PATTERN =
             "api[_-]?key|key|session|sapisid|sid|signature|sig)\\b[\"']?\\s*[:=]\\s*[\"']?[^\\s,;\"']+",
     )
 
-// Desktop library and file errors name paths inside the home directory, which carries the account name.
+// Library and file errors, also those a paired computer reports, name paths inside the home directory, which carries the account name.
 // Windows names may contain spaces and apostrophes. The name ends at a separator or before another drive path.
 private val WINDOWS_HOME_PATTERN =
     Regex("""(?i)([A-Z]:[\\/]Users[\\/])(?:(?!'?\s+'?[A-Z]:)[^\\/\r\n":*?<>|])+(?<!')""")

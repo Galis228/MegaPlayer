@@ -79,7 +79,6 @@ import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
-import com.megaplayer.shared.ui.utils.desktopArrowScroll
 import com.megaplayer.shared.utils.containsNormalized
 import com.megaplayer.shared.utils.normalizeForSearch
 import com.megaplayer.shared.utils.normalizeForSearchWithSourceRanges
@@ -208,9 +207,8 @@ internal fun SettingsSearchResults(
     if (compact) {
         val listState = rememberLazyListState()
         DragScrollableColumn(
-            desktopScrollbar = true,
             state = listState,
-            modifier = modifier.fillMaxSize().desktopArrowScroll(listState),
+            modifier = modifier.fillMaxSize(),
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {

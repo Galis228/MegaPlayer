@@ -57,7 +57,6 @@ import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.SliderStyle
 import com.megaplayer.shared.ui.LocalIsTv
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -108,7 +107,6 @@ fun PlaybackProgressSlider(
             val bufferedTrack: @Composable (SliderState) -> Unit = { BufferedStockTrack(it, bufferedFractionProvider, colors, enabled) }
             val stockModifier =
                 modifier
-                    .retainPlaybackKeyFocus()
                     .fillMaxWidth()
                     .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier)
             if (!showThumb) {
@@ -143,7 +141,6 @@ fun PlaybackProgressSlider(
                     state = sliderState,
                     modifier =
                         modifier
-                            .retainPlaybackKeyFocus()
                             .fillMaxWidth()
                             .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
                     enabled = enabled,
@@ -158,7 +155,6 @@ fun PlaybackProgressSlider(
                     state = sliderState,
                     modifier =
                         modifier
-                            .retainPlaybackKeyFocus()
                             .fillMaxWidth()
                             .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
                     enabled = enabled,
@@ -182,7 +178,6 @@ fun PlaybackProgressSlider(
             state = sliderState,
             modifier =
                 modifier
-                    .retainPlaybackKeyFocus()
                     .fillMaxWidth()
                     .height(48.dp)
                     .then(if (focused && !isTv) Modifier.border(1.dp, activeColor) else Modifier)

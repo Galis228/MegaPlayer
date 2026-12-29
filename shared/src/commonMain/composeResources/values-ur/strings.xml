@@ -156,9 +156,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">MegaPlayer کا بیک اپ بحال کریں</string>
-    <string name="onboarding_backup_picker_error">بیک اپ منتخب کرنے کی ونڈو نہیں کھل سکی: %1$s</string>
-    <string name="onboarding_backup_restore_failed">بحالی ناکام ہو گئی: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -273,24 +270,6 @@
     <string name="updates_notification_settings">Android کی اطلاعات کی ترتیبات</string>
     <string name="widget_recognizer_open_result">شناخت شدہ گانا کھولیں</string>
     <string name="statistics_load_failed">اعداد و شمار تازہ نہیں ہو سکے۔ دوبارہ کوشش کریں۔</string>
-    <string name="desktop_platform_unsupported">MegaPlayer اس آپریٹنگ سسٹم کو سپورٹ نہیں کرتا۔ Windows 10 یا جدید تر ورژن، macOS یا Omarchy کے علاوہ کوئی Linux ڈسٹری بیوشن استعمال کریں۔</string>
-    <string name="shortcut_toggle_expanded">پلیئر بڑا یا چھوٹا کریں</string>
-    <string name="desktop_display_unavailable">MegaPlayer اس سیشن کے X ڈسپلے سے جڑ نہیں سکا۔ DISPLAY مقرر کر کے اسے اپنے ڈیسک ٹاپ سیشن سے چلائیں۔</string>
-    <string name="webkit_install_hint">ایپ کے اندر سائن ان کے لیے WebKitGTK 4.1 (%1$s) درکار ہے۔ اسے اپنے سسٹم کے پیکیج مینیجر سے انسٹال کریں۔</string>
-    <string name="webkit_install_command">اس کمانڈ سے انسٹال کریں:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage ورژن بھی سائن ان کے لیے سسٹم کی WebKitGTK لائبریریاں استعمال کرتے ہیں۔</string>
-    <string name="search_history_keyboard_hint">منتخب کرنے کے لیے ↑/↓، تلاش کے لیے Enter یا ہٹانے کے لیے Delete استعمال کریں۔</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d کلو بٹ/سیکنڈ)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (بہترین: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s اسمی</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d فریم چھوٹ گئے (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ملی سیکنڈ (PTS: %2$s | آڈیو: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ملی سیکنڈ</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s ایم بی (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | آواز: %2$s</string>
-    <string name="download_folder_unavailable">یہ فولڈر استعمال نہیں ہو سکا۔ لکھنے کی اجازت والا ایسا فولڈر منتخب کریں جس تک سسٹم یا سینڈ باکس MegaPlayer کو رسائی دیتا ہو۔</string>
-    <string name="window_maximize">زیادہ سے زیادہ بڑا کریں</string>
-    <string name="window_restore">ونڈو کا پچھلا سائز بحال کریں</string>
     <string name="equalizer_stream_unavailable">اس اسٹریم کے لیے ایکولائزر اور پری ایمپ دستیاب نہیں ہیں۔ تبدیلیاں کسی مطابقت رکھنے والے گانے کے چلنے پر لاگو ہوں گی۔</string>
     <string name="sleep_timer_end_current_song_description">سلیپ ٹائمر: موجودہ گانے کے اختتام پر</string>
     <string name="repeat_mode_description">دہرائیں: %1$s</string>
@@ -368,11 +347,9 @@
     <string name="settings_artist_banner_summary">YouTube، Apple Music، Last.fm یا اپنی بینر تصاویر منتخب کریں</string>
     <string name="settings_auto_playlist_summary">یہ خودکار پلے لسٹ اپنی لائبریری میں دکھائیں</string>
     <string name="settings_palette_style_summary">ایپ کے بنائے ہوئے تھیم کے رنگ ملانے کا طریقہ بدلیں</string>
-    <string name="settings_library_density_summary">لائبریری کی گرڈ میں کالموں کی تعداد</string>
     <string name="settings_interface_density_summary">پوری ایپ میں متن، آئیکنز اور کنٹرولز کا سائز</string>
     <string name="settings_initial_tab_summary">ایپ شروع ہونے پر کھلنے والا ٹیب منتخب کریں</string>
     <string name="settings_bottom_navigation_summary">چوڑی اسکرینوں پر بھی نیویگیشن نیچے رکھیں</string>
-    <string name="settings_app_layout_summary">منتخب کریں کہ مواد اور پلیئر ونڈو کو کیسے بانٹیں</string>
     <string name="settings_swipe_sensitivity_summary">سوائپ سے گانا بدلنے کی حساسیت طے کریں</string>
     <string name="settings_player_control_summary">یہ کنٹرول کھلے ہوئے بڑے پلیئر میں دکھائیں</string>
     <string name="settings_mini_player_control_summary">یہ کنٹرول منی پلیئر میں دکھائیں</string>
@@ -391,12 +368,7 @@
     <string name="settings_room_help_summary">کمرے کے کوڈز، میزبان کے کنٹرولز اور گانوں کی تجاویز</string>
     <string name="settings_room_address_summary">اپنے کمرے کے سرورز شامل کریں اور ان کا انتظام کریں</string>
     <string name="settings_download_folder_summary">منتخب کریں کہ ڈاؤن لوڈ کیے گئے گانے کہاں محفوظ ہوں</string>
-    <string name="settings_reset_download_folder_summary">ڈاؤن لوڈ کیے گئے گانوں کے لیے پہلے سے طے شدہ فولڈر استعمال کریں</string>
-    <string name="settings_diagnostic_logs_summary">ایپ کا تشخیصی لاگ پڑھیں اور نقل کریں</string>
-    <string name="settings_log_directory_summary">فائل مینیجر میں محفوظ شدہ لاگ فائلیں دیکھیں</string>
-    <string name="settings_check_releases_summary">GitHub پر MegaPlayer کا نیا ورژن تلاش کریں</string>
     <string name="settings_share_apk_summary">نصب شدہ ایپ کا پیکیج فائل کے طور پر شیئر کریں</string>
-    <string name="settings_system_font_summary">آپریٹنگ سسٹم کا فراہم کردہ فونٹ استعمال کریں</string>
     <string name="settings_thumbnail_shape_summary">بڑے پلیئر میں کور کی شکل منتخب کریں</string>
     <string name="settings_audio_quality_summary">بہتر معیار زیادہ ڈیٹا اور ذخیرے کی جگہ استعمال کرتا ہے</string>
     <string name="settings_resume_prompt_summary">ایپ شروع ہونے پر محفوظ قطار دوبارہ چلانے سے پہلے پوچھیں</string>

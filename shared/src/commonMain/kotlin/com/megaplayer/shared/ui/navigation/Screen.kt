@@ -214,17 +214,6 @@ sealed class Screen : NavKey {
     ) : Screen()
 }
 
-val Screen.navigationId: String?
-    get() =
-        when (this) {
-            Screen.Home -> NavigationId.HOME
-            Screen.Library -> NavigationId.LIBRARY
-            Screen.History -> NavigationId.HISTORY
-            Screen.Statistics -> NavigationId.STATISTICS
-            Screen.ListenTogether -> NavigationId.LISTEN_TOGETHER
-            else -> null
-        }
-
 fun screenForNavigationId(id: String): Screen? =
     when (id) {
         NavigationId.HOME -> Screen.Home

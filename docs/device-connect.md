@@ -4,15 +4,11 @@
 
 Device Connect uses authenticated encrypted JSON under `shared/src/commonMain/kotlin/com/megaplayer/shared/deviceconnect/`. It does not use Listen Together protobufs. The audible target owns playback; controllers send commands and display state.
 
-Android, desktop and iOS expose it in Integrations and the player device picker. It defaults off. Disabling stops discovery, listeners, sessions and retries without deleting paired devices.
+Android and iOS expose it in Integrations and the player device picker. It defaults off. Disabling stops discovery, listeners, sessions and retries without deleting paired devices.
 
 Connection and pairing changes update the open settings page. Activate a paired device's row to forget it, including with a TV remote. Choose the playback target in the player device picker; pairing alone does not move audio.
 
-A failed start retains the enable preference and offers retry. Discovery failures remain distinct from empty results. Discovery retries and automatic connections to offline paired devices back off from 30 seconds to 10 minutes. A discovered endpoint and a saved address of the same device have separate delays. Delays reset after authentication, after a network change and when the user rescans or opens the Device Connect settings or the device picker. The first endpoint failure logs a warning; repeats log at debug level. Desktop uses the system hostname unless a custom device name is set.
-
-Desktop renews mDNS sessions every 10 minutes, closing the old sockets and listeners before opening replacements. TXT lookups use a bounded worker queue and temporary resolvers. Discovery thread failures stop the session and report an error for retry.
-
-Desktop opens at most one IPv4 and one IPv6 mDNS instance per LAN interface, preferring ULA over link-local IPv6. It excludes virtual, tunnel and peer-to-peer adapters. Each instance has a separate host and service name, including its address family. An incomplete record gets one fallback TXT lookup per service appearance. Later TXT updates still arrive through JmDNS's collector.
+A failed start retains the enable preference and offers retry. Discovery failures remain distinct from empty results. Discovery retries and automatic connections to offline paired devices back off from 30 seconds to 10 minutes. A discovered endpoint and a saved address of the same device have separate delays. Delays reset after authentication, after a network change and when the user rescans or opens the Device Connect settings or the device picker. The first endpoint failure logs a warning; repeats log at debug level.
 
 iOS publishes the same Bonjour service and TXT records with `NSNetService` and browses with `NWBrowser`. Registration, resolvers and the Network framework WebSocket listener stop when Device Connect is disabled or the app session closes, including before database restore. Pair grants stay in the existing Keychain-backed settings store. Session ECDH keys remain ephemeral and never enter preferences.
 
@@ -70,7 +66,7 @@ PREVIOUS wraps from the first to the last occurrence in Repeat All below the res
 
 The iOS target publishes native readiness changes even while paused and cancels prepared transitions on session entry. It can extend a finite queue at natural completion or manual Next when its Auto Load More policy permits recommendations. Manual Next retains its supplied playback intent when selecting the recommendation. Its follower hides the local sleep timer, while the audible target retains it. Local audio-route changes and interruptions do not control the followed target; deliberate media commands still do. Untitled remote queues stay untitled in local checkpoints, and those checkpoints omit prior local radio context. Pairing approval inherits the mobile app theme on every route.
 
-Optional `canExtendQueue`, default false, reports usable target recommendations under its queue policy. Followers use it to enable Next at the queue boundary without showing their own recommendation rows. When no usable recommendations remain, iOS waits for any active request. If no usable recommendations arrive, it bootstraps again when no continuation exists or requests the continuation otherwise. On Android, desktop and iOS, the staged append must pass shareability and the 8 MiB state limit before consuming suggestions or changing the queue. Android and desktop commit the continuation after acceptance. iOS may fetch suggestions and advance their continuation beforehand; a rejected append retains those suggestions and their successor cursor for retry. A rejected append retains the suggestions and reports the rejection; Next runs only after the extended queue is accepted into canonical state. An empty recommendation result remains separate from a rejected append. The extension handler reports loader exceptions as `UNAVAILABLE` and leaves Next uncommitted.
+Optional `canExtendQueue`, default false, reports usable target recommendations under its queue policy. Followers use it to enable Next at the queue boundary without showing their own recommendation rows. When no usable recommendations remain, iOS waits for any active request. If no usable recommendations arrive, it bootstraps again when no continuation exists or requests the continuation otherwise. On Android and iOS, the staged append must pass shareability and the 8 MiB state limit before consuming suggestions or changing the queue. Android commits the continuation after acceptance. iOS may fetch suggestions and advance their continuation beforehand; a rejected append retains those suggestions and their successor cursor for retry. A rejected append retains the suggestions and reports the rejection; Next runs only after the extended queue is accepted into canonical state. An empty recommendation result remains separate from a rejected append. The extension handler reports loader exceptions as `UNAVAILABLE` and leaves Next uncommitted.
 
 Optional `playbackError` reports a terminal target load failure for the current session and selected track. A failed selection stays paused with `ready = false`; the follower leaves loading, shows the playback error and can retry with Play. Ordinary paused buffering keeps `ready = false` without an error and remains loading. Replacing the session or selection discards obsolete failures.
 
@@ -92,18 +88,12 @@ Outgoing queues are bounded. Coalesce only adjacent redundant clock samples; pre
 
 Normalize personal sync IDs `||account-id` to `account-id` and channel IDs `channel-id||account-id` to `channel-id`. Use one helper for login and pairing. Cache identity by exact cookie and data-sync ID; invalidate on logout or credential changes.
 
-Login retains a valid identity extracted from the WebView. If it is missing, account discovery may recover the identity from exactly one account; multiple accounts require selection. Cookie-only sign-in and restored sessions may also recover the API's selected account. Windows uses the helper credentials for discovery before validating and saving the selected account. An empty selectable list after helper login may reuse its validated identity.
+Login retains a valid identity extracted from the WebView. If it is missing, account discovery may recover the identity from exactly one account; multiple accounts require selection. Cookie-only sign-in and restored sessions may also recover the API's selected account.
 
 Unresolved account IDs cannot pair. Exchange the `resolved` flag without an account proof so peers can show identity recovery instead of a false account mismatch. Obtain fresh account identity by signing in and selecting the same channel. Never guess a channel or allow unresolved identities. Genuine mismatches stay blocked.
-
-## Opt-in network tests
-
-The opt-in `DeviceDiscoveryCpuMeasurementTest` opens real multicast sockets. Set `MEGAPLAYER_MEASURE_DISCOVERY=1` and `JAVA_TOOL_OPTIONS=-Djava.awt.headless=true`, then run `:shared:desktopTest --tests '*DeviceDiscoveryCpuMeasurementTest'`. It samples JVM thread CPU time once per second for 25 seconds with discovery off and again after five seconds of discovery. It then checks that two desktop controllers resolve each other's TXT records. This measures discovery and registration without the UI, server or playback.
-
-On a dual-stack LAN, set `MEGAPLAYER_TEST_IPV6_DISCOVERY=1` and run `:shared:desktopTest --tests '*DeviceDiscoveryIpv6InteropTest'` headless. This checks that a dual-stack controller and an IPv6-only peer resolve each other's IPv6 endpoints and TXT records through real multicast sockets.
 
 ## Radio
 
 Explicit Radio requests start a fresh seed batch even when the seed is unchanged. Transferring an already populated Radio queue preserves its songs. Queue edits do not restart Radio.
 
-A seed-only explicit Radio transfer requests recommendations even when it replaces an existing Radio session. Desktop shuffle changes preserve an in-flight bootstrap while its session and seed remain the same.
+A seed-only explicit Radio transfer requests recommendations even when it replaces an existing Radio session.

@@ -94,7 +94,6 @@
     <string name="add_to_playlist">添加到播放列表</string>
     <string name="view_artist">查看艺人</string>
     <string name="view_artists">查看艺人</string>
-    <string name="view_song_info">查看歌曲信息</string>
     <string name="view_album">查看专辑</string>
     <string name="refetch">重新获取</string>
     <string name="share">分享</string>
@@ -531,7 +530,6 @@
     <string name="automatic_backup_location">备份保留在此设备上。移动操作系统可能会推迟备份。桌面备份会在 MegaPlayer 打开时运行。</string>
     <string name="automatic_backup_restore">恢复自动备份</string>
     <string name="automatic_backup_restore_empty">没有可用的自动备份。</string>
-    <string name="automatic_backup_restore_desc">选择一个已保存的自动备份进行恢复。</string>
     <string name="foreign_import_title">从其他应用导入</string>
     <string name="foreign_import_desc">从 InnerTune、OuterTune、ViMusic、RiMusic、Kreate、SimpMusic 或 Prism 的备份中导入点赞、播放列表和收听记录。应用将保留您当前的媒体库。</string>
     <string name="legacy_recovery_export_title">导出旧库</string>
@@ -735,7 +733,6 @@
     <string name="device_connect_device_type_android_phone">Android 手机</string>
     <string name="device_connect_device_type_desktop">桌面设备</string>
     <string name="device_connect_device_type_unknown">未知设备</string>
-    <string name="device_connect_picker_title">连接到设备</string>
     <string name="device_connect_available">可用</string>
     <!-- Crash report -->
     <!-- Side Menu -->
@@ -770,14 +767,12 @@
     <string name="clear_selection">清除选择</string>
     <string name="client">客户端</string>
     <string name="configured">已配置</string>
-    <string name="could_not_add_to_playlist">无法添加到 %1$s：%2$s</string>
     <string name="could_not_finish_adding_song">无法完成添加 %1$s：%2$s</string>
     <string name="could_not_finish_removing_songs">无法完成移除歌曲：%1$s</string>
     <string name="could_not_queue_download">无法将下载加入队列</string>
     <string name="deepl_api_key">DeepL API 密钥</string>
     <string name="delete_all_recent_from_searches_question">删除最近搜索中的所有歌曲？</string>
     <string name="delete_all_recent_searches_question">删除所有最近搜索？</string>
-    <string name="delete_downloaded_audio">删除已下载的音频</string>
     <string name="delete_downloaded_episodes">删除已下载的分集</string>
     <string name="delete_failed">删除失败</string>
     <string name="delete_playlist">删除播放列表</string>
@@ -801,8 +796,6 @@
     <string name="collapsed">已收起</string>
     <string name="export_album">导出专辑</string>
     <string name="export_collection">导出 %1$s</string>
-    <string name="export_format_csv_description">电子表格歌曲列表</string>
-    <string name="export_format_m3u_description">包含 YouTube Music 链接的播放列表文件</string>
     <string name="export_as_format">导出为“%1$s”</string>
     <string name="exporting_collection">正在导出 %1$s</string>
     <string name="export_saved">导出已保存</string>
@@ -872,7 +865,6 @@
     <string name="move_to_bottom">移至底部</string>
     <string name="move_to_top">移至顶部</string>
     <string name="move_up">向上移动</string>
-    <string name="no_editable_playlists">没有可编辑的播放列表</string>
     <string name="no_matches">没有匹配项</string>
     <string name="no_newer_metadata">未找到更新的元数据</string>
     <string name="no_playable_items">未找到可播放的项目</string>
@@ -1048,8 +1040,6 @@
     <string name="token_login_sensitive_warning_title">此令牌包含敏感数据。</string>
     <string name="token_login_sensitive_warning_generic">请勿分享该令牌。</string>
     <string name="token_login_error_missing_auth_cookie">包含非空 SAPISID、__Secure-1PAPISID 或 __Secure-3PAPISID Cookie。</string>
-    <string name="account_picker_title">选择 YouTube 频道</string>
-    <string name="account_picker_subtitle">此 Google 账号拥有多个频道。请选择您要使用的频道。</string>
     <string name="statistics">统计</string>
     <string name="save_changes">保存更改</string>
     <string name="legacy_shuffle">旧版随机播放</string>
@@ -1207,128 +1197,38 @@
     <string name="account_logout_confirm">要退出登录吗？</string>
     <string name="account_logout_message">您将在此设备上退出登录您的 YouTube Music 账号。下载的内容和本地内容将仍然可用。</string>
     <string name="account_sign_in">登录</string>
-    <string name="account_logout_webview_failed">已退出登录，但无法移除 WebView 登录配置文件。</string>
-    <string name="account_webview_remove_failed">无法移除 WebView 登录配置文件。</string>
-    <string name="account_retry_cleanup">重试清理</string>
     <string name="account_login_with_token">使用令牌登录</string>
     <string name="account_login_with_token_hint">点击即可查看或编辑令牌</string>
-    <string name="account_downloading_update">正在下载 v%1$s</string>
-    <string name="account_downloading_nightly_update">正在下载 Nightly 更新</string>
-    <string name="account_update_available">v%1$s 可用</string>
-    <string name="account_nightly_update_available">新 Nightly 可用</string>
     <string name="cd_playback_position">播放位置</string>
-    <string name="cd_account_menu">账号菜单</string>
-    <string name="spotify_login_title">登录 Spotify</string>
-    <string name="spotify_import_selected_count">已选择 %1$d 项</string>
-    <string name="spotify_import_all_already_in_destination">所有匹配的歌曲都已在目标播放列表中。</string>
-    <string name="spotify_import_alert_title">Spotify 导入</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">语言和区域</string>
     <string name="settings_content_language">默认内容语言</string>
     <string name="settings_content_country">默认内容国家/地区</string>
-    <string name="settings_layouts">布局</string>
-    <string name="settings_app_layout">应用布局</string>
-    <string name="settings_floating_search">悬浮搜索</string>
-    <string name="settings_system_window_frame">系统窗口边框</string>
-    <string name="settings_system_window_frame_description">使用系统窗口边框代替自定义装饰。需要重启。</string>
-    <string name="settings_crop_album_art">裁剪专辑封面</string>
-    <string name="settings_crop_album_art_description">裁剪专辑封面以适应播放器界面</string>
-    <string name="settings_swap_player_controls">交换播放器按钮和歌曲信息的位置</string>
-    <string name="settings_swap_player_controls_description">将播放器控制按钮置于中间，歌曲信息置于左侧</string>
-    <string name="settings_artist_source_custom">自定义</string>
     <string name="settings_seconds_value">%1$d 秒</string>
     <string name="settings_diagnostic_logging">诊断日志记录</string>
     <string name="settings_diagnostic_logging_description">将应用诊断保存到本地日志文件</string>
-    <string name="settings_view_application_logs">查看应用程序日志</string>
-    <string name="settings_open_log_folder">打开日志文件夹</string>
     <string name="settings_theme_color">主题颜色</string>
     <string name="settings_theme_color_description">选择用于生成应用调色板的颜色</string>
     <string name="settings_color_hex">十六进制颜色</string>
     <!-- macOS Application Menu Bar strings -->
-    <string name="menu_file">文件</string>
-    <string name="menu_edit">编辑</string>
     <string name="menu_controls">控件</string>
-    <string name="menu_account">账号</string>
-    <string name="menu_window">窗口</string>
-    <string name="menu_help">帮助</string>
-    <string name="menu_reload">重新加载</string>
-    <string name="menu_close_window">关闭窗口</string>
-    <string name="menu_undo">撤销</string>
-    <string name="menu_redo">重做</string>
-    <string name="menu_cut">剪切</string>
-    <string name="menu_copy">复制</string>
     <string name="menu_paste">粘贴</string>
-    <string name="menu_select_all">全选</string>
-    <string name="menu_play">播放</string>
-    <string name="menu_pause">暂停</string>
-    <string name="menu_next">下一首</string>
-    <string name="menu_previous">上一首</string>
     <string name="menu_seek_forward">快进</string>
     <string name="menu_seek_backward">快退</string>
-    <string name="menu_shuffle">随机播放</string>
     <string name="menu_repeat">循环播放</string>
     <string name="menu_repeat_off">已关闭</string>
     <string name="menu_repeat_all">全部</string>
     <string name="menu_repeat_one">单曲</string>
-    <string name="menu_increase_volume">增大音量</string>
-    <string name="menu_decrease_volume">减小音量</string>
-    <string name="menu_mute">静音</string>
-    <string name="menu_unmute">取消静音</string>
-    <string name="menu_switch_account">切换账号…</string>
-    <string name="menu_sign_out">退出登录</string>
-    <string name="menu_sign_in">登录…</string>
-    <string name="menu_show_lyrics">显示歌词</string>
-    <string name="menu_hide_lyrics">隐藏歌词</string>
-    <string name="menu_fullscreen_player">全屏播放器</string>
-    <string name="menu_library">媒体库</string>
-    <string name="menu_enter_full_screen">进入全屏</string>
-    <string name="menu_exit_full_screen">退出全屏</string>
-    <string name="menu_minimize">最小化</string>
-    <string name="menu_zoom">缩放</string>
-    <string name="menu_miniplayer">迷你播放器</string>
-    <string name="menu_keyboard_shortcuts">键盘快捷键</string>
-    <string name="menu_application_logs">应用程序日志</string>
-    <string name="menu_report_issue">报告问题…</string>
-    <string name="menu_about_megaplayer">关于 MegaPlayer</string>
-    <string name="menu_song">歌曲</string>
     <string name="menu_stop">停止</string>
-    <string name="menu_go_to_current_song">转到当前歌曲</string>
-    <string name="menu_set_volume_maximum">将音量设置为最大</string>
-    <string name="menu_set_volume_minimum">将音量设置为最小</string>
-    <string name="menu_shuffle_on">已开启</string>
-    <string name="menu_shuffle_off">已关闭</string>
-    <string name="menu_back">后退</string>
-    <string name="menu_forward">前进</string>
-    <string name="menu_new_playlist">新建播放列表</string>
-    <string name="menu_add_to_playlist">添加到播放列表</string>
-    <string name="menu_share">分享</string>
-    <string name="menu_copy_link">复制链接</string>
-    <string name="menu_play_next">播放下一个</string>
-    <string name="menu_add_to_queue">添加到队列</string>
-    <string name="menu_show_artist_in_library">在库中显示艺人</string>
-    <string name="menu_show_album_in_library">在库中显示专辑</string>
-    <string name="menu_show_in_youtube_music">在 YouTube Music 中显示</string>
-    <string name="menu_download">下载</string>
-    <string name="menu_remove_download">移除下载</string>
     <!-- Desktop: player / sleep timer -->
-    <string name="sign_in_to_add_playlists">登录以添加到播放列表</string>
     <string name="sign_in">登录</string>
-    <string name="copy_debug_info">复制调试信息</string>
-    <string name="copy_url_at_current_time">复制当前时间的 URL</string>
     <string name="offset_ms">%1$d 毫秒</string>
-    <string name="retry_cleanup">重试清理</string>
-    <string name="start_login_process">开始登录流程</string>
     <string name="complete_sign_in">完成登录</string>
-    <string name="youtube_login_webview_unwritable">YouTube 登录无法启动，因为其 WebView 数据目录不可写。</string>
-    <string name="clear_collection_confirm">清除 %1$s？</string>
     <string name="logout">退出登录</string>
     <string name="library">媒体库</string>
     <string name="lyrics">歌词</string>
     <string name="error">错误</string>
     <string name="start">开始</string>
-    <plurals name="remove_songs_from_device_confirm">
-        <item quantity="other">从此设备中移除 %1$d 首歌曲？</item>
-    </plurals>
     <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">服务器日志</string>
@@ -1337,117 +1237,52 @@
     <!-- Desktop: storage settings -->
     <string name="enable_song_cache">歌曲缓存</string>
     <!-- Desktop: application logs -->
-    <string name="app_logs">应用程序日志</string>
-    <string name="no_logs_available">无可用日志</string>
     <string name="export_logs">导出日志</string>
     <!-- Desktop: backup & restore -->
     <string name="create_backup">创建备份</string>
-    <string name="create_backup_desc">导出所有设置、账号、凭据和库数据</string>
     <string name="restore_backup">恢复备份</string>
-    <string name="restore_backup_desc">导入 Android 或桌面版 MegaPlayer 备份并重启</string>
-    <string name="sensitive_backup">敏感备份</string>
-    <string name="restore_backup_confirm">恢复备份？</string>
     <string name="restore">恢复</string>
-    <string name="restoring_backup">正在恢复您的备份…\nMegaPlayer 将自动重启。</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="hidden_items_count">隐藏的项目（%1$d）</string>
-    <string name="hidden_library_items">隐藏的库项目</string>
-    <string name="delete_playlist_confirm">删除播放列表？</string>
     <!-- Desktop: Listen Together -->
     <string name="join_room">加入房间</string>
     <!-- Desktop: onboarding -->
     <string name="privacy_policy">阅读我们的隐私政策</string>
     <string name="log_in">登录</string>
     <string name="restore_from_backup">从备份恢复</string>
-    <string name="onboarding_backup_picker_title">恢复 MegaPlayer 备份</string>
-    <string name="onboarding_backup_picker_error">无法打开备份选择器：%1$s</string>
-    <string name="onboarding_backup_restore_failed">恢复失败：%1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="edit_sidebar">编辑侧边栏</string>
     <string name="exit_fullscreen">退出全屏</string>
     <string name="fullscreen">全屏</string>
     <string name="go_back">后退</string>
-    <string name="go_forward">前进</string>
     <string name="search_music">搜索音乐</string>
     <string name="clear_search">清除搜索</string>
-    <string name="remove_from_search_history">从搜索记录中移除 %1$s</string>
     <string name="downloading">正在下载</string>
-    <string name="downloading_count">正在下载（%1$d）</string>
     <string name="queued">已加入队列</string>
     <string name="stop_downloading">停止下载</string>
     <string name="drag_to_reorder_x">拖动以重新排序 %1$s</string>
-    <string name="close_fullscreen_player">关闭全屏播放器</string>
-    <string name="exit_expanded_mode">退出展开模式</string>
-    <string name="close_search">关闭搜索</string>
-    <string name="search_for_music">搜索音乐…</string>
-    <string name="close_video_fullscreen">关闭视频全屏</string>
     <string name="switch_to_audio">切换到音频</string>
     <string name="switch_to_video">切换到视频</string>
     <string name="thumbnail">缩略图</string>
     <string name="miniplayer">迷你播放器</string>
-    <string name="no_track_playing">未播放</string>
-    <string name="enter_focus_mode">进入专注模式</string>
-    <string name="close_miniplayer">关闭迷你播放器</string>
-    <string name="exit_focus_mode">退出专注模式</string>
     <string name="more_options_for">%1$s 的更多选项</string>
-    <string name="keyboard_shortcuts">键盘快捷键</string>
-    <string name="press_x_or_esc_to_dismiss">按 %1$s ` 或 Esc 关闭</string>
-    <string name="search_shortcuts">搜索快捷键…</string>
-    <string name="no_shortcuts_matching">没有与 %1$s 匹配的快捷键</string>
     <string name="or">或</string>
-    <string name="no_lyrics_for_this_track">此曲目无歌词</string>
     <!-- Desktop: keyboard shortcuts sheet -->
-    <string name="shortcuts_playback">播放</string>
-    <string name="shortcuts_volume">音量</string>
-    <string name="shortcuts_music_video">音乐视频</string>
-    <string name="shortcuts_navigation_interface">导航和界面</string>
-    <string name="shortcut_play_pause">播放 / 暂停</string>
-    <string name="shortcut_seek_backward_forward">快退 / 快进 5 秒</string>
-    <string name="shortcut_jump_percent" formatted="false">跳转到 0% – 90%</string>
-    <string name="shortcut_next_track">下一首</string>
-    <string name="shortcut_previous_track">上一首</string>
-    <string name="shortcut_toggle_shuffle">切换随机播放</string>
-    <string name="shortcut_cycle_repeat">循环播放模式</string>
-    <string name="shortcut_volume_up_down">音量增大 / 减小 10%</string>
-    <string name="shortcut_volume_step">音量逐步增大 / 减小</string>
-    <string name="shortcut_mute_unmute">静音 / 取消静音</string>
-    <string name="shortcut_toggle_video">切换视频模式 / 查看器</string>
-    <string name="shortcut_toggle_fullscreen_video">切换全屏视频</string>
-    <string name="shortcut_open_search">打开搜索</string>
-    <string name="shortcut_toggle_lyrics">切换歌词面板 / 抽屉</string>
-    <string name="shortcut_toggle_queue">切换队列面板 / 抽屉</string>
-    <string name="shortcut_toggle_device_connect">切换设备连接面板</string>
     <string name="shortcut_open_settings">打开设置</string>
-    <string name="shortcut_developer_log">开发者日志查看器</string>
-    <string name="shortcut_dismiss_dialogs">关闭对话框或全屏</string>
     <!-- Desktop player & lyrics menu -->
     <string name="downloading_percent">正在下载… %1$d%2$s</string>
-    <string name="follow_agent_positioning_hints">按演唱者的位置提示排列歌词</string>
-    <string name="hide_lyrics">隐藏歌词</string>
-    <string name="hide_queue">隐藏队列</string>
     <string name="lyrics_menu">歌词菜单</string>
-    <string name="media_details">媒体详情</string>
     <string name="no_provider_results_found">未找到提供商结果</string>
     <string name="remove_from_playlist">从播放列表中移除</string>
     <string name="remove_from_saved_podcasts">从已保存的播客中移除</string>
     <string name="save_podcast">保存播客</string>
-    <string name="select_to_cancel">选择以取消</string>
-    <string name="show_interval_indicator">间隔指示器</string>
-    <string name="show_lyrics">显示歌词</string>
-    <string name="show_queue">显示队列</string>
-    <string name="sleep_label">睡眠</string>
-    <string name="stopping_after_current_song">当前歌曲结束后停止</string>
-    <string name="stop_music_after_set_time">设定时间后停止播放音乐</string>
     <string name="unsubscribe">取消订阅</string>
     <!-- Desktop media details dialog -->
     <string name="detail_add_token">添加令牌</string>
     <string name="detail_available">可用</string>
     <string name="detail_in_library">在库中</string>
     <string name="detail_remove_token">移除令牌</string>
-    <string name="technical_information">技术信息</string>
     <!-- Desktop queue / context menu descriptions -->
     <string name="song_count_with_hidden">%1$s，%2$s</string>
     <plurals name="n_hidden_song">
@@ -1457,13 +1292,6 @@
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>
     <!-- Desktop: misc additions for i18n -->
-    <string name="app_data">应用数据</string>
-    <string name="backup_picker_title">恢复 MegaPlayer 备份</string>
-    <string name="create_backup_dialog_title">创建 MegaPlayer 备份</string>
-    <string name="backup_created">备份已创建</string>
-    <string name="backup_failed">备份失败：%1$s</string>
-    <string name="could_not_open_file_picker">无法打开文件选择器：%1$s</string>
-    <string name="restore_replaces_data">这将替换您当前的设置、凭据、账号和库数据。MegaPlayer 将自动重启。</string>
     <string name="create_backup_countdown">创建备份（%1$d）</string>
     <!-- Desktop: Listen Together settings -->
     <string name="remove_server">移除服务器</string>
@@ -1476,7 +1304,6 @@
     <string name="lastfm_login_session_invalid">会话响应无效</string>
     <string name="listenbrainz_description">连接 ListenBrainz 并调整音乐记录设置</string>
     <string name="listenbrainz_connected_as">已连接为 %1$s</string>
-    <string name="update_downloading_manager">下载更新管理器</string>
     <string name="update_failed">更新失败</string>
     <string name="listenbrainz_connect_failed">连接失败</string>
     <!-- Desktop: history screen -->
@@ -1486,30 +1313,13 @@
     <string name="radio">电台</string>
     <string name="artist_actions">艺人操作</string>
     <!-- Desktop: library screen -->
-    <string name="create_playlist_dialog_title">创建播放列表</string>
-    <string name="playlist_create_action">创建</string>
     <!-- Desktop: local playlist screens -->
-    <string name="liked_songs_title">喜欢的歌曲</string>
-    <string name="liked_songs_subtitle">您最喜欢的歌曲</string>
     <string name="liked_songs_empty">没有喜欢的歌曲</string>
-    <string name="top_playlist_subtitle">基于您的播放记录</string>
-    <string name="top_playlist_empty">尚无歌曲</string>
     <string name="downloaded_songs_title">已下载的歌曲</string>
     <string name="downloaded_songs_subtitle">离线可用</string>
     <string name="downloaded_songs_empty">没有下载的歌曲</string>
     <string name="downloaded_songs_empty_hint">点击任意歌曲上的下载按钮即可将其保存以供离线播放。</string>
-    <string name="cached_songs_title">已缓存的歌曲</string>
-    <string name="cached_songs_subtitle">流媒体播放时已缓存 %1$s MB</string>
-    <string name="cached_songs_empty">没有缓存的歌曲</string>
-    <string name="cached_songs_empty_hint">播放过程中缓存的歌曲将显示在此处。</string>
-    <string name="uploaded_songs_title">已上传的歌曲</string>
-    <string name="uploaded_songs_subtitle">您上传到 YouTube Music 的歌曲</string>
-    <string name="uploaded_songs_empty">没有上传的歌曲</string>
-    <string name="uploaded_songs_empty_hint">您上传到 YouTube Music 的歌曲将显示在此处。</string>
-    <string name="upload_action">上传</string>
-    <string name="uploading_action">正在上传</string>
     <string name="menu">菜单</string>
-    <string name="remove_from_device_desc">从设备中移除</string>
     <!-- Desktop: podcast screen -->
     <string name="podcast_actions">播客操作</string>
     <string name="no_episode_description">此分集没有可用的描述。</string>
@@ -1521,51 +1331,15 @@
     </plurals>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_unknown">未知</string>
-    <string name="tray_unknown_title">未知标题</string>
-    <string name="tray_by">作者 %1$s</string>
-    <string name="tray_tooltip_playing">正在播放：%1$s • %2$s</string>
-    <string name="tray_tooltip_paused">已暂停：%1$s • %2$s</string>
-    <string name="tray_pause">暂停</string>
-    <string name="tray_play">播放</string>
-    <string name="tray_next_track">下一首</string>
-    <string name="tray_previous_track">上一首</string>
-    <string name="tray_hide_window">隐藏窗口</string>
-    <string name="tray_show_window">显示窗口</string>
-    <string name="desktop_minimize_to_tray">最小化到托盘</string>
-    <string name="desktop_minimize_to_tray_desc">关闭窗口会将 MegaPlayer 最小化到托盘</string>
-    <string name="desktop_tray_toggle_on_click">单击托盘图标以隐藏或显示</string>
-    <string name="desktop_tray_toggle_on_click_desc">左键单击托盘图标将打开或关闭 MegaPlayer 窗口</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">右键单击托盘图标将打开或关闭 MegaPlayer 窗口</string>
-    <string name="desktop_show_taskbar_progress">在任务栏上显示播放进度</string>
-    <string name="desktop_show_taskbar_progress_desc">在任务栏图标上显示当前曲目进度</string>
-    <string name="tray_show_miniplayer">显示迷你播放器</string>
-    <string name="tray_hide_miniplayer">隐藏迷你播放器</string>
-    <string name="tray_settings">设置</string>
-    <string name="tray_quit_megaplayer">退出 MegaPlayer</string>
     <!-- Desktop: YouTube login -->
-    <string name="sign_in_youtube_music">登录 YouTube Music</string>
-    <string name="webview_cleanup_failed">无法移除 WebView 登录配置文件。</string>
-    <string name="clearing_signin_session">正在清除未完成的登录会话…</string>
-    <string name="signin_cleanup_failed">登录会话清理失败。</string>
     <string name="channel_switch_unavailable">频道切换不可用</string>
     <string name="channel_switch_recovery_hint">无法加载您的 YouTube 频道。请重新登录以刷新您的会话，然后选择一个频道。</string>
     <string name="channel_switch_sign_in_again">重新登录</string>
     <string name="channel_switch_browse_hint">在 YouTube Music 页面上打开头像菜单并选择您的频道，然后选择 %1$s。</string>
-    <string name="youtube_signin_unavailable">YouTube 登录不可用</string>
-    <string name="ready_to_start_login">准备开始登录。</string>
-    <string name="launching_external_login">正在启动外部登录窗口…</string>
-    <string name="login_helper_not_found">错误：未找到帮助程序。在资源和后备路径中搜索。</string>
-    <string name="login_successful_syncing">已登录。正在同步…</string>
-    <string name="login_window_closed_unfinished">登录窗口关闭但未完成。</string>
-    <string name="login_window_closed_or_failed">登录窗口关闭或失败。</string>
-    <string name="login_helper_failed">帮助程序失败：%1$s</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <string name="default_app_storage">默认应用存储</string>
-    <string name="select_download_directory">选择下载目录</string>
     <string name="change_folder">更改文件夹</string>
-    <string name="cached_resolutions">缓存的分辨率：%1$d</string>
     <!-- Shared UI components -->
     <string name="pinned">置顶</string>
     <string name="link_copied_to_clipboard">链接已复制到剪贴板</string>
@@ -1579,15 +1353,8 @@
     <string name="playback_error_network">无法访问 YouTube 来获取流数据。</string>
     <string name="playback_error_unknown_resolution">未知流分辨率错误。</string>
     <string name="playback_error_unknown">未知播放错误。</string>
-    <string name="playback_error_track_not_found">找不到所请求的曲目。</string>
     <string name="playback_error_unable_to_play_link">无法播放请求的链接。</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
-    <string name="could_not_download_update_manager">无法下载更新管理器</string>
-    <string name="update_not_published_stable">所选更新不是已发布的稳定版本</string>
-    <string name="error_with_message">错误：%1$s</string>
-    <string name="failed_to_load_logs">无法加载日志：%1$s</string>
-    <string name="logs_exported_to">日志已导出到：%1$s</string>
-    <string name="failed_to_export_logs">无法导出日志</string>
     <string name="imported_playlist">已导入播放列表</string>
     <string name="song_type">歌曲</string>
     <!-- Playlist Imports -->
@@ -1612,24 +1379,11 @@
     <string name="import_paste_amazon_prompt">粘贴 Amazon Music 链接</string>
     <string name="apple_music_sign_in">Apple Music 登录</string>
     <string name="apple_music_login_failed">Apple Music 登录失败</string>
-    <string name="apple_music_session_sign_in">请在上方窗口中使用您的 Apple ID 登录以继续。</string>
     <string name="import_connect_deezer_account">使用 Deezer 账号登录</string>
-    <string name="import_deezer_session_sign_in">请在上方窗口中使用您的 Deezer 账号登录以继续。</string>
-    <string name="import_deezer_picker_title">从 Deezer 库中选择</string>
-    <string name="import_deezer_picker_description">选择您要导入的播放列表</string>
-    <string name="import_deezer_selected_count">已选择 %1$d 项</string>
     <string name="deezer_login_failed">Deezer 登录失败</string>
     <string name="import_connect_tidal_account">使用 Tidal 账号登录</string>
-    <string name="import_tidal_session_sign_in">请在上方窗口中使用您的 Tidal 账号登录以继续。</string>
-    <string name="import_tidal_picker_title">从 Tidal 库中选择</string>
-    <string name="import_tidal_picker_description">选择您要导入的播放列表</string>
-    <string name="import_tidal_selected_count">已选择 %1$d 项</string>
     <string name="tidal_login_failed">Tidal 登录失败</string>
     <string name="import_connect_amazon_music_account">使用 Amazon Music 账号登录</string>
-    <string name="import_amazon_music_session_sign_in">请在上方窗口中使用您的 Amazon 账号登录以继续。</string>
-    <string name="import_amazon_picker_title">从 Amazon Music 库中选择</string>
-    <string name="import_amazon_picker_description">选择您要导入的播放列表</string>
-    <string name="import_amazon_selected_count">已选择 %1$d 项</string>
     <string name="amazon_music_login_failed">Amazon Music 登录失败</string>
     <string name="import_notifier_title">正在导入播放列表</string>
     <string name="import_status_fetching_metadata">正在获取播放列表元数据…</string>
@@ -1646,9 +1400,7 @@
     <string name="import_notification_failed">无法导入“%1$s”：%2$s</string>
     <string name="import_error_unsupported_link">此链接无法识别或不受支持。</string>
     <string name="import_error_empty_playlist">播放列表没有可导入的歌曲。</string>
-    <string name="import_error_load_failed">无法加载播放列表：%1$s</string>
     <string name="import_error_details_title">导入详情和错误</string>
-    <string name="import_error_details_summary">%1$d 首无法加载或匹配：</string>
     <string name="import_duplicate_playlist_title">播放列表已存在</string>
     <string name="import_duplicate_playlist_message">已存在名为“%1$s”的播放列表，其中包含 %2$d 首歌曲。仍要导入吗？</string>
     <string name="import_duplicate_playlist_import_anyway">仍要导入</string>
@@ -1669,24 +1421,10 @@
     <string name="import_error_generic">导入失败</string>
     <!-- Player control button labels -->
     <string name="subtitles">字幕</string>
-    <string name="open_miniplayer">打开迷你播放器</string>
     <string name="active">激活</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_video_id_cpn">视频 ID / CPN</string>
-    <string name="video_stats_na">不适用</string>
-    <string name="video_stats_mv_source">MV 来源</string>
     <string name="video_stats_video_codec">视频编解码器</string>
-    <string name="video_stats_container_format">容器格式</string>
     <string name="video_stats_resolution">分辨率</string>
-    <string name="video_stats_current_fps">当前帧率</string>
-    <string name="video_stats_dropped_frames">丢帧</string>
-    <string name="video_stats_av_sync">音视频同步（漂移）</string>
-    <string name="video_stats_render_latency">渲染延迟</string>
-    <string name="video_stats_color_space">色彩空间</string>
-    <string name="video_stats_stream_source">流媒体来源</string>
-    <string name="video_stats_media_stream">媒体流</string>
-    <string name="video_stats_position_vol">位置 / 音量</string>
-    <string name="video_stats_date">日期</string>
     <!-- Album / item type fallbacks -->
     <string name="album_type">专辑</string>
     <string name="music_video_type">音乐视频</string>
@@ -1831,23 +1569,6 @@
     <string name="updates_notification_settings">Android 通知设置</string>
     <string name="widget_recognizer_open_result">打开已识别的歌曲</string>
     <string name="statistics_load_failed">无法刷新统计数据。请重试。</string>
-    <string name="desktop_platform_unsupported">MegaPlayer 不支持此操作系统。请使用 Windows 10 或更高版本、macOS，或 Omarchy 以外的 Linux 发行版。</string>
-    <string name="shortcut_toggle_expanded">展开或收起播放器</string>
-    <string name="desktop_display_unavailable">MegaPlayer 无法连接到此会话的 X 显示服务。请在已设置 DISPLAY 的桌面会话中启动。</string>
-    <string name="webkit_install_hint">内嵌登录需要 WebKitGTK 4.1（%1$s）。请使用系统包管理器安装。</string>
-    <string name="webkit_install_command">使用以下命令安装：\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage 版本也使用系统的 WebKitGTK 库进行登录。</string>
-    <string name="search_history_keyboard_hint">使用 ↑/↓ 选择，按回车键搜索，按 Delete 键移除。</string>
-    <string name="video_stats_codec_bitrate_value">%1$s（%2$d kbps）</string>
-    <string name="video_stats_resolution_optimal_value">%1$s（最佳：%2$s）</string>
-    <string name="video_stats_fps_value">%1$s / %2$s（标称）</string>
-    <string name="video_stats_dropped_frames_value">已丢弃 %1$d / %2$d 帧（%3$s%）</string>
-    <string name="video_stats_av_sync_value">%1$s ms（PTS：%2$s | 音频：%3$s）</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB（%3$s%）</string>
-    <string name="video_stats_position_volume_value">%1$s | 音量：%2$s</string>
-    <string name="download_folder_unavailable">无法使用此文件夹。请选择一个可写入且系统或沙盒允许 MegaPlayer 访问的文件夹。</string>
-    <string name="window_maximize">最大化</string>
-    <string name="window_restore">还原窗口</string>
     <string name="equalizer_stream_unavailable">均衡器和前置放大器不适用于此媒体流。播放支持的歌曲时，更改将生效。</string>
     <string name="sleep_timer_end_current_song_description">睡眠定时器：当前歌曲结束时</string>
     <string name="repeat_mode_description">重复播放：%1$s</string>
@@ -1930,11 +1651,9 @@
     <string name="settings_artist_banner_summary">选择 YouTube、Apple Music、Last.fm 或自定义横幅图片</string>
     <string name="settings_auto_playlist_summary">在资料库中显示此自动播放列表</string>
     <string name="settings_palette_style_summary">更改应用组合生成的主题颜色的方式</string>
-    <string name="settings_library_density_summary">资料库网格的列数</string>
     <string name="settings_interface_density_summary">整个应用中文字、图标和控件的大小</string>
     <string name="settings_initial_tab_summary">选择应用启动时打开的标签页</string>
     <string name="settings_bottom_navigation_summary">在宽屏上仍将导航栏放在底部</string>
-    <string name="settings_app_layout_summary">选择内容和播放器在窗口中的布局</string>
     <string name="settings_swipe_sensitivity_summary">调整滑动切换歌曲的灵敏度</string>
     <string name="settings_player_control_summary">在展开的播放器中显示此控件</string>
     <string name="settings_mini_player_control_summary">在迷你播放器中显示此控件</string>
@@ -1953,12 +1672,7 @@
     <string name="settings_room_help_summary">房间邀请码、房主控制和歌曲建议</string>
     <string name="settings_room_address_summary">添加和管理自定义房间服务器</string>
     <string name="settings_download_folder_summary">选择下载歌曲的保存位置</string>
-    <string name="settings_reset_download_folder_summary">使用默认文件夹保存下载的歌曲</string>
-    <string name="settings_diagnostic_logs_summary">查看并复制应用的诊断日志</string>
-    <string name="settings_log_directory_summary">在文件管理器中浏览已保存的日志文件</string>
-    <string name="settings_check_releases_summary">在 GitHub 上检查 MegaPlayer 是否有更新版本</string>
     <string name="settings_share_apk_summary">以文件形式分享已安装应用的安装包</string>
-    <string name="settings_system_font_summary">使用操作系统提供的字体</string>
     <string name="settings_thumbnail_shape_summary">选择展开播放器中的封面形状</string>
     <string name="settings_audio_quality_summary">更高的音质会消耗更多流量和存储空间</string>
     <string name="settings_resume_prompt_summary">应用启动时，在继续播放已保存的队列前询问</string>

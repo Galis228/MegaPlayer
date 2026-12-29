@@ -93,7 +93,6 @@
     <string name="remove_all_downloads">सबै डाउनलोडहरू हटाउनुहोस्</string>
     <string name="add_to_playlist">प्लेलिस्टमा हाल्नुहोस</string>
     <string name="view_artist">कलाकार पृष्ठ</string>
-    <string name="view_song_info">गीतको जानकारी हेर्नुहोस्</string>
     <string name="view_album">एल्बम पृष्ठ</string>
     <string name="refetch">फेरि खोज्नुहोस्</string>
     <string name="share">शेयर</string>
@@ -713,7 +712,6 @@
     <string name="device_connect_device_type_android_phone">Android फोन</string>
     <string name="device_connect_device_type_desktop">डेस्कटप</string>
     <string name="device_connect_device_type_unknown">अज्ञात उपकरण</string>
-    <string name="device_connect_picker_title">उपकरणसँग जोडिनुहोस्</string>
     <string name="device_connect_available">उपलब्ध</string>
     <!-- Crash report -->
     <!-- Side Menu -->
@@ -769,14 +767,12 @@
     <string name="client">क्लाइन्ट</string>
     <string name="compact_rounded">सानो घुमाउरो</string>
     <string name="configured">कन्फिगर गरिएको</string>
-    <string name="could_not_add_to_playlist">%1$s मा थप्न सकिएन: %2$s</string>
     <string name="could_not_finish_adding_song">%1$s थप्ने कार्य पूरा गर्न सकिएन: %2$s</string>
     <string name="could_not_finish_removing_songs">गीतहरू हटाउन सकिएन: %1$s</string>
     <string name="could_not_queue_download">डाउनलोड क्व्यूमा राख्न सकिएन</string>
     <string name="deepl_api_key">DeepL API कुञ्जी</string>
     <string name="delete_all_recent_from_searches_question">हालसालैका खोजहरूबाट सबै गीतहरू हटाउने?</string>
     <string name="delete_all_recent_searches_question">हालैका सबै खोजहरू हटाउने?</string>
-    <string name="delete_downloaded_audio">डाउनलोड गरिएको अडियो हटाउनुहोस्</string>
     <string name="delete_downloaded_episodes">डाउनलोड गरिएकीरा एपिसोडहरू हटाउनुहोस्</string>
     <string name="delete_failed">मेट्न असफल</string>
     <string name="delete_playlist">प्लेलिस्ट हटाउनुहोस्</string>
@@ -803,8 +799,6 @@
     <string name="explicit">अश्लील</string>
     <string name="export_album">एल्बम निर्यात गर्नुहोस्</string>
     <string name="export_collection">निर्यात %1$s</string>
-    <string name="export_format_csv_description">स्प्रेडशीटका लागि गीतहरूको सूची</string>
-    <string name="export_format_m3u_description">YouTube Music लिङ्कहरू सहितको प्लेलिस्ट फाइल</string>
     <string name="export_saved">एक्सपोर्ट सुरक्षित गरियो</string>
     <string name="full_screen">पूर्ण स्क्रीन</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">पूर्ण स्क्रीनमा प्रवेश गर्नुहोस्</string>
@@ -987,31 +981,17 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">MegaPlayer ब्याकअप पुनर्स्थापना गर्नुहोस्</string>
-    <string name="onboarding_backup_picker_error">ब्याकअप छनोट गर्ने विन्डो खोल्न सकिएन: %1$s</string>
-    <string name="onboarding_backup_restore_failed">पुनर्स्थापना असफल भयो: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="edit_sidebar">साइडबार सम्पादन गर्नुहोस्</string>
     <string name="exit_fullscreen">पूर्ण स्क्रीनबाट निस्कनुहोस्</string>
-    <string name="downloading_count">डाउनलोड गरिँदै (%1$d)</string>
     <string name="stop_downloading">डाउनलोडिङ रोक्नुहोस्</string>
-    <string name="close_search">खोज बन्द गर्नुहोस्</string>
-    <string name="no_track_playing">बजाइएको छैन</string>
-    <string name="close_miniplayer">Miniplayer बन्द गर्नुहोस्</string>
-    <string name="keyboard_shortcuts">कीबोर्ड शॉर्टकट्स</string>
     <!-- Desktop: keyboard shortcuts sheet -->
     <!-- Desktop player & lyrics menu -->
     <string name="downloading_percent">डाउनलोड गरिँदै…%1$d%2$s</string>
-    <string name="hide_queue">क्यु लुकाउनुहोस्</string>
     <string name="lyrics_menu">लिरिक्स मेनु</string>
-    <string name="media_details">मिडिया विवरण</string>
     <string name="remove_from_playlist">प्लेलिस्टबाट हटाउनुहोस्</string>
-    <string name="romanize_track">ट्र्याक रोमनीकरण गर्नुहोस्</string>
     <string name="save_podcast">पोडकास्ट सेभ गर्नुहोस्</string>
-    <string name="show_lyrics">लिरिक्स देखाउनुहोस्</string>
-    <string name="show_queue">क्यु देखाउनुहोस्</string>
     <string name="unsubscribe">सदस्यता रद्द गर्नुहोस्</string>
     <!-- Desktop media details dialog -->
     <!-- Desktop queue / context menu descriptions -->
@@ -1027,17 +1007,12 @@
     <string name="top_tracks">शीर्ष गीतहरू</string>
     <!-- Desktop: library screen -->
     <!-- Desktop: local playlist screens -->
-    <string name="liked_songs_empty_hint">तपाईंलाई मन परेका गीतहरू यहाँ देखिनेछन्।\nकुनै पनि गीतमा रहेको मुटुको आइकनमा ट्याप गरेर त्यसलाई मन परेका गीतहरूमा हाल्नुहोस।</string>
     <string name="downloaded_songs_title">डाउनलोड गरिएका गीतहरू</string>
     <string name="downloaded_songs_subtitle">अफलाइन उपलब्ध</string>
-    <string name="uploaded_songs_title">अपलोड गरिएका गीतहरू</string>
     <!-- Desktop: podcast screen -->
     <string name="podcast_actions">पोडकास्टका कार्यहरू</string>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_next_track">अर्को गीत</string>
-    <string name="tray_previous_track">अघिल्लो गीत</string>
-    <string name="tray_hide_window">विन्डो लुकाउनुहोस्</string>
     <!-- Desktop: YouTube login -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -1045,8 +1020,6 @@
     <!-- Playback errors -->
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
-    <string name="import_tidal_selected_count">%1$dवटा छानियो</string>
-    <string name="import_amazon_selected_count">%1$dवटा छानियो</string>
     <string name="import_notifier_title">प्लेलिस्ट आयात गरिँदै</string>
     <string name="import_notification_progress_channel_name">प्लेलिस्ट आयातको प्रगति</string>
     <string name="import_notification_channel_name">प्लेलिस्ट आयातहरू</string>
@@ -1054,12 +1027,7 @@
     <string name="import_duplicate_playlist_import_anyway">तैपनि आयात गर्नुहोस्</string>
     <!-- Player control button labels -->
     <string name="video_viewer">भिडियो दर्शक</string>
-    <string name="open_miniplayer">मिनी प्लेयर खोल्नुहोस्</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_render_latency">रेन्डर लैटेन्सी</string>
-    <string name="video_stats_color_space">रङ स्थान</string>
-    <string name="video_stats_stream_source">स्ट्रिम स्रोत</string>
-    <string name="video_stats_media_stream">मीडिया स्ट्रिम</string>
     <!-- Album / item type fallbacks -->
     <string name="music_video_type">म्युजिक भिडियो</string>
     <string name="bitrate_value">%1$d किलोबिट/सेकेन्ड</string>
@@ -1146,24 +1114,6 @@
     <string name="updates_notification_settings">Android सूचना सेटिङ</string>
     <string name="widget_recognizer_open_result">पहिचान गरिएको गीत खोल्नुहोस्</string>
     <string name="statistics_load_failed">तथ्याङ्क रिफ्रेस गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</string>
-    <string name="desktop_platform_unsupported">MegaPlayer ले यो अपरेटिङ सिस्टमलाई समर्थन गर्दैन। Windows 10 वा त्यसपछिको संस्करण, macOS वा Omarchy बाहेकको Linux वितरण प्रयोग गर्नुहोस्।</string>
-    <string name="shortcut_toggle_expanded">विस्तारित प्लेयर देखाउनुहोस् वा लुकाउनुहोस्</string>
-    <string name="desktop_display_unavailable">MegaPlayer यस सत्रको X डिस्प्लेमा जडान हुन सकेन। DISPLAY सेट गरिएको डेस्कटप सत्रबाट यसलाई सुरु गर्नुहोस्।</string>
-    <string name="webkit_install_hint">एपभित्रै साइन इन गर्न WebKitGTK 4.1 (%1$s) चाहिन्छ। आफ्नो सिस्टमको प्याकेज व्यवस्थापकबाट स्थापना गर्नुहोस्।</string>
-    <string name="webkit_install_command">यो आदेशबाट स्थापना गर्नुहोस्:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage संस्करणहरूले पनि साइन इन गर्न सिस्टमका WebKitGTK लाइब्रेरीहरू प्रयोग गर्छन्।</string>
-    <string name="search_history_keyboard_hint">रोज्न ↑/↓, खोज्न Enter वा हटाउन Delete प्रयोग गर्नुहोस्।</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d किलोबिट/सेकेन्ड)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (उत्तम: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s नाममात्र</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d छुटेका (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s मिलिसेकेन्ड (PTS: %2$s | अडियो: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s मिलिसेकेन्ड</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s एमबी (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | आवाज: %2$s</string>
-    <string name="download_folder_unavailable">यो फोल्डर प्रयोग गर्न सकिएन। सिस्टम वा स्यान्डबक्सले MegaPlayer लाई पहुँच दिने, लेख्न मिल्ने फोल्डर रोज्नुहोस्।</string>
-    <string name="window_maximize">अधिकतम बनाउनुहोस्</string>
-    <string name="window_restore">सञ्झ्यालको आकार पुनर्स्थापना गर्नुहोस्</string>
     <string name="equalizer_stream_unavailable">यो स्ट्रिममा इक्वलाइजर र प्रिअ्याम्प उपलब्ध छैनन्। समर्थित गीत बज्दा परिवर्तनहरू लागू हुन्छन्।</string>
     <string name="sleep_timer_end_current_song_description">स्लिप टाइमर: हालको गीतको अन्त्यमा</string>
     <string name="repeat_mode_description">दोहोर्‍याउने: %1$s</string>

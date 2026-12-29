@@ -68,7 +68,6 @@ object GlobalYouTube {
             offlineSongAvailabilityProvider = { KoinPlatform.getKoinOrNull()?.getOrNull<OfflineSongAvailability>() },
         )
     private val playbackSessionGenerationCounter = atomic(0L)
-    val playbackSessionGeneration: Long get() = playbackSessionGenerationCounter.value
 
     private val _regionApplied =
         MutableSharedFlow<YouTubeLocale>(

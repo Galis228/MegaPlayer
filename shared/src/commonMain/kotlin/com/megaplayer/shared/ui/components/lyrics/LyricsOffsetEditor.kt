@@ -72,7 +72,6 @@ import com.megaplayer.shared.generated.resources.milliseconds_unit
 import com.megaplayer.shared.generated.resources.settings_reset_to_default
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
@@ -289,7 +288,7 @@ fun LyricsOffsetEditor(
                 setOffset((it / OFFSET_STEP_MS).roundToInt() * OFFSET_STEP_MS)
             },
             colors = sliderColors,
-            modifier = Modifier.retainPlaybackKeyFocus().fillMaxWidth().semantics { contentDescription = title },
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
         )
     }
 }

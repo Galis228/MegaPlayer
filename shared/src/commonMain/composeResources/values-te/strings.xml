@@ -100,7 +100,6 @@
     <string name="artist_list_separator">,</string>
     <string name="view_artist">సంగీతకారుడు వివరాలు చూడు</string>
     <string name="view_artists">కళాకారులును చూడండి</string>
-    <string name="view_song_info">పాట వివరాలను చూడండి</string>
     <string name="view_album">ఆల్బమ్ వివరాలు చూడండి</string>
     <string name="refetch">మళ్లీ తేయండి</string>
     <string name="share">పంపించండి</string>
@@ -190,7 +189,6 @@
     <string name="sleep_timer_fade">క్రమంగా తగ్గించడి</string>
     <string name="sleep_timer_fade_description">చివరి నిమిషంలో ధ్వని క్రమంగా తగ్గించండి</string>
     <string name="sleep_timer_end_of_playlist_description">నిద్ర టైమర్: ప్లేలిస్ట్ పూర్తి వరకు</string>
-    <string name="stopping_at_end_of_playlist">ప్లేలిస్ట్ పూర్తి అయ్యేకా ఆగుతుంది</string>
     <string name="error_unknown">తేలియని లోపం</string>
     <string name="external_activity_unavailable">ఈ చర్యను తెరవగల యాప్ ఏమీ లేదు, లేదా ప్రవేశం ఇవ్వలేదు</string>
     <!-- Player action -->
@@ -391,13 +389,6 @@
     <string name="metro_easter_egg_disabled">మెట్రో మోడ్ పని చేయడం లేదు</string>
     <string name="metro_easter_egg_title">మెట్రో మోడ్</string>
     <string name="metro_easter_egg_description">MP14 రేల్ బండిలో ప్రగతి చూపించే బార్ తో వేల్లండి. రేల్ బండిలో చిత్రం @ipsumhh (x.com/ipsumhh) చేసారు.</string>
-    <string name="devtools_render_backend">బ్యాకెండ్ సృష్టించండి</string>
-    <string name="devtools_render_backend_description">మార్చినవి రీస్టార్ట్ అయ్యాక పనిచేస్తాయి. ఎన్విరాన్‌మెంట్ మరియు జే.వి.ఎం(JVM) రెండర్ ఎ.పి.ఐ (API) అధిగమించడం ముందుగా అవుతాయి. బ్యాకెండ్ ప్రారంభించకపోతే స్కికో (Skiko) మీద పడుతుంది.</string>
-    <string name="devtools_render_backend_auto">ఆటో</string>
-    <string name="devtools_render_backend_direct3d">Direct3D</string>
-    <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">సాఫ్ట్‌వేర్</string>
-    <string name="devtools_render_backend_metal">లోహం (Metal)</string>
     <string name="devtools_playback_log_title">యాప్‌ కార్యక్రమం కోసం నమోదు</string>
     <string name="devtools_playback_log_count">%1$d కార్యక్రమాలు రాసుకున్నాము</string>
     <string name="devtools_playback_log_cleared">యాప్‌ కార్యక్రమం కోసం నమోదును తొలగించాము</string>
@@ -417,7 +408,6 @@
     <string name="material_you_description">రూపొందించిన మెటీరియల్ రంగు శైలి వాడండి</string>
     <string name="song_artwork_colors">పాట చిత్రాలు నుంచి రంగులు తీసి వాడండి</string>
     <string name="song_artwork_colors_description">కుదిరితే, యాప్ రంగులను ఇప్పుడు వినే పాటను చిత్రాల రంగులు తో అంటే మార్చండి</string>
-    <string name="matugen_colors">Matugen రంగులు</string>
     <string name="theme_palette_content">విషయాలు</string>
     <string name="theme_palette_dynamic">గతిశీల</string>
     <string name="theme_palette_style">పాలెట్ శైలి</string>
@@ -654,7 +644,6 @@
     <string name="automatic_backup_location">బ్యాకప్‌లు ఈ పరికరంలోనే ఉంటాయి. మొబైల్ ఆపరేటింగ్ సిస్టమ్ వాటిని తొలగించవచ్చు. MegaPlayer తెరిచి ఉన్నప్పుడు డెస్క్‌టాప్ బ్యాకప్‌లు పనిచేస్తాయి.</string>
     <string name="automatic_backup_restore">స్వయంచాలక బ్యాకప్‌ను పునరుద్దరించండి</string>
     <string name="automatic_backup_restore_empty">స్వయంచాలక బ్యాకప్‌లు ఏమీ లేవు.</string>
-    <string name="automatic_backup_restore_desc">పునరుద్దరించడానికి స్వయంచాలక బ్యాకప్‌ను ఎంచుకోండి.</string>
     <string name="foreign_import_title">ఇంకొక యాప్ నుండి దిగుమతి చేయండి</string>
     <string name="foreign_import_desc">నచ్చిన పాటలు, ప్లేలిస్ట్‌లు మరియు వినే చరిత్రను InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic లేదా Prism బ్యాకప్ నుండి దిగుమతి చేయండి. యాప్ మీ ప్రస్తుత గ్రంథాలయం అలాగే ఉంచుతుంది.</string>
     <string name="legacy_recovery_export_title">పాత గ్రంథాలయాన్ని ఎగుమతి చేయండి</string>
@@ -882,7 +871,6 @@
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">తేలీయిన పరికరం</string>
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
-    <string name="device_connect_picker_title">పరికరం తో జోడించండి</string>
     <string name="device_connect_available">అందుబాటులో ఉంది</string>
     <string name="device_connect_server_port_hint">ఆటో కోసం 1024 నుండి 65535 వరకు, లేదా 0 రాయండి.</string>
     <string name="device_connect_server_port_auto">ఆటో (యాదృచ్ఛిక)</string>
@@ -920,7 +908,6 @@
     <string name="cached_audio">క్యాష్ చేసిన ధ్వని</string>
     <string name="delete_all_recent_from_searches_question">ఇటీవలి శోధనలను నుండి అన్ని పాటలు తొలగించాలా?</string>
     <string name="delete_all_recent_searches_question">అన్ని ఇటీవలి శోధనలను తొలగించాలా?</string>
-    <string name="delete_downloaded_audio">డౌన్‌లోడ్ చేసిన పాటలను తొలగించండి</string>
     <string name="delete_downloaded_episodes">డౌన్‌లోడ్ చేసిన సంచికలు తొలగించండి</string>
     <string name="delete_failed">తొలగించలేకపోయాము</string>
     <string name="delete_playlist">ప్లేలిస్త ని తొలగించండి</string>
@@ -947,8 +934,6 @@
     <string name="explicit">స్పష్టమైన</string>
     <string name="export_album">ఆల్బమ్‌ను ఎగుమతి చేయండి</string>
     <string name="export_collection">%1$sను ఎగుమతి చేయండి</string>
-    <string name="export_format_csv_description">స్పరేడషీట్ కోసం పాట జాబితా</string>
-    <string name="export_format_m3u_description">YouTube Music లింక్‌లతో ఉన్న ప్లేలిస్ట్ ఫైల్</string>
     <string name="export_as_format">"%1$s" లాగ ఎగుమతి చేయండి</string>
     <string name="exporting_collection">%1$s లాగా ఎగుమతి చేస్తున్నాము</string>
     <string name="export_saved">ఎగుమతి అయింది</string>
@@ -1115,11 +1100,6 @@
     <!-- Shared desktop strings -->
     <string name="app_language">యాప్ భాష</string>
     <string name="account_logout_message">ఈ పరికరంలో మీ YouTube Music ఖాతా నుండి అనుమతి అయిపోతుంది. డౌన్‌లోడ్ చేసిన మరియు స్థానిక అంశాలు అందుబాటులో ఉంటాయి.</string>
-    <string name="account_downloading_update">v%1$s డౌన్‌లోడ్ అవ్వుతోంది</string>
-    <string name="account_downloading_nightly_update">నైట్లీ నవీకరణ డౌన్‌లోడ్ అవ్వుతోంది</string>
-    <string name="account_update_available">v%1$s ఉంది</string>
-    <string name="account_nightly_update_available">కోత్త నైట్లీ ఉంది</string>
-    <string name="spotify_import_create_new_local_playlist">కొత్త స్థానిక ప్లేలిస్ట్ చేయండి</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">భాషా మరియు ప్రాంతం</string>
     <!-- macOS Application Menu Bar strings -->
@@ -1134,9 +1114,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">MegaPlayer బ్యాకప్‌ను పునరుద్ధరించండి</string>
-    <string name="onboarding_backup_picker_error">బ్యాకప్ ఎంపిక విండోను తెరవలేకపోయాము: %1$s</string>
-    <string name="onboarding_backup_restore_failed">పునరుద్ధరణ విఫలమైంది: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -1156,7 +1133,6 @@
     <string name="radio">ఆకాశవాణి</string>
     <!-- Desktop: library screen -->
     <!-- Desktop: local playlist screens -->
-    <string name="liked_songs_title">నచ్చిన పాటలు</string>
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
@@ -1269,21 +1245,6 @@
     <string name="updates_notification_settings">Android నోటిఫికేషన్ సెట్టింగ్‌లు</string>
     <string name="widget_recognizer_open_result">గుర్తించిన పాటను తెరవండి</string>
     <string name="statistics_load_failed">గణాంకాలను రిఫ్రెష్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer ఈ ఆపరేటింగ్ సిస్టమ్‌కు మద్దతు ఇవ్వదు. Windows 10 లేదా ఆపై సంస్కరణ, macOS లేదా Omarchy కాకుండా మరో Linux పంపిణీని ఉపయోగించండి.</string>
-    <string name="shortcut_toggle_expanded">ప్లేయర్‌ను విస్తరించండి లేదా కుదించండి</string>
-    <string name="desktop_display_unavailable">MegaPlayer ఈ సెషన్ X డిస్‌ప్లేకు కనెక్ట్ కాలేకపోయింది. DISPLAY సెట్ చేసి మీ డెస్క్‌టాప్ సెషన్ నుంచి ప్రారంభించండి.</string>
-    <string name="webkit_install_hint">యాప్‌లోనే సైన్ ఇన్ చేయడానికి WebKitGTK 4.1 (%1$s) అవసరం. మీ సిస్టమ్ ప్యాకేజీ మేనేజర్‌తో దీన్ని ఇన్‌స్టాల్ చేయండి.</string>
-    <string name="webkit_install_command">ఈ ఆదేశంతో ఇన్‌స్టాల్ చేయండి:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage సంస్కరణలు కూడా సైన్ ఇన్ కోసం సిస్టమ్ WebKitGTK లైబ్రరీలను ఉపయోగిస్తాయి.</string>
-    <string name="search_history_keyboard_hint">ఎంచుకోవడానికి ↑/↓, వెతకడానికి Enter, తీసివేయడానికి Delete ఉపయోగించండి.</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (ఉత్తమం: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s నిర్దేశితం</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d తప్పిపోయాయి (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | ఆడియో: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | ధ్వని స్థాయి: %2$s</string>
-    <string name="download_folder_unavailable">ఈ ఫోల్డర్‌ను ఉపయోగించలేకపోయాము. మీ సిస్టమ్ లేదా శాండ్‌బాక్స్ MegaPlayer‌కు యాక్సెస్ ఇచ్చే, రాయగలిగే ఫోల్డర్‌ను ఎంచుకోండి.</string>
-    <string name="window_maximize">గరిష్ఠ పరిమాణానికి పెంచండి</string>
-    <string name="window_restore">విండో పరిమాణాన్ని పునరుద్ధరించండి</string>
     <string name="equalizer_stream_unavailable">ఈ స్ట్రీమ్‌కు ఈక్వలైజర్, ప్రీయాంప్ అందుబాటులో లేవు. మద్దతు ఉన్న పాట ప్లే అయినప్పుడు మార్పులు వర్తిస్తాయి.</string>
     <string name="sleep_timer_end_current_song_description">నిద్ర టైమర్: ప్రస్తుత పాట ముగింపులో</string>
     <string name="repeat_mode_description">పునరావృతం: %1$s</string>

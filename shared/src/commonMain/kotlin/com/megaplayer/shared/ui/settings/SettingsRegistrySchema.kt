@@ -28,14 +28,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.megaplayer.shared.playback.AudioOutputDevice
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.utils.isCrashReportingAvailable
 
 enum class SettingsPlatform {
     ANDROID,
-    DESKTOP,
     IOS,
 }
 
@@ -125,7 +123,6 @@ data class SharedSettingsHost(
     val externalPages: Set<SettingsPageId> = emptySet(),
     val initialPage: SettingsPageId? = null,
     val singlePane: Boolean = false,
-    val supportsHyprlandMiniplayerPin: Boolean = false,
     val onPageChanged: (SettingsPageId?) -> Unit = {},
     val onOpenPage: (SettingsPageId) -> Unit = {},
     val onSettingChanged: (SettingsChangeEffect, Boolean?) -> Unit = { _, _ -> },
@@ -134,15 +131,9 @@ data class SharedSettingsHost(
     val hostChoiceLabels: Map<SettingsHostChoice, String> = emptyMap(),
     val onHostChoiceSelected: (SettingsHostChoice, String) -> Unit = { _, _ -> },
     val onAppIconClick: (() -> Unit)? = null,
-    val onEditSidebar: (() -> Unit)? = null,
-    val editSidebarEnabled: Boolean = true,
     val onSeedColorSelected: (Long) -> Unit = {},
     val lyricsPreview: @Composable (Modifier) -> Unit = { LyricsSettingsPreview(it) },
-    val audioOutputDevices: List<AudioOutputDevice> = emptyList(),
-    val playbackSpeedEnabled: Boolean = true,
     val isAudioProcessingAvailable: Boolean = true,
-    val playbackSpeedOverride: Float? = null,
-    val playbackSpeedDescription: String? = null,
     val homeSections: List<SettingsHomeSection> = emptyList(),
     val onHomeSectionVisibilityChanged: (String, Boolean) -> Unit = { _, _ -> },
     val fontPrimaryActions: List<SettingsHostAction> = emptyList(),

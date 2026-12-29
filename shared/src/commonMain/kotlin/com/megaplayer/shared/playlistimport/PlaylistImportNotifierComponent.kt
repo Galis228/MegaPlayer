@@ -148,53 +148,6 @@ fun PlaylistImportProgressCard(
     }
 }
 
-@Composable
-@Suppress("FunctionName")
-fun PlaylistImportProgressIndicator(modifier: Modifier = Modifier) {
-    val current by PlaylistImportStatusManager.activeImport.collectAsState()
-    val importInfo = current ?: return
-    val terminal = !importInfo.isRunning
-    val failed = importInfo.state is ImportProgressState.Failed
-    val searchLimited = (importInfo.state as? ImportProgressState.Completed)?.searchLimited == true
-
-    LaunchedEffect(importInfo.id, importInfo.state) {
-        if (importInfo.state is ImportProgressState.Completed && !searchLimited) {
-            delay(6000.milliseconds)
-            PlaylistImportStatusManager.dismiss(importInfo.id)
-        }
-    }
-
-    Column(modifier.width(180.dp).padding(horizontal = 8.dp, vertical = 4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = importInfo.playlistTitle,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(
-                onClick = {
-                    if (terminal) PlaylistImportStatusManager.dismiss(importInfo.id) else PlaylistImportStatusManager.cancel(importInfo.id)
-                },
-                modifier = Modifier.size(24.dp),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                Icon(
-                    MegaPlayerIcons.Filled.Close,
-                    contentDescription = stringResource(if (terminal) Res.string.dismiss else Res.string.cancel),
-                    modifier = Modifier.size(14.dp),
-                )
-            }
-        }
-        ImportProgressLine(
-            progress = importInfo.state.progressFraction(),
-            color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
 private fun ImportProgressState.progressFraction(): Float? =
     when (this) {
         is ImportProgressState.LoadingTracks -> total?.takeIf { it > 0 }?.let { loaded.toFloat() / it }

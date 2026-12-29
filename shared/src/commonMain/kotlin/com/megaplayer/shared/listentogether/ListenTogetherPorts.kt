@@ -19,7 +19,7 @@ interface ListenTogetherPlayback {
     val currentSong: StateFlow<SongItem?>
     val playing: StateFlow<Boolean>
 
-    // Desktop can request playback while the previous song is still selected.
+    // Playback can be requested while the previous song is still selected.
     val actualPlaying: StateFlow<Boolean> get() = playing
     val positionMs: StateFlow<Long>
     val durationMs: StateFlow<Long>

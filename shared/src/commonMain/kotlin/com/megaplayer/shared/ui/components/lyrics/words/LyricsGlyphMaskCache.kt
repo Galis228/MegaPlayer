@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import com.megaplayer.shared.ui.utils.filteredImageShader
 import com.megaplayer.shared.ui.utils.finalizeMaskPixels
-import com.megaplayer.shared.utils.isDesktop
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -113,7 +112,7 @@ internal class ClusterMaskCache(
     private val scales = FloatArray(count)
     private val rasterScope = CanvasDrawScope()
     private val white = SolidColor(Color.White)
-    private val maskConfig = if (isDesktop) ImageBitmapConfig.Argb8888 else ImageBitmapConfig.Alpha8
+    private val maskConfig = ImageBitmapConfig.Alpha8
 
     private val glowBitmaps = arrayOfNulls<ImageBitmap>(count)
     private val glowScales = FloatArray(count)

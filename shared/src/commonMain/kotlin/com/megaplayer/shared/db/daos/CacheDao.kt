@@ -44,9 +44,6 @@ interface CacheDao {
     @Query("SELECT * FROM lyrics WHERE id = :id")
     suspend fun cachedLyrics(id: String): LyricsEntity?
 
-    @Query("SELECT id FROM lyrics WHERE id IN (:ids)")
-    suspend fun cachedLyricsIds(ids: List<String>): List<String>
-
     @Transaction
     suspend fun cacheLyricsIfUnchanged(
         lyrics: LyricsEntity,

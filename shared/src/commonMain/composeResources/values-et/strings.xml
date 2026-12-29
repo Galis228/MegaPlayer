@@ -92,7 +92,6 @@
     <string name="remove_all_downloads">Eemalda kõik allalaadimised</string>
     <string name="add_to_playlist">Lisa esitusloendisse</string>
     <string name="view_artist">Vaata esitajat</string>
-    <string name="view_song_info">Vaata loo teavet</string>
     <string name="view_album">Vaata albumit</string>
     <string name="refetch">Laadi uuesti</string>
     <string name="share">Jaga</string>
@@ -450,9 +449,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Taasta MegaPlayeri varukoopia</string>
-    <string name="onboarding_backup_picker_error">Varukoopia valijat ei saanud avada: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Taastamine ebaõnnestus: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -576,22 +572,6 @@
     <string name="updates_notification_settings">Androidi teavituste seaded</string>
     <string name="widget_recognizer_open_result">Ava tuvastatud lugu</string>
     <string name="statistics_load_failed">Statistikat ei õnnestunud värskendada. Proovi uuesti.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer ei toeta seda operatsioonisüsteemi. Kasuta Windows 10 või uuemat, macOS-i või muud Linuxi distributsiooni kui Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Lülita laiendatud mängija sisse või välja</string>
-    <string name="desktop_display_unavailable">MegaPlayer ei saanud selle seansi X-kuvaga ühendust. Käivita see oma töölauaseansist, kus muutuja DISPLAY on määratud.</string>
-    <string name="webkit_install_hint">Sisseehitatud sisselogimine vajab WebKitGTK 4.1 teeke (%1$s). Paigalda need süsteemi paketihalduri abil.</string>
-    <string name="webkit_install_command">Paigalda käsuga:\n%1$s</string>
-    <string name="webkit_appimage_hint">Ka AppImage'i järgud kasutavad sisselogimiseks süsteemi WebKitGTK teeke.</string>
-    <string name="search_history_keyboard_hint">Vali klahvidega ↑/↓, otsi klahviga Enter või eemalda klahviga Delete.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kbit/s)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (optimaalne: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nimiväärtus</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d kaadrit vahele jäetud (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | heli: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Helitugevus: %2$s</string>
-    <string name="download_folder_unavailable">Seda kausta ei saa kasutada. Vali kirjutatav kaust, millele süsteem või liivakast lubab rakendusel MegaPlayer juurde pääseda.</string>
-    <string name="window_maximize">Maksimeeri</string>
-    <string name="window_restore">Taasta akna suurus</string>
     <string name="equalizer_stream_unavailable">Ekvalaiser ja eelvõimendi pole selle voo jaoks saadaval. Muudatused rakenduvad toetatud loo esitamisel.</string>
     <string name="sleep_timer_end_current_song_description">Unetaimer: praeguse loo lõpp</string>
     <string name="repeat_mode_description">Kordus: %1$s</string>

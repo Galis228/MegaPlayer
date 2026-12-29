@@ -96,7 +96,6 @@ import com.megaplayer.shared.ui.haptics.MegaPlayerHaptics
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
@@ -497,7 +496,6 @@ private fun LaneFocus(
             .height(LANE_HEIGHT)
             .focusOutline(RoundedCornerShape(BOX_RADIUS))
             .focusRequester(lane.focus)
-            .retainPlaybackKeyFocus()
             .onKeyEvent { event ->
                 val step = keyboardStep(event, state.beatMatched, keySeconds) ?: return@onKeyEvent false
                 if (event.type == KeyEventType.KeyDown) state.moveStart(incoming, step.first, step.second)

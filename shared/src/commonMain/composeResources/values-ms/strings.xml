@@ -89,7 +89,6 @@
     <string name="remove_all_downloads">Buang semua download</string>
     <string name="add_to_playlist">Tambah ke senarai lagu</string>
     <string name="view_artist">Lihat artis</string>
-    <string name="view_song_info">Lihat maklumat lagu</string>
     <string name="view_album">Lihat album</string>
     <string name="refetch">Muat semula</string>
     <string name="share">Kongsi</string>
@@ -679,14 +678,12 @@
     <string name="client">Pelanggan</string>
     <string name="compact_rounded">Bulat padat</string>
     <string name="configured">Dikonfigurasikan</string>
-    <string name="could_not_add_to_playlist">Tidak dapat menambah pada %1$s: %2$s</string>
     <string name="could_not_finish_adding_song">Tidak dapat menyelesaikan penambahan %1$s: %2$s</string>
     <string name="could_not_finish_removing_songs">Tidak dapat menyelesaikan penyingkiran lagu: %1$s</string>
     <string name="could_not_queue_download">Tidak dapat memasukkan muat turun ke dalam baris gilir</string>
     <string name="deepl_api_key">Kekunci API DeepL</string>
     <string name="delete_all_recent_from_searches_question">Padam semua lagu daripada carian terkini?</string>
     <string name="delete_all_recent_searches_question">Padam semua carian terkini?</string>
-    <string name="delete_downloaded_audio">Padam audio yang dimuat turun</string>
     <string name="delete_downloaded_episodes">Padam episod yang dimuat turun</string>
     <string name="delete_failed">Padam gagal</string>
     <string name="delete_playlist">Padam senarai main</string>
@@ -713,8 +710,6 @@
     <string name="explicit">Eksplisit</string>
     <string name="export_album">Eksport album</string>
     <string name="export_collection">Eksport %1$s</string>
-    <string name="export_format_csv_description">Senarai lagu untuk hamparan</string>
-    <string name="export_format_m3u_description">Fail senarai main dengan pautan YouTube Music</string>
     <string name="export_as_format">Eksport sebagai “%1$s”</string>
     <string name="exporting_collection">Mengeksport %1$s</string>
     <string name="export_saved">Eksport disimpan</string>
@@ -791,7 +786,6 @@
     <string name="more_options">Lebih banyak pilihan</string>
     <string name="move_down">Bergerak ke bawah</string>
     <string name="move_up">Bergerak ke atas</string>
-    <string name="no_editable_playlists">Tiada senarai main yang boleh diedit</string>
     <string name="no_matches">Tiada padanan</string>
     <string name="no_newer_metadata">Tiada metadata yang lebih baharu ditemui</string>
     <string name="no_playable_items">Tiada item yang boleh dimainkan ditemui</string>
@@ -990,9 +984,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Pulihkan sandaran MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">Tidak dapat membuka pemilih sandaran: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Pemulihan gagal: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -1109,19 +1100,6 @@
     <string name="updates_notification_settings">Tetapan pemberitahuan Android</string>
     <string name="widget_recognizer_open_result">Buka lagu yang dikenal pasti</string>
     <string name="statistics_load_failed">Tidak dapat mengemas kini statistik. Cuba lagi.</string>
-    <string name="desktop_platform_unsupported">Sistem pengendalian ini tidak disokong oleh MegaPlayer. Gunakan Windows 10 atau lebih baharu, macOS, atau pengedaran Linux selain Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Kembangkan atau kecilkan pemain</string>
-    <string name="desktop_display_unavailable">MegaPlayer tidak dapat menyambung ke paparan X sesi ini. Lancarkannya daripada sesi desktop anda dengan pemboleh ubah DISPLAY ditetapkan.</string>
-    <string name="webkit_install_hint">Log masuk terbina dalam memerlukan WebKitGTK 4.1 (%1$s). Pasangnya menggunakan pengurus pakej sistem anda.</string>
-    <string name="webkit_install_command">Pasang dengan:\n%1$s</string>
-    <string name="webkit_appimage_hint">Binaan AppImage juga menggunakan pustaka WebKitGTK sistem untuk log masuk.</string>
-    <string name="search_history_keyboard_hint">Gunakan ↑/↓ untuk memilih, Enter untuk mencari, atau Delete untuk membuang.</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (Optimum: %2$s)</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d bingkai digugurkan (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | Kelantangan: %2$s</string>
-    <string name="download_folder_unavailable">Tidak dapat menggunakan folder ini. Pilih folder boleh tulis yang dibenarkan oleh sistem atau persekitaran terasing untuk diakses oleh MegaPlayer.</string>
-    <string name="window_maximize">Maksimumkan</string>
-    <string name="window_restore">Pulihkan tetingkap</string>
     <string name="equalizer_stream_unavailable">Penyama dan prapenguat tidak tersedia untuk strim ini. Perubahan digunakan apabila lagu yang disokong dimainkan.</string>
     <string name="sleep_timer_end_current_song_description">Pemasa tidur: penghujung lagu semasa</string>
     <string name="repeat_mode_description">Ulang: %1$s</string>
@@ -1198,11 +1176,9 @@
     <string name="settings_artist_banner_summary">Pilih imej sepanduk daripada YouTube, Apple Music, Last.fm atau imej tersuai</string>
     <string name="settings_auto_playlist_summary">Paparkan senarai main automatik ini dalam pustaka</string>
     <string name="settings_palette_style_summary">Ubah cara aplikasi menggabungkan warna tema yang dijana</string>
-    <string name="settings_library_density_summary">Bilangan lajur dalam grid pustaka</string>
     <string name="settings_interface_density_summary">Saiz teks, ikon dan kawalan di seluruh aplikasi</string>
     <string name="settings_initial_tab_summary">Pilih tab yang dibuka apabila aplikasi dimulakan</string>
     <string name="settings_bottom_navigation_summary">Kekalkan navigasi di bahagian bawah pada skrin lebar</string>
-    <string name="settings_app_layout_summary">Pilih pembahagian tetingkap antara kandungan dan pemain</string>
     <string name="settings_swipe_sensitivity_summary">Laraskan kepekaan leretan untuk menukar lagu</string>
     <string name="settings_player_control_summary">Paparkan kawalan ini dalam pemain yang dikembangkan</string>
     <string name="settings_mini_player_control_summary">Paparkan kawalan ini dalam pemain mini</string>
@@ -1221,12 +1197,7 @@
     <string name="settings_room_help_summary">Kod bilik, kawalan hos dan cadangan lagu</string>
     <string name="settings_room_address_summary">Tambah dan urus pelayan bilik tersuai</string>
     <string name="settings_download_folder_summary">Pilih tempat menyimpan lagu yang dimuat turun</string>
-    <string name="settings_reset_download_folder_summary">Gunakan folder lalai untuk lagu yang dimuat turun</string>
-    <string name="settings_diagnostic_logs_summary">Baca dan salin log diagnostik aplikasi</string>
-    <string name="settings_log_directory_summary">Semak imbas fail log yang disimpan melalui pengurus fail</string>
-    <string name="settings_check_releases_summary">Semak versi MegaPlayer yang lebih baharu di GitHub</string>
     <string name="settings_share_apk_summary">Kongsi pakej aplikasi yang dipasang sebagai fail</string>
-    <string name="settings_system_font_summary">Gunakan fon yang disediakan oleh sistem pengendalian</string>
     <string name="settings_thumbnail_shape_summary">Pilih bentuk kulit dalam pemain yang dikembangkan</string>
     <string name="settings_audio_quality_summary">Kualiti lebih tinggi menggunakan lebih banyak data dan storan</string>
     <string name="settings_resume_prompt_summary">Minta pengesahan sebelum menyambung baris gilir tersimpan apabila aplikasi dimulakan</string>

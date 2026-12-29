@@ -104,7 +104,6 @@
     <string name="artist_list_separator">,</string>
     <string name="view_artist">Vezi artistul</string>
     <string name="view_artists">Vezi artiștii</string>
-    <string name="view_song_info">Vezi informațiile despre melodie</string>
     <string name="view_album">Vezi albumul</string>
     <string name="refetch">Reîncarcă</string>
     <string name="share">Distribuie</string>
@@ -199,7 +198,6 @@
     <string name="sleep_timer_fade">Estompare</string>
     <string name="sleep_timer_fade_description">Micșorează volumul în minutul final</string>
     <string name="sleep_timer_end_of_playlist_description">Temporizator de somn: la finalul playlistului</string>
-    <string name="stopping_at_end_of_playlist">Oprire la finalul playlistului</string>
     <string name="error_unknown">Eroare necunoscută</string>
     <string name="external_activity_unavailable">Nicio aplicație disponibilă nu poate face această acțiune sau accesul a fost refuzat.</string>
     <!-- Player action -->
@@ -400,13 +398,6 @@
     <string name="metro_easter_egg_disabled">Mod metrou dezactivat</string>
     <string name="metro_easter_egg_title">Mod metrou</string>
     <string name="metro_easter_egg_description">Mergi cu trenul MP14 de-a lungul barei de progres a redării. Ilustrația trenului realizată de @ipsumhh (x.com/ipsumhh).</string>
-    <string name="devtools_render_backend">Backend randare</string>
-    <string name="devtools_render_backend_description">Modificările vor avea efect după o repornire. Suprascrierile API-ului de randare ale mediului și al JVM vor avea prioritate. Skiko poate reveni dacă backend-ul selectat nu poate fi inițializat.</string>
-    <string name="devtools_render_backend_auto">Automat</string>
-    <string name="devtools_render_backend_direct3d">Direct3D</string>
-    <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">Software</string>
-    <string name="devtools_render_backend_metal">Metal</string>
     <string name="devtools_playback_log_title">Jurnal de evenimente al aplicației</string>
     <string name="devtools_playback_log_count">%1$d evenimente capturate</string>
     <string name="devtools_playback_log_cleared">Jurnalul aplicației a fost șters</string>
@@ -426,8 +417,6 @@
     <string name="material_you_description">Folosește o schemă de culori generată Material</string>
     <string name="song_artwork_colors">Culori din coperta de album a melodiei</string>
     <string name="song_artwork_colors_description">Înlocuiește culorile aplicației cu cele din coperta de album atunci când sunt disponibile</string>
-    <string name="matugen_colors">Culori Matugen</string>
-    <string name="matugen_colors_description">Folosește paleta de culori de fundal pe care Matugen o scrie în ~/.config/megaplayer/matugen.properties</string>
     <string name="theme_palette_content">Conținut</string>
     <string name="theme_palette_dynamic">Dinamică</string>
     <string name="theme_palette_style">Stilul paletei</string>
@@ -674,7 +663,6 @@
     <string name="automatic_backup_location">Copiile de rezervă rămân pe acest dispozitiv. Sistemele de operare mobile le pot amâna. Copiile de rezervă pentru desktop rulează cât timp MegaPlayer este deschis.</string>
     <string name="automatic_backup_restore">Restaurează o copie de rezervă automată</string>
     <string name="automatic_backup_restore_empty">Nu sunt disponibile copii de rezervă automate.</string>
-    <string name="automatic_backup_restore_desc">Alegeți o copie de rezervă automată salvată pentru restaurare.</string>
     <string name="foreign_import_title">Importă dintr-o altă aplicație</string>
     <string name="foreign_import_desc">Importă melodiile apreciate, playlisturile și istoricul ascultărilor dintr-o copie de rezervă InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic sau Prism. Biblioteca actuală este păstrată.</string>
     <string name="legacy_recovery_export_title">Exportă biblioteca veche</string>
@@ -939,7 +927,6 @@
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">Dispozitiv necunoscut</string>
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
-    <string name="device_connect_picker_title">Conectează-te la un dispozitiv</string>
     <string name="device_connect_available">Disponibil</string>
     <string name="device_connect_server_port_label">Port server fix</string>
     <string name="device_connect_server_port_hint">Introdu o valoare între 1024 și 65535 sau 0 pentru automat.</string>
@@ -1033,14 +1020,12 @@
     <string name="play_oldest_first">Redă de la cele mai vechi</string>
     <string name="compact_rounded">Compact rotunjit</string>
     <string name="configured">Configurat</string>
-    <string name="could_not_add_to_playlist">Nu s-a putut adăuga la %1$s: %2$s</string>
     <string name="could_not_finish_adding_song">Nu s-a putut finaliza adăugarea %1$s: %2$s</string>
     <string name="could_not_finish_removing_songs">Nu s-a putut finaliza eliminarea melodiilor: %1$s</string>
     <string name="could_not_queue_download">Nu s-a putut adăuga descărcarea în coadă</string>
     <string name="deepl_api_key">Cheie API DeepL</string>
     <string name="delete_all_recent_from_searches_question">Ștergi toate melodiile din căutările recente?</string>
     <string name="delete_all_recent_searches_question">Ștergi toate căutările recente?</string>
-    <string name="delete_downloaded_audio">Șterge audio descărcat</string>
     <string name="delete_downloaded_episodes">Șterge episoadele descărcate</string>
     <string name="delete_failed">Ștergere eșuată</string>
     <string name="delete_playlist">Șterge playlist</string>
@@ -1067,8 +1052,6 @@
     <string name="explicit">Explicit</string>
     <string name="export_album">Exportă album</string>
     <string name="export_collection">Exportă %1$s</string>
-    <string name="export_format_csv_description">Listă de melodii pentru foi de calcul</string>
-    <string name="export_format_m3u_description">Fișier playlist cu linkuri YouTube Music</string>
     <string name="export_as_format">Exportă ca „%1$s”</string>
     <string name="exporting_collection">Se exportă %1$s</string>
     <string name="export_saved">Export salvat</string>
@@ -1158,7 +1141,6 @@
     <string name="move_to_bottom">Mută jos de tot</string>
     <string name="move_to_top">Mută sus de tot</string>
     <string name="move_up">Mută în sus</string>
-    <string name="no_editable_playlists">Niciun playlist editabil</string>
     <string name="no_matches">Nicio potrivire</string>
     <string name="no_newer_metadata">Nu s-au găsit metadate noi</string>
     <string name="no_playable_items">Nu s-au găsit elemente care pot fi redate</string>
@@ -1455,8 +1437,6 @@
     <string name="token_login_sensitive_warning_generic">NU partaja tokenul.</string>
     <string name="token_login_guide">1. Pe un dispozitiv pe care ești conectat, deschide meniul contului MegaPlayer și selectează "%1$s". Activează "%2$s" și copiază întregul token.\n2. Pe acest dispozitiv, activează "%2$s", înlocuiește tot textul cu tokenul tău și selectează "%3$s".\n\nDacă verificarea eșuează, verifică-ți conexiunea și asigură-te că ai copiat întregul token. Dacă ești încă deconectat(ă), alege "%4$s" din meniul contului.\n\nOrice persoană care deține tokenul tău îți poate accesa contul.</string>
     <string name="token_login_error_missing_auth_cookie">Include un cookie SAPISID, __Secure-1PAPISID sau __Secure-3PAPISID negol.</string>
-    <string name="account_picker_title">Alege un canal YouTube</string>
-    <string name="account_picker_subtitle">Acest cont Google are mai multe canale. Alege-l pe cel pe care vrei să-l folosești.</string>
     <string name="statistics">Statistici</string>
     <string name="save_changes">Salvează modificările</string>
     <string name="general">General</string>
@@ -1710,88 +1690,30 @@
     <string name="account_logout_confirm">Te deconectezi?</string>
     <string name="account_logout_message">Vei fi deconectat de la contul tău de YouTube Music de pe acest dispozitiv. Conținutul descărcat și local va rămâne disponibil.</string>
     <string name="account_sign_in">Autentifică-te</string>
-    <string name="account_keyring_required">Deblochează setul de chei al sistemului pentru a-ți restabili contul.</string>
-    <string name="account_linux_keyring_required">Pentru a-ți restabili contul, instalează secret-tool (libsecret) și deblochează inelul de chei.</string>
-    <string name="account_logout_webview_failed">Deconectat, dar profilul de autentificare WebView nu a putut fi eliminat.</string>
-    <string name="account_webview_remove_failed">Profilul de autentificare WebView nu a putut fi eliminat.</string>
-    <string name="account_retry_cleanup">Reîncearcă curățarea</string>
     <string name="account_login_with_token">Autentifică-te cu token</string>
     <string name="account_login_with_token_hint">Atinge pentru a vizualiza sau edita tokenuri</string>
-    <string name="account_downloading_update">Se descarcă v%1$s</string>
-    <string name="account_downloading_nightly_update">Se descarcă actualizarea nightly</string>
-    <string name="account_update_available">v%1$s disponibilă</string>
-    <string name="account_nightly_update_available">Nightly nou disponibil</string>
     <string name="cd_playback_position">Poziția redării</string>
-    <string name="cd_account_menu">Meniu cont</string>
     <string name="playback_error">Eroare de redare</string>
-    <string name="spotify_login_title">Autentifică-te la Spotify</string>
-    <string name="spotify_login_unavailable">Autentificarea la Spotify nu este disponibilă</string>
-    <string name="webview_runtime_unavailable">Browserul integrat nu a putut porni. Instalează sau repară Microsoft Edge WebView2 Runtime, apoi repornește MegaPlayer.</string>
-    <string name="spotify_session_read_failed">Nu s-a putut citi sesiunea Spotify.</string>
-    <string name="spotify_session_sign_in">Autentifică-te la Spotify pentru a continua</string>
-    <string name="spotify_login_sign_in">Autentificare Spotify</string>
-    <string name="spotify_login_ready">Gata pentru deschiderea autentificării la Spotify.</string>
-    <string name="spotify_login_waiting">Se așteaptă autentificarea la Spotify…</string>
-    <string name="spotify_login_open">Autentificare deschisă</string>
-    <string name="spotify_login_button">Deschide autentificarea la Spotify</string>
     <string name="spotify_import_picker_title">Alege playlisturile Spotify</string>
-    <string name="spotify_import_picker_description">Selectează un playlist pentru a-l adăuga într-o destinație existentă sau selectează mai multe pentru a le crea separat.</string>
-    <string name="spotify_import_selected_count">%1$d selectate</string>
-    <string name="spotify_import_playlist_label">playlist Spotify</string>
     <string name="spotify_import_review">Verifică (%1$d)</string>
-    <string name="spotify_import_limit_warning">Importurile Spotify sunt limitate la primele 5.000 de elemente din fiecare playlist.</string>
-    <string name="spotify_import_choose_destination">Alege destinația</string>
-    <string name="spotify_import_destination_description">Creează un playlist YouTube Music sincronizat sau adaugă aceste melodii într-unul pe care îl poți edita.</string>
     <string name="spotify_import_create_new_playlist">Creează un playlist nou YouTube Music</string>
-    <string name="spotify_import_create_new_local_playlist">Creează un playlist local nou</string>
-    <string name="spotify_import_existing_playlists">Playlisturi existente</string>
-    <string name="spotify_import_loading_library">Se încarcă biblioteca ta Spotify</string>
-    <string name="spotify_import_loading_playlists">Se încarcă playlisturile Spotify</string>
-    <string name="spotify_import_error_no_playlists">Niciun playlist Spotify găsit.</string>
-    <string name="spotify_import_error_sign_in_failed">Autentificarea la Spotify a eșuat.</string>
-    <string name="spotify_import_error_load_playlists">Nu s-au putut încărca playlisturile Spotify selectate.</string>
-    <string name="spotify_import_error_no_matched_songs">Nicio melodie din acest playlist nu a putut fi potrivită.</string>
-    <string name="spotify_import_error_import_failed">Importul playlistului Spotify a eșuat.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">S-a omis un playlist Spotify care nu a avut melodii importabile.</item>
         <item quantity="few">S-au omis %1$d playlisturi Spotify care nu au avut melodii importabile.</item>
         <item quantity="other">S-au omis %1$d de playlisturi Spotify care nu au avut melodii importabile.</item>
     </plurals>
-    <string name="spotify_import_imported_all">S-au importat %1$d (de) playlisturi Spotify cu %2$d (de) melodii.</string>
     <string name="spotify_import_imported_partial">S-au importat %1$d din %2$d (de) playlisturi cu %3$d (de) melodii. %4$d au eșuat.</string>
-    <string name="spotify_import_imported_none">Nu s-a putut importa niciunul dintre playlisturile Spotify selectate.</string>
-    <string name="spotify_import_canceled">Importul Spotify a fost anulat după %1$d din %2$d (de) playlisturi.</string>
-    <string name="spotify_import_all_already_in_destination">Toate melodiile potrivite au fost adăugate deja în playlistul-destinație.</string>
-    <string name="spotify_import_alert_title">Import Spotify</string>
     <!-- Shared settings UI -->
     <string name="settings_localization">Limbă și regiune</string>
     <string name="settings_content_language">Limba prestabilită a conținutului</string>
     <string name="settings_content_country">Țara prestabilită a conținutului</string>
-    <string name="settings_layouts">Aranjamente</string>
-    <string name="settings_app_layout">Aranjamentul aplicației</string>
-    <string name="settings_layout_canvas">Pânză</string>
-    <string name="settings_layout_stage">Scenă</string>
-    <string name="settings_floating_search">Căutare flotantă</string>
-    <string name="settings_floating_search_description">Deschide căutarea într-o fereastră pop-up Spotlight</string>
-    <string name="settings_system_window_frame">Cadrul de sistem al ferestrei</string>
-    <string name="settings_system_window_frame_description">Folosește cadrul de sistem al ferestrei în loc de decorațiunile personalizate. Necesită o repornire.</string>
-    <string name="settings_disable_wayland_fix">Dezactivează remediul pentru scalare pentru Wayland</string>
-    <string name="settings_disable_wayland_fix_description">Dezactivează detecția scalării automate pentru sesiunile Wayland. Necesită o repornire.</string>
-    <string name="settings_crop_album_art">Decupează coperta albumului</string>
-    <string name="settings_crop_album_art_description">Decupează coperta de album pentru a se potrivi în interfața playerului</string>
     <string name="settings_solid">Solid</string>
-    <string name="settings_swap_player_controls">Inversează butoanele playerului și informațiile melodiei</string>
-    <string name="settings_swap_player_controls_description">Poziționează comenzile playerului la mijloc și informațiile despre melodie la stânga</string>
     <string name="settings_artist_sources">Surse pentru copertele de album ale artistului</string>
     <string name="settings_artist_icon_source">Sursa pentru pictograma artistului</string>
     <string name="settings_artist_banner_source">Sursa pentru bannerul artistului</string>
-    <string name="settings_artist_source_custom">Personalizată</string>
     <string name="settings_seconds_value">%1$d secunde</string>
-    <string name="settings_playback_speed_locked_listen_together">Viteza de redare este fixă în timpul folosirii funcției Ascultați împreună</string>
     <string name="settings_diagnostic_logging">Jurnale pentru diagnosticare</string>
     <string name="settings_diagnostic_logging_description">Salvează informațiile de diagnosticare ale aplicației în fișierul local de jurnal</string>
-    <string name="settings_view_application_logs">Vezi jurnalele aplicației</string>
-    <string name="settings_open_log_folder">Deschide folderul de diagnostice</string>
     <string name="settings_theme_color">Culoarea temei</string>
     <string name="settings_theme_color_description">Alege culoarea folosită pentru generarea paletei aplicației</string>
     <string name="settings_color_hex">Culoare hex</string>
@@ -1802,105 +1724,29 @@
     <string name="settings_home_section_items">%1$d (de) elemente</string>
     <string name="settings_home_section_dynamic">Secțiune dinamică pe pagina principală</string>
     <!-- macOS Application Menu Bar strings -->
-    <string name="menu_file">Fișier</string>
-    <string name="menu_edit">Editare</string>
     <string name="menu_controls">Comenzi</string>
-    <string name="menu_account">Cont</string>
-    <string name="menu_view">Vizualizare</string>
-    <string name="menu_window">Fereastră</string>
-    <string name="menu_help">Ajutor</string>
-    <string name="menu_reload">Reîncărcare</string>
-    <string name="menu_close_window">Închide fereastra</string>
-    <string name="menu_undo">Anulează</string>
-    <string name="menu_redo">Reface</string>
-    <string name="menu_cut">Decupează</string>
-    <string name="menu_copy">Copiază</string>
     <string name="menu_paste">Lipește</string>
-    <string name="menu_select_all">Selectează tot</string>
-    <string name="menu_play">Redă</string>
-    <string name="menu_pause">Pauză</string>
-    <string name="menu_next">Următoarea</string>
-    <string name="menu_previous">Anterioara</string>
     <string name="menu_seek_forward">Derulează înainte</string>
     <string name="menu_seek_backward">Derulează înapoi</string>
-    <string name="menu_shuffle">Amestecă</string>
     <string name="menu_repeat">Repetare</string>
     <string name="menu_repeat_off">Oprită</string>
     <string name="menu_repeat_all">Toate</string>
     <string name="menu_repeat_one">Una</string>
-    <string name="menu_increase_volume">Mărește volumul</string>
-    <string name="menu_decrease_volume">Redu volumul</string>
-    <string name="menu_mute">Oprește sunetul</string>
-    <string name="menu_unmute">Activează sunetul</string>
-    <string name="menu_switch_account">Schimbă contul…</string>
-    <string name="menu_sign_out">Deconectează-te</string>
-    <string name="menu_sign_in">Autentifică-te…</string>
-    <string name="menu_show_lyrics">Afișează versurile</string>
-    <string name="menu_hide_lyrics">Ascunde versurile</string>
-    <string name="menu_show_playing_next">Afișează ce urmează să fie redat</string>
-    <string name="menu_hide_playing_next">Ascunde ce urmează să fie redat</string>
-    <string name="menu_fullscreen_player">Player pe tot ecranul</string>
-    <string name="menu_library">Bibliotecă</string>
-    <string name="menu_enter_full_screen">Intră în modul ecran complet</string>
-    <string name="menu_exit_full_screen">Ieși din modul ecran complet</string>
-    <string name="menu_minimize">Minimizare</string>
-    <string name="menu_zoom">Mărire</string>
-    <string name="menu_miniplayer">Miniplayer</string>
-    <string name="menu_keyboard_shortcuts">Comenzi rapide la tastatură</string>
-    <string name="menu_application_logs">Jurnalele aplicației</string>
-    <string name="menu_report_issue">Raportează o problemă…</string>
-    <string name="menu_about_megaplayer">Despre MegaPlayer</string>
-    <string name="menu_song">Melodie</string>
     <string name="menu_stop">Oprire</string>
-    <string name="menu_go_to_current_song">Mergi la melodia curentă</string>
-    <string name="menu_set_volume_maximum">Setează volumul la maxim</string>
-    <string name="menu_set_volume_minimum">Setează volumul la minim</string>
-    <string name="menu_shuffle_on">Pornită</string>
-    <string name="menu_shuffle_off">Oprită</string>
-    <string name="menu_back">Înapoi</string>
-    <string name="menu_forward">Înainte</string>
-    <string name="menu_new_playlist">Playlist nou</string>
-    <string name="menu_add_to_playlist">Adaugă la playlist</string>
-    <string name="menu_share">Distribuie</string>
-    <string name="menu_copy_link">Copiază linkul</string>
-    <string name="menu_create_station">Creează post</string>
-    <string name="menu_play_next">Redă următoarea</string>
-    <string name="menu_add_to_queue">Adaugă la coadă</string>
-    <string name="menu_show_artist_in_library">Afișează artistul în bibliotecă</string>
-    <string name="menu_show_album_in_library">Afișează albumul în bibliotecă</string>
-    <string name="menu_show_in_youtube_music">Afișează pe YouTube Music</string>
     <string name="menu_love_song">Adaugă la Melodii apreciate</string>
     <string name="menu_unlove_song">Elimină din Melodii apreciate</string>
-    <string name="menu_download">Descarcă</string>
-    <string name="menu_remove_download">Elimină descărcarea</string>
     <string name="menu_history">Istoric</string>
     <!-- Desktop: player / sleep timer -->
     <string name="sleep_timer_end_of_song">Sfârșitul melodiei</string>
-    <string name="sign_in_to_add_playlists">Autentifică-te pentru a adăuga în playlisturi</string>
     <string name="sign_in">Autentifică-te</string>
-    <string name="stats_for_nerds">Statistici pentru pasionați</string>
-    <string name="copy_debug_info">Copiază informațiile pentru depanare</string>
-    <string name="copy_url_at_current_time">Copiază URL-ul la timpul curent</string>
     <string name="offset_ms">%1$d ms</string>
-    <string name="retry_cleanup">Reîncearcă curățarea</string>
-    <string name="windows_login_helper">Asistent de conectare Windows</string>
-    <string name="start_login_process">Începe procesul de autentificare</string>
     <string name="complete_sign_in">Finalizează autentificarea</string>
     <string name="login_webview_unavailable">Pagina de autentificare nu s-a putut deschide. Activează sau actualizează Android System WebView sau Chrome, apoi încearcă din nou.</string>
-    <string name="youtube_login_webview_unwritable">Autentificarea la YouTube nu a putut începe, deoarece dosarul pentru datele WebView-ului nu poate fi scris.</string>
-    <string name="confirm_delete_stored_audio">Fișierele audio stocate selectate vor fi șterse.</string>
-    <string name="clear_collection_confirm">Elimini %1$s?</string>
-    <string name="confirm_clear_collection">Toate fișierele audio stocate din această colecție vor fi șterse.</string>
     <string name="logout">Deconectează-te</string>
     <string name="library">Bibliotecă</string>
     <string name="lyrics">Versuri</string>
     <string name="error">Eroare</string>
     <string name="start">Pornire</string>
-    <plurals name="remove_songs_from_device_confirm">
-        <item quantity="one">Elimini %1$d melodie de pe acest dispozitiv?</item>
-        <item quantity="few">Elimini %1$d melodii de pe acest dispozitiv?</item>
-        <item quantity="other">Elimini %1$d de melodii de pe acest dispozitiv?</item>
-    </plurals>
     <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
     <string name="server_logs">Jurnale server</string>
@@ -1910,123 +1756,50 @@
     <string name="enable_song_cache">Cache melodii</string>
     <string name="enable_song_cache_desc">Memorează automat melodiile în cache în timpul redării</string>
     <!-- Desktop: application logs -->
-    <string name="app_logs">Jurnale aplicație</string>
-    <string name="no_logs_available">Niciun jurnal disponibil</string>
     <string name="export_logs">Exportă jurnalele</string>
     <!-- Desktop: backup & restore -->
     <string name="create_backup">Creează backup</string>
-    <string name="create_backup_desc">Exportă toate setările, conturile, datele de autentificare și datele bibliotecii</string>
     <string name="restore_backup">Restaurează backup</string>
-    <string name="restore_backup_desc">Importă un backup MegaPlayer de pe Android sau desktop și repornește aplicația</string>
-    <string name="sensitive_backup">Backup sensibil</string>
-    <string name="restore_backup_confirm">Restaurezi backupul?</string>
     <string name="restore">Restaurează</string>
-    <string name="restoring_backup">Se restaurează backupul…\nMegaPlayer se va reporni automat.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
-    <string name="hidden_items_count">Elemente ascunse (%1$d)</string>
-    <string name="hidden_library_items">Elemente ascunse din bibliotecă</string>
-    <string name="delete_playlist_confirm">Ștergi playlistul?</string>
     <!-- Desktop: Listen Together -->
     <string name="join_room">Alătură-te camerei</string>
     <!-- Desktop: onboarding -->
     <string name="privacy_policy">Citește politica noastră de confidențialitate</string>
     <string name="log_in">Autentifică-te</string>
     <string name="restore_from_backup">Restabilește din backup</string>
-    <string name="onboarding_backup_picker_title">Restabilește backupul MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">Nu s-a putut deschide selectorul pentru backup: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Restaurare eșuată: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="edit_sidebar">Editează bară laterală</string>
-    <string name="edit_sidebar_summary">Afișează, ascunde sau reordonează elementele din bara laterală</string>
     <string name="exit_fullscreen">Ieși din modul ecran complet</string>
     <string name="fullscreen">Ecran complet</string>
     <string name="go_back">Mergi înapoi</string>
-    <string name="go_forward">Mergi înainte</string>
     <string name="search_music">Caută muzică</string>
     <string name="clear_search">Elimină căutarea</string>
-    <string name="remove_from_search_history">Elimină %1$s din istoricul căutărilor</string>
     <string name="downloading">Se descarcă</string>
-    <string name="downloading_count">Se descarcă (%1$d)</string>
     <string name="queued">În coadă</string>
     <string name="stop_downloading">Oprește descărcarea</string>
     <string name="drag_to_reorder_x">Trage pentru a reordona %1$s</string>
-    <string name="close_fullscreen_player">Închide playerul pe tot ecranul</string>
-    <string name="exit_expanded_mode">Ieși din modul extins</string>
-    <string name="close_search">Închide căutarea</string>
-    <string name="search_for_music">Caută muzică…</string>
-    <string name="close_video_fullscreen">Închide modul pe tot ecranul pentru videoclip</string>
     <string name="switch_to_audio">Schimbă la audio</string>
     <string name="switch_to_video">Schimbă la video</string>
     <string name="prefer_word_synced_lyrics">Preferă versuri sincronizate pe cuvinte</string>
     <string name="prefer_word_synced_lyrics_description">Caută pe sursele activate versuri sincronizate pe cuvinte înainte de a folosi versuri sincronizate pe rânduri sau simple</string>
     <string name="thumbnail">Miniatură</string>
     <string name="miniplayer">Miniplayer</string>
-    <string name="pin_miniplayer_on_hyprland">Menține miniplayerul vizibil în spațiile de lucru</string>
-    <string name="pin_miniplayer_on_hyprland_description">Fixează fereastra flotantă pe Hyprland data viitoare când vei deschide miniplayerul</string>
-    <string name="no_track_playing">Nicio piesă în redare</string>
-    <string name="enter_focus_mode">Intră în modul de focalizare</string>
-    <string name="close_miniplayer">Închide miniplayerul</string>
-    <string name="exit_focus_mode">Ieși din modul de focalizare</string>
     <string name="more_options_for">Mai multe opțiuni pentru %1$s</string>
-    <string name="keyboard_shortcuts_sheet">Foaie cu comenzi rapide de la tastatură</string>
-    <string name="keyboard_shortcuts">Comenzi rapide la tastatură</string>
-    <string name="press_x_or_esc_to_dismiss">Apasă %1$s ` sau Esc pentru a închide</string>
-    <string name="search_shortcuts">Caută scurtături…</string>
-    <string name="no_shortcuts_matching">Nicio comandă rapidă corespunzătoare pentru %1$s</string>
     <string name="or">sau</string>
-    <string name="no_lyrics_for_this_track">Nu există versuri pentru această piesă</string>
     <!-- Desktop: keyboard shortcuts sheet -->
-    <string name="shortcuts_playback">Redare</string>
-    <string name="shortcuts_volume">Volum</string>
-    <string name="shortcuts_music_video">Videoclip muzical</string>
-    <string name="shortcuts_navigation_interface">Navigare și interfață</string>
-    <string name="shortcut_play_pause">Redare / pauză</string>
-    <string name="shortcut_seek_backward_forward">Derulează înapoi / înainte cu 5 s</string>
-    <string name="shortcut_jump_percent" formatted="false">Sari la 0% – 90%</string>
-    <string name="shortcut_next_track">Piesa următoare</string>
-    <string name="shortcut_previous_track">Piesa anterioară</string>
-    <string name="shortcut_toggle_shuffle">Comută amestecarea</string>
-    <string name="shortcut_cycle_repeat">Schimbă modul de repetare</string>
-    <string name="shortcut_volume_up_down">Crește / scade volumul cu 10%</string>
-    <string name="shortcut_volume_step">Creștere / scădere volum</string>
-    <string name="shortcut_mute_unmute">Oprește / activează sunetul</string>
-    <string name="shortcut_toggle_video">Comută între modul video și vizualizatorul video</string>
-    <string name="shortcut_toggle_fullscreen_video">Comută modul ecran complet al videoclipului</string>
-    <string name="shortcut_toggle_captions">Comută subtitrările</string>
-    <string name="shortcut_open_search">Deschide căutarea</string>
-    <string name="shortcut_toggle_lyrics">Comută panoul cu versuri</string>
-    <string name="shortcut_toggle_queue">Comută panoul cozii</string>
-    <string name="shortcut_toggle_device_connect">Comută panoul Conectare dispozitive</string>
     <string name="shortcut_open_settings">Deschide setările</string>
-    <string name="shortcut_toggle_shortcuts">Comută foaia cu comenzi rapide</string>
-    <string name="shortcut_developer_log">Vizualizatorul jurnalului pentru dezvoltatori</string>
-    <string name="shortcut_dismiss_dialogs">Închide ferestrele de dialog sau modul ecran complet</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Adaugă romanizarea sub versuri</string>
     <string name="allow_song_to_be_liked_again">Permite aprecierea din nou a acestei melodii</string>
-    <string name="display_gaps_between_sections">Afișează spații între secțiunile versurilor</string>
     <string name="downloading_percent">Se descarcă… %1$d%2$s</string>
-    <string name="follow_agent_positioning_hints">Urmează indicațiile de poziționare ale agentului</string>
-    <string name="hide_lyrics">Ascunde versurile</string>
-    <string name="hide_queue">Ascunde coada</string>
     <string name="lyrics_menu">Meniul versurilor</string>
-    <string name="make_available_offline">Fă disponibil pentru redare offline</string>
-    <string name="media_details">Detalii media</string>
     <string name="no_provider_results_found">Nu au fost găsite rezultate de la furnizor</string>
     <string name="remove_from_playlist">Elimină din playlist</string>
     <string name="remove_from_saved_podcasts">Elimină din podcasturi salvate</string>
-    <string name="romanize_track">Romanizează piesa</string>
     <string name="save_podcast">Salvează podcastul</string>
-    <string name="select_to_cancel">Selectează pentru a anula</string>
-    <string name="show_interval_indicator">Indicator interval</string>
-    <string name="show_lyrics">Afișează versurile</string>
-    <string name="show_queue">Afișează coada</string>
-    <string name="sleep_label">Somn</string>
-    <string name="stopping_after_current_song">Se oprește după melodia curentă</string>
-    <string name="stop_music_after_set_time">Oprește muzica după un anumit timp setat</string>
     <string name="unsubscribe">Dezabonează-te</string>
     <!-- Desktop media details dialog -->
     <string name="detail_add_token">Adaugă token</string>
@@ -2034,7 +1807,6 @@
     <string name="detail_in_library">În bibliotecă</string>
     <string name="detail_remove_token">Elimină tokenul</string>
     <string name="dislike_this_song_on_youtube_music">Apreciază negativ această melodie pe YouTube Music</string>
-    <string name="technical_information">Informații tehnice</string>
     <!-- Desktop queue / context menu descriptions -->
     <string name="song_count_with_hidden">%1$s, %2$s</string>
     <plurals name="n_hidden_song">
@@ -2048,13 +1820,6 @@
         <item quantity="other">%1$d de melodii</item>
     </plurals>
     <!-- Desktop: misc additions for i18n -->
-    <string name="app_data">Date aplicație</string>
-    <string name="backup_picker_title">Restaurează un backup MegaPlayer</string>
-    <string name="create_backup_dialog_title">Creează un backup MegaPlayer</string>
-    <string name="backup_created">Backup creat</string>
-    <string name="backup_failed">Backup eșuat: %1$s</string>
-    <string name="could_not_open_file_picker">Nu s-a putut deschide selectorul de fișiere: %1$s</string>
-    <string name="restore_replaces_data">Această acțiune va înlocui setările, datele de autentificare, conturile și datele din bibliotecă actuale. MegaPlayer va reporni automat.</string>
     <string name="create_backup_countdown">Creează backup (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Cum funcționează</string>
@@ -2070,7 +1835,6 @@
     <string name="lastfm_login_session_invalid">Răspuns sesiune nevalid</string>
     <string name="listenbrainz_description">Conectează ListenBrainz și ajustează comportamentul scrobblingului</string>
     <string name="listenbrainz_connected_as">Conectat ca %1$s</string>
-    <string name="update_downloading_manager">Se descarcă managerul de actualizări</string>
     <string name="update_failed">Actualizarea a eșuat</string>
     <string name="listenbrainz_connect_failed">Conectarea a eșuat</string>
     <!-- Desktop: history screen -->
@@ -2080,33 +1844,13 @@
     <string name="radio">Radio</string>
     <string name="artist_actions">Acțiuni artist</string>
     <!-- Desktop: library screen -->
-    <string name="create_playlist_dialog_title">Creează playlist</string>
-    <string name="playlist_create_action">Creează</string>
     <!-- Desktop: local playlist screens -->
-    <string name="liked_songs_title">Melodii apreciate</string>
-    <string name="liked_songs_subtitle">Melodiile tale favorite</string>
     <string name="liked_songs_empty">Nu există melodii apreciate</string>
-    <string name="liked_songs_empty_hint">Melodiile care îți plac vor apărea aici.\nApasă pe pictograma inimii de lângă orice melodie pentru a o adăuga la melodiile tale apreciate.</string>
-    <string name="top_playlist_title">Topul meu 100</string>
-    <string name="top_playlist_subtitle">Bazate pe istoricul tău de redare</string>
-    <string name="top_playlist_empty">Nu există melodii încă</string>
-    <string name="top_playlist_empty_hint">Redă niște muzică pentru a-ți construi topul 100.</string>
     <string name="downloaded_songs_title">Melodii descărcate</string>
     <string name="downloaded_songs_subtitle">Disponibil offline</string>
     <string name="downloaded_songs_empty">Nu există melodii descărcate</string>
     <string name="downloaded_songs_empty_hint">Apasă pe butonul de descărcare pe orice melodie pentru a o salva pentru redare offline.</string>
-    <string name="cached_songs_title">Melodii în cache</string>
-    <string name="cached_songs_subtitle">%1$s MB în cache în timpul redării</string>
-    <string name="cached_songs_empty">Nu există melodii în cache</string>
-    <string name="cached_songs_empty_hint">Melodiile puse în cache în timpul redării vor apărea aici.</string>
-    <string name="uploaded_songs_title">Melodii încărcate</string>
-    <string name="uploaded_songs_subtitle">Melodii pe care le-ai încărcat pe YouTube Music</string>
-    <string name="uploaded_songs_empty">Nu există melodii încărcate</string>
-    <string name="uploaded_songs_empty_hint">Melodiile pe care le-ai încărcat pe YouTube Music vor apărea aici.</string>
-    <string name="upload_action">Încarcă</string>
-    <string name="uploading_action">Se încarcă</string>
     <string name="menu">Meniu</string>
-    <string name="remove_from_device_desc">Elimină de pe dispozitiv</string>
     <!-- Desktop: podcast screen -->
     <string name="podcast_actions">Acțiuni podcast</string>
     <string name="no_episode_description">Nicio descriere disponibilă pentru acest episod.</string>
@@ -2122,53 +1866,15 @@
     </plurals>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
-    <string name="tray_unknown">Necunoscut</string>
-    <string name="tray_unknown_title">Titlu necunoscut</string>
-    <string name="tray_by">de %1$s</string>
-    <string name="tray_tooltip_playing">Se redă: %1$s • %2$s</string>
-    <string name="tray_tooltip_paused">În pauză: %1$s • %2$s</string>
-    <string name="window_title_now_playing">%1$s • %2$s</string>
-    <string name="tray_pause">Pauză</string>
-    <string name="tray_play">Redă</string>
-    <string name="tray_next_track">Piesa următoare</string>
-    <string name="tray_previous_track">Piesa anterioară</string>
-    <string name="tray_hide_window">Ascunde fereastra</string>
-    <string name="tray_show_window">Arată fereastra</string>
-    <string name="desktop_minimize_to_tray">Minimizează în bară</string>
-    <string name="desktop_minimize_to_tray_desc">Închiderea ferestrei va minimiza aplicația MegaPlayer în bară în loc să o închidă</string>
-    <string name="desktop_tray_toggle_on_click">Ascunde sau afișează la apăsarea pictogramei din bară</string>
-    <string name="desktop_tray_toggle_on_click_desc">Atunci când vei face clic-stânga pe pictograma din bară, fereastra aplicației MegaPlayer va fi deschisă sau închisă</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Atunci când vei face clic-dreapta pe pictograma din bară, fereastra aplicației MegaPlayer va fi deschisă sau închisă</string>
-    <string name="desktop_show_taskbar_progress">Arată progresul redării pe bara de activități</string>
-    <string name="desktop_show_taskbar_progress_desc">Afișează procesul piesei curente pe pictograma din bara de activități</string>
-    <string name="tray_show_miniplayer">Afișează miniplayerul</string>
-    <string name="tray_hide_miniplayer">Ascunde miniplayerul</string>
-    <string name="tray_settings">Setări</string>
-    <string name="tray_quit_megaplayer">Închide MegaPlayer</string>
     <!-- Desktop: YouTube login -->
-    <string name="sign_in_youtube_music">Autentifică-te la YouTube Music</string>
-    <string name="webview_cleanup_failed">Profilul de autentificare WebView nu a putut fi eliminat.</string>
-    <string name="clearing_signin_session">Se curăță sesiunea de conectare neterminată…</string>
-    <string name="signin_cleanup_failed">Curățarea sesiunii de conectare a eșuat.</string>
     <string name="channel_switch_unavailable">Comutarea canalului indisponibilă</string>
     <string name="channel_switch_recovery_hint">Nu s-au putut încărca canalele tale de YouTube. Autentifică-te din nou pentru a-ți reîmprospăta sesiunea, apoi alege un canal.</string>
     <string name="channel_switch_sign_in_again">Autentifică-te din nou</string>
     <string name="channel_switch_browse_hint">Deschide meniul cu fotografia de profil pe pagina YouTube Music și alege-ți canalul, apoi alege %1$s.</string>
-    <string name="youtube_signin_unavailable">Conectare YouTube indisponibilă</string>
-    <string name="ready_to_start_login">Gata să începi conectarea.</string>
-    <string name="launching_external_login">Se deschide fereastra de conectare externă…</string>
-    <string name="login_helper_not_found">Eroare: Asistentul nu a fost găsit. S-a căutat în resurse și căi de rezervă.</string>
-    <string name="login_successful_syncing">Te-ai autentificat. Se sincronizează…</string>
-    <string name="login_window_closed_unfinished">Fereastra de autentificare s-a închis înainte de finalizare.</string>
-    <string name="login_window_closed_or_failed">Fereastra de autentificare s-a închis sau a eșuat.</string>
-    <string name="login_webview2_unavailable">Microsoft Edge WebView2 lipsește sau este blocat pe acest calculator, așadar fereastra pentru autentificare nu poate fi deschisă. Folosește în schimb autentificare pe bază de token.</string>
-    <string name="login_helper_failed">Asistentul a eșuat: %1$s</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
     <string name="default_app_storage">Stocare implicită a aplicației</string>
-    <string name="select_download_directory">Selectează dosarul de descărcări</string>
     <string name="change_folder">Schimbă folderul</string>
-    <string name="cached_resolutions">Rezoluții în cache: %1$d</string>
     <!-- Shared UI components -->
     <string name="pinned">Fixat</string>
     <string name="link_copied_to_clipboard">Link copiat în clipboard</string>
@@ -2184,15 +1890,8 @@
     <string name="playback_error_network">Nu s-a putut accesa YouTube pentru a prelua datele fluxului.</string>
     <string name="playback_error_unknown_resolution">Eroare privind rezoluția necunoscută a fluxului.</string>
     <string name="playback_error_unknown">Eroare necunoscută la redare.</string>
-    <string name="playback_error_track_not_found">Piesa solicitată nu a fost găsită.</string>
     <string name="playback_error_unable_to_play_link">Nu se poate reda linkul solicitat.</string>
     <!-- Desktop state / cache / update / sidebar / logs -->
-    <string name="could_not_download_update_manager">Nu s-a putut descărca managerul de actualizări</string>
-    <string name="update_not_published_stable">Actualizarea selectată nu este o versiune stabilă publicată</string>
-    <string name="error_with_message">Eroare: %1$s</string>
-    <string name="failed_to_load_logs">Nu s-au putut încărca jurnalele: %1$s</string>
-    <string name="logs_exported_to">Jurnalele au fost exportate în: %1$s</string>
-    <string name="failed_to_export_logs">Nu s-a putut exporta jurnalele</string>
     <string name="imported_playlist">Playlist importat</string>
     <string name="song_type">Melodie</string>
     <!-- Playlist Imports -->
@@ -2217,24 +1916,11 @@
     <string name="import_paste_amazon_prompt">Lipește linkul Amazon Music</string>
     <string name="apple_music_sign_in">Autentificare Apple Music</string>
     <string name="apple_music_login_failed">Autentificarea la Apple Music a eșuat</string>
-    <string name="apple_music_session_sign_in">Autentifică-te cu ID-ul Apple în fereastra de mai sus pentru a continua.</string>
     <string name="import_connect_deezer_account">Autentifică-te folosind contul Deezer</string>
-    <string name="import_deezer_session_sign_in">Autentifică-te folosind contul tău Deezer în fereastra de mai sus pentru a continua.</string>
-    <string name="import_deezer_picker_title">Alege din biblioteca Deezer</string>
-    <string name="import_deezer_picker_description">Selectează playlisturile pe care vrei să le imporți</string>
-    <string name="import_deezer_selected_count">%1$d selectate</string>
     <string name="deezer_login_failed">Autentificarea la Deezer a eșuat</string>
     <string name="import_connect_tidal_account">Autentifică-te folosind contul Tidal</string>
-    <string name="import_tidal_session_sign_in">Autentifică-te folosind contul tău Tidal în fereastra de mai sus pentru a continua.</string>
-    <string name="import_tidal_picker_title">Alege din biblioteca Tidal</string>
-    <string name="import_tidal_picker_description">Selectează playlisturile pe care vrei să le imporți</string>
-    <string name="import_tidal_selected_count">%1$d selectate</string>
     <string name="tidal_login_failed">Autentificarea la Tidal a eșuat</string>
     <string name="import_connect_amazon_music_account">Autentifică-te folosind contul Amazon Music</string>
-    <string name="import_amazon_music_session_sign_in">Autentifică-te folosind contul tău Amazon în fereastra de mai sus pentru a continua.</string>
-    <string name="import_amazon_picker_title">Alege din biblioteca Amazon Music</string>
-    <string name="import_amazon_picker_description">Selectează playlisturile pe care vrei să le imporți</string>
-    <string name="import_amazon_selected_count">%1$d selectate</string>
     <string name="amazon_music_login_failed">Autentificarea la Amazon Music a eșuat</string>
     <string name="import_notifier_title">Se importă playlistul</string>
     <string name="import_status_fetching_metadata">Se preiau metadatele playlistului…</string>
@@ -2251,9 +1937,7 @@
     <string name="import_notification_failed">Nu s-a putut importa „%1$s”: %2$s</string>
     <string name="import_error_unsupported_link">Acest link nu este recunoscut sau nu este acceptat.</string>
     <string name="import_error_empty_playlist">Playlistul nu conține melodii ce pot fi importate.</string>
-    <string name="import_error_load_failed">Nu s-a putut încărca playlistul: %1$s</string>
     <string name="import_error_details_title">Detalii și erori ale importului</string>
-    <string name="import_error_details_summary">%1$d piese nu au putut fi încărcate sau potrivite:</string>
     <string name="import_duplicate_playlist_title">Playlistul există deja</string>
     <string name="import_duplicate_playlist_message">Există deja un playlist cu numele „%1$s” ce conține %2$d (de) melodii. Dorești să-l imporți oricum?</string>
     <string name="import_duplicate_playlist_import_anyway">Importă oricum</string>
@@ -2276,25 +1960,10 @@
     <!-- Player control button labels -->
     <string name="video_viewer">Vizualizator de videoclipuri</string>
     <string name="subtitles">Subtitrări</string>
-    <string name="open_miniplayer">Deschide miniplayerul</string>
     <string name="active">Activ</string>
     <!-- Video stats for nerds labels -->
-    <string name="video_stats_video_id_cpn">ID video / CPN</string>
-    <string name="video_stats_na">N/A</string>
-    <string name="video_stats_close">[x]</string>
-    <string name="video_stats_mv_source">Sursă MV</string>
     <string name="video_stats_video_codec">Codec video</string>
-    <string name="video_stats_container_format">Format container</string>
     <string name="video_stats_resolution">Rezoluție</string>
-    <string name="video_stats_current_fps">FPS curent</string>
-    <string name="video_stats_dropped_frames">Cadre pierdute</string>
-    <string name="video_stats_av_sync">Sincronizare A/V (decalaj)</string>
-    <string name="video_stats_render_latency">Latență randare</string>
-    <string name="video_stats_color_space">Spațiu de culoare</string>
-    <string name="video_stats_stream_source">Sursă flux</string>
-    <string name="video_stats_media_stream">Flux media</string>
-    <string name="video_stats_position_vol">Poziție / volum</string>
-    <string name="video_stats_date">Dată</string>
     <!-- Album / item type fallbacks -->
     <string name="album_type">Album</string>
     <string name="music_video_type">Videoclip muzical</string>
@@ -2429,7 +2098,6 @@
     <string name="file_size_unit_gigabyte">GB</string>
     <string name="file_size_unit_terabyte">TB</string>
     <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="recognition_match_found">Potrivire găsită</string>
     <string name="recognition_resolving_youtube">Se caută pe YouTube Music…</string>
     <string name="recognition_not_on_youtube">Nu s-a găsit nicio potrivire pe YouTube Music</string>
@@ -2581,26 +2249,6 @@
     <string name="updates_notification_settings">Setări de notificări Android</string>
     <string name="widget_recognizer_open_result">Deschide melodia identificată</string>
     <string name="statistics_load_failed">Nu s-au putut reîmprospăta statisticile. Încearcă din nou.</string>
-    <string name="desktop_platform_unsupported">Acest sistem de operare nu este acceptat de MegaPlayer. Folosește Windows 10 sau mai recent, macOS sau o distribuție Linux în afară de Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">MegaPlayer nu rulează pe Omarchy. Folosește o altă distribuție Linux, Windows 10 sau mai recent sau macOS.</string>
-    <string name="learn_more">Află mai multe</string>
-    <string name="shortcut_toggle_expanded">Comută extinderea playerului</string>
-    <string name="desktop_display_unavailable">MegaPlayer nu s-a putut conecta la afișajul X al acestei sesiuni. Pornește aplicația din sesiunea desktop cu variabila DISPLAY setată.</string>
-    <string name="webkit_install_hint">Autentificarea integrată necesită WebKitGTK 4.1 (%1$s). Instalează-l folosind managerul de pachete al sistemului.</string>
-    <string name="webkit_install_command">Instalează-l cu:\n%1$s</string>
-    <string name="webkit_appimage_hint">Versiunile AppImage folosesc și ele bibliotecile WebKitGTK ale sistemului pentru autentificare.</string>
-    <string name="search_history_keyboard_hint">Folosește ↑/↓ pentru a selecta, Enter pentru a căuta sau Delete pentru a elimina.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kbps)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (Optimă: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominal</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d pierdute (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Audio: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s  ms</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | Volum: %2$s</string>
-    <string name="download_folder_unavailable">Nu s-a putut folosi acest folder. Alege un folder cu permisiuni de scriere la care sistemul sau sandboxul permite aplicației MegaPlayer să-l acceseze.</string>
-    <string name="window_maximize">Maximizează</string>
-    <string name="window_restore">Restabilește fereastra</string>
     <string name="equalizer_stream_unavailable">Egalizatorul și preamplificatorul nu sunt disponibile pentru acest flux. Modificările se aplică la redarea unei piese acceptate.</string>
     <string name="sleep_timer_end_current_song_description">Temporizator de somn: sfârșitul melodiei curente</string>
     <string name="repeat_mode_description">Repetare: %1$s</string>
@@ -2670,7 +2318,6 @@
     <string name="download_filter_not_in_playlist">Nu este în playlist</string>
     <string name="download_filter_unavailable">Nu s-a putut încărca playlistul complet. Se afișează toate descărcările. Reîncearcă să aplici filtrul pentru playlisturi.</string>
     <string name="statistics_share">Partajează statisticile de ascultare</string>
-    <string name="statistics_save_image">Salvează imaginea cu statisticile</string>
     <string name="statistics_share_failed">Nu s-a putut crea sau partaja imaginea cu statisticile. Te rugăm să încerci din nou.</string>
     <string name="queue_move">Mută</string>
     <string name="queue_multi_select">Selectare multiplă</string>
@@ -2733,7 +2380,6 @@
     <string name="keep_paused_on_song_change_description">Rămâi pe pauză atunci când omiți sau selectezi o altă melodie pe acest dispozitiv</string>
     <string name="play_alongside_other_apps">Redă alături de alte aplicații</string>
     <string name="play_alongside_other_apps_description">Continuă redarea muzicii când alte aplicații redau audio sau folosesc microfonul. MegaPlayer nu va solicita focalizarea audio.</string>
-    <string name="error_audio_output_unavailable">Ieșirea audio nu este disponibilă. Verifică-ți setările audio ale dispozitivului, apoi încearcă să redai din nou.</string>
     <string name="playlist_removed_from_youtube">Acest playlist nu mai este disponibil pe YouTube music și a fost eliminat din biblioteca ta. Melodiile descărcate sunt încă disponibile.</string>
     <string name="mini_player_cookie_artwork">Copertă în formă de biscuit</string>
     <string name="mini_player_shape_motion">Rotește forma de biscuit în timpul redării</string>
@@ -2788,12 +2434,9 @@
     <string name="settings_artist_banner_summary">Alege imagini de banner de pe YouTube, Apple Music, Last.fm sau personalizate</string>
     <string name="settings_auto_playlist_summary">Afișează acest playlist automat în bibliotecă</string>
     <string name="settings_palette_style_summary">Modifică modul în care aplicația combină culorile generate ale temei</string>
-    <string name="settings_library_density_summary">Numărul de coloane din grila bibliotecii</string>
-    <string name="settings_library_grid_columns">Coloanele grilei bibliotecii</string>
     <string name="settings_interface_density_summary">Dimensiunea textului, pictogramelor și comenzilor din aplicație</string>
     <string name="settings_initial_tab_summary">Alege fila care se deschide la pornirea aplicației</string>
     <string name="settings_bottom_navigation_summary">Păstrează navigarea în partea de jos pe ecrane late</string>
-    <string name="settings_app_layout_summary">Alege cum împart conținutul și playerul fereastra</string>
     <string name="settings_swipe_sensitivity_summary">Ajustează cât de ușor poate o glisare să schimbe piesa</string>
     <string name="settings_player_control_summary">Afișează această comandă în playerul extins</string>
     <string name="settings_mini_player_control_summary">Afișează această comandă în mini player</string>
@@ -2812,12 +2455,7 @@
     <string name="settings_room_help_summary">Coduri de cameră, comenzile gazdei și sugestii de melodii</string>
     <string name="settings_room_address_summary">Adaugă și gestionează servere de cameră personalizate</string>
     <string name="settings_download_folder_summary">Alege unde sunt salvate melodiile descărcate</string>
-    <string name="settings_reset_download_folder_summary">Folosește folderul prestabilit pentru melodiile descărcate</string>
-    <string name="settings_diagnostic_logs_summary">Citește și copiază jurnalul de diagnosticare al aplicației</string>
-    <string name="settings_log_directory_summary">Răsfoiește jurnalele salvate în managerul tău de fișiere</string>
-    <string name="settings_check_releases_summary">Caută o versiune mai recentă de MegaPlayer pe GitHub</string>
     <string name="settings_share_apk_summary">Partajează pachetul aplicației instalate ca fișier</string>
-    <string name="settings_system_font_summary">Folosește fontul furnizat de sistemul de operare</string>
     <string name="settings_thumbnail_shape_summary">Alege forma copertelor în playerul extins</string>
     <string name="settings_audio_quality_summary">Calitatea mai mare consumă mai multe date și spațiu</string>
     <string name="settings_resume_prompt_summary">Se aplică doar dacă redarea a fost activă în timp ce aplicația a fost închisă</string>
@@ -2948,7 +2586,6 @@
     <string name="car_lights_send_now">Trimite culorile acum</string>
     <string name="car_lights_send_now_description">Trimite culorile curente ale temei din nou</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="linux_audio_legacy_fallback">MegaPlayer folosește PipeIre pentru audio pe Linux. PipeWire este indisponibil, așadar redarea se face folosind ieșirea audio moștenită. Utilizatorii PulseAudio pot asculta în continuare sau pot trece la PipeWire.</string>
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
     <string name="remote_api_title">API la distanță</string>
     <string name="settings_remote_api_overview">Permite scripturilor și asistenților AI să gestioneze playlisturile și redarea</string>

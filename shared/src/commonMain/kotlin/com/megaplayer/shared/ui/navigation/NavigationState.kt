@@ -187,9 +187,6 @@ class Navigator(
                 ?: if (state.topLevelRoute != state.startRoute) state.backStacks.getValue(state.startRoute).last() as Screen else null
         }
 
-    val canGoForward: Boolean
-        get() = state.forwardRoutes.isNotEmpty()
-
     fun navigate(route: Screen) {
         navigate(route, clearForwardRoutes = true)
     }
@@ -219,12 +216,6 @@ class Navigator(
             currentStack.removeLastOrNull()
         }
         state.containers.navigate(NavigationChange(previous, state.currentRoute, isPop = true))
-        return true
-    }
-
-    fun goForward(): Boolean {
-        val entry = state.forwardRoutes.removeLastOrNull() ?: return false
-        navigate(entry.route, clearForwardRoutes = false)
         return true
     }
 

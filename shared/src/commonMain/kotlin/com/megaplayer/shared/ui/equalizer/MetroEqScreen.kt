@@ -77,7 +77,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.megaplayer.shared.equalizer.AudioSpectrumMeter
@@ -163,12 +162,9 @@ import com.megaplayer.shared.ui.components.LocalVisualWorkActive
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
-import com.megaplayer.shared.ui.menu.trackPressPosition
 import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.playback.LocalPlaybackController
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 import com.megaplayer.shared.ui.settings.LocalSettingsPageBottomPadding
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.carouselScroll
@@ -908,7 +904,7 @@ private fun EqualizerGraph(
                                     gainSliderState.value = it
                                     updateGain(selectedBand, it.toDouble())
                                 },
-                                modifier = Modifier.retainPlaybackKeyFocus().semantics { contentDescription = gainLabel },
+                                modifier = Modifier.semantics { contentDescription = gainLabel },
                             )
                         }
                         val frequency = (ln(band.frequency / MIN_EQUALIZER_FREQUENCY) / logarithmicSpan).toFloat()
@@ -920,7 +916,7 @@ private fun EqualizerGraph(
                                 frequencySliderState.value = fraction
                                 updateBand(selectedBand, band.gain, MIN_EQUALIZER_FREQUENCY * exp(fraction * logarithmicSpan))
                             },
-                            modifier = Modifier.retainPlaybackKeyFocus().semantics { contentDescription = frequencyLabel },
+                            modifier = Modifier.semantics { contentDescription = frequencyLabel },
                         )
                     }
                 }
@@ -989,7 +985,7 @@ private fun EqualizerGraph(
                             qSliderState.value = fraction
                             qValue = (0.1f * exp(fraction * ln(20f / 0.1f))).coerceIn(0.1f, 20f)
                         },
-                        modifier = Modifier.retainPlaybackKeyFocus(),
+                        modifier = Modifier,
                     )
                 },
                 confirmButton = {
@@ -1103,7 +1099,7 @@ private fun PreampControl(reduction: Float) {
                     preampSliderState.value = it
                     EqualizerProfiles.setPreamp(it.toDouble())
                 },
-                modifier = Modifier.retainPlaybackKeyFocus(),
+                modifier = Modifier,
             )
             Box(Modifier.fillMaxWidth().height(24.dp)) {
                 if (reduction >= 0.5f) {

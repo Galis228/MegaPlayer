@@ -94,7 +94,6 @@ import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
 import com.megaplayer.shared.ui.components.Dialog
 import com.megaplayer.shared.ui.components.ExpressiveFilterChip
 import com.megaplayer.shared.ui.components.LazyListScrollbar
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.carouselScroll
 import com.megaplayer.shared.ui.utils.toImageBitmap
@@ -312,7 +311,7 @@ fun LyricsShareDialog(
                             val textScaleState = rememberSliderState(value = style.textScale, trackRange = 0.5f..2f)
                             textScaleState.value = style.textScale
                             Slider(
-                                modifier = Modifier.retainPlaybackKeyFocus(),
+                                modifier = Modifier,
                                 state = textScaleState,
                                 onValueChange = { style = style.copy(textScale = it) },
                                 enabled = !busy,
@@ -321,7 +320,7 @@ fun LyricsShareDialog(
                             val contentScaleState = rememberSliderState(value = style.contentScale, trackRange = 0.6f..1.35f)
                             contentScaleState.value = style.contentScale
                             Slider(
-                                modifier = Modifier.retainPlaybackKeyFocus(),
+                                modifier = Modifier,
                                 state = contentScaleState,
                                 onValueChange = { style = style.copy(contentScale = it) },
                                 enabled = !busy,

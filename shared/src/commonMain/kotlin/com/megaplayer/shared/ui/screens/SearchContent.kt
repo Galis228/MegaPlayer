@@ -167,12 +167,9 @@ import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.artistArtworkShape
 import com.megaplayer.shared.ui.utils.artworkBlur
 import com.megaplayer.shared.ui.utils.carouselScroll
-import com.megaplayer.shared.ui.utils.desktopArrowScroll
-import com.megaplayer.shared.ui.utils.forLazyRow
 import com.megaplayer.shared.ui.utils.rememberGalleryFlingBehavior
 import com.megaplayer.shared.ui.utils.supportsNativeBlur
 import com.megaplayer.shared.utils.formatDuration
-import com.megaplayer.shared.utils.isDesktop
 import com.megaplayer.shared.utils.monthlyAudienceText
 import com.megaplayer.shared.utils.withoutPlaybackCountLabel
 import com.megaplayer.shared.viewmodels.SearchPresentation
@@ -439,9 +436,8 @@ private fun SearchEmptyState(
 
     val listState = rememberLazyListState()
     DragScrollableColumn(
-        desktopScrollbar = true,
         state = listState,
-        modifier = modifier.fillMaxWidth().desktopArrowScroll(listState),
+        modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
@@ -470,7 +466,7 @@ private fun SearchEmptyState(
                             val recentSearchFling = rememberGalleryFlingBehavior()
                             LazyRow(
                                 state = recentSearchState,
-                                flingBehavior = recentSearchFling.forLazyRow(),
+                                flingBehavior = recentSearchFling,
                                 modifier = Modifier.focusRestorer().carouselScroll(recentSearchState, recentSearchFling),
                                 horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
                                 contentPadding = PaddingValues(horizontal = 16.dp),
@@ -739,12 +735,10 @@ private fun SearchSuggestionsList(
 
     val listState = rememberLazyListState()
     DragScrollableColumn(
-        desktopScrollbar = true,
         state = listState,
         modifier =
             modifier
                 .fillMaxWidth()
-                .desktopArrowScroll(listState)
                 .focusRestorer(),
         contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp + bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -805,7 +799,7 @@ private fun SearchSuggestionsList(
                             shape = searchListItemShape(index, recommendedItems.size),
                             onClick = { onItemClick(item) },
                             onLongClick = { onItemLongClick(item) },
-                            onMenuClick = if (isDesktop && item is SongItem) ({ onItemLongClick(item) }) else null,
+                            onMenuClick = null,
                         )
                     }
                 }
@@ -1058,14 +1052,12 @@ private fun SearchResultsList(
     }
 
     DragScrollableColumn(
-        desktopScrollbar = true,
         state = listState,
         modifier =
             modifier
                 .fillMaxWidth()
                 .focusRequester(resultsFocusRequester)
-                .focusRestorer()
-                .desktopArrowScroll(listState),
+                .focusRestorer(),
         contentPadding = PaddingValues(bottom = 24.dp + bottomContentPadding),
     ) {
         item(key = "search_filter_top_safe_space") {

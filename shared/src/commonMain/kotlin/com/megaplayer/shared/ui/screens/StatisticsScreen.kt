@@ -186,7 +186,6 @@ import com.megaplayer.shared.ui.tv.tvRowActions
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.carouselCaption
 import com.megaplayer.shared.ui.utils.carouselScroll
-import com.megaplayer.shared.ui.utils.desktopArrowScroll
 import com.megaplayer.shared.ui.utils.measureAtLookaheadSize
 import com.megaplayer.shared.ui.utils.rememberGalleryFlingBehavior
 import com.megaplayer.shared.ui.utils.segmentedGroupShape
@@ -420,7 +419,6 @@ fun StatisticsScreen(
                                     modifier =
                                         Modifier
                                             .fillMaxSize()
-                                            .desktopArrowScroll(listState)
                                             .graphicsLayer { this.alpha = alpha },
                                     contentPadding = PaddingValues(bottom = 96.dp + bottomContentPadding),
                                     verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -815,7 +813,7 @@ fun StatisticsDetailScreen(
             errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
             DragScrollableColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().desktopArrowScroll(listState).graphicsLayer { this.alpha = alpha },
+                modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha },
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {

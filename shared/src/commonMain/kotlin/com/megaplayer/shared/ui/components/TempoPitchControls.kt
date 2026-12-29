@@ -68,7 +68,6 @@ import com.megaplayer.shared.ui.haptics.SliderDetents
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.utils.formatPlaybackPitch
 import com.megaplayer.shared.utils.formatPlaybackSpeed
@@ -259,7 +258,7 @@ private fun TempoPitchSlider(
                 onValueChange(snapped)
             },
             enabled = enabled,
-            modifier = Modifier.retainPlaybackKeyFocus().weight(1f).semantics { contentDescription = label },
+            modifier = Modifier.weight(1f).semantics { contentDescription = label },
             colors =
                 if (showTicks) {
                     SliderDefaults.colors()

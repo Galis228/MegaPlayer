@@ -9,8 +9,6 @@ class FatalCrashHandler(
 ) : Thread.UncaughtExceptionHandler {
     private val handling = AtomicBoolean()
 
-    val isHandling: Boolean get() = handling.get()
-
     override fun uncaughtException(
         thread: Thread,
         error: Throwable,

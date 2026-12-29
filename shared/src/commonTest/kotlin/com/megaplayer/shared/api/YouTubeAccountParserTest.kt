@@ -1,5 +1,6 @@
 package com.megaplayer.shared.api
 
+import com.megaplayer.shared.PlatformTest
 import com.megaplayer.shared.model.SearchFilter
 import com.megaplayer.shared.settings.Settings
 import com.metrolist.innertubex.InnerTube
@@ -26,7 +27,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class YouTubeAccountParserTest {
+class YouTubeAccountParserTest : PlatformTest() {
     private val json = Json
     private var previousSettings: Settings? = null
 

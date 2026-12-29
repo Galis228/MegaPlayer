@@ -157,9 +157,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">MegaPlayer උපස්ථය ප්‍රතිසාධනය කරන්න</string>
-    <string name="onboarding_backup_picker_error">උපස්ථ තෝරනය විවෘත කළ නොහැකි විය: %1$s</string>
-    <string name="onboarding_backup_restore_failed">ප්‍රතිසාධනය අසාර්ථක විය: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -279,24 +276,6 @@
     <string name="updates_notification_settings">Android දැනුම්දීම් සැකසුම්</string>
     <string name="widget_recognizer_open_result">හඳුනාගත් සිංදුව විවෘත කරන්න</string>
     <string name="statistics_load_failed">සංඛ්‍යාලේඛන නැවුම් කළ නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer මෙම මෙහෙයුම් පද්ධතියට සහාය නොදක්වයි. Windows 10 හෝ ඊට නව අනුවාදයක්, macOS හෝ Omarchy හැර වෙනත් Linux බෙදාහැරීමක් භාවිත කරන්න.</string>
-    <string name="shortcut_toggle_expanded">වාදකය විහිදුවන්න හෝ හකුළන්න</string>
-    <string name="desktop_display_unavailable">MegaPlayer හට මෙම සැසියේ X සංදර්ශකයට සම්බන්ධ විය නොහැකි විය. DISPLAY සකසා ඔබගේ වැඩතල සැසියෙන් එය ආරම්භ කරන්න.</string>
-    <string name="webkit_install_hint">යෙදුම තුළින් පිවිසීමට WebKitGTK 4.1 (%1$s) අවශ්‍ය වේ. පද්ධතියේ පැකේජ කළමනාකරු භාවිතයෙන් එය ස්ථාපනය කරන්න.</string>
-    <string name="webkit_install_command">මෙය භාවිතයෙන් ස්ථාපනය කරන්න:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage අනුවාද ද පිවිසීම සඳහා පද්ධතියේ WebKitGTK පුස්තකාල භාවිත කරයි.</string>
-    <string name="search_history_keyboard_hint">තේරීමට ↑/↓ ද, සෙවීමට Enter ද, ඉවත් කිරීමට Delete ද භාවිත කරන්න.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d කිලෝබිට්/තත්)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (ප්‍රශස්ත: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / නාමික %2$s</string>
-    <string name="video_stats_dropped_frames_value">රාමු %2$d න් %1$d ක් මඟහැරී ඇත (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s මිලිතත්පර (PTS: %2$s | ශ්‍රව්‍ය: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s මිලිතත්පර</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s මෙබ (%3$s%)</string>
-    <string name="video_stats_position_volume_value">%1$s | ශබ්ද මට්ටම: %2$s</string>
-    <string name="download_folder_unavailable">මෙම ෆෝල්ඩරය භාවිත කළ නොහැකි විය. පද්ධතිය හෝ සීමා කළ ධාවන පරිසරය MegaPlayer හට ප්‍රවේශ වීමට ඉඩ දෙන, ලිවිය හැකි ෆෝල්ඩරයක් තෝරන්න.</string>
-    <string name="window_maximize">උපරිම කරන්න</string>
-    <string name="window_restore">කවුළුව පෙර ප්‍රමාණයට ගන්න</string>
     <string name="equalizer_stream_unavailable">මෙම ප්‍රවාහය සඳහා සමකරනය සහ පූර්ව වර්ධකය ලබාගත නොහැක. සහාය දක්වන සිංදුවක් වාදනය වන විට වෙනස්කම් යෙදේ.</string>
     <string name="sleep_timer_end_current_song_description">නිද්‍රා කාලමාපකය: වත්මන් සිංදුව අවසානයේ</string>
     <string name="repeat_mode_description">නැවත වාදනය: %1$s</string>

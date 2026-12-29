@@ -119,8 +119,6 @@ import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.components.loadingShimmer
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.menu.CursorDropdownMenu
-import com.megaplayer.shared.ui.menu.contextMenuAnchor
 import com.megaplayer.shared.ui.menu.groupedMenuItemShapes
 import com.megaplayer.shared.ui.menu.onSecondaryClick
 import com.megaplayer.shared.ui.menu.rememberCursorContextMenuState
@@ -131,11 +129,9 @@ import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.theme.gridCellShape
 import com.megaplayer.shared.ui.tv.tvRowActions
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
-import com.megaplayer.shared.ui.utils.desktopArrowScroll
 import com.megaplayer.shared.ui.utils.segmentedGroupShape
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.utils.containsNormalized
-import com.megaplayer.shared.utils.isDesktop
 import com.megaplayer.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -271,9 +267,8 @@ fun PodcastContent(
 
             else -> {
                 DragScrollableColumn(
-                    desktopScrollbar = true,
                     state = listState,
-                    modifier = Modifier.fillMaxSize().desktopArrowScroll(listState).then(contentFocus),
+                    modifier = Modifier.fillMaxSize().then(contentFocus),
                     contentPadding =
                         PaddingValues(
                             start = 16.dp,
@@ -572,7 +567,7 @@ private fun EpisodeRow(
                     indication = LocalIndication.current,
                     enabled = !episode.isUnavailable,
                     onClick = onClick,
-                ).then(if (isDesktop) Modifier.contextMenuAnchor(menuAnchor) else Modifier)
+                ).then(Modifier)
                 .onSecondaryClick { showMenu = true },
         colors =
             CardDefaults.cardColors(
@@ -653,11 +648,7 @@ private fun EpisodeRow(
                             }
                         }
                     }
-                    if (isDesktop) {
-                        CursorDropdownMenu(showMenu, menuAnchor.offset, { showMenu = false }, content = menuContent)
-                    } else {
-                        DropdownMenuPopup(expanded = showMenu, onDismissRequest = { showMenu = false }, content = menuContent)
-                    }
+                    DropdownMenuPopup(expanded = showMenu, onDismissRequest = { showMenu = false }, content = menuContent)
                 }
             }
             Column(Modifier.padding(end = 8.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

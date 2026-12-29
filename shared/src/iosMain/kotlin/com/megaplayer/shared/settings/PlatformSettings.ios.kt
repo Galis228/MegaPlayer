@@ -17,7 +17,3 @@ internal fun recoverIosCredentials(): Boolean {
     settings.refreshStoredValues()
     return true
 }
-
-internal actual fun defaultMinimizeToTrayOnClose(): Boolean = false
-
-internal actual fun isDesktopMac(): Boolean = false

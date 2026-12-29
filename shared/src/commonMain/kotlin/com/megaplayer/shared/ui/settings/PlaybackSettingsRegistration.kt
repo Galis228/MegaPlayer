@@ -26,10 +26,6 @@ import com.megaplayer.shared.settings.ResumeOnOpenMode
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.mixingTitle
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.utils.formatPlaybackPitch
-import com.megaplayer.shared.utils.formatPlaybackSpeed
-import com.megaplayer.shared.utils.playbackPitchToSemitones
-import com.megaplayer.shared.utils.semitonesToPlaybackPitch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -58,16 +54,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     },
                 ),
             )
-        }
-    val outputChoices =
-        buildList {
-            add(SettingsChoice("", stringResource(Res.string.audio_output_system_default)))
-            host.audioOutputDevices.mapTo(this) { SettingsChoice(it.id, it.name) }
-            // Playback returns to a disconnected device when it comes back, so keep it as the visible choice.
-            if (none { it.id == settings.audioOutputDevice }) {
-                val name = settings.audioOutputDeviceName.ifEmpty { settings.audioOutputDevice }
-                add(SettingsChoice(settings.audioOutputDevice, stringResource(Res.string.audio_output_disconnected, name)))
-            }
         }
     page(
         id = SettingsPageId.PLAYER,
@@ -111,20 +97,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             ) {
                 settings.audioQuality = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-            }
-            if (host.platform == SettingsPlatform.DESKTOP) {
-                choice(
-                    id = "audioOutputDevice",
-                    title = stringResource(Res.string.audio_output_device),
-                    valueLabel = outputChoices.first { it.id == settings.audioOutputDevice }.label,
-                    choices = outputChoices,
-                    selectedChoiceId = settings.audioOutputDevice,
-                ) { id ->
-                    // A disconnected device keeps the name it had when it was chosen.
-                    host.audioOutputDevices.find { it.id == id }?.let { settings.audioOutputDeviceName = it.name }
-                    settings.audioOutputDevice = id
-                    host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-                }
             }
             switch(
                 id = "sponsorBlockEnabled",
@@ -184,7 +156,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description =
                     stringResource(
                         when (host.platform) {
-                            SettingsPlatform.DESKTOP -> Res.string.seek_duration_description
                             SettingsPlatform.ANDROID -> Res.string.seek_duration_description_android
                             SettingsPlatform.IOS -> Res.string.seek_duration_description_skip_controls
                         },
@@ -195,14 +166,12 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 range = 5f..30f,
                 steps = 4,
             ) { settings.seekDurationSeconds = it.roundToInt() }
-            if (host.platform != SettingsPlatform.DESKTOP) {
-                switch(
-                    id = "seekExtraSeconds",
-                    title = stringResource(Res.string.seek_seconds_addup),
-                    description = stringResource(Res.string.seek_seconds_addup_desc),
-                    checked = settings.seekExtraSeconds,
-                ) { settings.seekExtraSeconds = it }
-            }
+            switch(
+                id = "seekExtraSeconds",
+                title = stringResource(Res.string.seek_seconds_addup),
+                description = stringResource(Res.string.seek_seconds_addup_desc),
+                checked = settings.seekExtraSeconds,
+            ) { settings.seekExtraSeconds = it }
             switch(
                 id = "varispeed",
                 title = stringResource(Res.string.varispeed),
@@ -222,44 +191,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.audio_track_playback_params_description),
                     checked = settings.audioTrackPlaybackParams,
                 ) { settings.audioTrackPlaybackParams = it }
-            }
-            if (host.platform == SettingsPlatform.DESKTOP) {
-                val playbackSpeed = host.playbackSpeedOverride ?: settings.playbackSpeed
-                inlineSlider(
-                    id = "playbackSpeed",
-                    title = stringResource(Res.string.playback_speed),
-                    description = host.playbackSpeedDescription,
-                    valueLabel = stringResource(Res.string.playback_speed_value, formatPlaybackSpeed(playbackSpeed)),
-                    value = playbackSpeed.coerceIn(0.5f, 2f),
-                    defaultValue = settings.defaultValue(settings::playbackSpeed),
-                    range = 0.5f..2f,
-                    steps = 29,
-                    enabled = host.playbackSpeedEnabled,
-                ) { value ->
-                    val rounded = (value * 20).roundToInt() / 20f
-                    settings.playbackSpeed = rounded
-                    host.onFloatSettingChanged(SettingsChangeEffect.PLAYBACK_SPEED, rounded)
-                    if (settings.varispeed) {
-                        settings.playbackPitch = rounded
-                        host.onFloatSettingChanged(SettingsChangeEffect.PLAYBACK_PITCH, rounded)
-                    }
-                }
-                if (!settings.varispeed) {
-                    val playbackPitchSemitones = playbackPitchToSemitones(settings.playbackPitch)
-                    inlineSlider(
-                        id = "playbackPitch",
-                        title = stringResource(Res.string.playback_pitch),
-                        valueLabel = formatPlaybackPitch(playbackPitchSemitones),
-                        value = playbackPitchSemitones,
-                        defaultValue = playbackPitchToSemitones(settings.defaultValue(settings::playbackPitch)),
-                        range = -12f..12f,
-                        steps = 479,
-                    ) { value ->
-                        val semitones = (value * 20).roundToInt() / 20f
-                        settings.playbackPitch = semitonesToPlaybackPitch(semitones)
-                        host.onFloatSettingChanged(SettingsChangeEffect.PLAYBACK_PITCH, settings.playbackPitch)
-                    }
-                }
             }
         }
         group("sound", stringResource(Res.string.settings_sound)) {
@@ -388,11 +319,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 title = stringResource(Res.string.classic_recommendations),
                 description =
                     stringResource(
-                        if (host.platform == SettingsPlatform.DESKTOP) {
-                            Res.string.classic_recommendations_desc_desktop
-                        } else {
-                            Res.string.classic_recommendations_desc
-                        },
+                        Res.string.classic_recommendations_desc,
                     ),
                 checked = settings.classicRecommendations,
             ) { settings.classicRecommendations = it }
@@ -453,15 +380,12 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     ),
                 )
                 info("mixSkipped", stringResource(Res.string.settings_mix_skipped), stringResource(Res.string.settings_mix_skipped_desc))
-                // Desktop networks are never reported as mobile data.
-                if (host.platform != SettingsPlatform.DESKTOP) {
-                    switch(
-                        id = "automixMobileData",
-                        title = stringResource(Res.string.automix_mobile_data),
-                        checked = settings.automixMobileData,
-                    ) {
-                        if (it) confirmAutomixMobileData = true else settings.automixMobileData = false
-                    }
+                switch(
+                    id = "automixMobileData",
+                    title = stringResource(Res.string.automix_mobile_data),
+                    checked = settings.automixMobileData,
+                ) {
+                    if (it) confirmAutomixMobileData = true else settings.automixMobileData = false
                 }
             }
         }
@@ -488,20 +412,18 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     checked = settings.replaceSystemPreviousWithLike,
                 ) { settings.replaceSystemPreviousWithLike = it }
             }
-            if (host.platform != SettingsPlatform.DESKTOP) {
-                switch(
-                    id = "resumeOnBluetoothConnect",
-                    title = stringResource(Res.string.resume_on_bluetooth_connect),
-                    description = stringResource(Res.string.resume_on_bluetooth_connect_desc),
-                    checked = settings.resumeOnBluetoothConnect,
-                ) { settings.resumeOnBluetoothConnect = it }
-                switch(
-                    id = "pauseOnMute",
-                    title = stringResource(Res.string.pause_music_when_media_is_muted),
-                    description = stringResource(Res.string.pause_music_when_media_is_muted_desc),
-                    checked = settings.pauseOnMute,
-                ) { settings.pauseOnMute = it }
-            }
+            switch(
+                id = "resumeOnBluetoothConnect",
+                title = stringResource(Res.string.resume_on_bluetooth_connect),
+                description = stringResource(Res.string.resume_on_bluetooth_connect_desc),
+                checked = settings.resumeOnBluetoothConnect,
+            ) { settings.resumeOnBluetoothConnect = it }
+            switch(
+                id = "pauseOnMute",
+                title = stringResource(Res.string.pause_music_when_media_is_muted),
+                description = stringResource(Res.string.pause_music_when_media_is_muted_desc),
+                checked = settings.pauseOnMute,
+            ) { settings.pauseOnMute = it }
             val choices =
                 listOf(
                     SettingsChoice(KeepScreenOnMode.NEVER.name, stringResource(Res.string.none)),

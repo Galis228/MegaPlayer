@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.*
 import com.megaplayer.shared.ui.components.BasicAlertDialog
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 import kotlinx.coroutines.cancel
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -95,7 +94,7 @@ internal fun SettingsSliderDialog(
             Slider(
                 state = sliderState,
                 onValueChange = { value = it },
-                modifier = Modifier.retainPlaybackKeyFocus().fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 track = { state ->
                     SliderDefaults.Track(
                         sliderState = state,

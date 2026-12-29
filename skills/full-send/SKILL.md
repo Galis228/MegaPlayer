@@ -14,7 +14,7 @@ Run only when `origin` is `Galis228/MegaPlayer` or `MetrolistGroup/innertubex`, 
 
 ## Start
 
-**Every run starts on its own worktree and branch.** Branch `t3/<slug>` from `origin/main`, with the issue number in the slug when there is one, such as `t3/2137-hyprland-workspace-kill`. If you are already on a fresh worktree for this task, branch there. In T3 Code, `t3_worktree_status` tells you. Otherwise, in T3 Code, end the turn with `t3_worktree_handoff` (`baseRef: "origin/main"`, `startFromOrigin: true`) and a continuation prompt that carries the task and your findings. Elsewhere, or when the handoff fails, add a sibling worktree with `git worktree add`.
+**Every run starts on its own worktree and branch.** Branch `t3/<slug>` from `origin/main`, with the issue number in the slug when there is one, such as `t3/2137-queue-scroll-jump`. If you are already on a fresh worktree for this task, branch there. In T3 Code, `t3_worktree_status` tells you. Otherwise, in T3 Code, end the turn with `t3_worktree_handoff` (`baseRef: "origin/main"`, `startFromOrigin: true`) and a continuation prompt that carries the task and your findings. Elsewhere, or when the handoff fails, add a sibling worktree with `git worktree add`.
 
 In the worktree, read the issue, link it with `link_issue`, and search open and closed PRs for overlap. Ask the user before going further if the request matches a rejected feature, duplicates an active PR, or leaves product behavior unclear.
 
@@ -25,8 +25,8 @@ In `MegaPlayer`, never hardcode UI strings, never bump `appVersion`, and add tes
 ```bash
 # MegaPlayer Android
 ./gradlew :androidApp:assembleDebug :androidApp:lintDebug :androidApp:testDebugUnitTest :shared:testAndroidHostTest :androidApp:ktlintCheck
-# MegaPlayer desktop and shared
-./gradlew :desktopApp:build :shared:desktopTest :shared:ktlintCheck :listenTogetherProto:ktlintCheck
+# MegaPlayer shared
+./gradlew :shared:ktlintCheck :listenTogetherProto:ktlintCheck
 # innertubex
 ./gradlew ktlintFormat && ./gradlew allTests ktlintCheck apiCheck assemble publishToMavenLocal
 ```

@@ -60,7 +60,7 @@ Full changelog: https://github.com/Galis228/MegaPlayer/compare/vA.B.C...vX.Y.Z
 - Say where a feature lives when the name alone doesn't ("Like button in place of Previous in Android media controls", not "Swap Previous for Like").
 - Describe what changed, not what the PR title suggests. Read the PR body before summarizing: a feature that extends an existing one is not a new feature ("AI song detection also uses YouTube Music's label", not "Hide AI-generated songs").
 - Name every part users get ("API and MCP server", not just "MCP server").
-- Call out redesigns of things users already know ("Redesigned Windows installer built with WinUI 3").
+- Call out redesigns of things users already know.
 - Vary the wording in Fixes. Say what works now ("Cast playback works again", "Android audio no longer stalls") instead of starting every line with "Fixed".
 - Don't list platform plumbing users never see, such as proxy authentication, certificate stores or build fixes.
 - Short lines, sentence case, no trailing periods on list items.
@@ -69,7 +69,7 @@ Full changelog: https://github.com/Galis228/MegaPlayer/compare/vA.B.C...vX.Y.Z
 
 ## F-Droid text
 
-Plain text list without HTML or Markdown, because the F-Droid app prints it as is. One `• ` item per line with no trailing period, and no mentions or links. List Android changes only: the headline first, then the next biggest changes and the main fixes. Leave out desktop and iOS changes. End with a newline.
+Plain text list without HTML or Markdown, because the F-Droid app prints it as is. One `• ` item per line with no trailing period, and no mentions or links. List Android changes only: the headline first, then the next biggest changes and the main fixes. Leave out iOS changes. End with a newline.
 
 ## Check
 

@@ -97,7 +97,6 @@
     <string name="remove_all_downloads">Remover todos as músicas descarregadas</string>
     <string name="add_to_playlist">Adicionar à lista de reprodução</string>
     <string name="view_artist">Ver artista</string>
-    <string name="view_song_info">Ver informações da faixa</string>
     <string name="view_album">Ver álbum</string>
     <string name="refetch">Obter</string>
     <string name="share">Partilhar</string>
@@ -735,9 +734,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Restaurar cópia de segurança do MegaPlayer</string>
-    <string name="onboarding_backup_picker_error">Não foi possível abrir o seletor de cópias de segurança: %1$s</string>
-    <string name="onboarding_backup_restore_failed">O restauro falhou: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -872,20 +868,6 @@
     <string name="updates_notification_settings">Definições de notificações do Android</string>
     <string name="widget_recognizer_open_result">Abrir música identificada</string>
     <string name="statistics_load_failed">Não foi possível atualizar as estatísticas. Tenta novamente.</string>
-    <string name="desktop_platform_unsupported">Este sistema operativo não é suportado pelo MegaPlayer. Usa o Windows 10 ou posterior, o macOS ou uma distribuição de Linux que não seja o Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Alternar leitor expandido</string>
-    <string name="desktop_display_unavailable">O MegaPlayer não conseguiu ligar-se ao ecrã X desta sessão. Inicia-o a partir da tua sessão de ambiente de trabalho com DISPLAY definido.</string>
-    <string name="webkit_install_hint">O início de sessão integrado requer o WebKitGTK 4.1 (%1$s). Instala-o com o gestor de pacotes do sistema.</string>
-    <string name="webkit_install_command">Instala-o com:\n%1$s</string>
-    <string name="webkit_appimage_hint">As versões AppImage também usam as bibliotecas WebKitGTK do sistema para iniciar sessão.</string>
-    <string name="search_history_keyboard_hint">Usa ↑/↓ para selecionar, Enter para pesquisar ou Delete para remover.</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (Ideal: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominais</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d perdidos (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Áudio: %3$s)</string>
-    <string name="download_folder_unavailable">Não foi possível usar esta pasta. Escolhe uma pasta com permissão de escrita à qual o sistema ou o ambiente isolado permita o acesso do MegaPlayer.</string>
-    <string name="window_maximize">Maximizar</string>
-    <string name="window_restore">Restaurar janela</string>
     <string name="equalizer_stream_unavailable">O equalizador e o pré-amplificador não estão disponíveis para este fluxo. As alterações serão aplicadas ao reproduzir uma música compatível.</string>
     <string name="sleep_timer_end_current_song_description">Temporizador: fim da música atual</string>
     <string name="repeat_mode_description">Repetição: %1$s</string>
@@ -963,11 +945,9 @@
     <string name="settings_artist_banner_summary">Escolha imagens de faixa do YouTube, Apple Music, Last.fm ou personalizadas</string>
     <string name="settings_auto_playlist_summary">Mostre esta lista automática na sua biblioteca</string>
     <string name="settings_palette_style_summary">Altere a forma como a aplicação combina as cores geradas para o tema</string>
-    <string name="settings_library_density_summary">Número de colunas na grelha da biblioteca</string>
     <string name="settings_interface_density_summary">Tamanho do texto, dos ícones e dos controlos em toda a aplicação</string>
     <string name="settings_initial_tab_summary">Escolha o separador que abre ao iniciar a aplicação</string>
     <string name="settings_bottom_navigation_summary">Mantenha a navegação em baixo nos ecrãs largos</string>
-    <string name="settings_app_layout_summary">Escolha como o conteúdo e o leitor dividem a janela</string>
     <string name="settings_swipe_sensitivity_summary">Ajuste a facilidade com que um deslize muda de música</string>
     <string name="settings_player_control_summary">Mostre este controlo no leitor expandido</string>
     <string name="settings_mini_player_control_summary">Mostre este controlo no minileitor</string>
@@ -986,12 +966,7 @@
     <string name="settings_room_help_summary">Códigos de sala, controlos do anfitrião e sugestões de músicas</string>
     <string name="settings_room_address_summary">Adicione e gira servidores de sala personalizados</string>
     <string name="settings_download_folder_summary">Escolha onde guardar as músicas transferidas</string>
-    <string name="settings_reset_download_folder_summary">Use a pasta predefinida para as músicas transferidas</string>
-    <string name="settings_diagnostic_logs_summary">Leia e copie o registo de diagnóstico da aplicação</string>
-    <string name="settings_log_directory_summary">Explore os ficheiros de registo guardados no gestor de ficheiros</string>
-    <string name="settings_check_releases_summary">Procure uma versão mais recente do MegaPlayer no GitHub</string>
     <string name="settings_share_apk_summary">Partilhe o pacote da aplicação instalada como ficheiro</string>
-    <string name="settings_system_font_summary">Use o tipo de letra fornecido pelo sistema operativo</string>
     <string name="settings_thumbnail_shape_summary">Escolha a forma das capas no leitor expandido</string>
     <string name="settings_audio_quality_summary">Uma qualidade superior consome mais dados e armazenamento</string>
     <string name="settings_resume_prompt_summary">Peça confirmação antes de retomar a fila guardada ao iniciar a aplicação</string>

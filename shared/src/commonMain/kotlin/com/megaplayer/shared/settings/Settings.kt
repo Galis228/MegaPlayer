@@ -50,8 +50,6 @@ import com.megaplayer.shared.constants.ArtistFilterKey
 import com.megaplayer.shared.constants.ArtistNameAliasesJsonKey
 import com.megaplayer.shared.constants.AudioBoostDbKey
 import com.megaplayer.shared.constants.AudioOffloadFailedBuildKey
-import com.megaplayer.shared.constants.AudioOutputDeviceKey
-import com.megaplayer.shared.constants.AudioOutputDeviceNameKey
 import com.megaplayer.shared.constants.AudioTrackPlaybackParamsKey
 import com.megaplayer.shared.constants.AutoBackupEnabledKey
 import com.megaplayer.shared.constants.AutoBackupFrequencyKey
@@ -88,12 +86,6 @@ import com.megaplayer.shared.constants.DelegatedSessionDataSyncIdKey
 import com.megaplayer.shared.constants.DelegatedSessionIdKey
 import com.megaplayer.shared.constants.DeletedPlaylistIdsJsonKey
 import com.megaplayer.shared.constants.DensityScaleKey
-import com.megaplayer.shared.constants.DesktopLyricsPaneWidthKey
-import com.megaplayer.shared.constants.DesktopQueuePaneWidthKey
-import com.megaplayer.shared.constants.DesktopRenderBackendKey
-import com.megaplayer.shared.constants.DesktopStoppedDownloadIdsJsonKey
-import com.megaplayer.shared.constants.DesktopWindowPlacementKey
-import com.megaplayer.shared.constants.DesktopWindowPositionKey
 import com.megaplayer.shared.constants.DeviceConnectDefaultDeviceIdKey
 import com.megaplayer.shared.constants.DeviceConnectExperimentalEnabledKey
 import com.megaplayer.shared.constants.DeviceConnectServerPortKey
@@ -169,7 +161,6 @@ import com.megaplayer.shared.constants.LyricsShowOriginalLyricsKey
 import com.megaplayer.shared.constants.LyricsSimpMusicEnabledKey
 import com.megaplayer.shared.constants.LyricsYoutubeCaptionsEnabledKey
 import com.megaplayer.shared.constants.LyricsYoutubeMusicEnabledKey
-import com.megaplayer.shared.constants.MatugenThemeKey
 import com.megaplayer.shared.constants.MetroEasterEggUnlockedKey
 import com.megaplayer.shared.constants.MinimumSongDurationSecondsKey
 import com.megaplayer.shared.constants.MixedPlaylistsJsonKey
@@ -186,7 +177,6 @@ import com.megaplayer.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
 import com.megaplayer.shared.constants.PendingSongVotesJsonKey
 import com.megaplayer.shared.constants.PersistentPlaybackPositionKey
 import com.megaplayer.shared.constants.PersistentPlaybackStateKey
-import com.megaplayer.shared.constants.PinMiniplayerOnHyprlandKey
 import com.megaplayer.shared.constants.PlayAlongsideOtherAppsKey
 import com.megaplayer.shared.constants.PlayVideosInMiniPlayerKey
 import com.megaplayer.shared.constants.PlaybackClientHealthJsonKey
@@ -237,7 +227,6 @@ import com.megaplayer.shared.constants.ShowOnlySelectedHomeSectionsKey
 import com.megaplayer.shared.constants.ShowPlayerCastButtonKey
 import com.megaplayer.shared.constants.ShowPlayerCollapseButtonKey
 import com.megaplayer.shared.constants.ShowPlayerVideoButtonKey
-import com.megaplayer.shared.constants.ShowTaskbarProgressKey
 import com.megaplayer.shared.constants.SkipSoundProofArtistsKey
 import com.megaplayer.shared.constants.SleepTimerDefaultFadeOutKey
 import com.megaplayer.shared.constants.SleepTimerDefaultFinishCurrentSongKey
@@ -424,7 +413,6 @@ class Settings(
     var autoPureBlack by preference(AutoPureBlackKey, false)
     var selectedThemeColor by preference(0L)
     var themePaletteStyle by preference(ThemePaletteStyle.DYNAMIC)
-    var matugenTheme by preference(MatugenThemeKey, false)
 
     var appFont by preference(FontOption.SYSTEM)
     var androidCustomFontFile by preference(AndroidCustomFontFileKey, "")
@@ -459,7 +447,6 @@ class Settings(
     var expressiveMiniPlayerShapeMotion by preference(ExpressiveMiniPlayerShapeMotionKey, true)
 
     var miniplayerFocusMode by preference(false)
-    var pinMiniplayerOnHyprland by preference(PinMiniplayerOnHyprlandKey, false)
     var miniPlayerBackgroundStyle by preference("DEFAULT")
     var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
     var castEnabled by preference(CastEnabledKey, true)
@@ -535,7 +522,7 @@ class Settings(
     var loudnessLevel by preference(LoudnessLevelKey, LoudnessLevel.BALANCED)
     var volume by preference(0.7f)
 
-    /** False until a volume is saved, so Android keeps full volume instead of the desktop default. */
+    /** False until a volume is saved, so Android keeps full volume instead of the default. */
     val hasSavedVolume: Boolean get() = settings.hasKey("volume")
     var previousVolume by preference(0.7f)
     var persistentQueue by preference(true)
@@ -583,8 +570,6 @@ class Settings(
     var automixMobileData by preference(AutomixMobileDataKey, false)
     var audioOffloadFailedBuild by preference(AudioOffloadFailedBuildKey, "")
     var sponsorBlockEnabled by preference(SponsorBlockEnabledKey, false)
-    var audioOutputDevice by preference(AudioOutputDeviceKey, "")
-    var audioOutputDeviceName by preference(AudioOutputDeviceNameKey, "")
     var skipSilence by preference(false)
     var skipSilenceInstant by preference(false)
     var keepPausedOnSongChange by preference(KeepPausedOnSongChangeKey, false)
@@ -834,7 +819,6 @@ class Settings(
     var autoDownloadSavedCollections by preference(false)
     var autoDownloadPlaylistAdditions by preference(AutoDownloadPlaylistAdditionsKey, false)
     var keepDownloadedPlaylistsJson by preference(KeepDownloadedPlaylistsJsonKey, "")
-    var desktopStoppedDownloadIdsJson by preference(DesktopStoppedDownloadIdsJsonKey, "")
     var androidLastStorageAudit by preference(AndroidLastStorageAuditKey, 0L)
     var androidStorageAuditLocation by preference(AndroidStorageAuditLocationKey, "")
     var androidLastTrackedPlaylistSync by preference(AndroidLastTrackedPlaylistSyncKey, 0L)
@@ -875,7 +859,6 @@ class Settings(
     var lastFmMaxDelay by preference(180)
     var artistBannerSource by preference("YOUTUBE")
     var artistIconSource by preference("YOUTUBE")
-    var artistCustomBannersJson by preference("{}")
     var lastFmArtistCacheJson by preference(LastFmArtistCacheJsonKey, "{}")
     var lastFmPhotoCacheJson by preference(LastFmPhotoCacheJsonKey, "{}")
 
@@ -946,7 +929,6 @@ class Settings(
     var metroEasterEggUnlocked by preference(MetroEasterEggUnlockedKey, false)
     var devtoolsPlaybackClient by preference(DevtoolsPlaybackClientKey, "AUTO")
     var devtoolsBenchmarkClients by preference(DevtoolsBenchmarkClientsKey, "")
-    var desktopRenderBackend by preference(DesktopRenderBackendKey, "AUTO")
 
     /** Disabling Devtools clears playback overrides because playback reads them even while Devtools are hidden. */
     fun setDevtoolsEnabled(enabled: Boolean) {
@@ -1012,10 +994,6 @@ class Settings(
     fun setCachedSongsOrder(order: List<String>) {
         cachedSongsCustomOrder = Json.encodeToString(order.distinct())
     }
-
-    /** Resolves the persisted sort option for the cached collection. */
-    fun cachedCollectionSorting(): SavedPlaylistCollectionSorting =
-        playlistCollectionSorting("special:cached", cachedCollectionSort, cachedCollectionSortDirection)
 
     var downloadedCollectionSort by preference(DownloadedCollectionSortKey, CollectionSort.NEWEST)
     var downloadedCollectionSortDirection by preference(DownloadedCollectionSortDirectionKey, SortDirection.DESCENDING)
@@ -1177,16 +1155,6 @@ class Settings(
     var homeSectionVisibility by preference("")
     var lastHomePageJson by blobPreference("lastHomePageJson")
 
-    var enableSystemWindowFrame by preference(false)
-    var minimizeToTrayOnClose by preference(defaultMinimizeToTrayOnClose())
-    var desktopTrayToggleOnClick by preference(true)
-    var showTaskbarProgress by preference(ShowTaskbarProgressKey, false)
-    var waylandDefaultFrameApplied by preference(false)
-    var disableWaylandScaleFix by preference(false)
-    var macDefaultFrameApplied by preference(false)
-    var desktopOnboardingComplete by preference(false)
-    var desktopOnboardingInitialized by preference(false)
-    var desktopPendingOnboardingSentryConsent by preference("")
     var iosOnboardingComplete by preference(IosOnboardingCompleteKey, false)
     var sidebarNavItems by preference(
         listOf(
@@ -1197,12 +1165,6 @@ class Settings(
             NavItem(NavigationId.LISTEN_TOGETHER),
         ).joinToString(",") { "${it.id}:${it.visible}" },
     )
-    var desktopQueuePaneWidth by preference(DesktopQueuePaneWidthKey, 360f)
-    var desktopLyricsPaneWidth by preference(DesktopLyricsPaneWidthKey, 360f)
-    var desktopWindowPosition by preference(DesktopWindowPositionKey, "")
-    var desktopWindowPlacement by preference(DesktopWindowPlacementKey, "")
-    var savedWidth by preference(1080)
-    var savedHeight by preference(720)
 
     // Read these non-reactive payloads on demand to avoid retaining a second copy in Compose state.
     private fun blobPreference(key: String): ReadWriteProperty<Settings, String> {
@@ -1651,9 +1613,6 @@ class Settings(
                     PlayAlongsideOtherAppsKey,
                     "knownUploadIdsJson",
                     "hasNewUploads",
-                    "desktopOnboardingComplete",
-                    "desktopOnboardingInitialized",
-                    "desktopPendingOnboardingSentryConsent",
                     IosOnboardingCompleteKey,
                     SentryEnabledKey,
                     IosCustomFontFileKey,
@@ -1679,9 +1638,6 @@ class Settings(
                     MetroEasterEggUnlockedKey,
                     DevtoolsPlaybackClientKey,
                     DevtoolsBenchmarkClientsKey,
-                    DesktopRenderBackendKey,
-                    AudioOutputDeviceKey,
-                    AudioOutputDeviceNameKey,
                     "playbackClientHealthJson",
                     "appleMusicArtistCacheJson",
                     LastFmArtistCacheJsonKey,

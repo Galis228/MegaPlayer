@@ -313,9 +313,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Vrati sigurnosnu kopiju MegaPlayera</string>
-    <string name="onboarding_backup_picker_error">Nije moguće otvoriti birač sigurnosne kopije: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Vraćanje nije uspjelo: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -431,22 +428,6 @@
     <string name="updates_notification_settings">Postavke obavještenja na Androidu</string>
     <string name="widget_recognizer_open_result">Otvori prepoznatu pjesmu</string>
     <string name="statistics_load_failed">Nije moguće osvježiti statistiku. Pokušajte ponovo.</string>
-    <string name="desktop_platform_unsupported">MegaPlayer ne podržava ovaj operativni sistem. Koristite Windows 10 ili noviji, macOS ili distribuciju Linuxa koja nije Omarchy.</string>
-    <string name="shortcut_toggle_expanded">Proširi ili skupi plejer</string>
-    <string name="desktop_display_unavailable">MegaPlayer se ne može povezati s X prikazom ove sesije. Pokrenite ga iz sesije radne površine s postavljenom varijablom DISPLAY.</string>
-    <string name="webkit_install_hint">Ugrađena prijava zahtijeva WebKitGTK 4.1 (%1$s). Instalirajte ga putem sistemskog upravitelja paketa.</string>
-    <string name="webkit_install_command">Instalirajte naredbom:\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage izdanja također koriste sistemske WebKitGTK biblioteke za prijavu.</string>
-    <string name="search_history_keyboard_hint">Koristite ↑/↓ za odabir, Enter za pretragu ili Delete za uklanjanje.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kb/s)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (optimalno: %2$s)</string>
-    <string name="video_stats_fps_value">%1$s / %2$s nominalno</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d preskočeno (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Zvuk: %3$s)</string>
-    <string name="video_stats_position_volume_value">%1$s | Glasnoća: %2$s</string>
-    <string name="download_folder_unavailable">Nije moguće koristiti ovu fasciklu. Odaberite fasciklu u koju je moguće pisati i kojoj sistem ili izolovano okruženje dozvoljava pristup aplikaciji MegaPlayer.</string>
-    <string name="window_maximize">Maksimiziraj</string>
-    <string name="window_restore">Vrati prozor</string>
     <string name="equalizer_stream_unavailable">Ekvalizator i pretpojačalo nisu dostupni za ovaj tok. Promjene će se primijeniti pri reprodukciji podržane pjesme.</string>
     <string name="sleep_timer_end_current_song_description">Mjerač vremena za spavanje: kraj trenutne pjesme</string>
     <string name="repeat_mode_description">Ponavljanje: %1$s</string>

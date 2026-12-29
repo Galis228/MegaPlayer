@@ -23,7 +23,6 @@ import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,11 +53,6 @@ class NavigationMotion internal constructor(
 ) {
     internal val effectsSpec = scheme.fastEffectsSpec<Float>()
     internal val spatialSpec = scheme.fastSpatialSpec<Float>()
-
-    val popupEnter: EnterTransition
-        get() = if (enabled) fadeIn(effectsSpec) + scaleIn(spatialSpec, initialScale = 0.8f) else EnterTransition.None
-    val popupExit: ExitTransition
-        get() = if (enabled) fadeOut(effectsSpec) else ExitTransition.None
 
     fun transition(
         pattern: NavigationPattern = NavigationPattern.Default,
@@ -119,32 +113,6 @@ fun NavSharedTransitionLayout(
                 Modifier.fillMaxSize().resetPopupSource(LocalNavigationContainerState.current).onPlaced { overlay.coordinates = it },
                 contentAlignment = contentAlignment,
             ) { content() }
-        }
-    }
-}
-
-@Composable
-fun NavigationTransition(
-    route: Screen,
-    content: @Composable (Screen) -> Unit,
-) {
-    val savedState = rememberSaveableStateHolder()
-    val containers = LocalNavigationContainerState.current
-    val navigator = LocalNavigator.current
-    NavSharedTransitionLayout {
-        PredictiveNavigationContent(
-            targetState = route,
-            previousState = navigator.previousRoute ?: route,
-            backEnabled = navigator.canGoBack,
-            onBack = { navigator.goBack() },
-            modifier = Modifier.fillMaxSize(),
-            isPop = containers?.change?.isPop == true,
-            pattern = { source, destination -> containers?.pagePattern(source, destination) ?: navigationPattern(source, destination) },
-            origin = { containers?.pageOrigin(it) ?: TransformOrigin.Center },
-        ) { destination ->
-            NavigationDestination(destination, this) {
-                savedState.SaveableStateProvider(destination.toString()) { content(destination) }
-            }
         }
     }
 }

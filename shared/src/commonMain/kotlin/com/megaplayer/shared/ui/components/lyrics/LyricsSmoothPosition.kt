@@ -17,7 +17,6 @@ import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.LocalVisualWorkActive
 import com.megaplayer.shared.ui.components.playbackAnimationDelayMillis
 import com.megaplayer.shared.ui.components.playbackAnimationOrigin
-import com.megaplayer.shared.utils.pacesLyricsFrames
 import com.megaplayer.shared.youtube.playback.PlaybackEventKind
 import com.megaplayer.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.coroutineScope
@@ -55,7 +54,7 @@ fun rememberSmoothLyricsPositionState(
 ): LongState {
     val boundedMaxPosition = maxPosition.coerceAtLeast(0L)
     val visibility = LocalVisualWorkActive.current
-    val useFrameClock = !pacesLyricsFrames && frameInterval <= DEFAULT_LYRICS_FRAME_INTERVAL
+    val useFrameClock = frameInterval <= DEFAULT_LYRICS_FRAME_INTERVAL
     val presentationLead =
         rememberLyricsPresentationLeadProvider(
             active = compensateDisplayLatency && enabled && isPlaying && !isBuffering && !isCasting,

@@ -19,7 +19,7 @@ object AutomixCache {
     // Media3 can reopen a source's file on seek, even after promotion. Keep it for the source's entire lifetime.
     private val readers = WeakHashMap<Any, File>()
 
-    // A desktop download folder can overlap this one. Only touch names written by Mix.
+    // Only touch names written by Mix.
     private val songName = Regex("""[A-Za-z0-9_-]{11}(?:\.\d+)?(?:\.tmp)?""")
 
     fun directory(root: File) = File(root, "automix-sources")
@@ -55,8 +55,6 @@ object AutomixCache {
             .map { if (it in readers.values) it.setLastModified(CLEARED) else delete(it) }
             .all { it }
 }
-
-internal fun safeFileName(id: String) = id.replace(Regex("[^A-Za-z0-9._-]"), "_")
 
 // Room for a decoder that returns slightly more than was asked for. Growing would hold two copies of the audio at once.
 private const val SPARE_PCM_SECONDS = 0.5

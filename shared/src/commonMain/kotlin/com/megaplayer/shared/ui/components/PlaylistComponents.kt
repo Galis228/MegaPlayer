@@ -50,7 +50,6 @@ import com.megaplayer.shared.generated.resources.edit_playlist
 import com.megaplayer.shared.model.PlaylistItem
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 import com.megaplayer.shared.ui.tv.PointerSelectionContainer
 import com.megaplayer.shared.utils.highResolutionArtworkUrl
 import org.jetbrains.compose.resources.DrawableResource
@@ -221,7 +220,7 @@ private fun PlaylistTitleAndDescription(
         ) {
             Column {
                 Spacer(Modifier.height(8.dp))
-                PointerSelectionContainer(modifier = Modifier.retainPlaybackKeyFocus()) {
+                PointerSelectionContainer(modifier = Modifier) {
                     Text(
                         description.orEmpty(),
                         style = MaterialTheme.typography.bodyMedium,

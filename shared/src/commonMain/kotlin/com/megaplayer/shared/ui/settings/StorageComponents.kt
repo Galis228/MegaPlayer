@@ -60,7 +60,6 @@ import com.megaplayer.shared.storage.storageUsageFraction
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.playback.retainPlaybackKeyFocus
 import com.megaplayer.shared.ui.utils.rememberFileSizeFormatter
 import org.jetbrains.compose.resources.stringResource
 
@@ -295,7 +294,7 @@ fun StorageSliderRow(
                     onValueChange = { draft = it },
                     onValueChangeFinished = { onValueChangeFinished(draft) },
                     enabled = enabled,
-                    modifier = Modifier.retainPlaybackKeyFocus().fillMaxWidth().semantics { contentDescription = title },
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
                 )
             }
         }

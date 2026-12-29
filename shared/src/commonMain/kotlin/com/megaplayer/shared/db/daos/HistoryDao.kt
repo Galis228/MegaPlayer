@@ -189,17 +189,6 @@ interface HistoryDao {
     ): HistoryProvenance?
 
     @Query(
-        "SELECT * FROM history_provenance WHERE source != :source AND legacyId = :id AND songId = :songId AND remoteFeedbackToken IS :token AND (playedAt = :playedAt OR (:token IS NOT NULL AND :token != '')) LIMIT 1",
-    )
-    suspend fun copiedHistoryProvenance(
-        source: String,
-        id: Long,
-        songId: String,
-        playedAt: Long,
-        token: String?,
-    ): HistoryProvenance?
-
-    @Query(
         "SELECT COALESCE(h.remoteFeedbackToken, e.remoteFeedbackToken) FROM event e LEFT JOIN history_snapshot h ON h.eventId = e.id " +
             "WHERE e.id IN (:ids) AND COALESCE(h.remoteFeedbackToken, e.remoteFeedbackToken) IS NOT NULL",
     )
@@ -213,9 +202,6 @@ interface HistoryDao {
 
     @Query("SELECT enabled FROM history_import_policy WHERE id = 1")
     suspend fun historyImportEnabled(): Boolean?
-
-    @Query("INSERT OR REPLACE INTO history_import_policy (id, enabled) VALUES (1, 0)")
-    suspend fun finishLegacyHistoryImport()
 
     @Query(
         "SELECT e.*, s.title AS title, s.albumName AS album, s.duration AS duration, s.thumbnailUrl AS thumbnailUrl, (SELECT GROUP_CONCAT(a.name, ', ') FROM song_artist_map m JOIN artist a ON a.id = m.artistId WHERE m.songId = e.songId ORDER BY m.position) AS artists, h.eventId AS snapshotEventId, h.title AS snapshotTitle, h.artists AS snapshotArtists, h.album AS snapshotAlbum, h.duration AS snapshotDuration, h.thumbnailUrl AS snapshotThumbnailUrl, h.remoteFeedbackToken AS snapshotToken, h.artistNamesJson AS snapshotArtistNamesJson, h.albumId AS snapshotAlbumId, s.albumId AS catalogAlbumId FROM event e JOIN song s ON s.id = e.songId LEFT JOIN history_snapshot h ON h.eventId = e.id ORDER BY e.timestamp DESC, e.remoteOrder DESC, e.id DESC",
@@ -247,14 +233,6 @@ interface HistoryDao {
         album: String?,
         artistNamesJson: String,
     ): Int
-
-    @Query("UPDATE event SET timestamp = :timestamp, source = :source, remoteSynced = :remoteSynced WHERE id = :id")
-    suspend fun updateCopiedHistoryEvent(
-        id: Long,
-        timestamp: LocalDateTime,
-        source: String,
-        remoteSynced: Boolean,
-    )
 
     @Query(
         "UPDATE event SET timestamp = :timestamp, remoteDateLabel = :label, remoteOrder = :remoteOrder, remoteSynced = 1, remoteAccountKey = :accountKey WHERE id = :id",

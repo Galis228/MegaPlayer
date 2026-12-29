@@ -82,7 +82,6 @@ import com.megaplayer.shared.ui.components.ReorderMenu
 import com.megaplayer.shared.ui.components.ScrollableListBox
 import com.megaplayer.shared.ui.components.ScrollingAddButton
 import com.megaplayer.shared.ui.components.SongListItem
-import com.megaplayer.shared.ui.components.mediumCollectionArtworkSize
 import com.megaplayer.shared.ui.components.rememberItemPlayback
 import com.megaplayer.shared.ui.components.rememberScrollingFabState
 import com.megaplayer.shared.ui.components.rememberSongTempos
@@ -102,9 +101,7 @@ import com.megaplayer.shared.ui.navigation.rememberHingeSplitState
 import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.tv.TvReorderScrollTarget
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
-import com.megaplayer.shared.ui.utils.desktopArrowScroll
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
-import com.megaplayer.shared.utils.isDesktop
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -432,14 +429,7 @@ fun PlaylistContent(
                     tvScrollTarget = null
                 }
                 val mediumArtworkSize =
-                    if (isDesktop && isMedium) {
-                        mediumCollectionArtworkSize(
-                            maxWidth,
-                            maxHeight - contentPadding.calculateTopPadding() - contentPadding.calculateBottomPadding(),
-                        )
-                    } else {
-                        160.dp
-                    }
+                    160.dp
                 LaunchedEffect(isSearchOpen, activeListState, isWide, loadingHeader, displayedSongs.size) {
                     if (isSearchOpen && !isWide) {
                         activeListState.animateScrollToItem(listOfNotNull(header).size + 1)
@@ -586,11 +576,7 @@ fun PlaylistContent(
                                                 modifier =
                                                     Modifier
                                                         .fillMaxSize()
-                                                        .padding(end = 16.dp)
-                                                        .desktopArrowScroll(
-                                                            activeListState,
-                                                            enabled = reorderableState?.isAnyItemDragging != true,
-                                                        ),
+                                                        .padding(end = 16.dp),
                                             ) {
                                                 itemsIndexed(displayedSongs, key = {
                                                     index,
@@ -678,15 +664,10 @@ fun PlaylistContent(
                     ScrollableListBox(activeListState, Modifier.fillMaxSize(), contentPadding) {
                         DragScrollableColumn(
                             state = activeListState,
-                            // Detaching a desktop scroll handler also cancels its child reorder gesture.
                             modifier =
                                 Modifier
                                     .fillMaxSize()
-                                    .onGloballyPositioned { listTop = it.positionInWindow().y }
-                                    .desktopArrowScroll(
-                                        activeListState,
-                                        enabled = reorderableState?.isAnyItemDragging != true,
-                                    ),
+                                    .onGloballyPositioned { listTop = it.positionInWindow().y },
                             contentPadding = contentPadding,
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
@@ -953,7 +934,7 @@ private fun LazyItemScope.PlaylistSongItem(
                 onArtistClick = onArtistClick,
                 trailingContent = trailingContent,
                 showThumbnail = true,
-                clickableMetadata = isDesktop,
+                clickableMetadata = false,
             )
         }
     } else {
@@ -993,7 +974,7 @@ private fun LazyItemScope.PlaylistSongItem(
                             },
                         ),
                     showThumbnail = true,
-                    clickableMetadata = isDesktop,
+                    clickableMetadata = false,
                     longClickEnabled = isTv,
                     leadingContent = {
                         ReorderMenu(
@@ -1125,7 +1106,7 @@ private fun PlaylistSuggestionItemRow(
             longClickEnabled = onAddSuggestion == null,
             onArtistClick = onArtistClick,
             showThumbnail = true,
-            clickableMetadata = isDesktop,
+            clickableMetadata = false,
             trailingContent =
                 onAddSuggestion?.let { add ->
                     {

@@ -97,7 +97,6 @@
     <string name="artist_list_separator">， </string>
     <string name="view_artist">瀏覽藝人</string>
     <string name="view_artists">瀏覽藝人</string>
-    <string name="view_song_info">歌曲詳細</string>
     <string name="view_album">瀏覽專輯</string>
     <string name="refetch">更新資料</string>
     <string name="share">分享</string>
@@ -182,7 +181,6 @@
     <string name="sleep_timer_fade">聲音淡出</string>
     <string name="sleep_timer_fade_description">在最後一分鐘減低音量</string>
     <string name="sleep_timer_end_of_playlist_description">睡眠定時器：播放清單結尾</string>
-    <string name="stopping_at_end_of_playlist">到播放清單結尾時暫停</string>
     <string name="error_unknown">未知的錯誤</string>
     <string name="external_activity_unavailable">沒有可用的應用程式能進行這個動作，或者存取被拒。</string>
     <!-- Player action -->
@@ -381,13 +379,6 @@
     <string name="metro_easter_egg_disabled">捷運模式以停用</string>
     <string name="metro_easter_egg_title">捷運模式</string>
     <string name="metro_easter_egg_description">讓 MP14 列車在你的播放器進度條上行駛。列車貼圖由 @ipsumhh (x.com/ipsumhh) 設計。</string>
-    <string name="devtools_render_backend">渲染後端</string>
-    <string name="devtools_render_backend_description">重啟應用程式以套用變更。</string>
-    <string name="devtools_render_backend_auto">自動</string>
-    <string name="devtools_render_backend_direct3d">Direct3D</string>
-    <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">軟體</string>
-    <string name="devtools_render_backend_metal">Metal</string>
     <string name="devtools_playback_log_title">應用程式事件紀錄</string>
     <string name="devtools_playback_log_count">%1$d 事件已被紀錄</string>
     <string name="devtools_playback_log_cleared">應用程式事件紀錄已被清除</string>
@@ -407,8 +398,6 @@
     <string name="material_you_description">使用自動產生的色彩配置</string>
     <string name="song_artwork_colors">歌曲封面中顏色</string>
     <string name="song_artwork_colors_description">以目前的歌曲封面覆寫應用程式色彩配置</string>
-    <string name="matugen_colors">Matugen 色彩</string>
-    <string name="matugen_colors_description">利用 Matugen 寫入 ~/.config/megaplayer/matugen.properties 的桌布色彩</string>
     <string name="theme_palette_content">內容</string>
     <string name="theme_palette_dynamic">動態</string>
     <string name="theme_palette_style">調色板樣式</string>
@@ -570,7 +559,6 @@
     <string name="automatic_backup_monthly">每個月</string>
     <string name="automatic_backup_restore">用自動備份檔還原</string>
     <string name="automatic_backup_restore_empty">沒有自動備份檔。</string>
-    <string name="automatic_backup_restore_desc">選擇一個自動備份檔進行還原。</string>
     <string name="foreign_import_title">從其他 App 匯入</string>
     <string name="foreign_import_success">匯入了 %1$d 首歌，%2$d 個喜歡，%3$d 個播放清單跟 %4$d 次播放次數</string>
     <string name="scrobble_connecting">連線中……</string>
@@ -685,7 +673,6 @@
     <string name="device_connect_device_type_wear_os">Wear OS</string>
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">未知設備</string>
-    <string name="device_connect_picker_title">連接到裝置</string>
     <!-- Crash report -->
     <!-- Side Menu -->
     <!-- Android UI strings -->
@@ -821,9 +808,6 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">還原 MegaPlayer 備份</string>
-    <string name="onboarding_backup_picker_error">無法開啟備份選擇器：%1$s</string>
-    <string name="onboarding_backup_restore_failed">還原失敗：%1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
@@ -945,24 +929,6 @@
     <string name="updates_notification_settings">Android 通知設定</string>
     <string name="widget_recognizer_open_result">開啟已辨識的歌曲</string>
     <string name="statistics_load_failed">無法更新統計資料。請重試。</string>
-    <string name="desktop_platform_unsupported">MegaPlayer 不支援這個作業系統。請使用 Windows 10 或更新版本、macOS，或 Omarchy 以外的 Linux 發行版。</string>
-    <string name="shortcut_toggle_expanded">展開或收合播放器</string>
-    <string name="desktop_display_unavailable">MegaPlayer 無法連線至這個工作階段的 X 顯示伺服器。請從已設定 DISPLAY 的桌面工作階段啟動。</string>
-    <string name="webkit_install_hint">內嵌登入需要 WebKitGTK 4.1（%1$s）。請使用系統套件管理員安裝。</string>
-    <string name="webkit_install_command">使用以下指令安裝：\n%1$s</string>
-    <string name="webkit_appimage_hint">AppImage 版本也會使用系統的 WebKitGTK 程式庫進行登入。</string>
-    <string name="search_history_keyboard_hint">使用 ↑/↓ 選取、Enter 搜尋，或 Delete 移除。</string>
-    <string name="video_stats_codec_bitrate_value">%1$s（%2$d kbps）</string>
-    <string name="video_stats_resolution_optimal_value">%1$s（最佳：%2$s）</string>
-    <string name="video_stats_fps_value">%1$s / %2$s 標稱值</string>
-    <string name="video_stats_dropped_frames_value">掉格 %1$d / %2$d（%3$s%）</string>
-    <string name="video_stats_av_sync_value">%1$s 毫秒（PTS：%2$s | 音訊：%3$s）</string>
-    <string name="video_stats_latency_value">%1$s 毫秒</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB（%3$s%）</string>
-    <string name="video_stats_position_volume_value">%1$s | 音量：%2$s</string>
-    <string name="download_folder_unavailable">無法使用這個資料夾。請選擇可寫入，且系統或沙箱允許 MegaPlayer 存取的資料夾。</string>
-    <string name="window_maximize">最大化</string>
-    <string name="window_restore">還原視窗</string>
     <string name="equalizer_stream_unavailable">這個串流無法使用等化器及前置放大器。播放支援的曲目時，變更才會生效。</string>
     <string name="sleep_timer_end_current_song_description">睡眠定時器：目前歌曲結束時</string>
     <string name="repeat_mode_description">重複播放：%1$s</string>
@@ -1041,11 +1007,9 @@
     <string name="settings_artist_banner_summary">選擇 YouTube、Apple Music、Last.fm 或自訂橫幅圖片</string>
     <string name="settings_auto_playlist_summary">在音樂庫顯示這個自動播放清單</string>
     <string name="settings_palette_style_summary">變更應用程式組合產生之主題色彩的方式</string>
-    <string name="settings_library_density_summary">音樂庫網格的欄數</string>
     <string name="settings_interface_density_summary">整個應用程式中文字、圖示與控制項的大小</string>
     <string name="settings_initial_tab_summary">選擇應用程式啟動時開啟的分頁</string>
     <string name="settings_bottom_navigation_summary">在寬螢幕上仍將導覽列放在底部</string>
-    <string name="settings_app_layout_summary">選擇內容與播放器在視窗中的配置</string>
     <string name="settings_swipe_sensitivity_summary">調整滑動切換歌曲的靈敏度</string>
     <string name="settings_player_control_summary">在展開的播放器中顯示這個控制項</string>
     <string name="settings_mini_player_control_summary">在迷你播放器中顯示這個控制項</string>
@@ -1064,12 +1028,7 @@
     <string name="settings_room_help_summary">房間代碼、主持人控制與歌曲建議</string>
     <string name="settings_room_address_summary">新增與管理自訂房間伺服器</string>
     <string name="settings_download_folder_summary">選擇已下載歌曲的儲存位置</string>
-    <string name="settings_reset_download_folder_summary">使用預設資料夾儲存已下載的歌曲</string>
-    <string name="settings_diagnostic_logs_summary">檢視並複製應用程式的診斷紀錄</string>
-    <string name="settings_log_directory_summary">在檔案管理員中瀏覽已儲存的紀錄檔</string>
-    <string name="settings_check_releases_summary">在 GitHub 上檢查 MegaPlayer 是否有較新版本</string>
     <string name="settings_share_apk_summary">以檔案形式分享已安裝應用程式的安裝套件</string>
-    <string name="settings_system_font_summary">使用作業系統提供的字型</string>
     <string name="settings_thumbnail_shape_summary">選擇展開播放器中的封面形狀</string>
     <string name="settings_audio_quality_summary">較高的音質會耗用更多流量與儲存空間</string>
     <string name="settings_resume_prompt_summary">應用程式啟動時，在繼續播放已儲存的佇列前詢問</string>

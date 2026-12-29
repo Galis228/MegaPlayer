@@ -949,17 +949,6 @@ internal fun CastState.afterDisconnect(
         mediaGeneration = mediaGeneration,
     )
 
-fun systemCastNetworkAddresses(): List<InetAddress> =
-    runCatching {
-        NetworkInterface
-            .getNetworkInterfaces()
-            ?.toList()
-            .orEmpty()
-            .filter { runCatching { it.isUp && !it.isLoopback }.getOrDefault(false) }
-            .flatMap { it.inetAddresses.toList() }
-            .filter { isLocalNetworkAddress(it) && !it.isLoopbackAddress }
-    }.getOrDefault(emptyList())
-
 fun mdnsCastDeviceId(
     protocol: CastProtocol,
     serviceName: String,
