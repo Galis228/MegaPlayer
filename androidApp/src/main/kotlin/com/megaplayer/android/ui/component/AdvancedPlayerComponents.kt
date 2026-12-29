@@ -9,7 +9,6 @@ import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.megaplayer.android.LocalIsGuestPlaybackLocked
 import com.megaplayer.shared.ui.components.SwipeGestureHandler as SharedSwipeGestureHandler
 
 @Composable
@@ -23,7 +22,6 @@ fun SwipeGestureHandler(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val isGuest = LocalIsGuestPlaybackLocked.current
     SharedSwipeGestureHandler(
         onSwipeLeft = onSwipeLeft,
         onSwipeRight = onSwipeRight,
@@ -31,7 +29,7 @@ fun SwipeGestureHandler(
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         },
         modifier = modifier,
-        enabled = enabled && !isGuest,
+        enabled = enabled,
         removeOnSwipeLeft = removeOnSwipeLeft,
         enableSwipeRight = enableSwipeRight,
         content = content,

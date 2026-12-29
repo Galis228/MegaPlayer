@@ -42,10 +42,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.datasource.ByteArrayDataSource
 import androidx.media3.datasource.DataSource
-import com.megaplayer.android.App
 import com.megaplayer.android.LocalPlaylistAdder
 import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
-import com.megaplayer.android.listentogether.AndroidListenTogetherManager
 import com.megaplayer.android.playback.PlayerConnection
 import com.megaplayer.android.playback.SongDownloadManager
 import com.megaplayer.android.ui.component.AdaptiveModalBottomSheet
@@ -70,8 +68,6 @@ import com.megaplayer.shared.generated.resources.copied
 import com.megaplayer.shared.generated.resources.remove_from_queue
 import com.megaplayer.shared.generated.resources.share_lyrics
 import com.megaplayer.shared.generated.resources.share_song_to_story
-import com.megaplayer.shared.listentogether.ListenTogetherManager
-import com.megaplayer.shared.listentogether.ListenTogetherRoomRole
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.LocalIsTv
@@ -79,7 +75,6 @@ import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.lyrics.LyricsShareDialog
 import com.megaplayer.shared.ui.components.rememberModalSheetState
-import com.megaplayer.shared.ui.menu.listenTogetherMenuAction
 import com.megaplayer.shared.ui.player.PlayerArtworkCrossfade
 import com.megaplayer.shared.ui.player.PlayerPlatform
 import com.megaplayer.shared.ui.settings.SettingsPageId
@@ -101,18 +96,9 @@ import com.megaplayer.shared.ui.menu.LyricsMenu as SharedLyricsMenu
 class AndroidPlayerPlatform(
     private val activity: Activity?,
     private val playerConnection: PlayerConnection,
-    private val listenTogetherManager: ListenTogetherManager?,
 ) : PlayerPlatform {
     override val supportsVideoPlayback = true
     override val supportsCasting = true
-
-    @Composable
-    override fun isListenTogetherGuest(): Boolean {
-        val manager = listenTogetherManager
-        val role by manager?.role?.collectAsState() ?: remember { mutableStateOf(ListenTogetherRoomRole.NONE) }
-        val isInRoom by manager?.isInRoom?.collectAsState() ?: remember { mutableStateOf(false) }
-        return isInRoom && role == ListenTogetherRoomRole.GUEST
-    }
 
     @Composable
     override fun isDeviceConnectActive(): Boolean {
@@ -298,7 +284,6 @@ class AndroidPlayerPlatform(
         onDismiss: () -> Unit,
         onNavigateToAlbum: (String) -> Unit,
         onNavigateToArtist: (String) -> Unit,
-        onNavigateToListenTogether: () -> Unit,
         onShowSongDetails: () -> Unit,
         extraActions: List<PlayerMenuAction>,
     ) {
@@ -317,7 +302,6 @@ class AndroidPlayerPlatform(
             onDismiss = onDismiss,
             onNavigateToAlbum = onNavigateToAlbum,
             onNavigateToArtist = onNavigateToArtist,
-            onNavigateToListenTogether = onNavigateToListenTogether,
             onShowSongDetails = onShowSongDetails,
             extraActions = extraActions,
         )
@@ -519,7 +503,6 @@ class AndroidPlayerPlatform(
         onShare: () -> Unit,
         onAltShare: (() -> Unit)?,
         onDownload: () -> Unit,
-        onNavigateToListenTogether: () -> Unit,
     ) {
         SongMenu(
             song = song,
@@ -535,16 +518,7 @@ class AndroidPlayerPlatform(
             onGoToArtist = onGoToArtist,
             onRemove = onRemoveFromQueue,
             removeLabel = stringResource(Res.string.remove_from_queue),
-            additionalActions = listOfNotNull(listenTogetherMenuAction(onDismiss, onNavigateToListenTogether)),
         )
-    }
-
-    override fun prepareListenTogetherQueueImport(
-        title: String,
-        songs: List<SongItem>,
-    ) {
-        val manager = listenTogetherManager ?: AndroidListenTogetherManager.initialize(activity ?: App.instance, playerConnection)
-        manager.prepareQueueImport(title, songs)
     }
 }
 

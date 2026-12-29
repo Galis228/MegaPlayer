@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -51,12 +50,10 @@ import com.megaplayer.shared.generated.resources.hours_and_minutes
 import com.megaplayer.shared.generated.resources.less_than_one_minute
 import com.megaplayer.shared.generated.resources.minutes
 import com.megaplayer.shared.generated.resources.more_options
-import com.megaplayer.shared.generated.resources.mute
 import com.megaplayer.shared.generated.resources.sleep_timer
 import com.megaplayer.shared.generated.resources.sleep_timer_end_current_song_description
 import com.megaplayer.shared.generated.resources.sleep_timer_end_of_playlist_description
 import com.megaplayer.shared.generated.resources.sleep_timer_remaining
-import com.megaplayer.shared.generated.resources.unmute
 import com.megaplayer.shared.generated.resources.volume
 import com.megaplayer.shared.model.RepeatMode
 import com.megaplayer.shared.playback.LocalPlayerSession
@@ -109,7 +106,6 @@ internal fun PlayerBottomControls(
     // Drops the space kept for a drag handle that only TV draws.
     compactHandleSpace: Boolean = false,
     modifier: Modifier = Modifier,
-    isListenTogetherGuest: Boolean = false,
     touchTarget: Dp = 40.dp,
     showQueueHandle: Boolean = true,
 ) {
@@ -205,7 +201,7 @@ internal fun PlayerBottomControls(
                     isQueueActive = false,
                     compact = false,
                     onShuffleClick =
-                        onToggleShuffle?.takeUnless { isListenTogetherGuest }?.let { toggleShuffle ->
+                        onToggleShuffle?.let { toggleShuffle ->
                             {
                                 Logger.d("Haptics", "Trigger PlayerScreen shuffle button click")
                                 hapticManager.toggle(!isShuffleOn)
@@ -214,14 +210,12 @@ internal fun PlayerBottomControls(
                         },
                     isShuffled = isShuffleOn,
                     onRepeatClick =
-                        if (!isListenTogetherGuest) {
+                        run {
                             {
                                 Logger.d("Haptics", "Trigger PlayerScreen repeat button click")
                                 hapticManager.perform(HapticEvent.PRESS)
                                 onToggleRepeat()
                             }
-                        } else {
-                            null
                         },
                     repeatMode =
                         when (repeatMode) {
@@ -230,7 +224,7 @@ internal fun PlayerBottomControls(
                             else -> RepeatMode.OFF
                         },
                     onSleepTimerClick =
-                        if (showSleepTimerButton && !isListenTogetherGuest) {
+                        if (showSleepTimerButton) {
                             {
                                 hapticManager.perform(HapticEvent.PRESS)
                                 onShowSleepTimer()
@@ -259,32 +253,6 @@ internal fun PlayerBottomControls(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (isListenTogetherGuest) {
-                    IconButton(
-                        onClick = {
-                            hapticManager.perform(HapticEvent.PRESS)
-                            if (volume > 0.01f) {
-                                playerConnection?.setVolume(0f)
-                            } else {
-                                playerConnection?.setVolume(lastAudibleVolume.coerceAtLeast(0.25f))
-                            }
-                        },
-                        modifier = Modifier.size(touchTarget),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            imageVector =
-                                if (volume > 0.01f) {
-                                    MegaPlayerIcons.AutoMirrored.Filled.VolumeUp
-                                } else {
-                                    MegaPlayerIcons.AutoMirrored.Filled.VolumeOff
-                                },
-                            contentDescription = stringResource(if (volume > 0.01f) Res.string.mute else Res.string.unmute),
-                            modifier = Modifier.size(22.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
 
                 FilledTonalIconButton(
                     onClick = {
@@ -316,14 +284,12 @@ internal fun PlayerBottomControls(
 }
 
 internal fun shouldShowVideoButton(
-    isListenTogetherGuest: Boolean,
     hideVideoSongs: Boolean,
     videoPlaybackEnabled: Boolean,
     songId: String?,
     isLocalSong: Boolean,
     isUploadedSong: Boolean,
 ): Boolean {
-    if (isListenTogetherGuest) return false
     if (hideVideoSongs || !videoPlaybackEnabled) return false
     if (songId == null) return false
     if (isLocalSong || isUploadedSong || songId.startsWith("local_")) return false

@@ -70,7 +70,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.extensions.isInternetConnected
-import com.megaplayer.android.listentogether.AndroidListenTogetherManager
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.ui.component.SwipeGestureHandler
 import com.megaplayer.android.ui.component.tabContentTopPadding
@@ -197,7 +196,6 @@ fun LibraryScreen(
     val errorOccurredText = stringResource(Res.string.error_occurred)
 
     val playerConnection = LocalPlayerConnection.current
-    val isGuestPlaybackLocked by AndroidListenTogetherManager.isGuestPlaybackLockedFlow.collectAsStateWithLifecycle()
     val currentSong by playerConnection?.currentSong?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val isPlaying by playerConnection?.isPlaying?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
     val rootActive = LocalRootContentActive.current
@@ -592,8 +590,7 @@ fun LibraryScreen(
                                 enabled =
                                     playerConnection != null &&
                                         Settings.shared.swipeToSong &&
-                                        ((item is SongItem && !item.isUnavailable && !isGridView) || searchQuery.isNotBlank()) &&
-                                        !isGuestPlaybackLocked,
+                                        ((item is SongItem && !item.isUnavailable && !isGridView) || searchQuery.isNotBlank()),
                                 content = content,
                             )
                         } else {

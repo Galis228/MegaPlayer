@@ -13,9 +13,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -26,18 +24,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -67,7 +58,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -76,8 +66,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -92,26 +80,18 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.media3.common.util.UnstableApi
 import coil3.imageLoader
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
-import coil3.request.allowHardware
-import coil3.toBitmap
-import com.megaplayer.android.LocalListenTogetherManager
 import com.megaplayer.android.LocalPlaylistAdder
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.ui.player.MusicVideoSurface
@@ -123,15 +103,12 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.error_occurred
 import com.megaplayer.shared.generated.resources.loading
 import com.megaplayer.shared.generated.resources.menu_stop
-import com.megaplayer.shared.generated.resources.mute
 import com.megaplayer.shared.generated.resources.next
 import com.megaplayer.shared.generated.resources.pause
 import com.megaplayer.shared.generated.resources.play
 import com.megaplayer.shared.generated.resources.previous
 import com.megaplayer.shared.generated.resources.subscribed_to_artist
 import com.megaplayer.shared.generated.resources.unknown_artist
-import com.megaplayer.shared.generated.resources.unmute
-import com.megaplayer.shared.listentogether.ListenTogetherRoomRole
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.isLive
 import com.megaplayer.shared.model.previewThumbnailUrl
@@ -164,17 +141,13 @@ import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.player.shouldShowMusicVideoSurface
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import timber.log.Timber
-import kotlin.math.PI
 import kotlin.math.absoluteValue
-import kotlin.math.roundToInt
 
 /** The bar of a song is as high as the one of a collapsed video. */
 internal val MiniPlayerHeight = VideoMiniPlayerHeight
@@ -196,12 +169,6 @@ fun MiniPlayer(
     val currentSong by playerConnection.currentSong.collectAsState(initial = null)
     val isPlaying by playerConnection.isPlaying.collectAsState(initial = false)
     val volume by playerConnection.volume.collectAsState(initial = 1f)
-    val listenTogetherManager = LocalListenTogetherManager.current
-    val listenTogetherRole by listenTogetherManager?.role?.collectAsState()
-        ?: remember { mutableStateOf(ListenTogetherRoomRole.NONE) }
-    val isInListenTogetherRoom by listenTogetherManager?.isInRoom?.collectAsState()
-        ?: remember { mutableStateOf(false) }
-    val isListenTogetherGuest = isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
     val isMuted = volume <= 0.01f
     val isPlaybackLoading by playerConnection.isPlaybackLoading.collectAsState(initial = false)
     val playbackResource by playerConnection.currentPlaybackResource.collectAsState(initial = null)
@@ -338,8 +305,8 @@ fun MiniPlayer(
                     },
                     onResetDragOffset = ::resetDragOffset,
                     swipeThreshold = swipeThreshold,
-                    canSkipNext = canSwipeNext && !isListenTogetherGuest,
-                    canSkipPrevious = canSkipPrevious && !isListenTogetherGuest,
+                    canSkipNext = canSwipeNext,
+                    canSkipPrevious = canSkipPrevious,
                     onSkipNext = { playerConnection.skipToNextTrack() },
                     onSkipPrevious = { playerConnection.skipToPreviousTrack() },
                 ),
@@ -366,16 +333,12 @@ fun MiniPlayer(
                 onDpadExpand()
             },
             onTogglePlayPause = {
-                hapticManager.toggle(if (isListenTogetherGuest) isMuted else !isPlaying)
-                if (isListenTogetherGuest) {
-                    playerConnection.setVolume(if (volume > 0.01f) 0f else 1f)
-                } else {
-                    playerConnection.togglePlayPause()
-                }
+                hapticManager.toggle(!isPlaying)
+                playerConnection.togglePlayPause()
             },
-            canSkipPrevious = canSkipPrevious && !isListenTogetherGuest,
+            canSkipPrevious = canSkipPrevious,
             onSkipPrevious = { playerConnection.skipToPrevious() },
-            canSkipNext = canSkipNext && !isListenTogetherGuest,
+            canSkipNext = canSkipNext,
             onSkipNext = {
                 hapticManager.perform(HapticEvent.PRESS)
                 playerConnection.skipToNext()
@@ -384,7 +347,6 @@ fun MiniPlayer(
                 hapticManager.perform(HapticEvent.CONFIRM)
                 onClose()
             },
-            isListenTogetherGuest = isListenTogetherGuest,
             isMuted = isMuted,
             onLike = { songId ->
                 hapticManager.toggle(!SongLikeState.isLiked(songId))
@@ -505,7 +467,6 @@ internal fun MiniPlayerCard(
     canSkipNext: Boolean,
     onSkipNext: () -> Unit,
     onClose: () -> Unit,
-    isListenTogetherGuest: Boolean,
     isMuted: Boolean,
     onLike: (songId: String) -> Unit,
     videoPlayer: androidx.media3.common.Player?,
@@ -689,7 +650,6 @@ internal fun MiniPlayerCard(
                 canSkipNext = canSkipNext,
                 onSkipNext = onSkipNext,
                 onClose = onClose,
-                isListenTogetherGuest = isListenTogetherGuest,
                 isMuted = isMuted,
                 onLike = onLike,
                 onAddToPlaylist = { addToPlaylist(listOf(currentSong)) },
@@ -754,7 +714,6 @@ private fun MiniPlayerContent(
     canSkipNext: Boolean,
     onSkipNext: () -> Unit,
     onClose: () -> Unit,
-    isListenTogetherGuest: Boolean,
     isMuted: Boolean,
     onLike: (songId: String) -> Unit,
     onAddToPlaylist: () -> Unit,
@@ -769,7 +728,6 @@ private fun MiniPlayerContent(
             song = currentSong,
             isPlaying = isPlaying,
             isLoading = isPlaybackLoading,
-            isGuest = isListenTogetherGuest,
             isMuted = isMuted,
             active = active,
             onTogglePlayPause = onTogglePlayPause,
@@ -828,7 +786,6 @@ private fun MiniPlayerContent(
             canSkipNext = canSkipNext,
             onSkipNext = onSkipNext,
             onClose = onClose,
-            isListenTogetherGuest = isListenTogetherGuest,
             isMuted = isMuted,
             videoPlayer = videoPlayer,
             showVideo = showVideo,
@@ -855,7 +812,6 @@ private fun FlatMiniPlayerContent(
     canSkipNext: Boolean,
     onSkipNext: () -> Unit,
     onClose: () -> Unit,
-    isListenTogetherGuest: Boolean,
     isMuted: Boolean,
     videoPlayer: androidx.media3.common.Player?,
     showVideo: Boolean,
@@ -943,16 +899,12 @@ private fun FlatMiniPlayerContent(
                     Icon(
                         imageVector =
                             when {
-                                isListenTogetherGuest && isMuted -> MegaPlayerIcons.AutoMirrored.Filled.VolumeOff
-                                isListenTogetherGuest -> MegaPlayerIcons.AutoMirrored.Filled.VolumeUp
                                 isPlaying -> MegaPlayerIcons.Rounded.Pause
                                 else -> MegaPlayerIcons.Rounded.PlayArrow
                             },
                         contentDescription =
                             stringResource(
                                 when {
-                                    isListenTogetherGuest && isMuted -> Res.string.unmute
-                                    isListenTogetherGuest -> Res.string.mute
                                     isPlaying -> Res.string.pause
                                     else -> Res.string.play
                                 },

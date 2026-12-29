@@ -71,7 +71,6 @@ import com.megaplayer.shared.auth.AuthManager
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.db.checkAndroidDatabaseVersion
 import com.megaplayer.shared.equalizer.EqualizerProfiles
-import com.megaplayer.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.megaplayer.shared.network.cancelCallsInOfflineMode
 import com.megaplayer.shared.playlist.PendingPlaylistAdds
 import com.megaplayer.shared.scrobble.ScrobbleSessions
@@ -333,7 +332,6 @@ class App :
             checkAndroidDatabaseVersion(this)
             legacyInstallMigration.hasLegacyInstallation()
         }
-        migrateCleartextIntegrations()
         // Consent must be migrated before Sentry reads it in finishInfrastructure.
         migrateTelemetryConsent()
         // The delegates cache the decrypted values used by playback and account observers.
@@ -348,7 +346,6 @@ class App :
             accountEmail
             accountChannelHandle
             accountThumbnail
-            listenTogetherDesktopSession
         }
 
         val koinStart = SystemClock.elapsedRealtime()
@@ -435,17 +432,6 @@ class App :
         if (Settings.shared.equalizerProfilesJson.isNotEmpty()) return
         val legacy = getSharedPreferences("nanosonic_eq_profiles", MODE_PRIVATE)
         EqualizerProfiles.migrateLegacy(legacy.getString("eq_profiles", null), legacy.getString("active_profile_id", null))
-    }
-
-    private fun migrateCleartextIntegrations() {
-        if (!isAllowedListenTogetherServerUrl(Settings.shared.listenTogetherServerUrl)) {
-            Settings.shared.listenTogetherServerUrl = Settings.DEFAULT_LISTEN_TOGETHER_SERVER_URL
-        }
-        Settings.shared.listenTogetherCustomServers =
-            Settings.shared.listenTogetherCustomServers
-                .lineSequence()
-                .filter(::isAllowedListenTogetherServerUrl)
-                .joinToString("\n")
     }
 
     private fun migrateTelemetryConsent() {

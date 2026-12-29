@@ -50,7 +50,6 @@ import com.megaplayer.shared.generated.resources.downloads
 import com.megaplayer.shared.generated.resources.history
 import com.megaplayer.shared.generated.resources.import_playlist
 import com.megaplayer.shared.generated.resources.integrations
-import com.megaplayer.shared.generated.resources.listen_together
 import com.megaplayer.shared.generated.resources.statistics
 import com.megaplayer.shared.generated.resources.update_pending
 import com.megaplayer.shared.model.HistoryEntryUi
@@ -69,7 +68,6 @@ class MusicYouLinks(
     val onTokenLogin: () -> Unit,
     val onUpdate: () -> Unit,
     val onStatistics: () -> Unit,
-    val onListenTogether: () -> Unit,
     val onDownloads: () -> Unit,
     val onImport: () -> Unit,
     val onIntegrations: () -> Unit,
@@ -152,9 +150,6 @@ fun MusicYouScreen(
         item(key = "links") {
             Column(Modifier.padding(top = 12.dp)) {
                 Line(MegaPlayerIcons.Outlined.SsidChart, stringResource(Res.string.statistics), onClick = links.onStatistics)
-                if (Settings.shared.listenTogetherEnabled) {
-                    Line(MegaPlayerIcons.Outlined.Group, stringResource(Res.string.listen_together), onClick = links.onListenTogether)
-                }
                 Line(
                     MegaPlayerIcons.Outlined.Download,
                     stringResource(Res.string.downloads),

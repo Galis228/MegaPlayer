@@ -54,7 +54,6 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.lifecycleScope
 import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
 import com.megaplayer.android.display.applyRefreshRatePreference
-import com.megaplayer.android.listentogether.AndroidListenTogetherManager
 import com.megaplayer.android.locale.AppLocale
 import com.megaplayer.android.onboarding.OnboardingDestination
 import com.megaplayer.android.onboarding.OnboardingScreen
@@ -116,7 +115,6 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_IMPORT_RESULT_MESSAGE = "import_result_message"
         const val ACTION_DOWNLOADS = "com.megaplayer.music.action.DOWNLOADS"
         const val ACTION_DOWNLOADS_CANCEL_ALL = "com.megaplayer.music.action.DOWNLOADS_CANCEL_ALL"
-        const val ACTION_LISTEN_TOGETHER = "com.megaplayer.music.action.LISTEN_TOGETHER"
         const val ACTION_LIBRARY = "com.megaplayer.music.action.LIBRARY"
         const val ACTION_YOUTUBE = "com.megaplayer.music.action.YOUTUBE"
         const val ACTION_SUBSCRIPTIONS = "com.megaplayer.music.action.SUBSCRIPTIONS"
@@ -281,7 +279,7 @@ class MainActivity : ComponentActivity() {
                     wantVideo = Settings.shared.videoViewerVisible,
                     canPlayLocally =
                         PlaybackNetworkStateStore.current.connected &&
-                            !AndroidListenTogetherManager.isGuestPlaybackLocked && !AndroidDeviceConnect.manager.remote.isActive,
+                            !AndroidDeviceConnect.manager.remote.isActive,
                 ) { source ->
                     get<StreamResolver>().resolve(
                         source.id,

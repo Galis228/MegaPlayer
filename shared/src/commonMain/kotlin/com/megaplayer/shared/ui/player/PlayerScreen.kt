@@ -1098,7 +1098,6 @@ fun PlayerScreen(
     onClose: () -> Unit = {},
     onNavigateToAlbum: (String) -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
-    onNavigateToListenTogether: () -> Unit = {},
     onNavigateToIntegrations: () -> Unit = {},
     onOpenLyricsSettings: (SettingsPageId) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -1205,7 +1204,6 @@ fun PlayerScreen(
 
     val isVideoViewerVisible by playerConnection?.isVideoViewerVisible?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible)
         ?: remember { mutableStateOf(true) }
-    val isListenTogetherGuest = platform.isListenTogetherGuest()
     val castState by playerConnection?.castState?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible) {
         it.copy(positionMs = 0L)
     } ?: remember {
@@ -1225,7 +1223,6 @@ fun PlayerScreen(
     val showVideoButton =
         Settings.shared.showPlayerVideoButton && platform.supportsVideoPlayback &&
             shouldShowVideoButton(
-                isListenTogetherGuest = isListenTogetherGuest,
                 hideVideoSongs = Settings.shared.hideVideoSongs,
                 videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
                 songId = currentSong?.id,
@@ -1291,7 +1288,7 @@ fun PlayerScreen(
             enabled = Settings.shared.swipeThumbnail,
             isTv = isTv,
             touchExplorationEnabled = platform.isTouchExplorationEnabled(),
-        ) && !isListenTogetherGuest
+        )
     val ignoresSystemBars = isImmersive && platform.canHideSystemBars()
     val shouldHideSystemBars =
         (isFullscreen && isPlayerContentVisible) ||
@@ -1741,7 +1738,7 @@ fun PlayerScreen(
                                 ),
                             )
                         }
-                        if (!isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible) {
+                        if (platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible) {
                             add(
                                 PlayerMenuAction(
                                     icon = if (castState.isConnected) MegaPlayerIcons.Filled.Cast else MegaPlayerIcons.Outlined.Cast,
@@ -2122,7 +2119,7 @@ fun PlayerScreen(
                         val sharedTransitionScope = this
                         if (isFullscreen) {
                             FullscreenPlayerContent(
-                                canControlPlayback = !isListenTogetherGuest,
+                                canControlPlayback = true,
                                 backHandlerEnabled = isPlayerBackHandlerEnabled,
                                 viewModel = viewModel,
                                 currentSong = currentSong,
@@ -2173,7 +2170,6 @@ fun PlayerScreen(
                                     onShareSong = { shareDisplayedSong() },
                                     onAltShareSong = copyDisplayedSongLink,
                                     onToggleLike = toggleDisplayedLike,
-                                    isListenTogetherGuest = isListenTogetherGuest,
                                     artworkSwipeEnabled = artworkSwipeEnabled,
                                     artworkSwipeSensitivity = Settings.shared.swipeSensitivity,
                                     onArtworkSeek = onArtworkSeek,
@@ -2224,7 +2220,6 @@ fun PlayerScreen(
                                     onShareSong = { shareDisplayedSong() },
                                     onAltShareSong = copyDisplayedSongLink,
                                     onToggleLike = toggleDisplayedLike,
-                                    isListenTogetherGuest = isListenTogetherGuest,
                                     artworkSwipeEnabled = artworkSwipeEnabled,
                                     artworkSwipeSensitivity = Settings.shared.swipeSensitivity,
                                     onArtworkSeek = onArtworkSeek,
@@ -2641,7 +2636,7 @@ fun PlayerScreen(
                                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                                         verticalAlignment = Alignment.CenterVertically,
                                                     ) {
-                                                        if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
+                                                        if (!isTv && platform.supportsCasting &&
                                                             Settings.shared.isPlayerCastButtonVisible
                                                         ) {
                                                             FilledIconButton(
@@ -2819,7 +2814,7 @@ fun PlayerScreen(
                                                                     translationY = direction * (1f - activeLyricsSpace) * centeringOffset
                                                                 }
                                                             }.artworkSeekGestures(
-                                                                seekEnabled = !isListenTogetherGuest,
+                                                                seekEnabled = true,
                                                                 stepMs = artworkSeekStepMs,
                                                                 onTap =
                                                                     if (isCanvasBackdropVisible && allowArtworkExpansion) {
@@ -3221,7 +3216,7 @@ fun PlayerScreen(
                                             duration = duration,
                                             isPlaying = isPlaying,
                                             textBackgroundColor = textBackgroundColor,
-                                            canSeek = !isListenTogetherGuest,
+                                            canSeek = true,
                                             isCasting = castState.isConnected,
                                             songId = currentSong?.id,
                                             isLive = uiState.isLive || playbackResource?.isLive == true,
@@ -3237,8 +3232,7 @@ fun PlayerScreen(
                                     exit = lyricsControlsExit,
                                 ) {
                                     Column {
-                                        if (!isListenTogetherGuest) {
-                                            Spacer(modifier = Modifier.height(8.dp))
+                                        Spacer(modifier = Modifier.height(8.dp))
 
                                             when (playerType) {
                                                 PlayerType.CLASSIC -> {
@@ -3326,7 +3320,6 @@ fun PlayerScreen(
                                                     )
                                                 }
                                             }
-                                        }
                                     }
                                 }
 
@@ -3406,13 +3399,11 @@ fun PlayerScreen(
                                                 isSleepTimerEnabled = sleepTimerState.isActive,
                                                 sleepTimerDescription = sleepTimerContentDescription(sleepTimerState),
                                                 onSleepTimerClick =
-                                                    if (!isListenTogetherGuest) {
+                                                    run {
                                                         {
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             showSleepTimerDialog = true
                                                         }
-                                                    } else {
-                                                        null
                                                     },
                                                 lyricsText = stringResource(Res.string.lyrics),
                                                 onQueueClick = {
@@ -3440,11 +3431,9 @@ fun PlayerScreen(
                                                 onShowPlayerMenu = { showPlayerMenu = true },
                                                 isLyricsVisible = uiState.isLyricsVisible,
                                                 onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
-                                                isListenTogetherGuest = isListenTogetherGuest,
                                                 onCastClick =
                                                     if (playerActionsAtBottom &&
                                                         !isTv &&
-                                                        !isListenTogetherGuest &&
                                                         platform.supportsCasting &&
                                                         Settings.shared.isPlayerCastButtonVisible
                                                     ) {
@@ -3518,10 +3507,6 @@ fun PlayerScreen(
                                                                 queueSheetState.collapseSoft()
                                                                 onNavigateToArtist(artistId)
                                                             },
-                                                            onNavigateToListenTogether = {
-                                                                queueSheetState.collapseSoft()
-                                                                onNavigateToListenTogether()
-                                                            },
                                                             modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
                                                             nestedScrollConnection =
                                                                 queueSheetState.preUpPostDownNestedScrollConnection,
@@ -3569,7 +3554,7 @@ fun PlayerScreen(
 
                     val hasVisibleControlsLoadingIndicator =
                         // Landscape ignores the portrait minimal canvas mode, and overlay controls keep their transport in fullscreen lyrics.
-                        controlsVisible && !isListenTogetherGuest && (!canvasMinimalUi || useLandscapeLayout) &&
+                        controlsVisible && (!canvasMinimalUi || useLandscapeLayout) &&
                             (!landscapeLyricsExpanded || landscapeOverlayControls)
                     if (
                         contentActive &&
@@ -3620,10 +3605,6 @@ fun PlayerScreen(
                                                         queueSheetState.collapseSoft()
                                                         onNavigateToArtist(artistId)
                                                     },
-                                                    onNavigateToListenTogether = {
-                                                        queueSheetState.collapseSoft()
-                                                        onNavigateToListenTogether()
-                                                    },
                                                     modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
                                                     nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
                                                     backHandlerEnabled = isPlayerBackHandlerEnabled,
@@ -3647,7 +3628,6 @@ fun PlayerScreen(
                                     onDismiss = { showPlayerMenu = false },
                                     onNavigateToAlbum = onNavigateToAlbum,
                                     onNavigateToArtist = onNavigateToArtist,
-                                    onNavigateToListenTogether = onNavigateToListenTogether,
                                     onShowSongDetails = {
                                         showPlayerMenu = false
                                         showSongDetails = true

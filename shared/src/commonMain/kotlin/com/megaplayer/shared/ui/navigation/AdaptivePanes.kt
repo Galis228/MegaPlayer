@@ -35,17 +35,6 @@ object AdaptivePaneDefaults {
     val MinimumPaneWidth = 280.dp
 }
 
-/**
- * Whether a container has room for two co-planar panes. Medium widths qualify only when a compact height leaves no room
- * to stack the panes, as on a phone or folded device in landscape.
- */
-fun hasRoomForTwoPanes(
-    width: Dp,
-    height: Dp,
-): Boolean =
-    width.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED ||
-        (width.widthBreakpoint == AdaptiveWidthBreakpoint.MEDIUM && height.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT)
-
 /** Tracks where a container sits in the window, so [splitsPanes] can check a separating vertical hinge against it. */
 @Stable
 class HingeSplitState internal constructor() {

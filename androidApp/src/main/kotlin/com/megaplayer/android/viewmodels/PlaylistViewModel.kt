@@ -7,8 +7,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room3.immediateTransaction
-import androidx.room3.useWriterConnection
 import com.megaplayer.shared.api.PlaylistNotFoundException
 import com.megaplayer.shared.api.PlaylistPage
 import com.megaplayer.shared.api.PlaylistSongAlreadyPresentException

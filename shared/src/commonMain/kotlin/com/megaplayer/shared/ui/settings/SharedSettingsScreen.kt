@@ -437,24 +437,6 @@ private fun CompactSettingsHome(
 }
 
 @Composable
-internal fun SettingsPageScreen(
-    page: SettingsPageRegistration,
-    onNavigateBack: () -> Unit,
-    bottomContentPadding: Dp = 0.dp,
-) {
-    CompactSettingsDetail(
-        page = page,
-        listState = rememberLazyListState(),
-        bottomContentPadding = bottomContentPadding,
-        pageContent = { _, _, _ -> },
-        highlightedItemId = null,
-        onBack = onNavigateBack,
-        onNavigate = {},
-        onSettingValueChanged = {},
-    )
-}
-
-@Composable
 private fun CompactSettingsDetail(
     page: SettingsPageRegistration,
     listState: LazyListState,

@@ -85,35 +85,8 @@ val generateRoomMigrationTestSchemas =
         outputDirectory.set(layout.buildDirectory.dir("generated/source/roomMigrationTest/kotlin"))
     }
 
-abstract class GenerateOpusTestFixture : DefaultTask() {
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.NONE)
-    abstract val fixture: RegularFileProperty
-
-    @get:OutputDirectory
-    abstract val outputDirectory: DirectoryProperty
-
-    @TaskAction
-    fun generate() {
-        val destination = outputDirectory.file("com/megaplayer/shared/playback/opus/OpusTestFixture.kt").get().asFile
-        destination.parentFile.mkdirs()
-        val encoded = Base64.getEncoder().encodeToString(fixture.get().asFile.readBytes())
-        destination.writeText(
-            "package com.megaplayer.shared.playback.opus\n" +
-                "import kotlin.io.encoding.Base64\n" +
-                "internal fun opusWebmFixture(): ByteArray = Base64.decode(\"$encoded\")\n",
-        )
-    }
-}
-
-val generateOpusTestFixture =
-    tasks.register<GenerateOpusTestFixture>("generateOpusTestFixture") {
-        fixture.set(layout.projectDirectory.file("src/androidHostTest/resources/ffmpeg/opus-251.webm"))
-        outputDirectory.set(layout.buildDirectory.dir("generated/opusTestFixture"))
-    }
-
 tasks.matching { it.name == "lintAnalyzeAndroidHostTest" || it.name == "generateAndroidHostTestLintModel" }.configureEach {
-    dependsOn(generateRoomMigrationTestSchemas, generateOpusTestFixture)
+    dependsOn(generateRoomMigrationTestSchemas)
 }
 
 val appVersion = providers.gradleProperty("appVersion").get()
@@ -243,7 +216,6 @@ kotlin {
         }
         getByName("commonTest") {
             kotlin.srcDir(generateRoomMigrationTestSchemas)
-            kotlin.srcDir(generateOpusTestFixture)
             dependencies {
                 implementation(kotlin("test"))
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:${libs.versions.kotlinxCoroutines.get()}")
@@ -276,7 +248,6 @@ kotlin {
             create("jvmSharedMain") {
                 dependsOn(getByName("commonMain"))
                 dependencies {
-                    implementation(project(":listenTogetherProto"))
                     compileOnly(libs.sentry)
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
@@ -809,7 +780,6 @@ val innerTubeStreamOrdinalFilter =
         .orElse(providers.provider { localProperties.getProperty("INNERTUBE_STREAM_ORDINAL_FILTER").orEmpty() }.filter { it.isNotBlank() })
         .orElse("")
 
-val runLiveSabrPlaybackTest = providers.systemProperty("runLiveSabrPlaybackTest").orElse("false")
 val sabrVideoId = providers.systemProperty("sabrVideoId").orElse("")
 val sabrUsePlaybackClock = providers.systemProperty("sabrUsePlaybackClock").orElse("true")
 val signedOutProbeVideoId =
@@ -847,7 +817,6 @@ tasks.withType<Test>().configureEach {
     inputs.property("innerTubeClientFilter", innerTubeClientFilter)
     inputs.property("innerTubeContentTypeFilter", innerTubeContentTypeFilter)
     inputs.property("innerTubeStreamOrdinalFilter", innerTubeStreamOrdinalFilter)
-    inputs.property("runLiveSabrPlaybackTest", runLiveSabrPlaybackTest)
     inputs.property("sabrVideoId", sabrVideoId)
     inputs.property("sabrUsePlaybackClock", sabrUsePlaybackClock)
     inputs.property("signedOutProbeVideoId", signedOutProbeVideoId)
@@ -884,7 +853,6 @@ tasks.withType<Test>().configureEach {
     systemProperty("innerTubeClientFilter", innerTubeClientFilter.get())
     systemProperty("innerTubeContentTypeFilter", innerTubeContentTypeFilter.get())
     systemProperty("innerTubeStreamOrdinalFilter", innerTubeStreamOrdinalFilter.get())
-    systemProperty("runLiveSabrPlaybackTest", runLiveSabrPlaybackTest.get())
     systemProperty("sabrVideoId", sabrVideoId.get())
     systemProperty("sabrUsePlaybackClock", sabrUsePlaybackClock.get())
     systemProperty("signedOutProbeVideoId", signedOutProbeVideoId.get())

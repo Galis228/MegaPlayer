@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
@@ -52,7 +51,6 @@ import com.megaplayer.shared.api.lastfm.lastFmLoginFailure
 import com.megaplayer.shared.api.listenbrainz.ListenBrainz
 import com.megaplayer.shared.api.teal.TealFm
 import com.megaplayer.shared.generated.resources.*
-import com.megaplayer.shared.listentogether.ListenTogetherManager
 import com.megaplayer.shared.remoteapi.remoteApiSupported
 import com.megaplayer.shared.scrobble.ScrobbleAccount
 import com.megaplayer.shared.scrobble.ScrobbleProvider
@@ -62,8 +60,6 @@ import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.mobile.MobileListenTogetherScreen
-import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -75,8 +71,6 @@ data class SharedIntegrationsHost(
     val bottomContentPadding: Dp = 0.dp,
     val initialPage: SettingsPageId? = null,
     val deviceConnect: DeviceConnectSettingsHost? = null,
-    val listenTogetherManager: ListenTogetherManager? = null,
-    val onOpenListenTogether: (() -> Unit)? = null,
     val onOpenUrl: (String) -> Unit = {},
     val onCopyText: (String, String) -> Unit = { _, _ -> },
     /** Copies a secret. Hosts that can mark clipboard content as sensitive do so; others copy it as normal text. */
@@ -142,36 +136,14 @@ fun SharedIntegrationsScreen(
     var accountRevision by remember { mutableIntStateOf(0) }
     var loginProvider by remember { mutableStateOf<ScrobbleProvider?>(null) }
 
-    var showListenTogether by remember { mutableStateOf(host.initialPage == SettingsPageId.LISTEN_TOGETHER) }
-    if (showListenTogether && host.listenTogetherManager != null) {
-        NavigationBackHandler(onBack = { showListenTogether = false })
-        MobileListenTogetherScreen(
-            manager = host.listenTogetherManager,
-            onBack = { showListenTogether = false },
-            onCopyText = host.onCopyText,
-            onShareText = host.onShareText,
-            onMessage = host.onMessage,
-            bottomInset = host.bottomContentPadding,
-            initialSettings = true,
-        )
-        return
-    }
-
     val settingsHost =
         SharedSettingsHost(
             platform = host.platform,
             onClose = host.onClose,
             title = stringResource(Res.string.integrations),
             bottomContentPadding = host.bottomContentPadding,
-            initialPage = host.initialPage?.takeUnless { it == SettingsPageId.LISTEN_TOGETHER },
+            initialPage = host.initialPage,
             singlePane = true,
-            externalPages = setOf(SettingsPageId.LISTEN_TOGETHER),
-            onOpenPage = { page ->
-                when (page) {
-                    SettingsPageId.LISTEN_TOGETHER -> host.onOpenListenTogether?.invoke() ?: run { showListenTogether = true }
-                    else -> Unit
-                }
-            },
         )
 
     SharedSettingsRegistryScreen(
@@ -310,29 +282,6 @@ private fun buildIntegrationsRegistry(
     if (remoteApiSupported) {
         builder.remoteApiPage(host.onCopyText, host.onCopySensitiveText, host.onRequestLocalNetworkAccess, host.onMessage)
     }
-    if (host.listenTogetherManager != null || host.onOpenListenTogether != null) {
-        builder.customPage(
-            SettingsPageId.LISTEN_TOGETHER,
-            stringResource(Res.string.listen_together),
-            settingsPageSubtitle(
-                stringResource(Res.string.settings_listen_together_overview),
-                integrationStatus(settings.listenTogetherEnabled, settings.listenTogetherUsername, requiresAccount = true),
-            ),
-            MegaPlayerIcons.Outlined.Headphones,
-            SettingsTone.BLUE,
-            searchTerms =
-                listOf(
-                    stringResource(Res.string.listen_together_description),
-                    stringResource(Res.string.username),
-                    stringResource(Res.string.listen_together_server),
-                    stringResource(Res.string.listen_together_blocked_users),
-                    stringResource(Res.string.listen_together_auto_approval_joins),
-                    stringResource(Res.string.listen_together_auto_approval_suggestions),
-                    stringResource(Res.string.listen_together_sync_volume),
-                    stringResource(Res.string.server_logs),
-                ),
-        )
-    }
     host.carLightsSettings?.let { carLightsGroups ->
         builder.page(
             SettingsPageId.CAR_LIGHTS,
@@ -360,7 +309,6 @@ private fun buildIntegrationsRegistry(
             SettingsPageId.SCROBBLING,
             SettingsPageId.DEVICE_CONNECT.takeIf { host.deviceConnect != null },
             SettingsPageId.REMOTE_API.takeIf { remoteApiSupported },
-            SettingsPageId.LISTEN_TOGETHER.takeIf { host.listenTogetherManager != null || host.onOpenListenTogether != null },
             SettingsPageId.CAR_LIGHTS.takeIf { host.carLightsSettings != null },
         ).toTypedArray(),
     )

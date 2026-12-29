@@ -9,9 +9,6 @@ import android.content.res.Configuration
 import android.widget.Toast
 import androidx.media3.datasource.DefaultHttpDataSource
 import coil3.ImageLoader
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
-import coil3.request.allowHardware
 import com.megaplayer.android.R
 import com.megaplayer.android.ui.player.CanvasCache
 import com.megaplayer.android.ui.player.canvasCacheIdentity
@@ -39,11 +36,9 @@ import com.megaplayer.shared.youtube.playback.PlaybackResource
 import com.metrolist.innertubex.extraction.ContentHints
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class AndroidPlayerPlatformServices(
     private val context: Context,

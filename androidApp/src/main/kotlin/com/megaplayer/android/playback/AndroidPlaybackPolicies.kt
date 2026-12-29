@@ -1,35 +1,10 @@
 package com.megaplayer.android.playback
 
-import android.accessibilityservice.AccessibilityServiceInfo
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.ConnectivityManager
-import android.os.Binder
-import android.os.Bundle
-import android.os.IBinder
-import android.os.SystemClock
-import android.view.accessibility.AccessibilityManager
-import androidx.compose.runtime.snapshotFlow
-import androidx.core.app.NotificationManagerCompat
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.session.CommandButton
-import androidx.media3.session.DefaultMediaNotificationProvider
-import androidx.media3.session.LibraryResult
-import androidx.media3.session.MediaConstants
-import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
-import androidx.media3.session.SessionCommand
-import androidx.media3.session.SessionError
-import androidx.media3.session.SessionResult
-import com.google.common.collect.ImmutableList
-import com.google.common.util.concurrent.Futures
-import com.google.common.util.concurrent.ListenableFuture
 import com.megaplayer.android.models.PersistPlayerState
 import com.megaplayer.shared.api.PlaylistPage
 import com.megaplayer.shared.model.SongItem
@@ -47,39 +22,16 @@ import com.megaplayer.shared.settings.MusicVideoQuality
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.youtube.extraction.models.toContentHints
 import com.megaplayer.shared.youtube.playback.PlaybackResource
-import com.metrolist.innertubex.extraction.AudioQuality
-import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.innertubex.sabr.SabrVideoVariant
-import com.metrolist.innertubex.sabr.findSabrProtocolException
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.guava.future
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.getString
-import org.koin.android.ext.android.inject
-import org.koin.core.component.KoinComponent
-import timber.log.Timber
-import java.io.IOException
-import java.net.InetAddress
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 internal const val NEXT_TRACK_PRELOAD_DELAY_MS = 1_500L
@@ -286,10 +238,9 @@ internal fun canSwapToAudioCounterpart(
     videoPlaybackEnabled: Boolean,
     networkConnected: Boolean,
     remotePlaybackActive: Boolean = false,
-    guestPlaybackLocked: Boolean = false,
     // Mix saves beats and transition times for the playlist's own recording, which can differ in length from the album track.
     mixed: Boolean = false,
-): Boolean = videoPlaybackEnabled && networkConnected && !remotePlaybackActive && !guestPlaybackLocked && !mixed
+): Boolean = videoPlaybackEnabled && networkConnected && !remotePlaybackActive && !mixed
 
 internal fun isQueuePlaybackModeCurrent(
     song: SongItem,
@@ -569,14 +520,12 @@ class AutomotivePlaybackRequestGate internal constructor(
 
     @Synchronized
     internal fun start(
-        isGuestPlaybackLocked: Boolean,
         reservedGeneration: Long? = null,
     ): Long {
         val requestGeneration = reservedGeneration ?: PlaybackSelections.reserve()
         if (requestGeneration <= generation) throw CancellationException()
         generation = requestGeneration
         pendingApplication = null
-        if (isGuestPlaybackLocked) throw CancellationException()
         return PlaybackSelections.select(requestGeneration)
     }
 
@@ -761,31 +710,6 @@ internal fun PersistPlayerState.restoredPlaybackState(
     val restoredQueue = queue.snapshot()
     return copy(currentPosition = currentPosition.takeIf { currentSurvives } ?: 0L) to restoredQueue
 }
-
-@UnstableApi
-internal fun isGuestRestrictedPlayerCommand(command: Int): Boolean =
-    when (command) {
-        Player.COMMAND_PLAY_PAUSE,
-        Player.COMMAND_STOP,
-        Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
-        Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
-        Player.COMMAND_SEEK_BACK,
-        Player.COMMAND_SEEK_FORWARD,
-        Player.COMMAND_SEEK_TO_MEDIA_ITEM,
-        Player.COMMAND_SEEK_TO_NEXT,
-        Player.COMMAND_SEEK_TO_PREVIOUS,
-        Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
-        Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-        Player.COMMAND_SET_SHUFFLE_MODE,
-        Player.COMMAND_SET_REPEAT_MODE,
-        Player.COMMAND_SET_SPEED_AND_PITCH,
-        Player.COMMAND_CHANGE_MEDIA_ITEMS,
-        Player.COMMAND_SET_MEDIA_ITEM,
-        Player.COMMAND_PREPARE,
-        -> true
-
-        else -> false
-    }
 
 internal fun automotivePlayerCommands(): Player.Commands =
     MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS

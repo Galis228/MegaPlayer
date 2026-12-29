@@ -61,7 +61,6 @@ import com.megaplayer.shared.constants.AutomixMobileDataKey
 import com.megaplayer.shared.constants.BlockAiSlopArtistsKey
 import com.megaplayer.shared.constants.BlockedArtistsUndoHintShownKey
 import com.megaplayer.shared.constants.BlockedSongsUndoHintShownKey
-import com.megaplayer.shared.constants.BlockedUsersUndoHintShownKey
 import com.megaplayer.shared.constants.CachedCollectionSortDirectionKey
 import com.megaplayer.shared.constants.CachedCollectionSortKey
 import com.megaplayer.shared.constants.CachedSongsCustomOrderKey
@@ -146,8 +145,6 @@ import com.megaplayer.shared.constants.LikedSongsOrderAccountKey
 import com.megaplayer.shared.constants.LikedSongsOrderCustomizedKey
 import com.megaplayer.shared.constants.LikedSongsRecencyJsonKey
 import com.megaplayer.shared.constants.ListenBrainzApiUrlKey
-import com.megaplayer.shared.constants.ListenTogetherEnabledKey
-import com.megaplayer.shared.constants.ListenTogetherServerMetadataKey
 import com.megaplayer.shared.constants.LoudnessLevelKey
 import com.megaplayer.shared.constants.LyricsActiveByRealTimingKey
 import com.megaplayer.shared.constants.LyricsAlwaysShowBackgroundLinesKey
@@ -881,16 +878,6 @@ class Settings(
     var pendingScrobblesJson by preference("[]")
     var corruptPendingScrobblesJson by preference("")
     var systemInDarkTheme by preference(false)
-    var listenTogetherEnabled by preference(ListenTogetherEnabledKey, true)
-    var listenTogetherDesktopSession by preference("")
-    var listenTogetherUsername by preference("")
-    var listenTogetherServerUrl by preference(DEFAULT_LISTEN_TOGETHER_SERVER_URL)
-    var listenTogetherCustomServers by preference("")
-    var listenTogetherServerMetadata by preference(ListenTogetherServerMetadataKey, "{}")
-    var listenTogetherAutoApproveJoinRequests by preference(false)
-    var listenTogetherAutoApproveSongSuggestions by preference(false)
-    var listenTogetherSyncHostVolume by preference(true)
-    var listenTogetherBlockedUsers by preference("")
 
     var deviceConnectEnabled by preference(false)
     var deviceConnectDeviceId by preference("")
@@ -1146,7 +1133,6 @@ class Settings(
     var hiddenHomeUndoHintShown by preference(HiddenHomeUndoHintShownKey, false)
     var blockedArtistsUndoHintShown by preference(BlockedArtistsUndoHintShownKey, false)
     var blockedSongsUndoHintShown by preference(BlockedSongsUndoHintShownKey, false)
-    var blockedUsersUndoHintShown by preference(BlockedUsersUndoHintShownKey, false)
 
     var hiddenLibraryPlaylistsJson by preference("[]")
     var hiddenHomeItemsJson by preference(HiddenHomeItemsJsonKey, "[]")
@@ -1162,7 +1148,6 @@ class Settings(
             NavItem(NavigationId.LIBRARY),
             NavItem(NavigationId.HISTORY),
             NavItem(NavigationId.STATISTICS),
-            NavItem(NavigationId.LISTEN_TOGETHER),
         ).joinToString(",") { "${it.id}:${it.visible}" },
     )
 
@@ -1648,7 +1633,6 @@ class Settings(
                 )
         private val backupExcludedKeys = nonPortableKeys - backupCredentialKeys
         private const val PORTABLE_SETTINGS_VERSION = 1
-        const val DEFAULT_LISTEN_TOGETHER_SERVER_URL = "wss://metroserverx.meowery.eu/ws"
         const val DEFAULT_FARADAY_PLAYER_CONFIG_URL =
             "https://raw.githubusercontent.com/MetrolistGroup/faraday/master/registry/player_configs.json"
 

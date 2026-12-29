@@ -177,13 +177,6 @@
                 <data android:pathPrefix="/artist/" />
             </intent-filter>
 
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="metrolist" android:host="listen-together" />
-            </intent-filter>
-
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
@@ -419,10 +412,6 @@
                 <category android:name="androidx.car.app.category.MEDIA" />
             </intent-filter>
         </service>
-
-        <receiver
-            android:name="com.megaplayer.android.listentogether.ListenTogetherNotificationReceiver"
-            android:exported="false" />
 
         <receiver
             android:name="com.megaplayer.android.playback.DownloadNotificationReceiver"

@@ -11,7 +11,6 @@ import com.megaplayer.android.ui.screens.settings.IntegrationsScreen as Settings
 @Composable
 fun IntegrationsScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToListenTogether: () -> Unit,
 ) {
-    SettingsIntegrationsScreen(onNavigateBack = onNavigateBack, onNavigateToListenTogether = onNavigateToListenTogether)
+    SettingsIntegrationsScreen(onNavigateBack = onNavigateBack)
 }

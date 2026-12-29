@@ -245,7 +245,6 @@ internal fun TabletPlayerContent(
     onShareSong: () -> Unit,
     onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
     onToggleLike: () -> Unit,
-    isListenTogetherGuest: Boolean,
     artworkSwipeEnabled: Boolean,
     artworkSwipeSensitivity: Float,
     onArtworkSeek: (Long) -> Unit,
@@ -369,7 +368,7 @@ internal fun TabletPlayerContent(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 val showCastButton =
-                                    !isTv && !isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
+                                    !isTv && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
                                 if (showTopCollapseButton && isTv && onClose != null) {
                                     LandscapePlayerCollapseButton(
                                         isClassic = playerType == PlayerType.CLASSIC,
@@ -486,7 +485,7 @@ internal fun TabletPlayerContent(
                                         Modifier
                                             .requiredSize(artworkSize)
                                             .artworkSeekGestures(
-                                                seekEnabled = !isListenTogetherGuest,
+                                                seekEnabled = true,
                                                 stepMs = artworkSeekStepMs,
                                                 onTap = null,
                                                 tapLabel = null,
@@ -613,7 +612,7 @@ internal fun TabletPlayerContent(
                                     duration = duration,
                                     isPlaying = isPlaying,
                                     textBackgroundColor = textBackgroundColor,
-                                    canSeek = !isListenTogetherGuest,
+                                    canSeek = true,
                                     isCasting = castState.isConnected,
                                     songId = currentSong?.id,
                                     timerTextStyle = MaterialTheme.typography.labelLarge,
@@ -622,8 +621,7 @@ internal fun TabletPlayerContent(
 
                                 Spacer(modifier = Modifier.height(if (compactHeight) 4.dp else 8.dp))
 
-                                if (!isListenTogetherGuest) {
-                                    if (playerType == PlayerType.VINTAGE || playerType == PlayerType.CLASSIC) {
+                                if (playerType == PlayerType.VINTAGE || playerType == PlayerType.CLASSIC) {
                                         VintagePlayerControls(
                                             playPauseFocusRequester = playPauseFocusRequester,
                                             text = vintagePlayerControlsText(),
@@ -664,7 +662,6 @@ internal fun TabletPlayerContent(
                                             playPauseFocusRequester = playPauseFocusRequester,
                                         )
                                     }
-                                }
                             }
                         }
                     }
@@ -689,7 +686,6 @@ internal fun TabletPlayerContent(
                         isLyricsVisible = uiState.isLyricsVisible,
                         onIsLyricsVisibleChange = onIsLyricsVisibleChange,
                         modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
-                        isListenTogetherGuest = isListenTogetherGuest,
                         touchTarget = if (compactWidth) 40.dp else 48.dp,
                     )
                 }
@@ -963,7 +959,6 @@ internal fun LandscapePlayerContent(
     onShareSong: () -> Unit,
     onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
     onToggleLike: () -> Unit,
-    isListenTogetherGuest: Boolean,
     artworkSwipeEnabled: Boolean,
     artworkSwipeSensitivity: Float,
     onArtworkSeek: (Long) -> Unit,
@@ -1142,20 +1137,18 @@ internal fun LandscapePlayerContent(
                 modifier = modifier,
                 compact = compactHeight,
                 onShuffleClick =
-                    if (!isListenTogetherGuest) {
+                    run {
                         {
                             hapticManager.toggle(!isShuffleOn)
                             viewModel.toggleShuffle()
                         }
-                    } else {
-                        null
                     },
                 isShuffled = isShuffleOn,
                 onRepeatClick =
                     {
                         hapticManager.perform(HapticEvent.PRESS)
                         viewModel.toggleRepeat()
-                    }.takeUnless { isListenTogetherGuest },
+                    },
                 repeatMode =
                     when (repeatMode) {
                         1 -> RepeatMode.ONE
@@ -1163,13 +1156,11 @@ internal fun LandscapePlayerContent(
                         else -> RepeatMode.OFF
                     },
                 onSleepTimerClick =
-                    if (!isListenTogetherGuest) {
+                    run {
                         {
                             hapticManager.perform(HapticEvent.PRESS)
                             onShowSleepTimer()
                         }
-                    } else {
-                        null
                     },
                 isSleepTimerActive = sleepTimerState.isActive,
                 sleepTimerDisplay =
@@ -1203,7 +1194,7 @@ internal fun LandscapePlayerContent(
                     color = Color.White.copy(alpha = 0.9f),
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).padding(vertical = 2.dp),
                 )
-                if (!isListenTogetherGuest && controlsVisible) {
+                if (controlsVisible) {
                     Spacer(Modifier.height(8.dp))
                     PlayerPrimaryControls(
                         isPlaying = isPlaying,
@@ -1249,13 +1240,11 @@ internal fun LandscapePlayerContent(
                         isSleepTimerEnabled = sleepTimerState.isActive,
                         sleepTimerDescription = sleepTimerContentDescription(sleepTimerState),
                         onSleepTimerClick =
-                            if (!isListenTogetherGuest) {
+                            run {
                                 {
                                     hapticManager.perform(HapticEvent.PRESS)
                                     onShowSleepTimer()
                                 }
-                            } else {
-                                null
                             },
                         lyricsText = stringResource(Res.string.lyrics),
                         onQueueClick = {
@@ -1482,7 +1471,7 @@ internal fun LandscapePlayerContent(
                                                 )
                                             }
                                         ).clipToBounds().artworkSeekGestures(
-                                            seekEnabled = !isListenTogetherGuest,
+                                            seekEnabled = true,
                                             stepMs = artworkSeekStepMs,
                                             onTap = null,
                                             tapLabel = null,
@@ -1779,7 +1768,7 @@ internal fun LandscapePlayerContent(
                                 duration = duration,
                                 isPlaying = isPlaying,
                                 textBackgroundColor = controlsColor,
-                                canSeek = !isListenTogetherGuest,
+                                canSeek = true,
                                 isCasting = castState.isConnected,
                                 songId = currentSong?.id,
                                 timerTextStyle = MaterialTheme.typography.labelLarge,
@@ -1799,8 +1788,7 @@ internal fun LandscapePlayerContent(
                                 exit = shrinkVertically() + fadeOut(),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                if (!isListenTogetherGuest) {
-                                    when {
+                                when {
                                         isClassic -> {
                                             VintageClassicControls(
                                                 playPauseFocusRequester = playPauseFocusRequester,
@@ -1901,7 +1889,6 @@ internal fun LandscapePlayerContent(
                                             )
                                         }
                                     }
-                                }
                             }
                             if (!isTv && !centerControls) Spacer(Modifier.weight(1f))
                         }
@@ -1932,7 +1919,7 @@ internal fun LandscapePlayerContent(
                             duration = duration,
                             isPlaying = isPlaying,
                             textBackgroundColor = Color.White,
-                            canSeek = !isListenTogetherGuest,
+                            canSeek = true,
                             isCasting = castState.isConnected,
                             songId = currentSong?.id,
                             timerTextStyle = MaterialTheme.typography.labelLarge,

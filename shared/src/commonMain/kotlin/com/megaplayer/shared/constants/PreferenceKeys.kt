@@ -5,8 +5,6 @@
 
 package com.megaplayer.shared.constants
 
-val ListenTogetherEnabledKey = "listenTogetherEnabled"
-val ListenTogetherServerMetadataKey = "listenTogetherServerMetadata"
 val TokenLoginWarningDismissedKey = "tokenLoginWarningDismissed"
 val SupportPromptDismissedKey = "supportPromptDismissed"
 val SupportPromptLaunchesKey = "supportPromptLaunches"
@@ -33,8 +31,6 @@ val HiddenLibraryUndoHintShownKey = "hiddenLibraryUndoHintShown"
 val HiddenHomeUndoHintShownKey = "hiddenHomeUndoHintShown"
 val BlockedArtistsUndoHintShownKey = "blockedArtistsUndoHintShown"
 val BlockedSongsUndoHintShownKey = "blockedSongsUndoHintShown"
-val BlockedUsersUndoHintShownKey = "blockedUsersUndoHintShown"
-
 val ArtistNameAliasesJsonKey = "artistNameAliasesJson"
 val PreferWordSyncedLyricsKey = "preferWordSyncedLyrics"
 val LyricsYoutubeCaptionsEnabledKey = "lyricsYoutubeCaptionsEnabled"

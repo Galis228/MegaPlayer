@@ -5,7 +5,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -32,7 +31,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
@@ -42,7 +40,6 @@ import com.megaplayer.android.youtube.YouTubeSection
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.filter_library
 import com.megaplayer.shared.generated.resources.home
-import com.megaplayer.shared.generated.resources.listen_together
 import com.megaplayer.shared.generated.resources.menu_history
 import com.megaplayer.shared.generated.resources.mysterious_fourth_tab
 import com.megaplayer.shared.generated.resources.recognize_nearby_music
@@ -80,7 +77,6 @@ val Screen.labelRes: StringResource?
             Screen.Settings -> Res.string.settings
             Screen.History -> Res.string.menu_history
             Screen.Statistics -> Res.string.statistics
-            Screen.ListenTogether -> Res.string.listen_together
             else -> null
         }
 
@@ -117,7 +113,6 @@ val Screen.icon: ImageVector?
             Screen.YouTubeYou -> MegaPlayerIcons.Outlined.AccountCircle
             Screen.History -> MegaPlayerIcons.Outlined.History
             Screen.Statistics -> MegaPlayerIcons.Outlined.SsidChart
-            Screen.ListenTogether -> MegaPlayerIcons.Outlined.Group
             else -> null
         }
 
@@ -133,7 +128,6 @@ val Screen.iconFilled: ImageVector?
             Screen.YouTubeYou -> MegaPlayerIcons.Filled.AccountCircle
             Screen.History -> MegaPlayerIcons.Filled.History
             Screen.Statistics -> MegaPlayerIcons.Filled.SsidChart
-            Screen.ListenTogether -> MegaPlayerIcons.Outlined.Group
             else -> null
         }
 

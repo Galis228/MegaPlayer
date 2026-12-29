@@ -4,14 +4,12 @@ import android.os.SystemClock
 import androidx.compose.runtime.snapshotFlow
 import androidx.media3.common.Player
 import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
-import com.megaplayer.android.listentogether.AndroidListenTogetherManager
 import com.megaplayer.shared.api.musicvideo.CounterpartPositionMap
 import com.megaplayer.shared.api.musicvideo.MusicTrackResult
 import com.megaplayer.shared.api.musicvideo.MusicVideoResolver
 import com.megaplayer.shared.api.musicvideo.MusicVideoResult
 import com.megaplayer.shared.deviceconnect.DcPlaybackAction
 import com.megaplayer.shared.deviceconnect.DcPlaybackCommand
-import com.megaplayer.shared.deviceconnect.DcSyncError
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.music_track_unavailable
 import com.megaplayer.shared.generated.resources.music_video_not_found
@@ -55,7 +53,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import timber.log.Timber
-import java.io.IOException
 import kotlin.math.abs
 import kotlin.time.Clock
 
@@ -242,10 +239,6 @@ internal class AndroidVideoModeController(
     fun toggleVideoMode() {
         if (!Settings.shared.musicVideoPlaybackEnabled || _isVideoModeResolving.value) return
         val sync = AndroidDeviceConnect.manager.remote
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked) {
-            if (sync.isActive) sync.reportError(DcSyncError.NOT_ALLOWED)
-            return
-        }
         player.currentSong.value ?: return
         setVideoMode(!_isVideoViewerVisible.value)
     }
@@ -460,7 +453,7 @@ internal class AndroidVideoModeController(
                     fun canCommit(): Boolean =
                         (!wantVideo || Settings.shared.musicVideoPlaybackEnabled) &&
                             isCurrentVideoModeTarget(target, generation) &&
-                            (playbackSong.id == sourceSong.id || (!sync.isActive && !AndroidListenTogetherManager.isGuestPlaybackLocked))
+                            (playbackSong.id == sourceSong.id || (!sync.isActive))
 
                     if (!canCommit()) return@launch
                     val result = fetchPlaybackResource(playbackSong, wantVideo)

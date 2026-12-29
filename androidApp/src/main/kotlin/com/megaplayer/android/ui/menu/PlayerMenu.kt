@@ -31,7 +31,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -55,9 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.megaplayer.android.LocalListenTogetherManager
 import com.megaplayer.android.LocalPlaylistAdder
-import com.megaplayer.android.listentogether.AndroidListenTogetherManager
 import com.megaplayer.android.playback.AudioCacheManager
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.playback.SongDownloadManager
@@ -73,7 +70,6 @@ import com.megaplayer.shared.generated.resources.blocked_artists_count
 import com.megaplayer.shared.generated.resources.could_not_queue_download
 import com.megaplayer.shared.generated.resources.disliked_song
 import com.megaplayer.shared.generated.resources.download_not_found
-import com.megaplayer.shared.generated.resources.listen_together
 import com.megaplayer.shared.generated.resources.music_video_quality_auto
 import com.megaplayer.shared.generated.resources.music_video_quality_resolution
 import com.megaplayer.shared.generated.resources.music_video_resolution
@@ -93,7 +89,6 @@ import com.megaplayer.shared.generated.resources.tempo_and_pitch
 import com.megaplayer.shared.generated.resources.unknown
 import com.megaplayer.shared.generated.resources.unknown_artist
 import com.megaplayer.shared.generated.resources.volume
-import com.megaplayer.shared.listentogether.ListenTogetherRoomRole
 import com.megaplayer.shared.model.previewAspectRatio
 import com.megaplayer.shared.playback.LocalPlayerSession
 import com.megaplayer.shared.settings.MusicVideoQuality
@@ -124,7 +119,6 @@ import com.megaplayer.shared.ui.menu.dislikeMenuAction
 import com.megaplayer.shared.ui.menu.equalizerMenuAction
 import com.megaplayer.shared.ui.menu.rememberDeleteUploadAction
 import com.megaplayer.shared.ui.menu.songPrimaryActions
-import com.megaplayer.shared.ui.menu.suggestToHostMenuAction
 import com.megaplayer.shared.ui.menu.tempoPitchMenuAction
 import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.navigation.acceptsInput
@@ -152,7 +146,6 @@ fun PlayerMenu(
     onDismiss: () -> Unit,
     onNavigateToAlbum: (String) -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
-    onNavigateToListenTogether: () -> Unit = {},
     onShowSongDetails: () -> Unit = onDismiss,
     extraActions: List<PlayerMenuAction> = emptyList(),
 ) {
@@ -180,13 +173,6 @@ fun PlayerMenu(
     val downloadManager: SongDownloadManager = koinInject()
     val audioCacheManager: AudioCacheManager = koinInject()
     val requireDownloadNotifications = rememberDownloadPermissionGate()
-    val listenTogetherManager = LocalListenTogetherManager.current
-    val listenTogetherRole by listenTogetherManager?.role?.collectAsState()
-        ?: remember { mutableStateOf(ListenTogetherRoomRole.NONE) }
-    val isInListenTogetherRoom by listenTogetherManager?.isInRoom?.collectAsState()
-        ?: remember { mutableStateOf(false) }
-
-    val isGuest = isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
 
     val systemEqualizerUnavailable = stringResource(Res.string.system_equalizer_unavailable)
     val systemEqualizerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
@@ -244,7 +230,7 @@ fun PlayerMenu(
                                 pitch = playbackPitch,
                                 onSpeedChange = onPlaybackSpeedChange,
                                 onPitchChange = onPlaybackPitchChange,
-                                speedEnabled = !isInListenTogetherRoom,
+                                speedEnabled = true,
                                 varispeed = Settings.shared.varispeed,
                                 onDone = onBack,
                             )
@@ -302,7 +288,7 @@ fun PlayerMenu(
                             onSpeedChange = onPlaybackSpeedChange,
                             pitch = playbackPitch,
                             onPitchChange = onPlaybackPitchChange,
-                            speedEnabled = !isInListenTogetherRoom,
+                            speedEnabled = true,
                             varispeed = Settings.shared.varispeed,
                             onBack = { showPlaybackSpeed = false },
                         )
@@ -404,7 +390,6 @@ fun PlayerMenu(
                                     actions =
                                         songPrimaryActions(
                                             onDismiss = onDismiss,
-                                            isGuest = isGuest,
                                             onStartRadio = currentSong?.let { song -> { playerViewModel.startRadio(song.toSongItem()) } },
                                             onAddToPlaylist = {
                                                 currentSong?.toSongItem()?.let { song ->
@@ -416,20 +401,6 @@ fun PlayerMenu(
                                             onAltShare = { playerViewModel.copySongLink() },
                                         ),
                                 )
-                            }
-
-                            if (isGuest) {
-                                item {
-                                    PlayerMenuActionGroup(
-                                        actions =
-                                            listOf(
-                                                suggestToHostMenuAction(onDismiss) {
-                                                    currentSong?.toSongItem()?.let { AndroidListenTogetherManager.suggestTrack(it) }
-                                                    Toast.makeText(context, suggestedToHostText, Toast.LENGTH_SHORT).show()
-                                                },
-                                            ),
-                                    )
-                                }
                             }
 
                             deleteUploadAction?.let { action ->
@@ -457,7 +428,7 @@ fun PlayerMenu(
                                 )
                             }
 
-                            if (uiState.isVideoModeActive && !isInListenTogetherRoom) {
+                            if (uiState.isVideoModeActive) {
                                 item {
                                     PlayerMenuActionGroup(
                                         actions =
@@ -564,24 +535,6 @@ fun PlayerMenu(
                                 )
                             }
 
-                            if (Settings.shared.listenTogetherEnabled) {
-                                item {
-                                    PlayerMenuActionGroup(
-                                        actions =
-                                            listOf(
-                                                PlayerMenuAction(
-                                                    icon = MegaPlayerIcons.Default.Groups,
-                                                    title = stringResource(Res.string.listen_together),
-                                                    onClick = {
-                                                        onDismiss()
-                                                        onNavigateToListenTogether()
-                                                    },
-                                                ),
-                                            ),
-                                    )
-                                }
-                            }
-
                             item {
                                 PlayerMenuActionGroup(
                                     actions =
@@ -596,7 +549,7 @@ fun PlayerMenu(
                                                 }
                                             }),
                                             tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
-                                            playerSession?.takeUnless { isGuest || hasSleepTimerButton }?.let {
+                                            playerSession?.takeUnless { hasSleepTimerButton }?.let {
                                                 PlayerMenuAction(
                                                     icon = MegaPlayerIcons.Outlined.Bedtime,
                                                     title = stringResource(Res.string.sleep_timer),

@@ -12,7 +12,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.media3.common.Player
-import com.megaplayer.android.listentogether.AndroidListenTogetherManager
 import com.megaplayer.shared.deviceconnect.DcPlaybackAction
 import com.megaplayer.shared.deviceconnect.DcPlaybackCommand
 import com.megaplayer.shared.deviceconnect.DcPlaybackSnapshot
@@ -31,8 +30,7 @@ object AndroidDeviceConnect {
         expectedQueue: MusicQueueSnapshot? = null,
         requireActiveSession: Boolean = false,
     ): Boolean =
-        manager.remote.intercept(command, expectedQueue = expectedQueue, requireActiveSession = requireActiveSession) ||
-            (AndroidListenTogetherManager.isGuestPlaybackLocked && command.action != DcPlaybackAction.VOLUME)
+        manager.remote.intercept(command, expectedQueue = expectedQueue, requireActiveSession = requireActiveSession)
 
     // A relative skip must never start playback on a paired default device.
     internal fun interceptPreviousEpisode(

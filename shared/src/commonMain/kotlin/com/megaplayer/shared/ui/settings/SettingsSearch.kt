@@ -74,7 +74,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.*
-import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -333,23 +332,20 @@ internal fun rememberSettingsSearchResults(
     query: String,
 ): List<SettingsSearchResult> {
     val normalized = query.normalizeForSearch().trim()
-    val listenTogetherEnabled = Settings.shared.listenTogetherEnabled
-    return remember(registry, normalized, listenTogetherEnabled) {
-        settingsSearchResults(registry, normalized, listenTogetherEnabled)
+    return remember(registry, normalized) {
+        settingsSearchResults(registry, normalized)
     }
 }
 
 internal fun settingsSearchResults(
     registry: SettingsUiRegistry,
     normalized: String,
-    listenTogetherEnabled: Boolean,
 ): List<SettingsSearchResult> {
     val foldedQuery = normalized.normalizeForSearch().trim()
     return if (foldedQuery.isEmpty()) {
         emptyList()
     } else {
         registry.pages
-            .filter { it.id != SettingsPageId.LISTEN_TOGETHER || listenTogetherEnabled }
             .flatMap { page ->
                 buildList {
                     val matchingTerm = page.searchTerms.firstOrNull { it.containsNormalized(foldedQuery) }

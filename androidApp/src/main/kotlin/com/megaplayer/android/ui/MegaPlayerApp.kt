@@ -52,7 +52,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -158,8 +157,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.megaplayer.android.App
 import com.megaplayer.android.BuildConfig
-import com.megaplayer.android.LocalIsGuestPlaybackLocked
-import com.megaplayer.android.LocalListenTogetherManager
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.LocalPlayerExpanded
 import com.megaplayer.android.LocalPlayerExpandedOrExpanding
@@ -168,11 +165,9 @@ import com.megaplayer.android.LocalStartupPresentation
 import com.megaplayer.android.MainActivity
 import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
 import com.megaplayer.android.extensions.findActivity
-import com.megaplayer.android.listentogether.AndroidListenTogetherManager
 import com.megaplayer.android.locale.AppLocale
 import com.megaplayer.android.playback.AndroidApiDownloads
 import com.megaplayer.android.playback.AndroidPlaybackController
-import com.megaplayer.android.playback.ListenTogetherPlaybackRequest
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.playback.PlayerConnection
 import com.megaplayer.android.playback.SongDownloadManager
@@ -223,11 +218,6 @@ import com.megaplayer.android.ui.screens.settings.AndroidAutoScreen
 import com.megaplayer.android.ui.screens.settings.AndroidWrappedScreen
 import com.megaplayer.android.ui.screens.settings.BackupRestoreScreen
 import com.megaplayer.android.ui.screens.settings.DevtoolsSettingsScreen
-import com.megaplayer.android.ui.screens.settings.ListenTogetherBlockedUsersScreen
-import com.megaplayer.android.ui.screens.settings.ListenTogetherLogsScreen
-import com.megaplayer.android.ui.screens.settings.ListenTogetherScreen
-import com.megaplayer.android.ui.screens.settings.ListenTogetherServerScreen
-import com.megaplayer.android.ui.screens.settings.ListenTogetherSettingsScreen
 import com.megaplayer.android.ui.screens.settings.PlaybackBenchmarkSettingsScreen
 import com.megaplayer.android.ui.screens.settings.PlaylistImportScreen
 import com.megaplayer.android.ui.screens.settings.ReleaseNotesSheet
@@ -281,7 +271,6 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.action_login
 import com.megaplayer.shared.generated.resources.action_not_now
 import com.megaplayer.shared.generated.resources.back
-import com.megaplayer.shared.generated.resources.cancel
 import com.megaplayer.shared.generated.resources.continue_playback_message
 import com.megaplayer.shared.generated.resources.continue_playback_title
 import com.megaplayer.shared.generated.resources.devtools_title
@@ -290,11 +279,6 @@ import com.megaplayer.shared.generated.resources.error
 import com.megaplayer.shared.generated.resources.filter_library
 import com.megaplayer.shared.generated.resources.lastfm_session_expired_description
 import com.megaplayer.shared.generated.resources.lastfm_session_expired_title
-import com.megaplayer.shared.generated.resources.listen_together
-import com.megaplayer.shared.generated.resources.listen_together_guest_choice_message
-import com.megaplayer.shared.generated.resources.listen_together_guest_choice_title
-import com.megaplayer.shared.generated.resources.listen_together_guest_queue
-import com.megaplayer.shared.generated.resources.listen_together_guest_solo
 import com.megaplayer.shared.generated.resources.menu_history
 import com.megaplayer.shared.generated.resources.menu_stop
 import com.megaplayer.shared.generated.resources.mysterious_fourth_tab
@@ -312,7 +296,6 @@ import com.megaplayer.shared.generated.resources.updates_pending_parenthetical
 import com.megaplayer.shared.generated.resources.youtube_music
 import com.megaplayer.shared.generated.resources.youtube_session_expired_message
 import com.megaplayer.shared.generated.resources.youtube_session_expired_title
-import com.megaplayer.shared.listentogether.parseListenTogetherInvitation
 import com.megaplayer.shared.model.BuiltinPlaylist
 import com.megaplayer.shared.model.SearchFilter
 import com.megaplayer.shared.model.SongItem
@@ -355,7 +338,6 @@ import com.megaplayer.shared.ui.components.rememberBottomSheetState
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.listentogether.ListenTogetherGlobalEvents
 import com.megaplayer.shared.ui.menu.ContentUndoHintsSnackbar
 import com.megaplayer.shared.ui.menu.HiddenHomeItemsSnackbar
 import com.megaplayer.shared.ui.menu.LocalContextMenuAnchor
@@ -399,7 +381,6 @@ import com.megaplayer.shared.ui.utils.LocalMouseScrollFactors
 import com.megaplayer.shared.ui.utils.derivedInset
 import com.megaplayer.shared.utils.BlockScreenshots
 import com.megaplayer.shared.utils.WHITESPACE_REGEX
-import com.megaplayer.shared.utils.extractListenTogetherRoomCode
 import com.megaplayer.shared.utils.parseYouTubePodcastId
 import com.megaplayer.shared.utils.parseYouTubeStartPositionMs
 import com.megaplayer.shared.utils.parseYouTubeUrl
@@ -653,7 +634,6 @@ fun MegaPlayerApp(
             )
         }
         var pendingSearchQuery by remember { mutableStateOf<String?>(null) }
-        var pendingRoomCode by rememberSaveable { mutableStateOf<String?>(null) }
         var pendingCancelAllDownloads by rememberSaveable { mutableStateOf(false) }
         var continuePlaybackPromptHandled by rememberSaveable { mutableStateOf(false) }
         var showContinuePlaybackPrompt by rememberSaveable { mutableStateOf(false) }
@@ -795,26 +775,9 @@ fun MegaPlayerApp(
 
         val playerConnection = playbackViewModel.playerConnection
         val playbackController = remember(playerConnection) { AndroidPlaybackController(playerConnection, coroutineScope) }
-        var listenTogetherManager by remember(playerConnection) {
-            mutableStateOf(AndroidListenTogetherManager.currentManager)
-        }
-        LaunchedEffect(playerConnection, currentRoute) {
-            if (listenTogetherManager != null || Settings.shared.listenTogetherDesktopSession.isNotBlank() ||
-                currentRoute in
-                setOf(
-                    Screen.ListenTogether,
-                    Screen.ListenTogetherSettings,
-                    Screen.ListenTogetherServer,
-                    Screen.ListenTogetherBlockedUsers,
-                    Screen.ListenTogetherLogs,
-                )
-            ) {
-                listenTogetherManager = AndroidListenTogetherManager.initialize(context, playerConnection)
-            }
-        }
         val playerPlatform =
-            remember(context, playerConnection, listenTogetherManager) {
-                AndroidPlayerPlatform(context.findActivity(), playerConnection, listenTogetherManager)
+            remember(context, playerConnection) {
+                AndroidPlayerPlatform(context.findActivity(), playerConnection)
             }
         val playerViewModel: PlayerViewModel = koinInject()
         val downloadManager: SongDownloadManager = koinInject()
@@ -837,9 +800,6 @@ fun MegaPlayerApp(
         YouTubeSyncSnackbar(snackbarHostState)
         PlaylistCollaborationDialogs(database)
         LyricsTranslationSnackbar(snackbarHostState, playerViewModel.lyricsTranslationFailures)
-        listenTogetherManager?.let { manager ->
-            ListenTogetherGlobalEvents(manager) { snackbarHostState.showSnackbar(it) }
-        }
         PlaylistSaveFeedback(snackbarHostState)
         val addToPlaylist = rememberSongsPlaylistAdder(database)
 
@@ -1096,13 +1056,11 @@ fun MegaPlayerApp(
                         runCatching { selectedRailFocusRequester.requestFocus() }.getOrDefault(false)
                 }
             }
-        val isGuestPlaybackLocked by AndroidListenTogetherManager.isGuestPlaybackLockedFlow.collectAsState()
         NavigationContentProvider(
             miniPlayerTargetContentInset,
             LocalTvAppHasFocus provides tvAppHasFocusProvider,
             LocalTvFocusDrops provides tvFocusDropsProvider,
             LocalTvNavigationFocusFallback provides tvNavigationFocusFallback,
-            LocalIsGuestPlaybackLocked provides isGuestPlaybackLocked,
             LocalOverscrollFactory provides overscrollFactory,
             LocalNavigator provides navigator,
             LocalNavigationContainerState provides navigator.state.containers,
@@ -1111,7 +1069,6 @@ fun MegaPlayerApp(
             LocalPlayerConnection provides playerConnection,
             LocalPlayerSession provides playerConnection,
             LocalPlayerPlatform provides playerPlatform,
-            LocalListenTogetherManager provides listenTogetherManager,
             LocalIsTv provides isAndroidTv,
             LocalUseDesktopUi provides useDesktopUi,
             LocalContextMenuAnchor provides menuAnchor,
@@ -1217,7 +1174,6 @@ fun MegaPlayerApp(
                         }
                     }
                 }
-                ListenTogetherPlaybackRequestHandler(playerConnection)
                 BoxWithConstraints(
                     Modifier
                         .weight(1f)
@@ -1244,7 +1200,7 @@ fun MegaPlayerApp(
                     ContentUndoHintsSnackbar(snackbarHostState) { page ->
                         coroutineScope.launch {
                             if (hasMedia) playerBottomSheetState.collapseSoft()
-                            navigator.navigate(page.settingsPage?.let { Screen.SettingsPage(it) } ?: Screen.ListenTogetherBlockedUsers)
+                            navigator.navigate(Screen.SettingsPage(page.settingsPage))
                         }
                     }
                     val calculateFloatingActionsBottomInset by rememberUpdatedState {
@@ -1288,11 +1244,6 @@ fun MegaPlayerApp(
                     LifecycleStartEffect(libraryViewModel, libraryActive) {
                         libraryViewModel.shared.setActive(libraryActive)
                         onStopOrDispose { libraryViewModel.shared.setActive(false) }
-                    }
-                    val listenTogetherVisible = currentRoute == Screen.ListenTogether && !isPlayerExpandedOrExpanding
-                    LifecycleResumeEffect(listenTogetherVisible) {
-                        AndroidListenTogetherManager.setScreenVisible(listenTogetherVisible)
-                        onPauseOrDispose { AndroidListenTogetherManager.setScreenVisible(false) }
                     }
 
                     val isPlayerExpanded = playerBottomSheetState.isExpanded
@@ -1347,12 +1298,6 @@ fun MegaPlayerApp(
                             return@LaunchedEffect
                         }
                         val destination = intent.toIncomingDestination()
-                        if (!Settings.shared.listenTogetherEnabled &&
-                            (destination is IncomingDestination.ListenTogether || destination == IncomingDestination.ListenTogetherRoom)
-                        ) {
-                            onIncomingIntentConsumed(intent)
-                            return@LaunchedEffect
-                        }
                         if (destination != null && destination !is IncomingDestination.Search) {
                             pendingSearchQuery = null
                         }
@@ -1388,11 +1333,6 @@ fun MegaPlayerApp(
                             IncomingDestination.CancelAllDownloads -> {
                                 pendingCancelAllDownloads = true
                                 navigator.navigate(Screen.Downloads)
-                            }
-
-                            IncomingDestination.ListenTogetherRoom -> {
-                                pendingRoomCode = null
-                                navigator.navigate(Screen.ListenTogether)
                             }
 
                             is IncomingDestination.Updates -> {
@@ -1473,13 +1413,6 @@ fun MegaPlayerApp(
 
                             is IncomingDestination.Browse -> {
                                 navigator.navigate(Screen.Browse(destination.id, destination.params, destination.title))
-                            }
-
-                            is IncomingDestination.ListenTogether -> {
-                                pendingRoomCode = destination.roomCode
-                                pendingOpenPlayer = false
-                                if (hasMedia) playerBottomSheetState.collapseSoft()
-                                navigator.navigate(Screen.ListenTogether)
                             }
 
                             is IncomingDestination.PlaylistImport -> {
@@ -1800,23 +1733,6 @@ fun MegaPlayerApp(
                                                             )
                                                         }
                                                     }
-                                                    if (Settings.shared.listenTogetherEnabled && Screen.ListenTogether !in railScreens) {
-                                                        IconButton(
-                                                            onClick = { navigator.navigate(Screen.ListenTogether) },
-                                                            modifier =
-                                                                Modifier.tvFocusHighlight(
-                                                                    CircleShape,
-                                                                    scale = 1.08f,
-                                                                    bringIntoView = false,
-                                                                ),
-                                                        ) {
-                                                            Icon(
-                                                                MegaPlayerIcons.Outlined.Group,
-                                                                contentDescription = stringResource(Res.string.listen_together),
-                                                                modifier = Modifier.size(24.dp),
-                                                            )
-                                                        }
-                                                    }
                                                     if (!hasDesktopCaption) {
                                                         appAccountButton(Modifier)
                                                     }
@@ -1917,7 +1833,6 @@ fun MegaPlayerApp(
                                                                 navigator,
                                                                 { pendingSearchQuery },
                                                                 { pendingSearchQuery = null },
-                                                                { pendingRoomCode },
                                                                 { pendingCancelAllDownloads },
                                                                 { pendingCancelAllDownloads = false },
                                                                 floatingActionsBottomInset,
@@ -2210,10 +2125,6 @@ fun MegaPlayerApp(
                                         playerBottomSheetState.collapseSoft()
                                         navigator.navigate(Screen.Artist(artistId))
                                     },
-                                    onNavigateToListenTogether = {
-                                        playerBottomSheetState.collapseSoft()
-                                        navigator.navigate(Screen.ListenTogether)
-                                    },
                                     onNavigateToIntegrations = {
                                         playerBottomSheetState.collapseSoft()
                                         navigator.navigate(Screen.Integrations)
@@ -2303,71 +2214,6 @@ fun MegaPlayerApp(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ListenTogetherPlaybackRequestHandler(playerConnection: PlayerConnection) {
-    var request by remember { mutableStateOf<ListenTogetherPlaybackRequest?>(null) }
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(playerConnection) {
-        playerConnection.listenTogetherPlaybackRequests.collect { request = it }
-    }
-
-    PopupContent(request) { pending ->
-        AlertDialog(
-            onDismissRequest = { request = null },
-            icon = {
-                Icon(
-                    imageVector = MegaPlayerIcons.Filled.Groups,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            },
-            title = { Text(stringResource(Res.string.listen_together_guest_choice_title)) },
-            text = { Text(stringResource(Res.string.listen_together_guest_choice_message)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        AndroidListenTogetherManager.suggestTrack(pending.song)
-                        request = null
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(Res.string.listen_together_guest_queue))
-                }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { request = null }, shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(Res.string.cancel))
-                    }
-                    TextButton(
-                        onClick = {
-                            request = null
-                            scope.launch {
-                                if (AndroidListenTogetherManager.leaveRoomAndWait()) {
-                                    if (pending.queue.isNotEmpty()) {
-                                        playerConnection.playQueue(
-                                            pending.queue,
-                                            pending.startIndex,
-                                            pending.queueTitle,
-                                            shuffleModeEnabled = pending.shuffleModeEnabled,
-                                        )
-                                    } else {
-                                        playerConnection.playSong(pending.song, "")
-                                    }
-                                }
-                            }
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(Res.string.listen_together_guest_solo))
-                    }
-                }
-            },
-        )
     }
 }
 
@@ -2531,8 +2377,6 @@ sealed class IncomingDestination {
         val resultMessage: String?,
     ) : IncomingDestination()
 
-    object ListenTogetherRoom : IncomingDestination()
-
     data class Updates(
         val installError: String? = null,
         val attemptToken: String? = null,
@@ -2579,10 +2423,6 @@ sealed class IncomingDestination {
         val id: String,
         val params: String?,
         val title: String?,
-    ) : IncomingDestination()
-
-    data class ListenTogether(
-        val roomCode: String,
     ) : IncomingDestination()
 
     data class PlayVideo(
@@ -2654,10 +2494,6 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
             IncomingDestination.CancelAllDownloads
         }
 
-        MainActivity.ACTION_LISTEN_TOGETHER -> {
-            IncomingDestination.ListenTogetherRoom
-        }
-
         MainActivity.ACTION_UPDATES -> {
             if (BuildConfig.UPDATER_ENABLED) {
                 IncomingDestination.Updates(
@@ -2697,8 +2533,6 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
 private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
     parseYouTubePodcastId(rawUri)?.let { return IncomingDestination.Podcast(it) }
-    parseListenTogetherInvitation(rawUri)?.let { return IncomingDestination.ListenTogether(it) }
-    extractListenTogetherRoomCode(rawUri)?.let { return IncomingDestination.ListenTogether(it) }
     when (val parsed = parseYouTubeUrl(rawUri)) {
         is YouTubeUrlParser.ParsedUrl.Video -> {
             return IncomingDestination.PlayVideo(parsed.id, null, parseYouTubeStartPositionMs(rawUri))
@@ -2785,7 +2619,6 @@ fun getEntryProvider(
     // Getters: nav3 keeps a retained entry's content across provider changes, so entries must read the current value.
     pendingSearchQuery: () -> String?,
     onSearchQueryConsumed: () -> Unit,
-    pendingRoomCode: () -> String?,
     pendingCancelAllDownloads: () -> Boolean,
     onCancelAllDownloadsPromptShown: () -> Unit,
     floatingActionsBottomInset: State<Dp>,
@@ -2942,7 +2775,6 @@ fun getEntryProvider(
                         onTokenLogin = { navigator.navigate(Screen.TokenLogin) },
                         onUpdate = { navigator.navigate(Screen.UpdateDetails) },
                         onStatistics = { navigator.navigate(Screen.Statistics) },
-                        onListenTogether = { navigator.navigate(Screen.ListenTogether) },
                         onDownloads = { navigator.navigate(Screen.Downloads) },
                         onImport = { navigator.navigate(Screen.PlaylistImport) },
                         onIntegrations = { navigator.navigate(Screen.Integrations) },
@@ -3096,7 +2928,6 @@ fun getEntryProvider(
         entry<Screen.Integrations>(metadata = navTabMetadata) {
             IntegrationsScreen(
                 onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
             )
         }
 
@@ -3178,7 +3009,6 @@ fun getEntryProvider(
         entry<Screen.LastFm>(metadata = navTabMetadata) {
             SettingsIntegrationsScreen(
                 onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
                 initialPage = SettingsPageId.SCROBBLING,
             )
         }
@@ -3186,38 +3016,8 @@ fun getEntryProvider(
         entry<Screen.ListenBrainz>(metadata = navTabMetadata) {
             SettingsIntegrationsScreen(
                 onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
                 initialPage = SettingsPageId.SCROBBLING,
             )
-        }
-
-        entry<Screen.ListenTogether>(metadata = navTabMetadata) {
-            ListenTogetherScreen(
-                initialRoomCode = pendingRoomCode(),
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToSettings = { navigator.navigate(Screen.ListenTogetherSettings) },
-            )
-        }
-
-        entry<Screen.ListenTogetherSettings>(metadata = navTabMetadata) {
-            ListenTogetherSettingsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToServer = { navigator.navigate(Screen.ListenTogetherServer) },
-                onNavigateToBlockedUsers = { navigator.navigate(Screen.ListenTogetherBlockedUsers) },
-                onNavigateToLogs = { navigator.navigate(Screen.ListenTogetherLogs) },
-            )
-        }
-
-        entry<Screen.ListenTogetherServer>(metadata = navTabMetadata) {
-            ListenTogetherServerScreen(onNavigateBack = { navigator.goBack() })
-        }
-
-        entry<Screen.ListenTogetherBlockedUsers>(metadata = navTabMetadata) {
-            ListenTogetherBlockedUsersScreen(onNavigateBack = { navigator.goBack() })
-        }
-
-        entry<Screen.ListenTogetherLogs>(metadata = navTabMetadata) {
-            ListenTogetherLogsScreen(onNavigateBack = { navigator.goBack() })
         }
 
         entry<Screen.BackupRestore>(metadata = navTabMetadata) {

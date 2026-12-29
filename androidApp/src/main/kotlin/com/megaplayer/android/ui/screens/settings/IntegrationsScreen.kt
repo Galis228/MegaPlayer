@@ -30,7 +30,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun IntegrationsScreen(
     onNavigateBack: () -> Unit,
-    onNavigateToListenTogether: () -> Unit,
     initialPage: SettingsPageId? = null,
 ) {
     val copiedMessage = stringResource(Res.string.copied)
@@ -53,7 +52,6 @@ fun IntegrationsScreen(
                 bottomContentPadding = LocalMiniPlayerBottomInset.current,
                 initialPage = initialPage,
                 deviceConnect = rememberDeviceConnectSettingsHost(),
-                onOpenListenTogether = onNavigateToListenTogether,
                 onOpenUrl = { url -> val _ = runCatching { uriHandler.openUri(url) } },
                 onRequestLocalNetworkAccess =
                     localNetworkPermission?.let { permission ->

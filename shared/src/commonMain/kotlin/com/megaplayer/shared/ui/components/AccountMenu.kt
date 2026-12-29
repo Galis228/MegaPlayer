@@ -96,9 +96,7 @@ import com.megaplayer.shared.ui.utils.rememberCopyAppDiagnostics
 import com.megaplayer.shared.ui.utils.segmentedGroupShape
 import com.megaplayer.shared.ui.utils.toPolygonShape
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.window.Popup as PlatformPopup
 
 @Composable

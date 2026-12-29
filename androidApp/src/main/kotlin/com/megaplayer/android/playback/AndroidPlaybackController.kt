@@ -2,7 +2,6 @@ package com.megaplayer.android.playback
 
 import androidx.media3.common.Player
 import com.megaplayer.android.deviceconnect.AndroidDeviceConnect
-import com.megaplayer.android.listentogether.AndroidListenTogetherManager
 import com.megaplayer.shared.cast.CastDevice
 import com.megaplayer.shared.model.RepeatMode
 import com.megaplayer.shared.model.SongItem
@@ -34,9 +33,8 @@ class AndroidPlaybackController(
     override val wrappedSoundtrackAllowed =
         combine(
             connection.castState,
-            AndroidListenTogetherManager.playbackRequired,
             AndroidDeviceConnect.manager.remote.state,
-        ) { cast, inRoom, remote -> !cast.isConnected && !inRoom && remote.sessionId == null }
+        ) { cast, remote -> !cast.isConnected && remote.sessionId == null }
 
     private val baseState =
         combine(
