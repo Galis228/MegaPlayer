@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -123,7 +124,6 @@ import com.megaplayer.shared.ui.settings.StorageSliderRow
 import com.megaplayer.shared.ui.settings.StorageSummary
 import com.megaplayer.shared.ui.settings.StorageUsageRow
 import com.megaplayer.shared.ui.settings.settingsPageSubtitle
-import com.megaplayer.shared.ui.tv.PointerSelectionContainer
 import com.megaplayer.shared.ui.utils.rememberFileSizeFormatter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -602,7 +602,7 @@ fun StorageSettingsScreen(
         AlertDialog(
             onDismissRequest = { showCacheDirectory = false },
             title = { Text(stringResource(Res.string.song_cache_directory)) },
-            text = { PointerSelectionContainer { Text(audioCacheManager.cacheDirectoryLabel()) } },
+            text = { SelectionContainer { Text(audioCacheManager.cacheDirectoryLabel()) } },
             confirmButton = {
                 TextButton(
                     onClick = { showCacheDirectory = false },

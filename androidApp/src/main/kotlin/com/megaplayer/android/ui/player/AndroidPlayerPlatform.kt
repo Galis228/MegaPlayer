@@ -62,7 +62,6 @@ import com.megaplayer.shared.generated.resources.remove_from_queue
 import com.megaplayer.shared.generated.resources.share_lyrics
 import com.megaplayer.shared.generated.resources.share_song_to_story
 import com.megaplayer.shared.model.SongItem
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.lyrics.LyricsShareDialog
@@ -148,14 +147,13 @@ class AndroidPlayerPlatform(
         lockLandscape: Boolean,
         lightStatusBars: Boolean?,
     ) {
-        val isTv = LocalIsTv.current
         val hostView = LocalView.current
         LifecycleResumeEffect(hostView, lightStatusBars) {
             SystemBarAppearance.playerLightStatusBars = lightStatusBars
             onPauseOrDispose { SystemBarAppearance.playerLightStatusBars = null }
         }
-        DisposableEffect(activity, lockLandscape, isTv) {
-            if (activity == null || !lockLandscape || isTv) return@DisposableEffect onDispose {}
+        DisposableEffect(activity, lockLandscape) {
+            if (activity == null || !lockLandscape) return@DisposableEffect onDispose {}
             val previousOrientation = activity.requestedOrientation
             // USER_LANDSCAPE would keep the video upside down while the system's auto-rotate is off.
             activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE

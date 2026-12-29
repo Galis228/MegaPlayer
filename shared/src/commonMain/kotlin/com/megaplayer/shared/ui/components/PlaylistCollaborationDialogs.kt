@@ -5,6 +5,7 @@ package com.megaplayer.shared.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -56,7 +57,6 @@ import com.megaplayer.shared.playlist.PlaylistInviteOffer
 import com.megaplayer.shared.playlist.joinPlaylist
 import com.megaplayer.shared.playlist.loadInvitedPlaylist
 import com.megaplayer.shared.state.GlobalYouTubeRepository
-import com.megaplayer.shared.ui.tv.PointerSelectionContainer
 import com.megaplayer.shared.ui.utils.setText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -101,7 +101,7 @@ private fun CollaborationDialog(playlist: PlaylistItem) {
                         ),
                     )
                     if (!collaborators.isNullOrBlank()) Text(stringResource(Res.string.collaboration_people, collaborators))
-                    if (link != null) PointerSelectionContainer { Text(link, color = MaterialTheme.colorScheme.primary) }
+                    if (link != null) SelectionContainer { Text(link, color = MaterialTheme.colorScheme.primary) }
                 }
                 if (editor.busy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
                 editor.failure?.let { failure ->

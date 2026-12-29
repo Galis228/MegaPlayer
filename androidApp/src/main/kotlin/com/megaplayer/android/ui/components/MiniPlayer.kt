@@ -59,7 +59,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -121,7 +120,6 @@ import com.megaplayer.shared.state.SongLikeState
 import com.megaplayer.shared.state.SongMetadataState
 import com.megaplayer.shared.state.rememberArtistSubscription
 import com.megaplayer.shared.state.toggleArtistSubscription
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.BlurredArtworkBackground
 import com.megaplayer.shared.ui.components.BottomSheetState
 import com.megaplayer.shared.ui.components.CrossfadeArtwork
@@ -139,7 +137,6 @@ import com.megaplayer.shared.ui.haptics.MegaPlayerHaptics
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.player.shouldShowMusicVideoSurface
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -475,7 +472,6 @@ internal fun MiniPlayerCard(
     val miniPlayerBlurRadiusPx = with(LocalDensity.current) { 60.dp.toPx() }
     val previousLabel = stringResource(Res.string.previous)
     val nextLabel = stringResource(Res.string.next)
-    val isTv = LocalIsTv.current
     val artworkUrl = currentSong.previewThumbnailUrl
     val useBlurMiniPlayer =
         useDesktopLayout && Settings.shared.miniPlayerBackgroundStyle == "BLURRED_ARTWORK" && artworkUrl != null
@@ -529,8 +525,7 @@ internal fun MiniPlayerCard(
                     scaleX = animatedScale.value
                     scaleY = animatedScale.value
                 }.clip(RectangleShape)
-                .then(if (!isTv && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-                .focusProperties { canFocus = !isTv }
+                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .testTag("mini_player_card")
                 .focusOutline(RectangleShape, borderWidth = 4.dp)
                 .semantics { selected = isFocused }
@@ -626,15 +621,6 @@ internal fun MiniPlayerCard(
                 useDesktopLayout = useDesktopLayout,
                 active = active,
                 isLive = isLive,
-                metadataModifier =
-                    if (isTv) {
-                        Modifier
-                            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-                            .tvFocusHighlight(scale = 1f, outlined = true)
-                            .clickable(onClick = onDpadExpand)
-                    } else {
-                        Modifier
-                    },
                 currentSong = currentSong,
                 marqueeModifier = marqueeModifier,
                 artworkUrl = artworkUrl,
@@ -698,7 +684,6 @@ private fun MiniPlayerContent(
     active: Boolean,
     modifier: Modifier = Modifier,
     isLive: Boolean = false,
-    metadataModifier: Modifier,
     currentSong: SongItem,
     marqueeModifier: Modifier,
     artworkUrl: String?,
@@ -770,7 +755,6 @@ private fun MiniPlayerContent(
     } else {
         FlatMiniPlayerContent(
             modifier = modifier,
-            metadataModifier = metadataModifier,
             currentSong = currentSong,
             isLive = isLive,
             marqueeModifier = marqueeModifier,
@@ -796,7 +780,6 @@ private fun MiniPlayerContent(
 @Composable
 private fun FlatMiniPlayerContent(
     modifier: Modifier = Modifier,
-    metadataModifier: Modifier,
     currentSong: SongItem,
     isLive: Boolean = false,
     marqueeModifier: Modifier,
@@ -815,7 +798,6 @@ private fun FlatMiniPlayerContent(
     videoPlayer: androidx.media3.common.Player?,
     showVideo: Boolean,
 ) {
-    val isTv = LocalIsTv.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
@@ -850,7 +832,7 @@ private fun FlatMiniPlayerContent(
         Spacer(modifier = Modifier.width(12.dp))
 
         Column(
-            modifier = Modifier.weight(1f).then(metadataModifier),
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.Center,
         ) {
             Row(
@@ -885,7 +867,7 @@ private fun FlatMiniPlayerContent(
         ) {
             IconButton(
                 onClick = onTogglePlayPause,
-                modifier = Modifier.testTag("mini_player_play").tvFocusHighlight(CircleShape, scale = 1f),
+                modifier = Modifier.testTag("mini_player_play").focusOutline(CircleShape),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 if (isPlaybackLoading) {
@@ -914,32 +896,12 @@ private fun FlatMiniPlayerContent(
                 }
             }
 
-            if (isTv) {
-                IconButton(
-                    onClick = onSkipNext,
-                    enabled = canSkipNext,
-                    colors =
-                        IconButtonDefaults.iconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ),
-                    modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(CircleShape, scale = 1f),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        imageVector = MegaPlayerIcons.Rounded.SkipNext,
-                        contentDescription = stringResource(Res.string.next),
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
-            } else {
-                IconButton(
-                    onClick = onClose,
-                    modifier = Modifier.testTag("mini_player_close"),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(MegaPlayerIcons.Outlined.Close, stringResource(Res.string.menu_stop), tint = contentColor)
-                }
+            IconButton(
+                onClick = onClose,
+                modifier = Modifier.testTag("mini_player_close"),
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(MegaPlayerIcons.Outlined.Close, stringResource(Res.string.menu_stop), tint = contentColor)
             }
         }
     }

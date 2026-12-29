@@ -17,7 +17,6 @@ import com.megaplayer.shared.generated.resources.suggest_to_host
 import com.megaplayer.shared.generated.resources.tempo_and_pitch
 import com.megaplayer.shared.generated.resources.view_album
 import com.megaplayer.shared.generated.resources.view_podcast
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import org.jetbrains.compose.resources.stringResource
@@ -39,7 +38,7 @@ fun songPrimaryActions(
         onAddToPlaylist?.let {
             PlayerMenuAction(MegaPlayerIcons.AutoMirrored.Outlined.PlaylistAdd, stringResource(Res.string.add_to_playlist), onClick = it)
         },
-        onShare?.takeUnless { LocalIsTv.current }?.let {
+        onShare?.let {
             action(MegaPlayerIcons.Outlined.Share, stringResource(Res.string.share), onDismiss, it, onLongClick = onAltShare)
         },
     )

@@ -966,10 +966,6 @@ SPLcom/megaplayer/android/ui/PointerInputKt$rememberHasMouseDevice$1$1$listener$
 HSPLcom/megaplayer/android/ui/PointerInputKt$rememberHasMouseDevice$lambda$5$0$$inlined$onDispose$1;->dispose()V
 HSPLcom/megaplayer/android/ui/RootExitBackHandlerKt;->RootExitBackHandler(ZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
 SPLcom/megaplayer/android/ui/RootExitBackHandlerKt$RootExitBackHandler$lambda$2$0$$inlined$onPauseOrDispose$1;-><init>(Landroidx/lifecycle/compose/LifecycleResumePauseEffectScope;Lcom/megaplayer/android/ui/BackExitConfirmation;Landroid/widget/Toast;)V
-SPLcom/megaplayer/android/ui/TvNavigationFocusKt;-><clinit>()V
-HSPLcom/megaplayer/android/ui/TvNavigationFocusKt;->TvNavigationFocus(ILandroidx/compose/runtime/GapComposer;Landroidx/compose/runtime/internal/ComposableLambdaImpl;ZZ)V
-HSPLcom/megaplayer/android/ui/TvNavigationFocusKt$TvNavigationFocus$2$1$focused$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
-HSPLcom/megaplayer/android/ui/TvNavigationFocusKt$TvNavigationFocus$2$1$focused$1;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 HPLcom/megaplayer/android/ui/component/AdvancedPlayerComponentsKt;->SwipeGestureHandler(Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZZLandroidx/compose/ui/graphics/Shape;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 SPLcom/megaplayer/android/ui/component/BottomSheetMenuKt;-><clinit>()V
 HSPLcom/megaplayer/android/ui/component/BottomSheetMenuKt;->AnimatedBottomSheet-ockOeQw(ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/megaplayer/shared/ui/components/ModalSheetState;FLandroidx/compose/ui/graphics/Shape;JJFJLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/material3/ModalBottomSheetProperties;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
@@ -1619,7 +1615,6 @@ SPLcom/megaplayer/android/utils/SentryManager;-><clinit>()V
 SPLcom/megaplayer/android/utils/SentryManager;->applyEnabled(Z)V
 SPLcom/megaplayer/android/utils/SentryManager;->initialize(Landroid/app/Application;)V
 SPLcom/megaplayer/android/utils/SentryManager$reportPlaybackClientStats$1;-><init>(Lcom/megaplayer/android/utils/SentryManager;Lkotlin/coroutines/Continuation;)V
-SPLcom/megaplayer/android/utils/TvUtilsKt;->isAndroidTv(Landroid/content/Context;)Z
 SPLcom/megaplayer/android/viewmodels/AlbumViewModel$refreshFavorite$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
 HSPLcom/megaplayer/android/viewmodels/AlbumViewModel$refreshFavorite$1$1;->emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HSPLcom/megaplayer/android/viewmodels/AlbumViewModel$toggleFavorite$1$1$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
@@ -5080,11 +5075,6 @@ HSPLcom/megaplayer/shared/ui/statistics/StatisticsChartsKt$chartSelection$1$1;->
 HSPLcom/megaplayer/shared/ui/statistics/StatisticsChartsKt$chartSelection$1$1$1;->emit(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 HSPLcom/megaplayer/shared/ui/statistics/StatisticsShareDialogKt$StatisticsShareDialog$1$1$artwork$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
 HSPLcom/megaplayer/shared/ui/statistics/StatisticsShareDialogKt$StatisticsShareDialog$3$1$1$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
-HSPLcom/megaplayer/shared/ui/tv/TvFocusKt;->RequestTvFocus(Landroidx/compose/ui/focus/FocusRequester;ZLandroidx/compose/runtime/Composer;II)V
-HSPLcom/megaplayer/shared/ui/tv/TvFocusKt;->tvFocusHighlight-9nDbdT8(Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Shape;FZFJLandroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
-HSPLcom/megaplayer/shared/ui/tv/TvFocusKt$RequestTvFocus$1$1;-><init>(ZZLandroidx/compose/runtime/MutableState;Landroidx/compose/ui/focus/FocusRequester;Lkotlin/coroutines/Continuation;)V
-HSPLcom/megaplayer/shared/ui/tv/TvFocusKt$RequestTvFocus$1$1;->create(Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
-HSPLcom/megaplayer/shared/ui/tv/TvFocusKt$RequestTvFocus$1$1;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 SPLcom/megaplayer/shared/ui/utils/BlurCompat_androidKt;-><clinit>()V
 SPLcom/megaplayer/shared/ui/utils/CarouselCaptionLayout;-><init>(IIF)V
 HSPLcom/megaplayer/shared/ui/utils/CarouselScrollKt;->carouselScroll(Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/gestures/ScrollableState;Landroidx/compose/foundation/gestures/FlingBehavior;ZLandroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
@@ -10516,7 +10506,6 @@ Lcom/megaplayer/android/ui/NavigationKt$navigationLongPress$1;
 Lcom/megaplayer/android/ui/PlaybackNetworkStateAdapter;
 Lcom/megaplayer/android/ui/PointerInputKt$rememberHasMouseDevice$1$1$listener$1;
 Lcom/megaplayer/android/ui/RootExitBackHandlerKt$RootExitBackHandler$lambda$2$0$$inlined$onPauseOrDispose$1;
-Lcom/megaplayer/android/ui/TvNavigationFocusKt;
 Lcom/megaplayer/android/ui/component/BottomSheetMenuKt;
 Lcom/megaplayer/android/ui/component/MenuState;
 Lcom/megaplayer/android/ui/component/TabContentInsetsKt;

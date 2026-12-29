@@ -113,7 +113,6 @@ enum class AdaptiveFormFactor {
     TOUCH,
 
     DESKTOP,
-    TELEVISION,
 }
 
 enum class AdaptiveWidthBreakpoint {
@@ -251,10 +250,6 @@ internal fun calculateAdaptiveLayout(
 
             forceBottomNavBar -> {
                 NavigationSuiteType.ShortNavigationBarMedium
-            }
-
-            formFactor == AdaptiveFormFactor.TELEVISION -> {
-                NavigationSuiteType.WideNavigationRailCollapsed
             }
 
             else -> {

@@ -40,7 +40,6 @@ import com.megaplayer.shared.model.RepeatMode
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -170,7 +169,7 @@ fun PlayerConnectedButtonGroup(
                             Modifier
                                 .navigationPopupSource()
                                 .then(if (action.text != null) Modifier.widthIn(min = buttonWidth) else Modifier.width(buttonWidth))
-                                .tvFocusHighlight(playerGroupButtonShapes(leading, trailing).shape, bringIntoView = false),
+                                .focusOutline(playerGroupButtonShapes(leading, trailing).shape),
                     ) {
                         if (action.text != null) {
                             Text(

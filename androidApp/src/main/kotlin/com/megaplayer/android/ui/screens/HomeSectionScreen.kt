@@ -47,13 +47,13 @@ import com.megaplayer.shared.model.YTItem
 import com.megaplayer.shared.model.isAvailableOffline
 import com.megaplayer.shared.model.isVideoShelf
 import com.megaplayer.shared.settings.BlockedContent
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.screens.BrowseContent
 import com.megaplayer.shared.ui.screens.HomeShelfBuilder
 import com.megaplayer.shared.ui.screens.homeContentText
 import com.megaplayer.shared.ui.screens.pageKey
 import com.megaplayer.shared.ui.screens.toHomeSection
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -210,7 +210,7 @@ internal fun HomeSectionActions(
         ) {
             Button(
                 onClick = onPlayAll,
-                modifier = Modifier.weight(1f).tvFocusHighlight(),
+                modifier = Modifier.weight(1f).focusOutline(),
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Icon(MegaPlayerIcons.Default.PlayArrow, contentDescription = null)
@@ -219,7 +219,7 @@ internal fun HomeSectionActions(
             }
             FilledTonalButton(
                 onClick = onShuffle,
-                modifier = Modifier.weight(1f).tvFocusHighlight(),
+                modifier = Modifier.weight(1f).focusOutline(),
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Icon(MegaPlayerIcons.Rounded.Shuffle, contentDescription = null)

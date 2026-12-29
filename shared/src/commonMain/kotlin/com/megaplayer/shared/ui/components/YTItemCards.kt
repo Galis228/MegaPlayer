@@ -122,7 +122,6 @@ import com.megaplayer.shared.settings.displayName
 import com.megaplayer.shared.settings.displayTitle
 import com.megaplayer.shared.state.AlbumLikeState
 import com.megaplayer.shared.state.SongMetadataState
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.artworkMenuActions
@@ -134,10 +133,6 @@ import com.megaplayer.shared.ui.navigation.rememberAlbumArtworkSource
 import com.megaplayer.shared.ui.theme.LocalYouTubeLook
 import com.megaplayer.shared.ui.theme.gridCellInset
 import com.megaplayer.shared.ui.theme.gridCellShape
-import com.megaplayer.shared.ui.tv.tvCaptionInset
-import com.megaplayer.shared.ui.tv.tvLinkContentColor
-import com.megaplayer.shared.ui.tv.tvLinkHighlight
-import com.megaplayer.shared.ui.tv.tvRowActions
 import com.megaplayer.shared.ui.utils.artistArtworkShape
 import com.megaplayer.shared.ui.utils.carouselCaption
 import com.megaplayer.shared.ui.utils.turn
@@ -276,7 +271,6 @@ private fun MetadataText(
     val hovered by interactions.collectIsHoveredAsState()
     val focused by interactions.collectIsFocusedAsState()
     val highlighted = hovered || focused
-    val tvFocused = focused && LocalIsTv.current
     var visible by remember { mutableStateOf(true) }
     val configuration = LocalViewConfiguration.current
     val linkConfiguration =
@@ -292,7 +286,6 @@ private fun MetadataText(
                 modifier
                     .onSizeChanged { visible = it.width > 0 }
                     .focusProperties { canFocus = visible }
-                    .tvLinkHighlight(tvFocused, linkColor)
                     .pointerHoverIcon(PointerIcon.Hand)
                     .clickable(
                         interactionSource = interactions,
@@ -304,11 +297,10 @@ private fun MetadataText(
             style = style,
             color =
                 when {
-                    tvFocused -> tvLinkContentColor(linkColor)
                     highlighted -> linkColor
                     else -> color
                 },
-            textDecoration = if (highlighted && !tvFocused) TextDecoration.Underline else null,
+            textDecoration = if (highlighted) TextDecoration.Underline else null,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -356,7 +348,6 @@ fun SongListItem(
                 .background(colors.container)
                 .focusOutline(if (isCurrent) CircleShape else gridCellShape())
                 .currentSongSemantics(isCurrent, isPlaying)
-                .tvRowActions()
                 .combinedClickable(
                     onClick = {
                         if (enabled) {
@@ -709,7 +700,7 @@ fun YTGridItem(
             }
         }
 
-        Column(Modifier.carouselCaption(carouselItemDrawInfo).tvCaptionInset()) {
+        Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
@@ -868,7 +859,6 @@ fun YTListItem(
                 .focusOutline(if (currentSong) CircleShape else gridCellShape())
                 .currentSongSemantics(currentSong, isPlaying)
                 .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
-                .tvRowActions()
                 .combinedClickable(
                     enabled = itemEnabled || onLongClick != null || onShowMenu != null || item.isUnavailable,
                     onClick = {
@@ -1199,15 +1189,15 @@ fun GridCard(
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
             textAlign = if (isArtist) TextAlign.Center else TextAlign.Start,
-            modifier = titleModifier.tvCaptionInset(),
+            modifier = titleModifier,
         )
         if (subtitleBadge != null) {
-            Row(Modifier.tvCaptionInset(), verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 subtitleBadge()
                 CardSubtitle(subtitle, subtitleModifier.weight(1f, fill = false))
             }
         } else if (subtitle.isNotEmpty()) {
-            CardSubtitle(subtitle, subtitleModifier.tvCaptionInset(), if (isArtist) TextAlign.Center else TextAlign.Start)
+            CardSubtitle(subtitle, subtitleModifier, if (isArtist) TextAlign.Center else TextAlign.Start)
         }
         Spacer(Modifier.height(GridCaptionSafeSpace))
     }

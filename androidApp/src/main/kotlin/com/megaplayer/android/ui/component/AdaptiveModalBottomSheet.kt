@@ -7,28 +7,18 @@
 
 package com.megaplayer.android.ui.component
 
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -41,14 +31,11 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.LocalPlayerImmersiveMode
 import com.megaplayer.shared.ui.components.ModalBottomSheet
 import com.megaplayer.shared.ui.components.ModalSheetState
 import com.megaplayer.shared.ui.components.SheetHeader
 import com.megaplayer.shared.ui.components.rememberModalSheetState
-import com.megaplayer.shared.ui.theme.ComponentShapes
-import com.megaplayer.android.ui.component.DensityAwareDialog as Dialog
 
 @Composable
 private fun ApplyPlayerImmersiveMode() {
@@ -75,7 +62,7 @@ private fun ApplyPlayerImmersiveMode() {
     }
 }
 
-/** The shared modal sheet on phones and tablets, and a focusable centered dialog on Android TV. */
+/** The shared modal sheet with the system bars of the player it opens over. */
 @Composable
 fun AdaptiveModalBottomSheet(
     onDismissRequest: () -> Unit,
@@ -86,51 +73,18 @@ fun AdaptiveModalBottomSheet(
     gesturesEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (LocalIsTv.current) {
-        Dialog(onDismissRequest = onDismissRequest) {
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier.ignoreHeldActivationRelease(),
+        sheetState = sheetState,
+        sheetMaxWidth = sheetMaxWidth,
+        dragHandle = dragHandle,
+        gesturesEnabled = gesturesEnabled,
+        content = {
             ApplyPlayerImmersiveMode()
-            val initialFocusRequester = remember { FocusRequester() }
-            LaunchedEffect(Unit) {
-                withFrameNanos { }
-                withFrameNanos { }
-                initialFocusRequester.requestFocus()
-            }
-            Surface(
-                modifier =
-                    modifier
-                        .ignoreHeldActivationRelease()
-                        .fillMaxWidth()
-                        .widthIn(max = sheetMaxWidth)
-                        .heightIn(max = 640.dp),
-                shape = ComponentShapes.MenuExteriorShape,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-            ) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .focusRequester(initialFocusRequester)
-                            .focusGroup()
-                            .focusRestorer()
-                            .padding(24.dp),
-                    content = content,
-                )
-            }
-        }
-    } else {
-        ModalBottomSheet(
-            onDismissRequest = onDismissRequest,
-            modifier = modifier.ignoreHeldActivationRelease(),
-            sheetState = sheetState,
-            sheetMaxWidth = sheetMaxWidth,
-            dragHandle = dragHandle,
-            gesturesEnabled = gesturesEnabled,
-            content = {
-                ApplyPlayerImmersiveMode()
-                content()
-            },
-        )
-    }
+            content()
+        },
+    )
 }
 
 /**

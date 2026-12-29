@@ -97,7 +97,6 @@ import com.megaplayer.shared.settings.displayName
 import com.megaplayer.shared.settings.displayNames
 import com.megaplayer.shared.settings.targetHeight
 import com.megaplayer.shared.state.SongLikeState
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.LocalPlayerAppColorScheme
 import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
@@ -180,7 +179,6 @@ fun PlayerMenu(
     val currentPlaybackResource by playerConnection?.currentPlaybackResource?.collectAsState() ?: remember { mutableStateOf(null) }
 
     val addToPlaylist = LocalPlaylistAdder.current
-    val isTv = LocalIsTv.current
     val menuSheetState = rememberModalSheetState()
     var showPlaybackSpeed by remember { mutableStateOf(false) }
     var showEqualizer by remember { mutableStateOf(false) }
@@ -204,7 +202,7 @@ fun PlayerMenu(
     }
     if (showEqualizer) {
         EqualizerDialog(
-            onDismiss = { if (isTv) showEqualizer = false else onDismiss() },
+            onDismiss = onDismiss,
             rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
             onOpenSystemEqualizer = {
                 if (!launchSystemEqualizer(context, playerConnection?.audioSessionId ?: 0) {
@@ -215,30 +213,26 @@ fun PlayerMenu(
                 }
             },
             metroEqContent =
-                if (isTv) {
-                    null
-                } else {
-                    { close, searchAutoEq ->
-                        MetroEqSheet(
-                            onDismiss = close,
+                { close, searchAutoEq ->
+                    MetroEqSheet(
+                        onDismiss = close,
+                        varispeed = Settings.shared.varispeed,
+                        rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
+                        initialAutoEqSearch = searchAutoEq,
+                    ) { onBack ->
+                        TempoPitchControls(
+                            speed = playbackSpeed,
+                            pitch = playbackPitch,
+                            onSpeedChange = onPlaybackSpeedChange,
+                            onPitchChange = onPlaybackPitchChange,
+                            speedEnabled = true,
                             varispeed = Settings.shared.varispeed,
-                            rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
-                            initialAutoEqSearch = searchAutoEq,
-                        ) { onBack ->
-                            TempoPitchControls(
-                                speed = playbackSpeed,
-                                pitch = playbackPitch,
-                                onSpeedChange = onPlaybackSpeedChange,
-                                onPitchChange = onPlaybackPitchChange,
-                                speedEnabled = true,
-                                varispeed = Settings.shared.varispeed,
-                                onDone = onBack,
-                            )
-                        }
+                            onDone = onBack,
+                        )
                     }
                 },
         )
-        if (!isTv) return
+        return
     }
     var showVideoResolution by remember { mutableStateOf(false) }
     var downloadRefreshKey by remember { mutableIntStateOf(0) }
@@ -275,7 +269,7 @@ fun PlayerMenu(
             )
         } else {
             val motion = rememberNavigationMotion()
-            NavigationBackHandler(enabled = showPlaybackSpeed && !isTv) { showPlaybackSpeed = false }
+            NavigationBackHandler(enabled = showPlaybackSpeed) { showPlaybackSpeed = false }
             AnimatedContent(
                 targetState = showPlaybackSpeed,
                 transitionSpec = { motion.transition(isPop = !targetState) },
@@ -540,12 +534,8 @@ fun PlayerMenu(
                                     actions =
                                         listOfNotNull(
                                             equalizerMenuAction(onOpen = {
-                                                if (isTv) {
-                                                    showEqualizer = true
-                                                } else {
-                                                    coroutineScope.launch {
-                                                        if (menuSheetState.hide()) showEqualizer = true
-                                                    }
+                                                coroutineScope.launch {
+                                                    if (menuSheetState.hide()) showEqualizer = true
                                                 }
                                             }),
                                             tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },

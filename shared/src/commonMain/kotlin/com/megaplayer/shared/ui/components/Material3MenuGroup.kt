@@ -30,7 +30,6 @@ import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.theme.ComponentShapes
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 
 @Composable
 fun Material3MenuGroup(
@@ -87,7 +86,7 @@ private fun Material3MenuItemRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .tvFocusHighlight(shape, outlined = true)
+                .focusOutline(shape)
                 .navigationPopupSource(shape)
                 .clickable(
                     enabled = item.onClick != null,
