@@ -33,11 +33,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
-import com.megaplayer.shared.ui.tv.tvFloatingButton
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 
 private val FabScrollDistance = 48.dp
 
@@ -146,13 +143,12 @@ fun ScrollingAddButton(
     visible: Boolean = true,
     content: @Composable () -> Unit = {},
 ) {
-    val isTv = LocalIsTv.current
     val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     val spatial = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
     val labelSpatial = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
-    val expanded = isTv || state == ScrollingFabState.Expanded
+    val expanded = state == ScrollingFabState.Expanded
     AnimatedVisibility(
-        visible = visible && (isTv || state != ScrollingFabState.Hidden),
+        visible = visible && state != ScrollingFabState.Hidden,
         modifier = modifier,
         enter = fadeIn(effects) + slideInVertically(spatial) { it / 2 },
         exit = fadeOut(effects) + slideOutVertically(spatial) { it / 2 },
@@ -162,10 +158,9 @@ fun ScrollingAddButton(
                 onClick = onClick,
                 modifier =
                     Modifier
-                        .tvFloatingButton()
                         .navigationPopupSource(
                             FloatingActionButtonDefaults.shape,
-                        ).tvFocusHighlight(FloatingActionButtonDefaults.shape),
+                        ).focusOutline(FloatingActionButtonDefaults.shape),
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp),

@@ -117,12 +117,10 @@ import com.megaplayer.shared.playback.LocalPlayerSession
 import com.megaplayer.shared.settings.PlayerBackgroundStyle
 import com.megaplayer.shared.settings.PlayerType
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -466,7 +464,7 @@ fun PlayerPrimaryControls(
                     Modifier
                         .height(effectiveSideButtonHeight)
                         .pointerHoverIcon(PointerIcon.Hand)
-                        .tvFocusHighlight(sideShape, scale = 1f)
+                        .focusOutline(sideShape)
                         .playerControlBlend()
                         .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
             ) {
@@ -500,7 +498,7 @@ fun PlayerPrimaryControls(
                     Modifier
                         .height(buttonHeight)
                         .pointerHoverIcon(PointerIcon.Hand)
-                        .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
+                        .focusOutline(playShape, color = centerButtonContentColor)
                         .then(
                             if (playPauseFocusRequester != null) {
                                 Modifier.focusRequester(playPauseFocusRequester)
@@ -561,7 +559,7 @@ fun PlayerPrimaryControls(
                     Modifier
                         .height(effectiveSideButtonHeight)
                         .pointerHoverIcon(PointerIcon.Hand)
-                        .tvFocusHighlight(sideShape, scale = 1f)
+                        .focusOutline(sideShape)
                         .playerControlBlend()
                         .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
             ) {
@@ -804,8 +802,6 @@ fun PlayerLikeShareButtons(
     isMoreActive: Boolean = false,
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
 ) {
-    val isTv = LocalIsTv.current
-
     var isCopied by remember { mutableStateOf(false) }
     var copyAttempt by remember { mutableStateOf(0L) }
     var copyJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -867,90 +863,87 @@ fun PlayerLikeShareButtons(
                     .height(groupHeight)
                     .playerControlBlend(),
         ) {
-            if (!isTv) {
-                customItem(
-                    buttonGroupContent = {
-                        val shareShape = ButtonGroupDefaults.connectedLeadingButtonShape
-                        Surface(
-                            shape = shareShape,
-                            color = playerInactiveControlContainerColor(),
-                            contentColor = playerControlContentColor(),
-                            modifier =
-                                Modifier
-                                    .size(width = buttonWidth, height = groupHeight)
-                                    .pointerInput(Unit) {
-                                        awaitPointerEventScope {
-                                            while (true) {
-                                                val event = awaitPointerEvent(PointerEventPass.Initial)
-                                                isShiftPressed = event.keyboardModifiers.isShiftPressed
-                                            }
+            customItem(
+                buttonGroupContent = {
+                    val shareShape = ButtonGroupDefaults.connectedLeadingButtonShape
+                    Surface(
+                        shape = shareShape,
+                        color = playerInactiveControlContainerColor(),
+                        contentColor = playerControlContentColor(),
+                        modifier =
+                            Modifier
+                                .size(width = buttonWidth, height = groupHeight)
+                                .pointerInput(Unit) {
+                                    awaitPointerEventScope {
+                                        while (true) {
+                                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                                            isShiftPressed = event.keyboardModifiers.isShiftPressed
                                         }
-                                    }.clip(shareShape)
-                                    .combinedClickable(
-                                        hapticFeedbackEnabled = false,
-                                        interactionSource = shareInteractionSource,
-                                        indication = ripple(),
-                                        onClick = { handleShareClick() },
-                                        onLongClick = onAltShareClick?.let { { handleAltShareClick() } },
-                                    ).tvFocusHighlight(shareShape, scale = 1f)
-                                    .semantics {
-                                        contentDescription = if (isCopied) linkCopiedDesc else shareDesc
-                                        role = Role.Button
-                                        if (onAltShareClick != null) {
-                                            onLongClick {
-                                                handleAltShareClick()
-                                                true
-                                            }
+                                    }
+                                }.clip(shareShape)
+                                .combinedClickable(
+                                    hapticFeedbackEnabled = false,
+                                    interactionSource = shareInteractionSource,
+                                    indication = ripple(),
+                                    onClick = { handleShareClick() },
+                                    onLongClick = onAltShareClick?.let { { handleAltShareClick() } },
+                                ).focusOutline(shareShape)
+                                .semantics {
+                                    contentDescription = if (isCopied) linkCopiedDesc else shareDesc
+                                    role = Role.Button
+                                    if (onAltShareClick != null) {
+                                        onLongClick {
+                                            handleAltShareClick()
+                                            true
                                         }
-                                    },
+                                    }
+                                },
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.fillMaxSize(),
                         ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                Icon(
-                                    if (isCopied) MegaPlayerIcons.Default.Check else MegaPlayerIcons.Outlined.Share,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(iconSize),
-                                )
-                            }
+                            Icon(
+                                if (isCopied) MegaPlayerIcons.Default.Check else MegaPlayerIcons.Outlined.Share,
+                                contentDescription = null,
+                                modifier = Modifier.size(iconSize),
+                            )
                         }
-                    },
-                    menuContent = { menuState ->
-                        DropdownMenuItem(
-                            leadingIcon = {
-                                Icon(
-                                    if (isCopied) MegaPlayerIcons.Default.Check else MegaPlayerIcons.Outlined.Share,
-                                    contentDescription = null,
-                                )
-                            },
-                            text = { Text(if (isCopied) stringResource(Res.string.copied) else stringResource(Res.string.share)) },
-                            onClick = {
-                                if (isShiftPressed && onAltShareClick != null) {
-                                    handleAltShareClick()
-                                } else {
-                                    handleShareClick()
-                                }
-                                menuState.dismiss()
-                            },
-                        )
-                    },
-                )
-            }
+                    }
+                },
+                menuContent = { menuState ->
+                    DropdownMenuItem(
+                        leadingIcon = {
+                            Icon(
+                                if (isCopied) MegaPlayerIcons.Default.Check else MegaPlayerIcons.Outlined.Share,
+                                contentDescription = null,
+                            )
+                        },
+                        text = { Text(if (isCopied) stringResource(Res.string.copied) else stringResource(Res.string.share)) },
+                        onClick = {
+                            if (isShiftPressed && onAltShareClick != null) {
+                                handleAltShareClick()
+                            } else {
+                                handleShareClick()
+                            }
+                            menuState.dismiss()
+                        },
+                    )
+                },
+            )
             customItem(
                 buttonGroupContent = {
                     PlayerGroupToggleButton(
                         checked = isLiked,
                         onCheckedChange = { onLikeClick() },
-                        leading = isTv,
+                        leading = false,
                         trailing = true,
                         height = groupHeight,
                         modifier =
                             Modifier
                                 .width(buttonWidth)
-                                .tvFocusHighlight(
-                                    if (isTv) RoundedCornerShape(50) else ButtonGroupDefaults.connectedTrailingButtonShape,
-                                    scale = 1f,
+                                .focusOutline(
+                                    ButtonGroupDefaults.connectedTrailingButtonShape,
                                     color = if (isLiked) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.primary,
                                 ).semantics { contentDescription = likeDesc },
                     ) {

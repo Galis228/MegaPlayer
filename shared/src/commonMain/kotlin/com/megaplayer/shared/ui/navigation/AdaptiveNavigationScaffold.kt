@@ -113,7 +113,6 @@ enum class AdaptiveFormFactor {
     TOUCH,
 
     DESKTOP,
-    TELEVISION,
 
     AUTOMOTIVE,
 }
@@ -253,10 +252,6 @@ internal fun calculateAdaptiveLayout(
 
             forceBottomNavBar -> {
                 NavigationSuiteType.ShortNavigationBarMedium
-            }
-
-            formFactor == AdaptiveFormFactor.TELEVISION -> {
-                NavigationSuiteType.WideNavigationRailCollapsed
             }
 
             // Car screens are often short and wide, and an expanded rail would clip its items there.

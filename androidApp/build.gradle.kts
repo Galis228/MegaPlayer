@@ -141,10 +141,7 @@ abstract class GenerateLauncherAliasesTask : DefaultTask() {
         manifest.get().asFile.writeText(
             """
             |<?xml version="1.0" encoding="utf-8"?>
-            |<!-- Lint checks each manifest alone; the main one declares the TV banner and features. -->
-            |<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-            |    xmlns:tools="http://schemas.android.com/tools"
-            |    tools:ignore="ImpliedTouchscreenHardware,MissingLeanbackSupport,MissingTvBanner">
+            |<manifest xmlns:android="http://schemas.android.com/apk/res/android">
             |    <application>
             |${aliases.joinToString("\n")}
             |    </application>
@@ -169,7 +166,6 @@ abstract class GenerateLauncherAliasesTask : DefaultTask() {
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"

@@ -2176,8 +2176,6 @@
     <string name="artist_link">Artist link</string>
     <!-- Translators: Label for artist menu; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for artist monthly audience; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Imperative action label for artist refresh in the artist screen. -->
-    <string name="artist_refresh">Refresh artist</string>
     <!-- Translators: Error message about authentication data extraction in the sign-in flow. -->
     <string name="authentication_data_extraction_failed">Failed to extract authentication data. Try again.</string>
     <!-- Translators: Option or section label for automatic in the settings. -->
@@ -2688,8 +2686,6 @@
     <string name="share_song_to_story">Share to story</string>
     <!-- Translators: Imperative action label for shuffle artist in the search. -->
     <!-- Translators: Imperative action label for shuffle playlist in the search. -->
-    <!-- Translators: Imperative action label for sign in on tv in the sign-in flow. -->
-    <string name="sign_in_on_tv">Sign in on TV</string>
     <!-- Translators: Imperative action label for sign in to YouTube music in the sign-in flow. -->
     <string name="sign_in_to_youtube_music">Sign in to YouTube Music</string>
     <!-- Translators: Imperative action label for choose YouTube channel in the sign-in flow. -->
@@ -2811,8 +2807,6 @@
     <string name="theme_mode_dark">Dark</string>
     <!-- Translators: Option or section label for mode light in the Appearance settings. -->
     <string name="theme_mode_light">Light</string>
-    <!-- Translators: Message explaining tv sign in warning in the sign-in flow. -->
-    <string name="tv_sign_in_warning">Google sign-in pages may be difficult to use with a remote. Connect a keyboard or mouse if D-pad navigation does not reach a field.</string>
     <!-- Translators: Error message about unable to load podcast in the podcast screen. -->
     <string name="unable_to_load_podcast">Unable to load podcast</string>
     <!-- Translators: Error message in the podcast screen when a signed-out user opens a podcast that YouTube Music did not return. -->
@@ -5402,10 +5396,6 @@
     <string name="download_filter_unavailable">Could not load the complete playlist. Showing all downloads. Retry to apply the playlist filter.</string>
     <string name="statistics_share">Share listening statistics</string>
     <string name="statistics_share_failed">Could not create or share the statistics image. Please try again.</string>
-    <string name="queue_move">Move</string>
-    <string name="queue_multi_select">Multi-select</string>
-    <string name="queue_move_hint">Move: press OK to pick up or place a track, Up/Down to move it, and Back to finish.</string>
-    <string name="queue_select_hint">Multi-select: press OK to select tracks. Press Right or hold OK to open actions.</string>
     <string name="device_connect_direct_title">Connect by IP address</string>
     <string name="device_connect_direct_address">IP address and port</string>
     <string name="device_connect_direct_hint">This device listens on port %1$d. Enter the other device’s LAN or VPN IP and its listening port as IPv4:port or [IPv6]:port. Compare the pairing code on both devices.</string>
@@ -5593,7 +5583,7 @@
     <string name="settings_mini_player_progress_summary">Show playback progress around the mini player's artwork</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>
-    <string name="settings_stop_on_close_summary">Stop playback when MegaPlayer is swiped out of recent apps. On Android TV, playback also pauses when you leave the app.</string>
+    <string name="settings_stop_on_close_summary">Stop playback when MegaPlayer is swiped out of recent apps.</string>
     <string name="settings_screen_awake_summary">Choose whether the player or lyrics keep the display awake</string>
     <string name="settings_translation_mode_summary">Translate words or transcribe pronunciation into the target script</string>
     <string name="settings_translation_provider_summary">Choose the service that translates lyrics</string>

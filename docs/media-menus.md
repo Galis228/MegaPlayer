@@ -6,9 +6,9 @@ Shared definitions live in `shared/src/commonMain/kotlin/com/megaplayer/shared/u
 
 `MediaMenuPlaybackActions.kt` shares collection playback and queue insertion for the mobile host. Keep loaders and error presentation in host adapters. Preserve duplicate occurrences, cancellation and the existing queue when loading fails.
 
-Android and iOS queues open the standard song menu with a Remove from queue action and room navigation. The Swift host mounts `MobileApp`, whose item and player menus live in common code; it defines no separate media menus. TV queue controls also live in common code with their remote-control interaction model. Lyrics editors, artwork-card overflow entry points and account menus are separate from these models.
+Android and iOS queues open the standard song menu with a Remove from queue action and room navigation. The Swift host mounts `MobileApp`, whose item and player menus live in common code; it defines no separate media menus. Lyrics editors, artwork-card overflow entry points and account menus are separate from these models.
 
-Android and iOS use the shared lyrics menu. Android supplies web search, a new AI translation action and copy feedback, and keeps its adaptive TV sheet host. Menu rows share haptics, TV focus and popup anchoring.
+Android and iOS use the shared lyrics menu. Android supplies web search, a new AI translation action and copy feedback, and keeps its adaptive sheet host. Menu rows share haptics and popup anchoring.
 
 Lyrics settings and the manual source picker list the same lyrics providers in the same saved order on Android and iOS, including YouTube Captions, YouTube Music and SimpMusic. `Settings.lyricsFetchProviders` returns the enabled providers in that order for every automatic lookup, and the picker also searches disabled ones. User edits always come first. SimpMusic lyrics follow the video's timing, so automatic lookup uses them only for music videos.
 
@@ -44,15 +44,13 @@ Menus for a pinned item also offer Move earlier and Move later in Speed dial. Ea
 | Playlist export | Android and iOS offer CSV and M3U through `CollectionExportFormat`. Android chooses the destination first. iOS loads the songs, writes a temporary file and opens the Files save dialog. |
 | Native actions | Download permissions, storage deletion/confirmation, native sharing, clipboard modifiers, file export and system equalizer launch are platform callbacks. |
 
-In TV playlist reorder mode, holding a song row or pressing Menu opens that row's Move actions.
-
 Menu action descriptions wrap within the menu width to keep their full text visible. `groupedMenuItemShapes` matches the outer corners of the first, last and only item to the group shape. Inner corners and Material selection and hover animations keep their existing behavior.
 
 Menu hosts capture cursor presses with the shared `contextMenuAnchor` modifier, which converts local pointer positions to window coordinates before child click handlers run. Every menu state a host opens must use that capture, including separate header and item states.
 
 Cursor menus use `CursorDropdownMenu` and stock Material dropdown motion. Hosts keep the selected item while dismissing so Material can finish its exit. Right-click menus start at the cursor and flip at window edges. Button menus use the trigger bounds captured by `navigationPopupSource`, leave an 8 dp gap, and open below or flip above. Tall button menus scroll within the larger space above or below the trigger.
 
-The player menu opens the compact shared Equalizer dialog on Android and iOS. Android phones and the shared mobile host close the player menu first. The dialog selects or disables saved profiles, confirms deletion and offers AutoEq and file import where a file picker exists. Android's System equalizer action lives in this dialog and uses the current audio session. MetroEQ and each profile's Edit in MetroEQ action open the full editor. On phones and the shared mobile host, the editor is `MetroEqSheet`, with a single scrim, a drag handle and the animated Tempo and pitch page with predictive Back. Android TV uses the full editor dialog. Closing the editor returns to the player. Settings opens the full MetroEQ page directly. Android's direct Tempo and pitch menu entry animates in both directions.
+The player menu opens the compact shared Equalizer dialog on Android and iOS. Android phones and the shared mobile host close the player menu first. The dialog selects or disables saved profiles, confirms deletion and offers AutoEq and file import where a file picker exists. Android's System equalizer action lives in this dialog and uses the current audio session. MetroEQ and each profile's Edit in MetroEQ action open the full editor. On phones and the shared mobile host, the editor is `MetroEqSheet`, with a single scrim, a drag handle and the animated Tempo and pitch page with predictive Back. Closing the editor returns to the player. Settings opens the full MetroEQ page directly. Android's direct Tempo and pitch menu entry animates in both directions.
 
 On Android, About Artist photos open a full-screen viewer with Share and Download actions and a link to the photo's Last.fm page when available. These actions belong to the viewer. The shared iOS host shows the gallery only.
 
@@ -80,7 +78,7 @@ While signed out, the chooser also lists saved YouTube playlists after the selec
 
 Album, playlist, auto-playlist and History selection replace the top row with `SelectionTopBar`; there is no floating bottom toolbar. Close, Select all and More stay in the header, and More opens the shared `SongSelectionMenuSheet`.
 
-Queue keeps its rounded header container, shape and dimensions. During selection, the selected count and selection controls replace the playlist name and lock. Its bottom controls switch from sleep timer, shuffle, repeat and collapse to selection actions and More; More exposes the full action set. Queue actions keep occurrence-based playback and removal rules, and TV has its own remote-control selection menu. Guest restrictions, download progress and removal confirmations use the host callbacks. History offers deletion only.
+Queue keeps its rounded header container, shape and dimensions. During selection, the selected count and selection controls replace the playlist name and lock. Its bottom controls switch from sleep timer, shuffle, repeat and collapse to selection actions and More; More exposes the full action set. Queue actions keep occurrence-based playback and removal rules. Guest restrictions, download progress and removal confirmations use the host callbacks. History offers deletion only.
 
 ## Song details
 
@@ -89,6 +87,6 @@ Queue keeps its rounded header container, shape and dimensions. During selection
 ## Lyric sharing
 
 
-Run affected [platform checks](checks.md#platform-checks). Compile and exercise iOS on macOS. Check each changed host with available and unavailable items, guests, local audio and duplicate queue entries. Compare song, album, artist, playlist, queue and player menus with and without a playing track, including missing album/artist IDs, like/dislike, download progress, alternate sharing and playlist picker dismissal. Test touch, mouse, TV focus, keyboard and screen-reader actions, dismissal, failed loading and native callbacks on the target platform.
+Run affected [platform checks](checks.md#platform-checks). Compile and exercise iOS on macOS. Check each changed host with available and unavailable items, guests, local audio and duplicate queue entries. Compare song, album, artist, playlist, queue and player menus with and without a playing track, including missing album/artist IDs, like/dislike, download progress, alternate sharing and playlist picker dismissal. Test touch, mouse, keyboard and screen-reader actions, dismissal, failed loading and native callbacks on the target platform.
 
 Lyric sharing offers a 9:16 story image styled with the active theme colors and a 1:1 square image that keeps its saved background mode and colors. Both include artwork and track metadata; the story footer adds a YouTube Music link only for remote tracks. The dialog also offers plain-text sharing. Verify both formats, mobile share sheets, local songs and five selected lines.

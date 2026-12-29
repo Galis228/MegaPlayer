@@ -21,7 +21,6 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.beta_tag
 import com.megaplayer.shared.generated.resources.mixing_enable
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -39,7 +38,7 @@ internal fun MixToggle(
     ToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        modifier = modifier.height(height).tvFocusHighlight(CircleShape),
+        modifier = modifier.height(height).focusOutline(CircleShape),
         shapes = ToggleButtonDefaults.shapesFor(height),
         colors =
             ToggleButtonDefaults.colors(

@@ -20,7 +20,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -79,10 +78,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -105,7 +100,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.megaplayer.shared.generated.resources.*
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.CollapsingTopAppBar
 import com.megaplayer.shared.ui.components.ExpressiveSwitch
 import com.megaplayer.shared.ui.components.RefreshIndicator
@@ -388,8 +382,6 @@ private fun CompactSettingsHome(
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
 ) {
-    val isTv = LocalIsTv.current
-    val contentFocusRequester = remember { FocusRequester() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -400,10 +392,6 @@ private fun CompactSettingsHome(
                 navigationIcon = {
                     IconButton(
                         onClick = host.onClose,
-                        modifier =
-                            Modifier.focusProperties {
-                                if (isTv) down = contentFocusRequester
-                            },
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
@@ -418,21 +406,19 @@ private fun CompactSettingsHome(
             )
         },
     ) { padding ->
-        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
-            SettingsHomeList(
-                registry = registry,
-                updateAvailable = host.updateAvailable,
-                listState = listState,
-                customPageIcons = host.customPageIcons,
-                onPageSelected = onPageSelected,
-                onSearchResultSelected = onSearchResultSelected,
-                contentPadding =
-                    PaddingValues(
-                        top = padding.calculateTopPadding() + 12.dp,
-                        bottom = 24.dp + host.bottomContentPadding,
-                    ),
-            )
-        }
+        SettingsHomeList(
+            registry = registry,
+            updateAvailable = host.updateAvailable,
+            listState = listState,
+            customPageIcons = host.customPageIcons,
+            onPageSelected = onPageSelected,
+            onSearchResultSelected = onSearchResultSelected,
+            contentPadding =
+                PaddingValues(
+                    top = padding.calculateTopPadding() + 12.dp,
+                    bottom = 24.dp + host.bottomContentPadding,
+                ),
+        )
     }
 }
 
@@ -450,8 +436,6 @@ private fun CompactSettingsDetail(
     onRefresh: (() -> Unit)? = null,
     platform: SettingsPlatform? = null,
 ) {
-    val isTv = LocalIsTv.current
-    val contentFocusRequester = remember { FocusRequester() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -462,10 +446,6 @@ private fun CompactSettingsDetail(
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
-                        modifier =
-                            Modifier.focusProperties {
-                                if (isTv) down = contentFocusRequester
-                            },
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
@@ -480,37 +460,35 @@ private fun CompactSettingsDetail(
             )
         },
     ) { padding ->
-        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
-            if (page.custom) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(top = padding.calculateTopPadding()),
+        if (page.custom) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(top = padding.calculateTopPadding()),
+            ) {
+                CompositionLocalProvider(
+                    LocalSettingsPageBottomPadding provides bottomContentPadding,
+                    LocalSettingsPageHasTopBar provides true,
                 ) {
-                    CompositionLocalProvider(
-                        LocalSettingsPageBottomPadding provides bottomContentPadding,
-                        LocalSettingsPageHasTopBar provides true,
-                    ) {
-                        pageContent(page.id, onBack, onNavigate)
-                    }
+                    pageContent(page.id, onBack, onNavigate)
                 }
-            } else {
-                SettingsPageList(
-                    page = page,
-                    listState = listState,
-                    lyricsPreview = lyricsPreview,
-                    highlightedItemId = highlightedItemId,
-                    onNavigate = onNavigate,
-                    onSettingValueChanged = onSettingValueChanged,
-                    contentPadding =
-                        PaddingValues(
-                            top = padding.calculateTopPadding() + 12.dp,
-                            bottom = 24.dp + bottomContentPadding,
-                        ),
-                    onRefresh = onRefresh,
-                )
             }
+        } else {
+            SettingsPageList(
+                page = page,
+                listState = listState,
+                lyricsPreview = lyricsPreview,
+                highlightedItemId = highlightedItemId,
+                onNavigate = onNavigate,
+                onSettingValueChanged = onSettingValueChanged,
+                contentPadding =
+                    PaddingValues(
+                        top = padding.calculateTopPadding() + 12.dp,
+                        bottom = 24.dp + bottomContentPadding,
+                    ),
+                onRefresh = onRefresh,
+            )
         }
     }
 }
@@ -709,8 +687,8 @@ private fun SettingsPageList(
         if (highlightedGroupIndex >= 0) listState.scrollToItem(highlightedGroupIndex)
     }
     val hasPreview = page.id == SettingsPageId.LYRICS
-    val fixedPreview = hasPreview && !LocalIsTv.current
-    val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported && !LocalIsTv.current }
+    val fixedPreview = hasPreview
+    val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported }
     BoxWithConstraints(Modifier.fillMaxSize().padding(top = if (fixedPreview) contentPadding.calculateTopPadding() else 0.dp)) {
         val previewHeight = minOf(300.dp, maxHeight * 0.4f)
         val listContent: LazyListScope.() -> Unit = {

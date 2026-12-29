@@ -2,7 +2,6 @@
 
 package com.megaplayer.shared.ui.screens
 
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -43,10 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -55,7 +50,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.constants.GridRowSpacing
-import com.megaplayer.shared.constants.GridTileSpacing
 import com.megaplayer.shared.constants.SectionGridCells
 import com.megaplayer.shared.constants.currentGridCells
 import com.megaplayer.shared.constants.gridTileGap
@@ -74,17 +68,16 @@ import com.megaplayer.shared.model.YTItem
 import com.megaplayer.shared.model.canonicalHomeItemId
 import com.megaplayer.shared.model.homeSectionLayout
 import com.megaplayer.shared.model.playableSongs
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
 import com.megaplayer.shared.ui.components.GenreCard
 import com.megaplayer.shared.ui.components.SectionTitle
 import com.megaplayer.shared.ui.components.YTGridItem
 import com.megaplayer.shared.ui.components.YTListItem
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.images.ImageLoadingPlaceholder
 import com.megaplayer.shared.ui.components.rememberItemPlayback
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.theme.shelfEdgePadding
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.DragScrollableGrid
 import org.jetbrains.compose.resources.stringResource
 
@@ -117,11 +110,6 @@ fun BrowseContent(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
-    val isTv = LocalIsTv.current
-    val contentFocusRequester = remember { FocusRequester() }
-    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier
-    // Phones keep two category cards per row; TV fits as many as the width allows.
-    val fitCategories = isTv
     // Loading and empty states have nothing to focus, so Down keeps the default search (for example to the mini player).
     // Retry buttons for the first page and for a failed next page count as content.
     val hasFocusableContent =
@@ -160,8 +148,6 @@ fun BrowseContent(
                     if (onBackClick != null) {
                         IconButton(
                             onClick = onBackClick,
-                            // The grid starts behind this bar, so D-pad focus search never treats it as below.
-                            modifier = Modifier.focusProperties { if (isTv && hasFocusableContent) down = contentFocusRequester },
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
@@ -182,7 +168,7 @@ fun BrowseContent(
         when {
             error != null && page.sections.isEmpty() -> {
                 Column(
-                    Modifier.fillMaxSize().padding(padding).then(contentFocus),
+                    Modifier.fillMaxSize().padding(padding),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -196,7 +182,7 @@ fun BrowseContent(
                 val isSongList = browseId?.startsWith("VLOL") == true
                 DragScrollableGrid(
                     columns = if (sectionPage) SectionGridCells else currentGridCells(),
-                    modifier = Modifier.fillMaxSize().semantics { contentDescription = loadingLabel }.then(contentFocus),
+                    modifier = Modifier.fillMaxSize().semantics { contentDescription = loadingLabel },
                     contentPadding =
                         PaddingValues(
                             start = padding.calculateLeftPadding(layoutDirection) + shelfEdgePadding(),
@@ -251,7 +237,7 @@ fun BrowseContent(
             }
 
             page.sections.all { it.items.isEmpty() } && !hasMore && !isLoadingMore -> {
-                Box(Modifier.fillMaxSize().padding(padding).then(contentFocus), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     Text(stringResource(Res.string.nothing_to_show), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -267,8 +253,6 @@ fun BrowseContent(
                     val categoryWidth =
                         maxWidth - padding.calculateLeftPadding(layoutDirection) - padding.calculateRightPadding(layoutDirection) -
                             categoryInset * 2
-                    val categoryColumns =
-                        if (fitCategories) ((categoryWidth + GridTileSpacing) / (240.dp + GridTileSpacing)).toInt().coerceAtLeast(1) else 2
                     val gridState = rememberLazyGridState()
                     DragScrollableGrid(
                         state = gridState,
@@ -276,8 +260,7 @@ fun BrowseContent(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = if (categoriesOnly) 16.dp else 0.dp)
-                                .then(contentFocus),
+                                .padding(horizontal = if (categoriesOnly) 16.dp else 0.dp),
                         contentPadding =
                             PaddingValues(
                                 start = padding.calculateLeftPadding(layoutDirection) + if (categoriesOnly) 0.dp else shelfEdgePadding(),
@@ -307,7 +290,7 @@ fun BrowseContent(
                                                 ).padding(top = 15.dp, bottom = 10.dp),
                                     )
                                 }
-                                val categoryRows = section.items.chunked(categoryColumns)
+                                val categoryRows = section.items.chunked(2)
                                 itemsIndexed(
                                     items = categoryRows,
                                     key = { _, items -> "section_${sectionIndex}_categories_${canonicalHomeItemId(items.first())}" },
@@ -338,7 +321,7 @@ fun BrowseContent(
                                             )
                                         }
                                         // Hold the empty columns of a short last row so its cards keep the grid width.
-                                        val emptyColumns = categoryColumns - items.size
+                                        val emptyColumns = 2 - items.size
                                         if (emptyColumns > 0) Spacer(Modifier.weight(emptyColumns.toFloat()))
                                     }
                                 }
@@ -381,7 +364,7 @@ fun BrowseContent(
                                                 isPlaying = playback.isPlaying,
                                                 enabled = enabled,
                                                 clickableMetadata = !sectionPage,
-                                                modifier = if (sectionPage) Modifier.tvFocusHighlight() else Modifier,
+                                                modifier = if (sectionPage) Modifier.focusOutline() else Modifier,
                                             )
                                         }
                                         if (item is SongItem && enabled) songContainer(item, row) else row()
@@ -398,7 +381,7 @@ fun BrowseContent(
                                             clickableMetadata = !sectionPage,
                                             modifier =
                                                 Modifier.fillMaxWidth().then(
-                                                    if (sectionPage) Modifier.tvFocusHighlight() else Modifier,
+                                                    if (sectionPage) Modifier.focusOutline() else Modifier,
                                                 ),
                                             fillWidth = true,
                                             artworkAspectRatio = if (isVideo) 16f / 9f else null,

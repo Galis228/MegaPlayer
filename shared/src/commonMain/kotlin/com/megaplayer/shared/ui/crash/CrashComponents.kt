@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -62,11 +63,9 @@ import com.megaplayer.shared.crash.summary
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.crash_app_version
 import com.megaplayer.shared.ui.components.focusOutline
-import com.megaplayer.shared.ui.components.materialFocusOutline
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.settings.settingsRowContainerColor
-import com.megaplayer.shared.ui.tv.PointerSelectionContainer
-import com.megaplayer.shared.ui.tv.tvScrollFocus
 import com.megaplayer.shared.ui.utils.segmentedGroupShape
 import com.megaplayer.shared.utils.logTextChunks
 import org.jetbrains.compose.resources.stringResource
@@ -229,7 +228,7 @@ internal fun CrashLogCard(
 ) {
     val horizontalScroll = rememberScrollState()
     Surface(
-        modifier = modifier.fillMaxWidth().tvScrollFocus(verticalScroll, horizontalScroll, LogCardShape),
+        modifier = modifier.fillMaxWidth(),
         shape = LogCardShape,
         color = MaterialTheme.colorScheme.settingsRowContainerColor(),
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -247,7 +246,7 @@ internal fun CrashLogCard(
                     ).horizontalScroll(horizontalScroll)
                     .padding(16.dp),
             ) {
-                PointerSelectionContainer { CrashLogText(text) }
+                SelectionContainer { CrashLogText(text) }
             }
         }
     }
@@ -320,7 +319,7 @@ internal fun CrashButton(
         }
         Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-    val sized = modifier.heightIn(min = ButtonDefaults.MediumContainerHeight).materialFocusOutline(ButtonDefaults.shape)
+    val sized = modifier.heightIn(min = ButtonDefaults.MediumContainerHeight).focusOutline(ButtonDefaults.shape)
     if (tonal) {
         FilledTonalButton(onClick, shapes = ButtonDefaults.shapes(), modifier = sized, contentPadding = contentPadding) { content() }
     } else {

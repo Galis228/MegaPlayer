@@ -44,9 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -91,7 +89,6 @@ import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.settings.SettingsNavigationRow
-import com.megaplayer.shared.ui.tv.tvRowActions
 import com.megaplayer.shared.ui.utils.rememberCopyAppDiagnostics
 import com.megaplayer.shared.ui.utils.segmentedGroupShape
 import com.megaplayer.shared.ui.utils.toPolygonShape
@@ -120,7 +117,6 @@ fun AccountMenu(
     showIntegrations: Boolean = true,
     alignToAnchorEnd: Boolean = false,
     menuMaxWidth: Dp = 360.dp,
-    initialFocusRequester: FocusRequester? = null,
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
     afterMenuContent: (@Composable ColumnScope.((() -> Unit) -> Unit) -> Unit)? = null,
 ) {
@@ -198,7 +194,6 @@ fun AccountMenu(
                 showStatistics = showStatistics,
                 showIntegrations = showIntegrations,
                 modifier = Modifier.padding(14.dp),
-                initialFocusRequester = initialFocusRequester,
                 focusModifier = focusModifier,
                 afterMenuContent = afterMenuContent,
             )
@@ -237,7 +232,6 @@ internal fun AccountMenuContent(
     showStatistics: Boolean = true,
     showIntegrations: Boolean = true,
     modifier: Modifier = Modifier,
-    initialFocusRequester: FocusRequester? = null,
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
     afterMenuContent: (@Composable ColumnScope.((() -> Unit) -> Unit) -> Unit)? = null,
 ) {
@@ -266,7 +260,6 @@ internal fun AccountMenuContent(
                 },
                 onLogout = { showLogoutDialog = true },
                 isLoggingOut = isLoggingOut,
-                initialFocusRequester = initialFocusRequester,
                 focusModifier = focusModifier,
             )
             val tokenInteraction = remember { MutableInteractionSource() }
@@ -509,7 +502,6 @@ private fun AccountMenuHero(
     onAvatarClick: () -> Unit,
     onLogout: () -> Unit,
     isLoggingOut: Boolean,
-    initialFocusRequester: FocusRequester?,
     modifier: Modifier = Modifier,
     focusModifier: @Composable (Shape) -> Modifier,
 ) {
@@ -540,12 +532,10 @@ private fun AccountMenuHero(
         modifier =
             modifier
                 .fillMaxWidth()
-                .then(initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
                 .then(focusModifier(heroShape))
                 .focusOutline(heroShape)
                 .clip(heroShape)
                 .background(colorScheme.surfaceContainer)
-                .tvRowActions()
                 .clickable(interactionSource = interactionSource, indication = ripple(enableFocusIndication = false), onClick = onClick)
                 .padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = if (isSignedIn) 4.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -52,7 +52,6 @@ import com.megaplayer.shared.settings.BlockedContent
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.state.SongLikeState
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.CollectionPreviews
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
 import com.megaplayer.shared.ui.components.PopupContent
@@ -257,7 +256,6 @@ fun ArtistScreenHost(
                 }
             }
         },
-        onRefreshClick = if (LocalIsTv.current) ::refresh else null,
         isSubscribed = viewModel.shared.subscription.isSubscribed,
         subscribeSuccessCount = viewModel.shared.subscription.subscribeSuccessCount,
         showSubscribe = true,

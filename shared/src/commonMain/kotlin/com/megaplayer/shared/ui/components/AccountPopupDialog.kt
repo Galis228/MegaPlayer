@@ -14,7 +14,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -45,7 +44,6 @@ fun AccountPopupDialog(
     isLoggingOut: Boolean = false,
     showStatistics: Boolean = true,
     showIntegrations: Boolean = true,
-    initialFocusRequester: FocusRequester? = null,
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
     afterMenuContent: (@Composable ColumnScope.((() -> Unit) -> Unit) -> Unit)? = null,
 ) {
@@ -68,7 +66,6 @@ fun AccountPopupDialog(
             isLoggingOut = isLoggingOut,
             showStatistics = showStatistics,
             showIntegrations = showIntegrations,
-            initialFocusRequester = initialFocusRequester,
             focusModifier = focusModifier,
             afterMenuContent = afterMenuContent,
             alignToAnchorEnd = true,
@@ -129,7 +126,6 @@ fun AccountPopupDialog(
                                 showStatistics = showStatistics,
                                 showIntegrations = showIntegrations,
                                 modifier = Modifier.padding(14.dp),
-                                initialFocusRequester = initialFocusRequester,
                                 focusModifier = focusModifier,
                                 afterMenuContent = afterMenuContent,
                             )

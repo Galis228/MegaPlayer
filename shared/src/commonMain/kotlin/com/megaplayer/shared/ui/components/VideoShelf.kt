@@ -28,9 +28,7 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.more_options
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.YTItem
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.theme.shelfEdgePadding
-import com.megaplayer.shared.ui.tv.tvCarouselItem
 import com.megaplayer.shared.ui.utils.carouselScroll
 import com.megaplayer.shared.ui.utils.rememberGalleryFlingBehavior
 import org.jetbrains.compose.resources.stringResource
@@ -81,7 +79,6 @@ fun VideoShelf(
             }
             YTGridItem(
                 item = item,
-                modifier = Modifier.tvCarouselItem(state, index, carouselItemDrawInfo),
                 showDurationBadge = showDurationBadge,
                 onClick = { onItemClick(item) },
                 onLongClick = onItemLongClick?.let { callback -> { callback(item) } },
@@ -95,7 +92,7 @@ fun VideoShelf(
                 isPlaying = playback.isPlaying,
                 enabled = enabled,
                 largeText = isWide,
-                clickableMetadata = isWide && !LocalIsTv.current,
+                clickableMetadata = isWide,
             )
         }
     }

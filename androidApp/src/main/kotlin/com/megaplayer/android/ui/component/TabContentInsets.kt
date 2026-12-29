@@ -13,7 +13,7 @@ import com.megaplayer.shared.ui.utils.derivedInset
 
 val TabTopBarHeight = 64.dp
 
-/** Whether music has the header of all sections too; a television and a desktop window keep a bar of their own. */
+/** Whether music has the header of all sections too; a desktop window keeps a bar of its own. */
 val LocalUsesAppHeader = staticCompositionLocalOf { false }
 
 /** The height of the bar above the tabs. */

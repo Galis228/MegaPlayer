@@ -30,7 +30,6 @@ body:
       options:
         - Android
         - Android Auto
-        - Android TV
         - iOS
     validations:
       required: true

@@ -35,10 +35,7 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.megaplayer.android.extensions.findActivity
-import com.megaplayer.android.utils.isAndroidTv
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.LocalIsTv
-import com.megaplayer.shared.ui.components.FocusOutlineProvider
 import com.megaplayer.shared.ui.haptics.MegaPlayerHapticsProvider
 import com.megaplayer.shared.ui.theme.DefaultThemeColor
 import com.megaplayer.shared.ui.theme.LocalPlayerDarkThemeColorScheme
@@ -68,7 +65,6 @@ fun MegaPlayerTheme(
 ) {
     val context = LocalContext.current
     SystemBarIconContrast(darkTheme)
-    val isTv = remember(context) { context.isAndroidTv() }
 
     val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor)
     val playerDarkColorScheme =
@@ -103,11 +99,7 @@ fun MegaPlayerTheme(
             shapes = MegaPlayerShapes,
             motionScheme = motionScheme,
         ) {
-            CompositionLocalProvider(LocalIsTv provides isTv) {
-                MegaPlayerHapticsProvider {
-                    FocusOutlineProvider(enabled = isTv, content = content)
-                }
-            }
+            MegaPlayerHapticsProvider(content = content)
         }
     }
 }

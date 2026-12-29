@@ -216,9 +216,9 @@ import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.ExpressiveFilterChip
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.menu.CsvColumnMappingDialog
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -1270,12 +1270,12 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TextButton(onClick = onBack, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes()) {
+                    TextButton(onClick = onBack, modifier = Modifier.focusOutline(CircleShape), shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.back))
                     }
                     Spacer(Modifier.weight(1f))
                     Button(
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                        modifier = Modifier.focusOutline(CircleShape),
                         enabled =
 
                             selectedDestinationPlaylist != null ||

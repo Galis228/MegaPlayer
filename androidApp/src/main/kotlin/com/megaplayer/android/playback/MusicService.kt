@@ -62,7 +62,6 @@ import com.megaplayer.android.models.PlaybackPersistenceWriter
 import com.megaplayer.android.models.readPersistPlayerState
 import com.megaplayer.android.models.restorePlayerState
 import com.megaplayer.android.models.writePersistPlayerState
-import com.megaplayer.android.utils.isAndroidTv
 import com.megaplayer.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
 import com.megaplayer.android.widget.MegaPlayerWidgetManager
 import com.megaplayer.android.widget.MusicWidgetReceiver
@@ -509,7 +508,7 @@ class MusicService :
     private fun canResumeOnBluetoothConnect() =
         !isDestroying && isRunning && Settings.shared.resumeOnBluetoothConnect &&
             playbackRestoreJob.isCompleted && player.playbackState == Player.STATE_READY && !player.wantsPlayback &&
-            player.currentSong.value != null && !shouldPauseLocalPlaybackInBackground()
+            player.currentSong.value != null
 
     private fun BluetoothResume.isCurrent() =
         canResumeOnBluetoothConnect() && player.latestQueuePlaybackRequestId == requestId &&
@@ -776,20 +775,6 @@ class MusicService :
                 stopPlaybackService()
             }
         }
-        serviceScope.launch {
-            if (!isAndroidTv()) return@launch
-            ProcessLifecycleOwner
-                .get()
-                .lifecycle.currentStateFlow
-                .map { it.isAtLeast(Lifecycle.State.STARTED) }
-                .distinctUntilChanged()
-                .collect { foreground ->
-                    // On TV, users expect audio to stop when they leave the app; phones keep background playback.
-                    if (!foreground && shouldPauseLocalPlaybackInBackground()) {
-                        player.pause()
-                    }
-                }
-        }
     }
 
     private suspend fun stopPlaybackService(stillUnneeded: () -> Boolean = { true }) {
@@ -809,14 +794,6 @@ class MusicService :
 
     private fun dismissalMayEndService(): Boolean =
         playbackServiceRequired?.value == false &&
-            !ProcessLifecycleOwner
-                .get()
-                .lifecycle.currentState
-                .isAtLeast(Lifecycle.State.STARTED)
-
-    private fun shouldPauseLocalPlaybackInBackground(): Boolean =
-        isAndroidTv() &&
-            Settings.shared.stopMusicOnTaskClear &&
             !ProcessLifecycleOwner
                 .get()
                 .lifecycle.currentState
@@ -1127,7 +1104,7 @@ class MusicService :
             streamResolver.prewarm()
         }
         serviceScope.launch {
-            observeAndroidScrobbles(player) { song, playing, newPlayback ->
+            observePlaybackSessions(player) { song, playing, newPlayback ->
                 // A repeated song fading into itself is a new occurrence, so its outgoing session is detached too.
                 player.fadingOutSongId.value
                     ?.takeIf { it != song?.id || newPlayback }

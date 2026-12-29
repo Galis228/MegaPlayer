@@ -8,6 +8,11 @@ package com.megaplayer.shared.crypto
 import kotlin.io.encoding.Base64
 
 expect object DeviceCrypto {
+    fun hmacSha256(
+        key: ByteArray,
+        data: ByteArray,
+    ): ByteArray
+
     fun sha256(data: ByteArray): ByteArray
 
     fun secureRandomBytes(n: Int): ByteArray

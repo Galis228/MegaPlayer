@@ -94,8 +94,8 @@ import com.megaplayer.shared.settings.setAutomotivePinnedPlaylists
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.libraryArtwork
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -356,7 +356,7 @@ private fun PinnedPlaylistDialog(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .tvFocusHighlight(RoundedCornerShape(12.dp))
+                                        .focusOutline(RoundedCornerShape(12.dp))
                                         .clip(RoundedCornerShape(12.dp))
                                         .clickable(enabled = enabled) { onToggle(playlist) },
                                 shape = RoundedCornerShape(12.dp),
@@ -407,7 +407,7 @@ private fun PinnedPlaylistDialog(
         confirmButton = {
             TextButton(
                 onClick = onSave,
-                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
+                modifier = Modifier.focusOutline(RoundedCornerShape(100.dp)),
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Text(stringResource(Res.string.save))
@@ -416,7 +416,7 @@ private fun PinnedPlaylistDialog(
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
-                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
+                modifier = Modifier.focusOutline(RoundedCornerShape(100.dp)),
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Text(stringResource(Res.string.cancel))
