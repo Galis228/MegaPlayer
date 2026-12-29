@@ -630,8 +630,6 @@
     <string name="storage_in_total">%1$s in total</string>
     <!-- Translators: Option or section label for downloads in the settings and Library. -->
     <string name="downloads">Downloads</string>
-    <!-- Translators: Label for YouTube playlists in the Library. -->
-    <string name="youtube_playlists">YouTube playlists</string>
     <!-- Translators: Label for podcasts in the multiple app screens. -->
     <string name="podcasts">Podcasts</string>
     <!-- Translators: Imperative action label for location in the downloads. -->
@@ -1307,55 +1305,8 @@
         <item quantity="other">%1$d artists blocked</item>
     </plurals>
 
-    <!-- Settings: Android Auto -->
-    <!-- Translators: Heading for android auto in the Android Auto settings. -->
-    <string name="android_auto_title" translatable="false">Android Auto</string>
-    <!-- Translators: Option or section label for pinned playlists in the Android Auto settings. -->
-    <string name="android_auto_pinned_playlists">Pinned driving playlists</string>
-    <!-- Translators: Supporting text beneath the pinned playlists option in the Android Auto settings. -->
-    <string name="android_auto_pinned_playlists_order">Playlists appear on the car home screen in the order you pin them.</string>
-    <!-- Translators: Option or section label for pinned playlists count in the Android Auto settings. %1$d is the pinned playlist count; %2$d is the total playlist count. -->
-    <string name="android_auto_pinned_playlists_count">Pinned: %1$d of %2$d</string>
-    <!-- Translators: Imperative action label for choose pinned playlists in the Android Auto settings. -->
-    <string name="android_auto_choose_pinned_playlists">Choose driving playlists</string>
-    <!-- Translators: Option or section label for pinned playlist mode in the Android Auto settings. -->
-    <string name="android_auto_pinned_playlist_mode">Playlist playback</string>
-    <!-- Translators: Supporting text beneath the pinned playlist mode option in the Android Auto settings. -->
-    <string name="android_auto_pinned_playlist_mode_desc">Choose how pinned driving playlists start</string>
-    <!-- Translators: Imperative action label for play in order in the Android Auto settings. -->
-    <string name="android_auto_play_in_order">Play in order</string>
-    <!-- Translators: Option for pinned playlist mode in the Android Auto settings. Tapping a pinned playlist opens its track list instead of starting playback. -->
-    <string name="android_auto_show_tracks">Show tracks</string>
-    <!-- Translators: Option or section label for no playlists in the Android Auto settings. -->
-    <string name="android_auto_no_playlists">No playlists are available.</string>
-    <!-- Translators: Option or section label for local playlist in the Android Auto settings. -->
-    <string name="android_auto_local_playlist">Saved playlist</string>
-    <!-- Translators: Option or section label for YouTube playlist in the Android Auto settings. -->
+    <!-- Translators: Label for a playlist that is stored on YouTube. -->
     <string name="android_auto_youtube_playlist">YouTube playlist</string>
-    <!-- Translators: Option or section label for driving playlists in the Android Auto settings. -->
-    <string name="android_auto_driving_playlists">Driving playlists</string>
-    <!-- Translators: Title of the setting that controls what happens when a song is selected in Android Auto search results. -->
-    <string name="android_auto_song_playback_mode">Search song playback</string>
-    <!-- Translators: Description text beneath the song playback mode option in the Android Auto settings. -->
-    <string name="android_auto_song_playback_mode_desc">Select what plays when clicking a song from the search results</string>
-    <!-- Translators: Option label for playing a queue of search results in the Android Auto settings. -->
-    <string name="android_auto_play_queue">Search results queue</string>
-    <!-- Translators: Option label for playing only the selected song in the Android Auto settings. -->
-    <string name="android_auto_play_single_song">Selected song only</string>
-    <!-- Translators: Option label for playing a radio mix starting from the selected song in the Android Auto settings. -->
-    <string name="android_auto_play_radio">Selected song radio mix</string>
-    <!-- Translators: Switch title in the Android Auto settings for the car screens built from Android Auto templates. -->
-    <string name="android_auto_templates">Driver-focused car screens</string>
-    <!-- Translators: Description of the Android Auto templates switch. -->
-    <string name="android_auto_templates_desc">Show home sections and a full playback screen in Android Auto. Turn off to use the standard media browser. Reconnect your phone to apply.</string>
-    <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
-    <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
-    <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
-    <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
-    <string name="android_auto_voice_search_prefer_song">Prefer song</string>
-    <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
-    <string name="android_auto_voice_search_prefer_artist">Prefer artist</string>
     <!-- Translators: Label for my top 100 in the multiple app screens. -->
     <string name="my_top_100">My top 100</string>
     <!-- Translators: Confirmation message about uploaded playlist name in the multiple app screens. -->
@@ -5311,7 +5262,6 @@
     <string name="library_load_failed">Could not load your library. Check your connection and try again.</string>
     <string name="recognition_microphone_permission_description">Allow microphone access to recognize music. If the permission prompt no longer appears, enable it in app settings.</string>
     <string name="app_font_reset_confirm">Remove the imported font and use the system font?</string>
-    <string name="android_auto_playlists_load_failed">Could not load all YouTube playlists.</string>
     <string name="import_choose_single_playlist">Choose a playlist or liked songs to import into its own destination.</string>
     <string name="import_error_track_limit">Choose fewer playlists. One import can contain up to %1$d tracks.</string>
     <string name="updates_notification_settings">Android notification settings</string>
@@ -5449,8 +5399,6 @@
     <string name="artist_photo_uploaded">Uploaded %1$s</string>
     <string name="artist_photo_view_author">View uploader's Last.fm profile</string>
     <string name="artist_photo_details_unavailable">Image details unavailable</string>
-    <string name="android_auto_quick_add_playlist">Quick-add playlist</string>
-    <string name="android_auto_quick_add_playlist_not_set">Choose a quick-add playlist in Android Auto settings.</string>
     <string name="artist_lastfm_listeners">Last.fm listeners</string>
     <string name="artist_lastfm_scrobbles">Last.fm scrobbles</string>
     <string name="artist_lastfm_biography">Last.fm biography</string>
@@ -5560,7 +5508,6 @@
 
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Theme, fonts and player appearance</string>
-    <string name="settings_android_auto_overview">Driving playlists and quick-add destination</string>
     <string name="settings_about_overview">Contributors, community links and licenses</string>
     <string name="settings_supported_links_overview">Choose which YouTube links open in MegaPlayer</string>
     <string name="settings_equalizer_overview">Sound presets, frequency bands and profiles</string>
@@ -5599,7 +5546,6 @@
     <string name="settings_translation_provider_summary">Choose the service that translates lyrics</string>
     <string name="settings_translation_model_summary">Model for translating or transcribing lyrics</string>
     <string name="settings_translation_formality_summary">Choose formal or casual language for DeepL translations</string>
-    <string name="settings_quick_add_summary">Playlist for the Add to playlist button in Android Auto</string>
     <string name="settings_room_server_summary">Choose the server that connects room members</string>
     <string name="settings_room_blocks_summary">People you block from joining your rooms</string>
     <string name="settings_room_help_summary">Room codes, host controls and song suggestions</string>

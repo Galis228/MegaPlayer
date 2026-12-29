@@ -423,7 +423,6 @@ private fun CompactSettingsHome(
                 registry = registry,
                 updateAvailable = host.updateAvailable,
                 listState = listState,
-                customPageIcons = host.customPageIcons,
                 onPageSelected = onPageSelected,
                 onSearchResultSelected = onSearchResultSelected,
                 contentPadding =
@@ -582,7 +581,6 @@ private fun SettingsHomeList(
     registry: SettingsUiRegistry,
     updateAvailable: Boolean,
     listState: LazyListState,
-    customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit>,
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
     contentPadding: PaddingValues,
@@ -613,7 +611,7 @@ private fun SettingsHomeList(
             }
             registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
                 item(group.title) {
-                    SettingsRootGroup(group, registry, customPageIcons, onPageSelected)
+                    SettingsRootGroup(group, registry, onPageSelected)
                 }
             }
         } else if (searchResults.isNotEmpty()) {
@@ -970,7 +968,6 @@ private fun UpdateAvailableRow(
 private fun SettingsRootGroup(
     group: SettingsRootGroupRegistration,
     registry: SettingsUiRegistry,
-    customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit>,
     onPageSelected: (SettingsPageId) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -991,7 +988,6 @@ private fun SettingsRootGroup(
                         title = page.title,
                         subtitle = page.subtitle,
                         icon = page.icon,
-                        customIcon = customPageIcons[pageId],
                         first = index == 0,
                         last = index == group.pages.lastIndex,
                         onClick = { onPageSelected(pageId) },
@@ -1011,7 +1007,6 @@ internal fun SettingsNavigationRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    customIcon: (@Composable (Color) -> Unit)? = null,
     iconSize: Dp = 24.dp,
     iconTint: Color? = null,
     titleFontSize: TextUnit = TextUnit.Unspecified,
@@ -1043,16 +1038,11 @@ internal fun SettingsNavigationRow(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val resolvedIconTint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
         Box(
             modifier = Modifier.size(iconSize + 8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            if (customIcon != null) {
-                customIcon(resolvedIconTint)
-            } else {
-                Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(iconSize))
-            }
+            Icon(icon, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(iconSize))
         }
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

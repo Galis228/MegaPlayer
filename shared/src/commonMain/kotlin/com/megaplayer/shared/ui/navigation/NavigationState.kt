@@ -80,7 +80,6 @@ internal val navigationSavedStateConfiguration =
                     subclass(Screen.LastFm::class, Screen.LastFm.serializer())
                     subclass(Screen.ListenBrainz::class, Screen.ListenBrainz.serializer())
                     subclass(Screen.History::class, Screen.History.serializer())
-                    subclass(Screen.AndroidAuto::class, Screen.AndroidAuto.serializer())
                     subclass(Screen.Storage::class, Screen.Storage.serializer())
                     subclass(Screen.BackupRestore::class, Screen.BackupRestore.serializer())
                     subclass(Screen.Updates::class, Screen.Updates.serializer())

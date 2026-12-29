@@ -24,11 +24,6 @@ import com.megaplayer.shared.constants.AiSlopBlocklistUpdatedAtKey
 import com.megaplayer.shared.constants.AlbumFilter
 import com.megaplayer.shared.constants.AlbumFilterKey
 import com.megaplayer.shared.constants.AndroidActiveFontIdKey
-import com.megaplayer.shared.constants.AndroidAutoPinnedPlaylistPlaybackModeKey
-import com.megaplayer.shared.constants.AndroidAutoPinnedPlaylistsJsonKey
-import com.megaplayer.shared.constants.AndroidAutoSongPlaybackModeKey
-import com.megaplayer.shared.constants.AndroidAutoTargetPlaylistKey
-import com.megaplayer.shared.constants.AndroidAutoVoiceSearchNameConflictKey
 import com.megaplayer.shared.constants.AndroidCustomFontFileKey
 import com.megaplayer.shared.constants.AndroidCustomFontNameKey
 import com.megaplayer.shared.constants.AndroidLastStorageAuditKey
@@ -511,20 +506,6 @@ class Settings(
     var useLegacyShuffle by preference(UseLegacyShuffleKey, true)
     var rememberShuffleAndRepeat by preference(true)
     var shuffleEnabled by preference(false)
-    var androidAutoTargetPlaylist by preference(AndroidAutoTargetPlaylistKey, "")
-    var androidAutoPinnedPlaylistsJson by preference(AndroidAutoPinnedPlaylistsJsonKey, "[]")
-    var androidAutoPinnedPlaylistPlaybackMode by preference(
-        AndroidAutoPinnedPlaylistPlaybackModeKey,
-        AutomotivePinnedPlaylistPlaybackMode.IN_ORDER,
-    )
-    var androidAutoSongPlaybackMode by preference(
-        AndroidAutoSongPlaybackModeKey,
-        AutomotiveSongPlaybackMode.QUEUE,
-    )
-    var androidAutoVoiceSearchNameConflict by preference(
-        AndroidAutoVoiceSearchNameConflictKey,
-        AutomotiveVoiceSearchNameConflict.PREFER_SONG,
-    )
     var crossfadeEnabled by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)

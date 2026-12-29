@@ -4,7 +4,7 @@ Android TV uses the same Compose UI as tablets. There is no separate TV interfac
 
 ## Detection
 
-`Context.isAndroidTv()` in `TvUtils.kt` treats a device as a TV when it runs in television UI mode or declares the Leanback, television or Fire TV feature. Some TV boxes ship phone builds that declare none of these. They count as a TV when they have USB host and Ethernet but no touchscreen or battery, and are not a car, PC or ChromeOS device.
+`Context.isAndroidTv()` in `TvUtils.kt` treats a device as a TV when it runs in television UI mode or declares the Leanback, television or Fire TV feature. Some TV boxes ship phone builds that declare none of these. They count as a TV when they have USB host and Ethernet but no touchscreen or battery, and are not a PC or ChromeOS device.
 
 The result reaches shared UI through `LocalIsTv`. Read that instead of checking the platform or the screen size.
 

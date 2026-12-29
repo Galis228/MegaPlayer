@@ -269,7 +269,7 @@ class App :
         LastFmSessionNotification.register(this)
     }
 
-    // Android Auto needs a session before onBind returns. A stalled Keystore must not hold Main indefinitely.
+    // A bound controller needs a session before onBind returns. A stalled Keystore must not hold Main indefinitely.
     internal fun ensureBoundServiceInfrastructure(): Boolean {
         if (!infrastructureReady && !restoringBackup) {
             recovery.run {
