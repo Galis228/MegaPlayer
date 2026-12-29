@@ -125,7 +125,9 @@ internal class YouTubeWatchReporter(
                         requestVisitorData = null,
                         requestSession = session.account,
                     )
-                YouTubeParser.tracking(Json.parseToJsonElement(response.bodyAsText()).jsonObject)
+                val root = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+                YouTubeStoryboards.offer(session.videoId, YouTubeParser.storyboard(root))
+                YouTubeParser.tracking(root)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

@@ -18,15 +18,20 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -36,12 +41,18 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -51,13 +62,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -67,8 +79,10 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.LocalPlayerExpanded
 import com.megaplayer.android.LocalPlaylistAdder
@@ -85,7 +99,16 @@ import com.megaplayer.android.ui.utils.playSong
 import com.megaplayer.android.ui.utils.withAlbumSongs
 import com.megaplayer.android.utils.copyToClipboard
 import com.megaplayer.android.utils.shareText
+import com.megaplayer.android.viewmodels.SearchSide
 import com.megaplayer.android.viewmodels.SearchViewModel
+import com.megaplayer.android.youtube.AppSection
+import com.megaplayer.android.youtube.YouTubePlaylist
+import com.megaplayer.android.youtube.YouTubeSearchResults
+import com.megaplayer.android.youtube.YouTubeSearchViewModel
+import com.megaplayer.android.youtube.YouTubeSection
+import com.megaplayer.android.youtube.YouTubeVideo
+import com.megaplayer.android.youtube.rememberYouTubeActions
+import com.megaplayer.android.youtube.thumbnailUrl
 import com.megaplayer.shared.api.podcastLoadErrorMessage
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.album_link
@@ -110,6 +133,7 @@ import com.megaplayer.shared.model.YTItem
 import com.megaplayer.shared.model.toSongItem
 import com.megaplayer.shared.musiclink.MusicLinkTarget
 import com.megaplayer.shared.musiclink.PendingPlaylistImport
+import com.megaplayer.shared.musiclink.parseExternalMusicLink
 import com.megaplayer.shared.playback.fromPlaylist
 import com.megaplayer.shared.playlist.PlaylistCollaboration
 import com.megaplayer.shared.settings.Settings
@@ -126,9 +150,11 @@ import com.megaplayer.shared.ui.navigation.ContentMaxWidth
 import com.megaplayer.shared.ui.navigation.Navigator
 import com.megaplayer.shared.ui.navigation.PredictiveNavigationContent
 import com.megaplayer.shared.ui.navigation.Screen
+import com.megaplayer.shared.ui.screens.SearchBar
 import com.megaplayer.shared.ui.screens.SearchScreen
 import com.megaplayer.shared.ui.screens.searchScreenText
 import com.megaplayer.shared.ui.tv.tvFloatingButton
+import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.utils.ShareUrls
 import com.megaplayer.shared.utils.parseYouTubeStartPositionMs
 import com.megaplayer.shared.utils.parseYouTubeUrl
@@ -138,8 +164,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
+import com.megaplayer.shared.viewmodels.SearchViewModel as SharedSearchViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** One search for songs and videos. It looks the same wherever it was opened from. */
 @Composable
 fun SearchScreen(
     navigator: Navigator,
@@ -147,7 +174,55 @@ fun SearchScreen(
     initialQuery: String? = null,
     onInitialQueryConsumed: () -> Unit = {},
     onSearchResultsVisible: (Boolean) -> Unit = {},
+) {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+        SearchPage(navigator, floatingActionsBottomInset, initialQuery, onInitialQueryConsumed, onSearchResultsVisible)
+    }
+}
+
+/** The switch between the two kinds of results, in the manner of the one between the parts of the app. */
+@Composable
+internal fun SearchSideSwitch(
+    selected: SearchSide,
+    onSelect: (SearchSide) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(modifier.background(colors.surfaceContainerHigh, CircleShape).padding(3.dp).selectableGroup()) {
+        SearchSide.entries.forEach { side ->
+            val current = side == selected
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .height(42.dp)
+                        .clip(CircleShape)
+                        .background(if (current) colors.primary else Color.Transparent)
+                        .tvFocusHighlight(CircleShape, scale = 1f)
+                        .selectable(selected = current, role = Role.Tab) { onSelect(side) },
+            ) {
+                Text(
+                    side.title,
+                    color = if (current) colors.onPrimary else colors.onSurface,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SearchPage(
+    navigator: Navigator,
+    floatingActionsBottomInset: State<Dp>,
+    initialQuery: String?,
+    onInitialQueryConsumed: () -> Unit,
+    onSearchResultsVisible: (Boolean) -> Unit,
     searchViewModel: SearchViewModel = koinViewModel(),
+    videoViewModel: YouTubeSearchViewModel = viewModel(),
 ) {
     val voiceSearchPromptText = stringResource(Res.string.voice_search_prompt)
     val voiceSearchUnavailableText = stringResource(Res.string.voice_search_unavailable)
@@ -159,10 +234,35 @@ fun SearchScreen(
 
     val searchUiState by searchViewModel.shared.uiState.collectAsState()
     val query = searchUiState.query
+    val text = searchScreenText()
     val isQuerySubmitted = searchUiState.isQuerySubmitted
-    var isResultsPage by rememberSaveable { mutableStateOf(isQuerySubmitted) }
-    // Editing a submitted query clears isQuerySubmitted; only explicit Back leaves the results page.
-    LaunchedEffect(isQuerySubmitted) { if (isQuerySubmitted) isResultsPage = true }
+    val videoActions = rememberYouTubeActions(navigator)
+    val songResults = rememberLazyListState()
+    val videoResults = rememberLazyListState()
+    val sides = searchViewModel.sides
+    val openedFrom = if (YouTubeSection.current(LocalContext.current) == AppSection.Music) SearchSide.Music else SearchSide.Video
+    remember(sides, openedFrom) { sides.open(openedFrom) }
+    val isSubmitted = sides.submitted != null
+    val isResultsPage = sides.resultsOpen
+
+    fun searchOpenSide() {
+        val wanted = sides.takeQuery() ?: return
+        when (sides.side) {
+            SearchSide.Music -> {
+                songResults.requestScrollToItem(0)
+                searchViewModel.shared.searchQuery(wanted)
+            }
+
+            SearchSide.Video -> {
+                videoResults.requestScrollToItem(0)
+                videoViewModel.search(wanted)
+            }
+        }
+    }
+    LaunchedEffect(openedFrom) { searchOpenSide() }
+    LaunchedEffect(query, isQuerySubmitted) {
+        if (isQuerySubmitted && isSubmitted && sides.side == SearchSide.Music && query != sides.submitted) sides.replaced(query)
+    }
     val selectedFilterState = searchUiState.selectedFilter
 
     LaunchedEffect(isResultsPage) {
@@ -251,6 +351,7 @@ fun SearchScreen(
             if (context.findActivity()?.isChangingConfigurations != true) {
                 searchViewModel.hasRequestedInitialFocus = false
                 searchViewModel.shared.cancelMusicLink()
+                sides.leave()
             }
             dismissKeyboardAndFocus()
             onSearchResultsVisible(false)
@@ -277,7 +378,7 @@ fun SearchScreen(
 
     val returnToMainSearch = {
         dismissKeyboardAndFocus()
-        isResultsPage = false
+        sides.close()
         searchViewModel.hasRequestedInitialFocus = false
         selectedFilterState?.let { searchViewModel.shared.clearFilter() }
         searchViewModel.shared.resetSearch()
@@ -287,9 +388,36 @@ fun SearchScreen(
         searchViewModel.shared.refreshSearchHistory()
     }
 
-    val routeYouTubeUrl: (String) -> Boolean = { text ->
+    val openVideoUrl: (YouTubeUrlParser.ParsedUrl) -> Unit = { parsed ->
+        when (parsed) {
+            is YouTubeUrlParser.ParsedUrl.Video -> {
+                videoActions.onVideo(YouTubeVideo(parsed.id, title = "", thumbnail = thumbnailUrl(parsed.id)))
+            }
+
+            is YouTubeUrlParser.ParsedUrl.Playlist -> {
+                videoActions.onPlaylist(YouTubePlaylist(parsed.id, title = ""))
+            }
+
+            is YouTubeUrlParser.ParsedUrl.Artist -> {
+                videoActions.onChannel(parsed.id, "")
+            }
+
+            is YouTubeUrlParser.ParsedUrl.Album -> {
+                navigator.navigate(Screen.Album(parsed.id))
+            }
+        }
+    }
+
+    val routeYouTubeUrl: (String) -> Boolean = route@{ text ->
         dismissKeyboardAndFocus()
-        when (val parsed = parseYouTubeUrl(text)) {
+        val parsed = parseYouTubeUrl(text)
+        // On the video side a link opens as a video, unless it comes from YouTube Music.
+        if (parsed != null && sides.side == SearchSide.Video && !text.contains("music.youtube.com", ignoreCase = true)) {
+            searchViewModel.shared.resetSearch()
+            openVideoUrl(parsed)
+            return@route true
+        }
+        when (parsed) {
             null -> {
                 false
             }
@@ -335,9 +463,14 @@ fun SearchScreen(
         if (normalized.isNotEmpty()) {
             keyboardController?.hide()
             focusManager.clearFocus(force = true)
-            if (!routeYouTubeUrl(normalized)) {
-                isResultsPage = true
-                searchViewModel.shared.searchQuery(normalized)
+            if (routeYouTubeUrl(normalized)) {
+                sides.close()
+            } else {
+                // Links of other music services lead to songs only.
+                if (parseExternalMusicLink(normalized) != null) sides.choose(SearchSide.Music)
+                sides.submit(normalized)
+                if (sides.side == SearchSide.Video) searchViewModel.shared.holdQuery(normalized)
+                searchOpenSide()
             }
         }
     }
@@ -424,17 +557,19 @@ fun SearchScreen(
 
     LaunchedEffect(initialQuery) {
         val queryFromIntent = initialQuery?.trim().orEmpty()
-        if (queryFromIntent.isNotEmpty() && queryFromIntent != query) {
+        if (queryFromIntent.isNotEmpty() && (queryFromIntent != query || sides.side != SearchSide.Music)) {
+            // These requests come from other apps and from the recognition of music.
+            sides.choose(SearchSide.Music)
             submitSearch(queryFromIntent)
         }
         // Clearing the request lets the same link search again after the query changes.
         if (initialQuery != null) onInitialQueryConsumed()
     }
 
-    LaunchedEffect(isQuerySubmitted, initialQuery, isTv, isPlayerExpanded) {
+    LaunchedEffect(isSubmitted, initialQuery, isTv, isPlayerExpanded) {
         if (isTv || isPlayerExpanded) {
             keyboardController?.hide()
-        } else if (!isQuerySubmitted && initialQuery.isNullOrBlank()) {
+        } else if (!isSubmitted && initialQuery.isNullOrBlank()) {
             if (!searchViewModel.hasRequestedInitialFocus && query.isEmpty()) {
                 searchViewModel.hasRequestedInitialFocus = true
                 focusRequester.requestFocus()
@@ -442,8 +577,8 @@ fun SearchScreen(
         }
     }
 
-    LaunchedEffect(isQuerySubmitted) {
-        if (isQuerySubmitted) {
+    LaunchedEffect(isSubmitted) {
+        if (isSubmitted) {
             keyboardController?.hide()
             focusManager.clearFocus(force = true)
         }
@@ -451,7 +586,7 @@ fun SearchScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
     ) { paddingValues ->
         BoxWithConstraints(
@@ -469,41 +604,88 @@ fun SearchScreen(
                     (fullWindowWidth - maxWidth).coerceAtLeast(0.dp)
                 }
 
-            PredictiveNavigationContent(
-                targetState = isResultsPage,
-                previousState = false,
-                backEnabled = isResultsPage,
-                onBack = returnToMainSearch,
-                modifier = Modifier.fillMaxSize(),
-            ) { submitted ->
-                Column(
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .widthIn(max = ContentMaxWidth)
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                        .then(
+                            if (isResultsPage) {
+                                Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                            } else {
+                                Modifier
+                            },
+                        ),
+            ) {
+                SearchBar(
+                    query = query,
+                    onQueryChange = { text ->
+                        sides.edit()
+                        searchViewModel.shared.onQueryChange(text)
+                    },
+                    onSearch = submitSearch,
+                    onClear = {
+                        sides.edit()
+                        searchViewModel.shared.onQueryChange("")
+                        focusRequester.requestFocus()
+                    },
+                    onBack = {
+                        if (isResultsPage) {
+                            returnToMainSearch()
+                        } else if (!navigator.goBack()) {
+                            navigator.navigateToRoot(Screen.Home)
+                        }
+                    },
+                    onMicrophoneClick =
+                        if (voiceSearchEnabled || sides.side == SearchSide.Video) {
+                            launchVoiceSearch
+                        } else {
+                            { navigator.openRecognition() }
+                        },
+                    microphoneContentDescription = text.microphoneContentDescription,
+                    // Always with the arrow: the search is a page that is opened and left, not a tab.
+                    isQuerySubmitted = true,
+                    focusRequester = focusRequester,
+                    placeholder = "Искать песни и видео",
+                    backLabel = text.back,
+                    clearLabel = text.clear,
+                    modifier = Modifier.padding(top = 4.dp, end = searchBarEndPadding),
+                )
+                SearchSideSwitch(
+                    selected = sides.side,
+                    onSelect = { side ->
+                        sides.choose(side)
+                        searchOpenSide()
+                    },
                     modifier =
                         Modifier
-                            .fillMaxSize()
-                            .widthIn(max = ContentMaxWidth)
-                            .windowInsetsPadding(WindowInsets.statusBars)
-                            .then(
-                                if (isResultsPage) {
-                                    Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                ) {
+                            .padding(start = 16.dp, top = 8.dp, end = 16.dp + searchBarEndPadding)
+                            .widthIn(max = 420.dp)
+                            .fillMaxWidth(),
+                )
+                PredictiveNavigationContent(
+                    targetState = isResultsPage,
+                    previousState = false,
+                    backEnabled = isResultsPage,
+                    onBack = returnToMainSearch,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                ) { results ->
+                    if (results && isSubmitted && sides.side == SearchSide.Video) {
+                        YouTubeSearchResults(videoViewModel, videoActions, videoResults, bottomPadding = bottomOverlayInset + 24.dp)
+                        return@PredictiveNavigationContent
+                    }
+                    val shownState =
+                        if (results || !isResultsPage) {
+                            searchUiState
+                        } else {
+                            searchUiState.copy(query = "", isQuerySubmitted = false, hasSearched = false, searchSuggestions = null)
+                        }
                     SearchScreen(
-                        uiState =
-                            if (submitted || !isResultsPage) {
-                                searchUiState
-                            } else {
-                                searchUiState.copy(
-                                    query = "",
-                                    isQuerySubmitted = false,
-                                    hasSearched = false,
-                                    searchSuggestions = null,
-                                )
-                            },
-                        text = searchScreenText(),
-                        onQueryChange = searchViewModel.shared::onQueryChange,
+                        uiState = if (sides.side == SearchSide.Music) shownState else shownState.withoutSongs(),
+                        text = text,
+                        onQueryChange = {},
                         onSearch = submitSearch,
                         onBack = returnToMainSearch,
                         onVideoItemClick = { item ->
@@ -535,6 +717,7 @@ fun SearchScreen(
                         onSongSave = { addToPlaylist(listOf(it)) },
                         onHistoryItemClick = submitSearch,
                         onHistoryItemInsert = { historyItem ->
+                            sides.edit()
                             searchViewModel.shared.onQueryChange(historyItem)
                             focusRequester.requestFocus()
                             keyboardController?.show()
@@ -580,21 +763,15 @@ fun SearchScreen(
                             }
                         },
                         itemContainer = itemContainer,
-                        onMicrophoneClick =
-                            if (voiceSearchEnabled) {
-                                launchVoiceSearch
-                            } else {
-                                { navigator.openRecognition() }
-                            },
-                        focusRequester = focusRequester,
-                        searchBarEndPadding = searchBarEndPadding,
+                        showSearchBar = false,
+                        resultsState = songResults,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
 
             AnimatedVisibility(
-                visible = !isQuerySubmitted && (isTv || showFloatingAction) && !isImeVisible,
+                visible = sides.side == SearchSide.Music && !isSubmitted && (isTv || showFloatingAction) && !isImeVisible,
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
                 modifier =
@@ -711,3 +888,11 @@ fun SearchScreen(
         )
     }
 }
+
+/** The page with recent and suggested queries, which both sides share, for the videos. */
+private fun SharedSearchViewModel.SearchUiState.withoutSongs() =
+    copy(
+        isQuerySubmitted = false,
+        recentSearchItems = emptyList(),
+        searchSuggestions = searchSuggestions?.copy(recommendedItems = emptyList()),
+    )

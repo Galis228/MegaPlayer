@@ -47,6 +47,7 @@ import androidx.media3.common.util.UnstableApi
 import com.megaplayer.android.extensions.findActivity
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.ui.component.tabContentTopPadding
+import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.video.VideoWindow
 import com.megaplayer.android.youtube.AppSection
@@ -144,6 +145,7 @@ internal object TikTokHeader {
 
 @Composable
 internal fun TikTokMenu() {
+    val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
 
     @Composable
@@ -160,6 +162,16 @@ internal fun TikTokMenu() {
             entry("В начало ленты") { openStart() }
             entry("Обновить страницу") { reload() }
             entry(if (TikTokHeader.browser?.desktop == true) "Версия для телефона" else "Версия для компьютера") { useDesktop(!desktop) }
+            entry(
+                if (TikTokHeader.browser?.filtered ==
+                    false
+                ) {
+                    "Закрывать окна TikTok"
+                } else {
+                    "Не закрывать окна TikTok"
+                },
+            ) { useFilter(!filtered) }
+            entry("Отчёт о застревании") { report { context.shareText(it) } }
         }
     }
 }

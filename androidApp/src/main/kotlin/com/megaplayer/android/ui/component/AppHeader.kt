@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -112,6 +113,9 @@ class AppHeaderState {
 
     private suspend fun moveTo(target: Float) = animate(hidden, target) { value, _ -> hidden = value }
 }
+
+/** Null where a page has no header of the app above it. */
+val LocalAppHeaderState = staticCompositionLocalOf<AppHeaderState?> { null }
 
 /** A short text that takes the place of the app's name. */
 class AppHeaderStatus(

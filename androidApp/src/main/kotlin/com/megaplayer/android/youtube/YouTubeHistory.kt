@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.core.content.edit
 import com.megaplayer.android.video.ResumeState
 import com.megaplayer.android.video.ResumeStore
+import com.megaplayer.android.youtube.download.YouTubeDownloads
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -16,13 +17,12 @@ internal fun youTubeVideoUri(videoId: String): Uri = Uri.parse("$SCHEME://watch/
 
 internal val Uri.youTubeVideoId: String? get() = lastPathSegment?.takeIf { scheme == SCHEME }
 
-/** What was watched and searched for, kept only on this phone. */
+/** What was watched, kept only on this phone. */
 object YouTubeHistory {
     private const val PREFS = "youtube_history"
     private const val WATCHED = "watched"
     private const val QUERIES = "queries"
     private const val MAX_WATCHED = 100
-    private const val MAX_QUERIES = 12
 
     private val json = Json { ignoreUnknownKeys = true }
     private val videos = ListSerializer(YouTubeVideo.serializer())
@@ -49,7 +49,9 @@ object YouTubeHistory {
                 length = video.length.ifBlank { old?.length.orEmpty() },
             )
         val updated = listOf(merged) + current.filterNot { it.id == video.id }
-        updated.drop(MAX_WATCHED).forEach { ResumeStore.remove(context, youTubeVideoUri(it.id)) }
+        updated.drop(MAX_WATCHED).forEach {
+            if (YouTubeDownloads.find(it.id) == null) ResumeStore.remove(context, youTubeVideoUri(it.id))
+        }
         prefs(context).edit { putString(WATCHED, json.encodeToString(videos, updated.take(MAX_WATCHED))) }
     }
 
@@ -69,21 +71,11 @@ object YouTubeHistory {
             ResumeStore.get(context, uri)?.takeIf { it.durationMs > 0 }?.let { video to it }
         }
 
-    fun queries(context: Context): List<String> =
-        runCatching { json.decodeFromString(strings, prefs(context).getString(QUERIES, null) ?: "[]") }.getOrDefault(emptyList())
-
-    fun addQuery(
-        context: Context,
-        query: String,
-    ) = saveQueries(context, (listOf(query) + queries(context).filterNot { it.equals(query, ignoreCase = true) }).take(MAX_QUERIES))
-
-    fun removeQuery(
-        context: Context,
-        query: String,
-    ) = saveQueries(context, queries(context) - query)
-
-    private fun saveQueries(
-        context: Context,
-        queries: List<String>,
-    ) = prefs(context).edit { putString(QUERIES, json.encodeToString(strings, queries)) }
+    /** The queries saved before the search became common with the music; they are given out once. */
+    fun takeQueries(context: Context): List<String> {
+        val prefs = prefs(context)
+        val saved = prefs.getString(QUERIES, null) ?: return emptyList()
+        prefs.edit { remove(QUERIES) }
+        return runCatching { json.decodeFromString(strings, saved) }.getOrDefault(emptyList())
+    }
 }

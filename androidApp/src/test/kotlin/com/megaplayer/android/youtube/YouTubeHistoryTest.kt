@@ -1,5 +1,6 @@
 package com.megaplayer.android.youtube
 
+import android.content.Context
 import com.megaplayer.android.video.ResumeStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -66,12 +67,12 @@ class YouTubeHistoryTest {
     }
 
     @Test
-    fun repeatedQueryIsListedOnce() {
-        YouTubeHistory.addQuery(context, "рамен")
-        YouTubeHistory.addQuery(context, "котики")
-        YouTubeHistory.addQuery(context, "Рамен")
+    fun oldQueriesAreGivenOutOnce() {
+        val prefs = context.getSharedPreferences("youtube_history", Context.MODE_PRIVATE)
+        prefs.edit().putString("queries", """["рамен","котики"]""").commit()
 
-        assertEquals(listOf("Рамен", "котики"), YouTubeHistory.queries(context))
+        assertEquals(listOf("рамен", "котики"), YouTubeHistory.takeQueries(context))
+        assertTrue(YouTubeHistory.takeQueries(context).isEmpty())
     }
 
     @Test

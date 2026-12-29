@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,11 +47,16 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.megaplayer.android.ui.component.tabContentTopPadding
+import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.SeeAllButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Screen
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -63,10 +69,21 @@ class YouTubeYouViewModel(
         private set
     var signedOut by mutableStateOf(false)
         private set
+
+    /** The page was pulled down and its answers are still on the way. */
+    var refreshing by mutableStateOf(false)
+        private set
     private var account: String? = null
+    private var job: Job? = null
+
+    fun refresh() {
+        refreshing = true
+        update(asked = true)
+    }
 
     /** The history grows with every video, so it is asked for on each visit. */
-    fun update() {
+    fun update(asked: Boolean = false) {
+        if (refreshing && !asked) return
         val key = YouTubeAccount.key
         if (key != account) {
             history = emptyList()
@@ -74,25 +91,38 @@ class YouTubeYouViewModel(
             signedOut = false
         }
         account = key
-        viewModelScope.launch {
-            if (key == null) {
-                history = withContext(Dispatchers.IO) { YouTubeHistory.watched(app) }
-                return@launch
-            }
-            runCatching { YouTubeApi.history() }
-                .onSuccess { page ->
-                    history = page.items.filterIsInstance<YouTubeVideo>().take(20)
-                    signedOut = false
-                }.onFailure { signedOut = it is YouTubeSignedOutException }
-        }
-        if (key != null) {
+        job?.cancel()
+        job =
             viewModelScope.launch {
-                runCatching { YouTubeApi.playlists() }.onSuccess { page ->
-                    playlists = page.items.filterIsInstance<YouTubePlaylist>().filter { it.id != "WL" && it.id != "LL" }
+                if (key == null) {
+                    history = withContext(Dispatchers.IO) { YouTubeHistory.watched(app) }
+                } else {
+                    val updated = listOf(async { updateHistory() }, async { updatePlaylists() }).awaitAll()
+                    if (asked && !signedOut && false in updated) {
+                        YouTubeAccount.toast(app, "Не удалось обновить. Проверьте интернет.")
+                    }
                 }
+                refreshing = false
             }
-        }
     }
+
+    private suspend fun updateHistory(): Boolean =
+        answer { YouTubeApi.history() }
+            .onSuccess { page ->
+                history = page.items.filterIsInstance<YouTubeVideo>().take(20)
+                signedOut = false
+            }.onFailure { signedOut = it is YouTubeSignedOutException }
+            .isSuccess
+
+    private suspend fun updatePlaylists(): Boolean =
+        answer { YouTubeApi.playlists() }
+            .onSuccess { page ->
+                playlists = page.items.filterIsInstance<YouTubePlaylist>().filter { it.id != "WL" && it.id != "LL" }
+            }.isSuccess
+
+    /** A replaced request must not count as a failed one. */
+    private suspend fun answer(request: suspend () -> YouTubePage): Result<YouTubePage> =
+        runCatching { request() }.onFailure { if (it is CancellationException) throw it }
 }
 
 class YouTubeYouLinks(
@@ -101,6 +131,7 @@ class YouTubeYouLinks(
     val onSignOut: () -> Unit,
     val onHistory: () -> Unit,
     val onPlaylists: () -> Unit,
+    val onDownloads: () -> Unit,
     val onPhoneVideos: () -> Unit,
     val onSettings: () -> Unit,
 )
@@ -122,7 +153,7 @@ fun YouTubeYouScreen(
     }
     val signedIn = YouTubeAccount.isSignedIn
     Column(Modifier.fillMaxSize()) {
-        RefreshableList(listState, onRefresh = viewModel::update, topPadding = tabContentTopPadding()) {
+        RefreshableList(listState, onRefresh = viewModel::refresh, refreshing = viewModel.refreshing, topPadding = tabContentTopPadding()) {
             item(key = "account") {
                 if (signedIn) AccountHeader(links) else SignInCard(links.onLogin)
                 if (viewModel.signedOut) {
@@ -169,7 +200,7 @@ fun YouTubeYouScreen(
                     }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     SponsorBlockLine(YouTubeSponsorBlock.enabled(context)) { YouTubeSponsorBlock.setEnabled(context, it) }
-                    PhoneVideosAndSettings(links)
+                    DeviceVideosAndSettings(links)
                 }
             }
         }
@@ -178,7 +209,10 @@ fun YouTubeYouScreen(
 
 /** The end of the "Вы" tab, the same in music and in YouTube. */
 @Composable
-internal fun PhoneVideosAndSettings(links: YouTubeYouLinks) {
+internal fun DeviceVideosAndSettings(links: YouTubeYouLinks) {
+    val downloads by YouTubeDownloads.all.collectAsState()
+    val count = if (downloads.isEmpty()) "" else " · ${downloads.size}"
+    Line(MegaPlayerIcons.Outlined.Download, "Скачанные видео$count", onClick = links.onDownloads)
     Line(MegaPlayerIcons.Outlined.SmartDisplay, "Видео с телефона", onClick = links.onPhoneVideos)
     Line(MegaPlayerIcons.Outlined.Settings, "Настройки", onClick = links.onSettings)
 }

@@ -21,7 +21,7 @@ enum class YouTubeSearchFilter(
     val title: String,
     val params: String?,
 ) {
-    Videos("YouTube", null),
+    Videos("Все", null),
     Channels("Каналы", "EgIQAg=="),
     Playlists("Плейлисты", "EgIQAw=="),
 }

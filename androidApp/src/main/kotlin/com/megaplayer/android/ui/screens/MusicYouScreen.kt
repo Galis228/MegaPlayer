@@ -21,7 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -33,8 +35,8 @@ import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.android.viewmodels.HistoryViewModel
 import com.megaplayer.android.youtube.AccountHeader
+import com.megaplayer.android.youtube.DeviceVideosAndSettings
 import com.megaplayer.android.youtube.Line
-import com.megaplayer.android.youtube.PhoneVideosAndSettings
 import com.megaplayer.android.youtube.RefreshableList
 import com.megaplayer.android.youtube.ShelfTitle
 import com.megaplayer.android.youtube.SignInCard
@@ -106,7 +108,18 @@ fun MusicYouScreen(
         YouTubeSection.scrollToTop.collect { if (it == Screen.YouTubeYou) listState.animateScrollToItem(0) }
     }
     val signedIn = YouTubeAccount.isSignedIn
-    RefreshableList(listState, onRefresh = { viewModel.loadHistory() }, topPadding = tabContentTopPadding()) {
+    // The history also loads on each visit; the indicator is only for a page that was pulled down.
+    var pulled by remember { mutableStateOf(false) }
+    LaunchedEffect(state.isLoading) { if (!state.isLoading) pulled = false }
+    RefreshableList(
+        listState,
+        onRefresh = {
+            pulled = true
+            viewModel.loadHistory()
+        },
+        refreshing = pulled && state.isLoading,
+        topPadding = tabContentTopPadding(),
+    ) {
         item(key = "account") {
             if (signedIn) {
                 AccountHeader(links.account)
@@ -154,7 +167,7 @@ fun MusicYouScreen(
                     Line(MegaPlayerIcons.Outlined.Settings, stringResource(Res.string.devtools_title), onClick = links.onDevtools)
                 }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                PhoneVideosAndSettings(links.account)
+                DeviceVideosAndSettings(links.account)
             }
         }
     }
