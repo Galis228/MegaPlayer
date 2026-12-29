@@ -71,6 +71,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -159,7 +160,7 @@ internal fun AnimationsPreview(modifier: Modifier = Modifier) {
     }
     Column(modifier.fillMaxWidth()) {
         Surface(
-            modifier = Modifier.fillMaxWidth().height(StageHeight).clearAndSetSemantics {},
+            modifier = Modifier.weight(1f, fill = false).fillMaxWidth().height(StageHeight).clearAndSetSemantics {},
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -531,6 +532,7 @@ private class ExpandingShape(
 private fun PlayerSample() {
     val colors = MaterialTheme.colorScheme
     val style = Settings.shared.playerExpandAnimation
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val progress = remember { Animatable(0f).apply { updateBounds(0f, 1f) } }
     LaunchedEffect(Unit) {
@@ -586,7 +588,7 @@ private fun PlayerSample() {
                             scaleX = scale
                             scaleY = scale
                             // From the middle of the stage to the start of the bar at its bottom.
-                            translationX = -left * 120.dp.toPx() * if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
+                            translationX = -left * 120.dp.toPx() * if (rtl) -1f else 1f
                             translationY = left * 107.dp.toPx()
                         }
                     }.background(artBrush(), RoundedCornerShape(24.dp)),
