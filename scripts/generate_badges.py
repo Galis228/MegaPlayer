@@ -33,7 +33,6 @@ ANDROID_CREDIT = "Android robot artwork by Google, used under Creative Commons A
 BADGES = [
     ("android-stable", "android", True, "Stable release", "Android", "APK", "Download the stable Android APK", ANDROID_CREDIT),
     ("android-nightly", "android", True, "Nightly build", "Android", "APK", "Download the nightly Android APK", ANDROID_CREDIT),
-    ("ios-ipa", "apple", True, "Sideload", "iOS & iPadOS", "IPA", "Download the iOS IPA", ""),
     ("store-obtainium", "obtainium", False, "Add to", "Obtainium", "", "Add MegaPlayer to Obtainium", ""),
     ("store-izzyondroid", "izzyondroid", False, "F-Droid repo", "IzzyOnDroid", "", "Get MegaPlayer from IzzyOnDroid",
      "IzzyOnDroid logo by IzzySoft and Wolfshappen, used unaltered."),

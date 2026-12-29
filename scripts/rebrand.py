@@ -27,7 +27,7 @@ PROTECTED = [
     r"com[./]metrolist[./]innertubex",
     r"org[./]metrolist(?=[./])",
     r"com[._]github[._]MetrolistGroup",
-    r"MetrolistGroup/(?:faraday|innertubex|metroproto|metroserver|quackjs|beatweave)",
+    r"MetrolistGroup/(?:faraday|innertubex|metroserver|quackjs|beatweave)",
     # Upstream web service and links that only it handles.
     r"(?:[a-z0-9-]+\.)*metrolist\.(?:cc|internal)",
     r"https://app\.metrolist",

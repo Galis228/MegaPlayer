@@ -104,7 +104,7 @@ Tests cost CI time and agent context, so the suite is kept small on purpose. A t
 
 - Parsers and decoders checked against recorded or reduced fixtures: InnerTube responses, lyrics formats, XML and media containers.
 - Database migrations, backup, restore and import.
-- Credential and secret storage, crypto, and the Listen Together, Device Connect and cast codecs and protocols.
+- Credential and secret storage, and crypto.
 - The embedded-server suites and the opt-in live probes.
 
 Do not add a test by default. A bug fix or feature needs no test unless it falls in that list, and the test must fail on a realistic future break of user-visible behavior. Never write tests that:
