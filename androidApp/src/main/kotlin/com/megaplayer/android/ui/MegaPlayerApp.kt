@@ -14,10 +14,8 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -107,7 +105,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -128,13 +125,11 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -278,10 +273,7 @@ import com.megaplayer.android.youtube.download.YouTubeDownloadsScreen
 import com.megaplayer.android.youtube.rememberYouTubeActions
 import com.megaplayer.shared.auth.AuthManager
 import com.megaplayer.shared.auth.YouTubeSessionState
-import com.megaplayer.shared.constants.ModernMiniPlayerBottomSpacing
 import com.megaplayer.shared.constants.WideNavigationRailCollapsedWidth
-import com.megaplayer.shared.constants.classicMiniPlayerHeight
-import com.megaplayer.shared.constants.modernMiniPlayerHeight
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.db.isHistoryPlaylistId
 import com.megaplayer.shared.deviceconnect.DeviceConnectPairingHost
@@ -321,7 +313,6 @@ import com.megaplayer.shared.generated.resources.youtube_music
 import com.megaplayer.shared.generated.resources.youtube_session_expired_message
 import com.megaplayer.shared.generated.resources.youtube_session_expired_title
 import com.megaplayer.shared.listentogether.parseListenTogetherInvitation
-import com.megaplayer.shared.model.ArtistTiny
 import com.megaplayer.shared.model.BuiltinPlaylist
 import com.megaplayer.shared.model.SearchFilter
 import com.megaplayer.shared.model.SongItem
@@ -333,7 +324,6 @@ import com.megaplayer.shared.playlistimport.PlaylistImportProgressCard
 import com.megaplayer.shared.playlistimport.PlaylistImportStatusManager
 import com.megaplayer.shared.remoteapi.RemoteApiHost
 import com.megaplayer.shared.scrobble.ScrobbleSessions
-import com.megaplayer.shared.settings.MiniPlayerType
 import com.megaplayer.shared.settings.ResumeOnOpenMode
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.defaultOpenTabRoot
@@ -362,7 +352,6 @@ import com.megaplayer.shared.ui.components.SendspinPairingHost
 import com.megaplayer.shared.ui.components.UnavailableSongSnackbar
 import com.megaplayer.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.megaplayer.shared.ui.components.rememberBottomSheetState
-import com.megaplayer.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -2772,8 +2761,6 @@ fun Intent.widgetTargetDestination(): IncomingDestination? {
         else -> null
     }
 }
-
-fun String.sanitizeRoomCode(): String = filter { it.isLetterOrDigit() }.uppercase().take(8)
 
 /** "MYSTERIOUS" was saved when every tab of the menu had been hidden, which is not possible any more. */
 private fun savedStartupTab(): String = Settings.shared.defaultOpenTab.takeUnless { it == "MYSTERIOUS" } ?: "HOME"

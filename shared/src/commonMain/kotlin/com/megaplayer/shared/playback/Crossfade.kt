@@ -89,11 +89,6 @@ class PlaybackCrossfadeSkip(
     }
 }
 
-internal fun playbackInstanceIdForCurrentPlayer(
-    playbackInstanceId: Long,
-    crossfadeOutgoingInstanceId: Long?,
-): Long = crossfadeOutgoingInstanceId ?: playbackInstanceId
-
 fun playbackCrossfadeProgress(
     startPositionMs: Long,
     endPositionMs: Long,
@@ -103,13 +98,6 @@ fun playbackCrossfadeProgress(
     if (outgoingHasEnded || endPositionMs <= startPositionMs) return 1f
     return ((currentPositionMs - startPositionMs).toFloat() / (endPositionMs - startPositionMs)).coerceIn(0f, 1f)
 }
-
-fun shouldStartPlaybackCrossfade(
-    currentPositionMs: Long,
-    durationMs: Long,
-    fadeDurationMs: Long,
-    incomingIsRendering: Boolean,
-): Boolean = incomingIsRendering && currentPositionMs > 0L && durationMs - currentPositionMs in 1L..fadeDurationMs
 
 fun songsShareAlbum(
     first: SongItem?,

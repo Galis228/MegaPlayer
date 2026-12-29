@@ -42,7 +42,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
@@ -77,29 +76,21 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.megaplayer.shared.generated.resources.Res
-import com.megaplayer.shared.generated.resources.playlist_unavailable
 import com.megaplayer.shared.generated.resources.remove_recent_search_action
 import com.megaplayer.shared.model.AlbumItem
 import com.megaplayer.shared.model.PlaylistItem
 import com.megaplayer.shared.model.SearchFilter
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.YTItem
-import com.megaplayer.shared.playback.fromPlaylist
-import com.megaplayer.shared.settings.BlockedContent
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.DropdownMenu
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.menu.loadMediaItemSongs
 import com.megaplayer.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.megaplayer.shared.ui.navigation.ContentMaxWidth
 import com.megaplayer.shared.ui.navigation.widthBreakpoint
-import com.megaplayer.shared.ui.playback.LocalPlaybackController
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.viewmodels.SearchViewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 data class SearchScreenText(
@@ -109,26 +100,6 @@ data class SearchScreenText(
     val clear: String,
     val microphoneContentDescription: String,
 )
-
-@Composable
-fun searchPlaylistPlayer(
-    scope: CoroutineScope,
-    snackbar: SnackbarHostState,
-): (PlaylistItem) -> Unit {
-    val playback = LocalPlaybackController.current
-    return { playlist ->
-        val generation = playback.reserveExplicitPlaybackGeneration()
-        scope.launch {
-            val songs = BlockedContent.filterPlayableSongs(loadMediaItemSongs(playlist)).fromPlaylist(playlist.id, playlist.title)
-            if (generation != playback.explicitPlaybackGeneration) return@launch
-            if (songs.isEmpty()) {
-                snackbar.showSnackbar(getString(Res.string.playlist_unavailable))
-            } else {
-                playback.playQueueAtGeneration(generation, songs, queueTitle = playlist.title)
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

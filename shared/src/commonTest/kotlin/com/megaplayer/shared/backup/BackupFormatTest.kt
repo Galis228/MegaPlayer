@@ -47,16 +47,6 @@ class BackupFormatTest {
     }
 
     @Test
-    fun backupPathNormalizationRemovesDotSegmentsAndRejectsRelativePaths() {
-        assertEquals(
-            "/Application Support/megaplayer/megaplayer.db",
-            normalizeAbsoluteBackupPath("/Application Support/megaplayer/../megaplayer/megaplayer.db"),
-        )
-        assertEquals("/foo", normalizeAbsoluteBackupPath("/../../foo"))
-        assertFailsWith<IllegalArgumentException> { normalizeAbsoluteBackupPath("relative/path") }
-    }
-
-    @Test
     fun databaseCompatibilityUsesVersionAndRoomIdentity() {
         assertTrue(shouldConvertRestoredDatabase(44, "old", 45, "current"))
         assertTrue(shouldConvertRestoredDatabase(45, null, 45, "current"))

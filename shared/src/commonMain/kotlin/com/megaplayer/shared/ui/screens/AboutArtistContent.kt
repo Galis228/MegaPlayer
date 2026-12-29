@@ -112,7 +112,6 @@ import com.megaplayer.shared.generated.resources.subscribers
 import com.megaplayer.shared.generated.resources.total_views
 import com.megaplayer.shared.model.ArtistItem
 import com.megaplayer.shared.ui.components.ExpandableText
-import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.components.loadingShimmer
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.ContentMaxWidth

@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
-import com.megaplayer.shared.ui.components.lyrics.words.FixedMotionDurationScale
 import com.megaplayer.shared.ui.components.sliders.rememberWavePhase
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.LocalContentObscured

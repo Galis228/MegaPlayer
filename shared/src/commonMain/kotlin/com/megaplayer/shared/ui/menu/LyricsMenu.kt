@@ -43,11 +43,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.api.lyrics.LyricsUtils
 import com.megaplayer.shared.generated.resources.Res
-import com.megaplayer.shared.generated.resources.cancel
 import com.megaplayer.shared.generated.resources.copied
 import com.megaplayer.shared.generated.resources.copy
 import com.megaplayer.shared.generated.resources.edit
-import com.megaplayer.shared.generated.resources.edit_lyrics
 import com.megaplayer.shared.generated.resources.lyrics_offset
 import com.megaplayer.shared.generated.resources.lyrics_romanization_show_original
 import com.megaplayer.shared.generated.resources.lyrics_romanize_title
@@ -57,7 +55,6 @@ import com.megaplayer.shared.generated.resources.no_provider_results_found
 import com.megaplayer.shared.generated.resources.offset_ms
 import com.megaplayer.shared.generated.resources.open_lyrics_settings
 import com.megaplayer.shared.generated.resources.refetch
-import com.megaplayer.shared.generated.resources.save
 import com.megaplayer.shared.generated.resources.sources
 import com.megaplayer.shared.model.LyricsProviderResult
 import com.megaplayer.shared.model.SongItem

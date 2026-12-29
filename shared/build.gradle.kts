@@ -17,7 +17,6 @@ import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JavaToolchainService
 import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import java.io.File
 import java.net.URI
 import java.util.Base64
@@ -182,23 +181,6 @@ kotlin {
         compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
     }
 
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64(),
-    ).forEach { iosTarget ->
-        iosTarget.compilations.getByName("main").cinterops.create("playbackObservation") {
-            definitionFile.set(project.file("src/iosMain/cinterop/playbackObservation.def"))
-        }
-        iosTarget.compilations.getByName("main").cinterops.create("deviceCrypto") {
-            definitionFile.set(project.file("src/iosMain/cinterop/deviceCrypto.def"))
-        }
-        iosTarget.binaries.framework {
-            baseName = "Shared"
-            isStatic = true
-            freeCompilerArgs += "-Xadd-light-debug=enable"
-        }
-    }
-
     // Android compilation accepts any JDK 25: F-Droid builds with Debian's OpenJDK.
     jvmToolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
@@ -334,22 +316,6 @@ kotlin {
                 implementation(libs.media3.datasource)
                 implementation(libs.media3.okhttp)
                 implementation(project(":opusDecoder"))
-            }
-        }
-        // iOS renders through Skia.
-        val skikoMain =
-            create("skikoMain") {
-                dependsOn(getByName("commonMain"))
-            }
-        getByName("iosMain") {
-            dependsOn(skikoMain)
-            dependencies {
-                implementation("io.coil-kt.coil3:coil-network-ktor3:${libs.versions.coil.get()}") {
-                    exclude(group = "org.jetbrains.skiko", module = "skiko")
-                }
-                implementation(libs.ktor.client.darwin)
-                implementation(libs.sqlite.bundled)
-                implementation("no.synth:kmp-zip:3.0.0")
             }
         }
     }
@@ -589,12 +555,7 @@ val generateBuildConfig =
                 .gradleProperty("megaplayer.debug")
                 .orNull
                 ?.toBooleanStrictOrNull()
-        val xcodeDebug =
-            providers
-                .environmentVariable("CONFIGURATION")
-                .orNull
-                ?.let { !it.equals("Release", ignoreCase = true) }
-        val debugValue: Boolean = megaplayerDebugProp ?: xcodeDebug ?: !isReleaseTask
+        val debugValue: Boolean = megaplayerDebugProp ?: !isReleaseTask
         val lyprioBaseUrl =
             providers
                 .gradleProperty("LYPRIO_BASE_URL")
@@ -652,7 +613,7 @@ val generateBuildConfig =
         inputs.property("appVersion", appVersion)
         inputs.property("bundledLanguageTags", bundledLanguageTags.joinToString(","))
 
-        inputs.property("debug", buildsFoss.map { megaplayerDebugProp ?: xcodeDebug ?: (!it && !isReleaseTask) })
+        inputs.property("debug", buildsFoss.map { megaplayerDebugProp ?: (!it && !isReleaseTask) })
 
         outputs.dir(outputDir)
         outputs.cacheIf { false }
@@ -664,11 +625,6 @@ val generateBuildConfig =
                 """
                 package com.megaplayer.shared
 
-                import kotlin.experimental.ExperimentalObjCRefinement
-                import kotlin.native.HiddenFromObjC
-
-                @OptIn(ExperimentalObjCRefinement::class)
-                @HiddenFromObjC
                 object BuildConfig {
                     const val LASTFM_API_KEY = "${inputs.properties["lastFmKey"]}"
                     const val LASTFM_SECRET = "${inputs.properties["lastFmSecret"]}"
@@ -695,8 +651,6 @@ kotlin {
 dependencies {
     add("androidRuntimeClasspath", libs.ui.tooling)
     add("kspAndroid", libs.room.compiler)
-    add("kspIosArm64", libs.room.compiler)
-    add("kspIosSimulatorArm64", libs.room.compiler)
 }
 
 class RoomSchemaArgProvider(
@@ -865,12 +819,6 @@ val signedOutProbeVideoId =
         .orElse("")
 
 val javaToolchainService = extensions.getByType<JavaToolchainService>()
-
-tasks.withType<KotlinNativeSimulatorTest>().configureEach {
-    // AVFoundation needs the media services of a booted simulator.
-    standalone.set(false)
-    testLogging.exceptionFormat = TestExceptionFormat.FULL
-}
 
 tasks.withType<Test>().configureEach {
     jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")

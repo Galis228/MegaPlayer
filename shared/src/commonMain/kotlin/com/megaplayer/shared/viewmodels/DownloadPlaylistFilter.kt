@@ -2,7 +2,6 @@ package com.megaplayer.shared.viewmodels
 
 import com.megaplayer.shared.db.entities.PlaylistEntity
 import com.megaplayer.shared.model.SongItem
-import com.megaplayer.shared.model.isPodcastBrowseId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -11,12 +10,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-internal fun PlaylistEntity.supportsDownloadPlaylistFilter(): Boolean {
-    if (isLocal || browseId == null) return true
-    val id = browseId.removePrefix("VL")
-    return !id.equals("RDPN", true) && !id.equals("SE", true) && !id.startsWith("FE") && !id.isPodcastBrowseId()
-}
 
 data class DownloadPlaylistFilterState(
     val playlist: PlaylistEntity? = null,

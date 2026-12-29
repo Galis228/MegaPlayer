@@ -1,9 +1,5 @@
 package com.megaplayer.shared.playback
 
-import kotlin.time.Duration.Companion.milliseconds
-
-internal val WARM_REPLACEMENT_STALL = 1_500.milliseconds
-
 enum class PlaybackStallAction {
     RECOVER,
 

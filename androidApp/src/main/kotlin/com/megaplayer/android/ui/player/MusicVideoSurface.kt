@@ -51,7 +51,6 @@ import androidx.media3.common.VideoSize
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.megaplayer.android.R
-import com.megaplayer.android.extensions.findActivity
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.playback.PlayerConnection
 import com.megaplayer.shared.generated.resources.Res

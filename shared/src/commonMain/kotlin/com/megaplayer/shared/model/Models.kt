@@ -572,8 +572,6 @@ val YTItem.isPodcast: Boolean
             }
         }
 
-fun List<YTItem>.filterPodcasts(hidePodcasts: Boolean): List<YTItem> = if (hidePodcasts) filterNot { it.isPodcast } else this
-
 enum class LyricsProvider {
     AUTO,
     USER,

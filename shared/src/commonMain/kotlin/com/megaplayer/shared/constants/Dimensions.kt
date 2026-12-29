@@ -20,25 +20,6 @@ import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.theme.LocalYouTubeLook
 import com.megaplayer.shared.ui.theme.shelfEdgePadding
 
-val MiniPlayerHeight = 64.dp
-val ModernMiniPlayerHeight = 66.dp
-
-fun modernMiniPlayerHeight(density: Density): Dp =
-    with(density) {
-        maxOf(ModernMiniPlayerHeight, 16.sp.toDp() + 14.sp.toDp() + 2.dp + 16.dp)
-    }
-
-/** Classic/vintage mini player height that grows with the title and artist line heights. */
-@Composable
-fun classicMiniPlayerHeight(): Dp =
-    with(LocalDensity.current) {
-        val titleLineHeight = MaterialTheme.typography.titleSmall.lineHeight
-        val subtitleLineHeight = MaterialTheme.typography.bodySmall.lineHeight
-        maxOf(MiniPlayerHeight, titleLineHeight.toDp() + subtitleLineHeight.toDp() + 2.dp + 16.dp)
-    }
-
-val ModernMiniPlayerHorizontalPadding = 12.dp
-val ModernMiniPlayerBottomSpacing = 6.dp
 val QueuePeekHeight = 64.dp
 
 val ListThumbnailSize = 48.dp

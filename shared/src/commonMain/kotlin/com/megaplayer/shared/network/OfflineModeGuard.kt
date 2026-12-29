@@ -23,10 +23,6 @@ fun ensureAllowedByOfflineMode(host: String) {
     if (isBlockedByOfflineMode(host)) throw OfflineModeException()
 }
 
-suspend fun awaitOfflineModeAllowsInternet() {
-    PlaybackNetworkStateStore.blocked.first { !it }
-}
-
 /** Runs [block], and ends it with an [OfflineModeException] as soon as offline mode blocks the internet. */
 suspend fun <T> endWhenOfflineModeBlocks(block: suspend () -> T): T =
     coroutineScope {

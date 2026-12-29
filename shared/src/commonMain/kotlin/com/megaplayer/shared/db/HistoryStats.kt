@@ -959,68 +959,6 @@ fun MusicDatabase.collectionPlayCounts(songIds: List<String>? = null): Flow<Map<
         }.distinctUntilChanged()
         .flowOn(Dispatchers.Default)
 
-/** Merges each song's groups, keeping the first group's metadata. */
-private fun List<HistoryStatGroup>.songsByListeningTime(): List<HistoryStatGroup> =
-    groupBy { it.songId }
-        .values
-        .map { plays ->
-            plays.first().copy(
-                playCount = plays.sumOf { it.playCount },
-                playTimeMs = plays.sumOf { it.playTimeMs },
-                lastPlayedAt = plays.maxOf { it.lastPlayedAt },
-            )
-        }.rankedByListeningTime()
-
-suspend fun MusicDatabase.mobileHistoryStatisticsSnapshot(
-    sinceMs: Long,
-    untilMs: Long,
-): HistoryStatisticsSnapshot =
-    withContext(Dispatchers.Default) {
-        withHistoryStatExclusions(sinceMs, untilMs) {
-            val groups = statGroups(sinceMs, untilMs, true).sortedByDescending { it.lastEventId }
-            val metadata = artistMetadata(groups).groupBy { it.songId }
-
-            val songs = groups.songsByListeningTime()
-            val artists = artistStatistics(groups, metadata.values.flatten()).rankedByListeningTime()
-            val albums =
-                groups
-                    .filter { it.albumId != null || !it.album.isNullOrBlank() }
-                    .groupBy { group ->
-                        Triple(
-                            group.albumId,
-                            group.album.takeIf { group.albumId == null },
-                            group.credits(metadata).firstOrNull()?.id.takeIf {
-                                group.albumId ==
-                                    null
-                            },
-                        )
-                    }.mapNotNull { (_, plays) ->
-                        val latest = plays.first()
-                        latest.album?.let { name ->
-                            HistoryAlbumStatistic(
-                                name,
-                                plays.flatMap { it.credits(metadata) }.distinctBy { it.id }.joinToString(", ") { it.name },
-                                latest.thumbnailUrl,
-                                plays.sumOf { it.playCount },
-                                plays.sumOf { it.playTimeMs },
-                                latest.albumId,
-                                artistNames = plays.flatMap { it.credits(metadata) }.distinctBy { it.id }.map { it.name },
-                                lastPlayedAt = plays.maxOf { it.lastPlayedAt },
-                            )
-                        }
-                    }.rankedByListeningTime()
-            HistoryStatisticsSnapshot(
-                songs,
-                artists,
-                albums,
-                HistoryTotals(groups.sumOf { it.playCount }, groups.sumOf { it.playTimeMs }),
-                timeBuckets(sinceMs, untilMs, false, true, true),
-                timeBuckets(sinceMs, untilMs, true, true, true),
-                statisticsSongs(songs.take(100)),
-            )
-        }
-    }
-
 suspend fun MusicDatabase.statisticsSongs(groups: List<HistoryStatGroup>): List<SongItem> =
     withContext(Dispatchers.Default) {
         groups.chunked(500).flatMap { batch ->
@@ -1036,22 +974,6 @@ suspend fun MusicDatabase.historySong(eventId: Long): SongItem? =
         ?.withHistoricalMetadata()
         ?.song
         ?.toSongItem()
-
-fun MusicDatabase.mostPlayedHistorySongs(
-    limit: Int = 100,
-    sinceMs: Long = Long.MIN_VALUE,
-): Flow<List<SongItem>> =
-    historyChanges()
-        .map {
-            withHistoryStatExclusions {
-                val songs =
-                    statGroups(sinceMs, Long.MAX_VALUE, true)
-                        .sortedByDescending { it.lastEventId }
-                        .songsByListeningTime()
-                        .take(limit)
-                statisticsSongs(songs)
-            }
-        }.flowOn(Dispatchers.Default)
 
 private fun visibleHistoryAccountKey(): String =
     GlobalYouTubeRepository.instance.let { repository ->
@@ -1256,9 +1178,6 @@ suspend fun MusicDatabase.visibleHistoryIds(
                 ).toSet()
         }
     }
-
-suspend fun MusicDatabase.historyHasRemoteTokens(ids: Set<Long>): Boolean =
-    ids.chunked(500).any { dao().historyTokens(it).any(String::isNotBlank) }
 
 data class HistorySnapshotCredit(
     val songId: String,

@@ -19,7 +19,6 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -115,12 +114,4 @@ fun NavSharedTransitionLayout(
             ) { content() }
         }
     }
-}
-
-@Composable
-fun NavigationContentProvider(
-    vararg values: ProvidedValue<*>,
-    content: @Composable () -> Unit,
-) {
-    CompositionLocalProvider(*values) { NavSharedTransitionLayout(content = content) }
 }

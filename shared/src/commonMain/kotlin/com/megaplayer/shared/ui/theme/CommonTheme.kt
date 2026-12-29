@@ -8,11 +8,7 @@
 package com.megaplayer.shared.ui.theme
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -35,8 +31,6 @@ import com.materialkolor.material3.dynamicColorScheme
 import com.materialkolor.score.Score
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.ThemePaletteStyle
-import com.megaplayer.shared.ui.haptics.MegaPlayerHapticsProvider
-import com.megaplayer.shared.ui.settings.IosAppearanceProvider
 import com.megaplayer.shared.utils.Logger
 import com.megaplayer.shared.utils.artworkColors
 import kotlinx.coroutines.Dispatchers
@@ -86,47 +80,6 @@ fun resolveThemeSeedColor(
         songArtworkColorsEnabled && artworkSeedColor != null -> artworkSeedColor
         else -> DefaultThemeColor
     }
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun MegaPlayerTheme(
-    seedColor: Color = DefaultThemeColor,
-    darkTheme: Boolean = false,
-    pureBlack: Boolean = false,
-    seedFromArtwork: Boolean = false,
-    colorScheme: ColorScheme? = null,
-    playerDarkColorScheme: ColorScheme? = null,
-    content: @Composable () -> Unit,
-) {
-    val baseColorScheme = colorScheme ?: rememberDynamicColorScheme(seedColor, darkTheme, seedFromArtwork)
-    val darkPlayerColorScheme =
-        playerDarkColorScheme
-            ?: if (darkTheme && colorScheme == null) baseColorScheme else rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
-
-    val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
-            } else {
-                baseColorScheme
-            }
-        }
-
-    val motionScheme = remember { MotionScheme.expressive() }
-    val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
-
-    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides darkPlayerColorScheme) {
-        IosAppearanceProvider {
-            MaterialExpressiveTheme(
-                colorScheme = animatedColorScheme,
-                typography = MegaPlayerTypography(),
-                shapes = MegaPlayerShapes,
-                motionScheme = motionScheme,
-                content = { MegaPlayerHapticsProvider(content) },
-            )
-        }
-    }
-}
 
 /** Generates the first scheme, and any light or dark switch, at once. New seeds run off the main thread, where a scheme can take over 100 ms. */
 @Composable

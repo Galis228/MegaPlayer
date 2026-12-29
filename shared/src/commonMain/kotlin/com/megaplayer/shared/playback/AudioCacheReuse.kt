@@ -1,6 +1,5 @@
 package com.megaplayer.shared.playback
 
-import com.megaplayer.shared.db.entities.CachedAudioEntity
 import com.megaplayer.shared.youtube.playback.PlaybackResource
 
 fun canReuseCachedAudio(
@@ -13,15 +12,3 @@ fun canReuseCachedAudio(
     resource.isDirectFile && resource.itag != null && resource.itag == itag &&
         resource.mimeType != null && resource.mimeType.substringBefore(';') == mimeType?.substringBefore(';') &&
         resource.codecs == codecs && fileSize >= 1024 && resource.contentLengthBytes == fileSize
-
-internal fun hasSameStoredAudio(
-    previous: CachedAudioEntity?,
-    current: CachedAudioEntity?,
-): Boolean =
-    if (previous == null || current == null) {
-        previous == current
-    } else {
-        previous.songId == current.songId && previous.filePath == current.filePath && previous.kind == current.kind &&
-            previous.fileSize == current.fileSize && previous.mimeType == current.mimeType &&
-            previous.cachedAt == current.cachedAt && previous.cacheLocation == current.cacheLocation
-    }

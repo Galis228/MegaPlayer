@@ -19,7 +19,6 @@ import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.db.cacheRemotePlaylist
 import com.megaplayer.shared.db.emptyHistoryPlaylist
 import com.megaplayer.shared.db.entities.Playlist
-import com.megaplayer.shared.db.entities.PlaylistEntity
 import com.megaplayer.shared.db.entities.PlaylistSongMap
 import com.megaplayer.shared.db.entities.toPlaylistItem
 import com.megaplayer.shared.db.entities.toSongItem

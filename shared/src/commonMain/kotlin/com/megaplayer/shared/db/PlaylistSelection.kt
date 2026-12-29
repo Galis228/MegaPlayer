@@ -41,10 +41,6 @@ fun List<Playlist>.readOnlyPlaylistDetails(
     }.distinctBy { it.playlist.localCopyKey() }
 }
 
-fun List<PlaylistEntity>.localPlaylists(): List<PlaylistEntity> =
-    filter { it.isEditable && it.bookmarkedAt != null && (it.isLocal || it.browseId == null) && !it.isSystemPlaylist() }
-        .distinctBy { it.localCopyKey() }
-
 // A local copy of a YouTube playlist is its own playlist, separate from the saved remote one.
 private fun PlaylistEntity.localCopyKey(): String = if (isLocal) id else browseId?.removePrefix("VL") ?: id
 

@@ -148,8 +148,6 @@ fun extractListenTogetherRoomCode(value: String?): String? {
     return null
 }
 
-fun isListenTogetherUrl(value: String?): Boolean = extractListenTogetherRoomCode(value) != null
-
 fun parseYouTubePodcastId(value: String): String? {
     val normalized = normalizeMegaPlayerShareUrl(value)
     val url = runCatching { Url(if (normalized.contains("://")) normalized else "https://$normalized") }.getOrNull() ?: return null

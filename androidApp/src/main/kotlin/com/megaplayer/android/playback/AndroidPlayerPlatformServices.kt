@@ -31,7 +31,6 @@ import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.targetHeight
 import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.ui.theme.DefaultThemeColor
-import com.megaplayer.shared.utils.canonicalArtworkUrl
 import com.megaplayer.shared.viewmodels.PlayerArtworkColors
 import com.megaplayer.shared.viewmodels.PlayerPlatformServices
 import com.megaplayer.shared.viewmodels.PlayerViewModel.MusicVideoCanvas

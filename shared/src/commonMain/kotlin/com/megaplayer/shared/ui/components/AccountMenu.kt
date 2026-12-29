@@ -79,7 +79,6 @@ import com.megaplayer.shared.generated.resources.account_user_icon
 import com.megaplayer.shared.generated.resources.action_logout
 import com.megaplayer.shared.generated.resources.cancel
 import com.megaplayer.shared.generated.resources.integrations
-import com.megaplayer.shared.generated.resources.listen_together
 import com.megaplayer.shared.generated.resources.menu_history
 import com.megaplayer.shared.generated.resources.offline_mode
 import com.megaplayer.shared.generated.resources.settings

@@ -287,20 +287,4 @@ interface PlaybackController {
     fun disconnectCast() = Unit
 }
 
-internal fun preferredPlaybackDurationMs(
-    metadataSeconds: Long?,
-    nativeDurationMs: Long,
-): Long {
-    metadataSeconds?.takeIf { it > 0L }?.let { return it * 1_000L }
-    val milliseconds = nativeDurationMs.coerceAtLeast(0L)
-    val remainder = milliseconds % 1_000L
-    return if (remainder == 0L) milliseconds else milliseconds + minOf(1_000L - remainder, Long.MAX_VALUE - milliseconds)
-}
-
-internal fun isQualifiedLocalPlay(
-    playTimeMs: Long,
-    thresholdSeconds: Float,
-    historyPaused: Boolean,
-): Boolean = !historyPaused && playTimeMs >= (thresholdSeconds.coerceAtLeast(0f) * 1_000f).toLong()
-
 val LocalPlaybackController = staticCompositionLocalOf<PlaybackController> { error("No PlaybackController provided") }

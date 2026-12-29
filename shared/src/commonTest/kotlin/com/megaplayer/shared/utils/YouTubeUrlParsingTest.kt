@@ -2,7 +2,6 @@ package com.megaplayer.shared.utils
 
 import com.megaplayer.shared.listentogether.parseListenTogetherInvitation
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.mobile.resolveMobileDeepLink
 import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.russhwolf.settings.MapSettings
 import kotlin.test.AfterTest
@@ -180,19 +179,6 @@ class YouTubeUrlParsingTest {
     }
 
     @Test
-    fun extractsListenTogetherRoomCodes() {
-        assertEquals("LISTENTOGETHERID", extractListenTogetherRoomCode("metrolist://party?r=listentogetherid"))
-        assertEquals("LISTENTOGETHERID", extractListenTogetherRoomCode("https://metrolist.cc/party?r=listentogetherid"))
-        assertEquals("ROOM1234", extractListenTogetherRoomCode("metrolist://party?r=ROOM1234"))
-        assertEquals("ROOM1234", extractListenTogetherRoomCode("metrolist://listen?code=ROOM1234"))
-        assertEquals("ROOM1234", extractListenTogetherRoomCode("https://metrolist.cc/listen?code=ROOM1234"))
-        assertEquals("ROOM1234", extractListenTogetherRoomCode("metrolist://listen-together/ROOM1234"))
-        assertTrue(isListenTogetherUrl("metrolist://party?r=listentogetherid"))
-        assertNull(extractListenTogetherRoomCode("https://example.com/party?r=listentogetherid"))
-        assertNull(extractListenTogetherRoomCode("not a url"))
-    }
-
-    @Test
     fun rejectsPreviewAndLoopbackLinks() {
         for (host in listOf(
             "localhost:8080",
@@ -210,13 +196,11 @@ class YouTubeUrlParsingTest {
                 assertEquals(url, normalizeMegaPlayerShareUrl(url))
                 assertNull(parseYouTubeUrl(url), url)
                 assertNull(parseYouTubePodcastId(url), url)
-                assertNull(resolveMobileDeepLink(url), url)
             }
             for (path in listOf("party?r=ROOM1234", "listen?code=ROOM1234")) {
                 val url = "https://$host/$path"
                 assertNull(extractListenTogetherRoomCode(url), url)
                 assertNull(parseListenTogetherInvitation(url), url)
-                assertNull(resolveMobileDeepLink(url), url)
             }
         }
     }

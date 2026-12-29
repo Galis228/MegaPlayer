@@ -6,7 +6,6 @@ import com.megaplayer.shared.model.MusicVideoType
 import com.megaplayer.shared.model.SearchFilter
 import com.megaplayer.shared.model.SearchResultPage
 import com.megaplayer.shared.model.SongItem
-import com.megaplayer.shared.model.YTItem
 import com.megaplayer.shared.model.canSwitchToAudioTrack
 import com.megaplayer.shared.model.canSwitchToMusicVideo
 import com.megaplayer.shared.model.isOfficialVideoType

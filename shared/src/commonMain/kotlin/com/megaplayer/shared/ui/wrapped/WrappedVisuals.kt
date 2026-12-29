@@ -86,7 +86,6 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
-import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.components.rememberDecorativeAnimationPhase
 import com.megaplayer.shared.ui.haptics.HapticEvent

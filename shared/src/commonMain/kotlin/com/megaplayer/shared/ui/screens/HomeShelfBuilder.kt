@@ -1,10 +1,8 @@
 package com.megaplayer.shared.ui.screens
 
-import com.megaplayer.shared.model.AlbumItem
 import com.megaplayer.shared.model.BrowseItem
 import com.megaplayer.shared.model.HomeSection
 import com.megaplayer.shared.model.PlaylistItem
-import com.megaplayer.shared.model.PodcastItem
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.YTItem
 import com.megaplayer.shared.model.canonicalHomeItemId

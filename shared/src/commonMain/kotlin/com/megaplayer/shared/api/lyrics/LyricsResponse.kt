@@ -1,6 +1,5 @@
 package com.megaplayer.shared.api.lyrics
 
-import com.megaplayer.shared.BuildConfig
 import com.megaplayer.shared.api.parseRetryAfter
 import com.megaplayer.shared.network.ExpectedHttpFailureStatusCodes
 import com.megaplayer.shared.network.readTextLimited
@@ -8,7 +7,6 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.statement.HttpStatement
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.Url
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.delay
 
@@ -51,29 +49,4 @@ internal suspend fun HttpStatement.readLyricsText(
         return checkNotNull(response.body) { "Lyrics response exceeds size limit" }
     }
     error("Lyrics retry budget exhausted")
-}
-
-fun isExpectedLyricsServiceFailure(
-    url: String?,
-    statusCode: Int,
-): Boolean = isExpectedLyricsServiceFailure(url, statusCode, BuildConfig.LYPRIO_BASE_URL)
-
-internal fun isExpectedLyricsServiceFailure(
-    url: String?,
-    statusCode: Int,
-    lyprioBaseUrl: String,
-): Boolean {
-    if (statusCode != HttpStatusCode.ServiceUnavailable.value || url == null) return false
-    val request = runCatching { Url(url) }.getOrNull() ?: return false
-    val endpoints =
-        listOfNotNull(
-            "https://lyrics.paxsenix.org/apple-music/lyrics",
-            "https://lrclib.net/api/search",
-            lyprioBaseUrl.takeIf { it.isNotBlank() }?.trimEnd('/')?.plus("/v2/lyrics/search"),
-        )
-    return endpoints.any { endpoint ->
-        val expected = Url(endpoint)
-        request.protocol == expected.protocol && request.host == expected.host && request.port == expected.port &&
-            request.encodedPath == expected.encodedPath
-    }
 }

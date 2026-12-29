@@ -65,8 +65,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.playback.LocalPlayerConnection
-import com.megaplayer.android.playback.SongDownloadManager
-import com.megaplayer.android.ui.download.rememberDownloadPermissionGate
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.db.entities.PodcastEntity
 import com.megaplayer.shared.db.entities.Song

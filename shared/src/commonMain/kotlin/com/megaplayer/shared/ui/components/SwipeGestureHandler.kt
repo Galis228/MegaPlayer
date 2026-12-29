@@ -25,13 +25,10 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.add_to_queue
 import com.megaplayer.shared.generated.resources.play_next
 import com.megaplayer.shared.generated.resources.remove_from_playlist
-import com.megaplayer.shared.model.SongItem
-import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.playback.LocalPlaybackController
 import com.megaplayer.shared.ui.theme.gridCellShape
 import me.saket.swipe.SwipeAction
 import me.saket.swipe.SwipeableActionsBox
@@ -154,25 +151,4 @@ fun SwipeGestureHandler(
             }
         }
     }
-}
-
-@Composable
-fun SongSwipeActions(
-    song: SongItem,
-    onFeedback: (String) -> Unit,
-    enabled: Boolean = true,
-    onRemoveFromPlaylist: (() -> Unit)? = null,
-    content: @Composable () -> Unit,
-) {
-    val playback = LocalPlaybackController.current
-    val removeFromPlaylist = onRemoveFromPlaylist.takeIf { Settings.shared.swipeToRemoveSong }
-    SwipeGestureHandler(
-        onSwipeLeft = { if (removeFromPlaylist != null) removeFromPlaylist() else playback.addToQueue(listOf(song)) },
-        onSwipeRight = { playback.playNext(listOf(song)) },
-        onFeedback = onFeedback,
-        enabled = enabled && (removeFromPlaylist != null || Settings.shared.swipeToSong),
-        removeOnSwipeLeft = removeFromPlaylist != null,
-        enableSwipeRight = Settings.shared.swipeToSong,
-        content = content,
-    )
 }

@@ -8,7 +8,6 @@ import com.megaplayer.shared.model.YTItem
 import com.megaplayer.shared.playback.fromPlaylist
 import com.megaplayer.shared.playback.queuePlaylist
 import com.megaplayer.shared.ui.playback.PlaybackController
-import kotlinx.coroutines.CancellationException
 
 class MediaMenuPlaybackActions(
     private val item: YTItem,
@@ -45,19 +44,4 @@ class MediaMenuPlaybackActions(
             playback.play(songs.first(), songs, songsOnly = songsOnly)
         }
     }
-}
-
-internal suspend fun withMediaMenuSongs(
-    resolveSongs: suspend () -> List<SongItem>,
-    action: (List<SongItem>) -> Unit,
-) {
-    val songs =
-        try {
-            resolveSongs()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) {
-            return
-        }
-    if (songs.isNotEmpty()) action(songs)
 }

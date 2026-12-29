@@ -73,7 +73,6 @@ import com.megaplayer.shared.generated.resources.blocked_artists_count
 import com.megaplayer.shared.generated.resources.could_not_queue_download
 import com.megaplayer.shared.generated.resources.disliked_song
 import com.megaplayer.shared.generated.resources.download_not_found
-import com.megaplayer.shared.generated.resources.equalizer
 import com.megaplayer.shared.generated.resources.listen_together
 import com.megaplayer.shared.generated.resources.music_video_quality_auto
 import com.megaplayer.shared.generated.resources.music_video_quality_resolution
@@ -131,8 +130,6 @@ import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.navigation.acceptsInput
 import com.megaplayer.shared.ui.navigation.blockInput
 import com.megaplayer.shared.ui.navigation.rememberNavigationMotion
-import com.megaplayer.shared.ui.theme.ComponentShapes
-import com.megaplayer.shared.utils.formatPlaybackSpeed
 import com.megaplayer.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
