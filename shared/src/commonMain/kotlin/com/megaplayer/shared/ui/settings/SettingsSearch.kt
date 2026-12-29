@@ -71,6 +71,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.*
@@ -194,11 +195,11 @@ internal fun SettingsSearchResults(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(MegaPlayerIcons.Outlined.Search, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(stringResource(Res.string.settings_search_no_results), style = MaterialTheme.typography.titleMedium)
             Text(
-                stringResource(Res.string.settings_search_no_results_desc, query),
-                style = MaterialTheme.typography.bodyMedium,
+                stringResource(Res.string.settings_search_nothing),
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
         }
         return
@@ -277,13 +278,6 @@ internal fun SearchResultRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (result.item != null && supportingText != result.page.title) {
-                    Text(
-                        highlightSearchMatches(result.page.title, query),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
             Icon(MegaPlayerIcons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -353,7 +347,7 @@ internal fun settingsSearchResults(
                         page.subtitle.orEmpty().containsNormalized(foldedQuery) ||
                         matchingTerm != null
                     ) {
-                        add(SettingsSearchResult(page, null, matchingTerm))
+                        add(SettingsSearchResult(page, null, matchingTerm.takeIf { page.custom }))
                     }
                     if (!page.custom) {
                         page.groups.forEach { group ->
@@ -372,20 +366,17 @@ internal fun settingsSearchResults(
                                 val matchingValue =
                                     (item.choices.map { it.label } + listOfNotNull(item.valueLabel))
                                         .firstOrNull { it.containsNormalized(foldedQuery) }
-                                if (titleMatches || descriptionMatches || groupMatches || matchingValue != null) {
-                                    val context =
-                                        when {
-                                            matchingValue != null -> matchingValue
-                                            descriptionMatches -> item.description
-                                            groupMatches -> group.title
-                                            else -> item.description
-                                        }
-                                    add(SettingsSearchResult(page, item, context))
+                                val synonymMatches = item.searchTerms.any { it.containsNormalized(foldedQuery) }
+                                if (titleMatches || descriptionMatches || groupMatches || synonymMatches || matchingValue != null) {
+                                    val place = listOf(page.title, group.title).filter { it.isNotBlank() }.joinToString(" · ")
+                                    add(SettingsSearchResult(page, item, place))
                                 }
                             }
                         }
                     }
                 }
             }.distinctBy { it.page.id to it.item?.id }
+            // A setting whose own name matches comes before one found through its description, group or synonyms.
+            .sortedByDescending { (it.item?.title ?: it.page.title).containsNormalized(foldedQuery) }
     }
 }

@@ -5743,6 +5743,161 @@
     <string name="shortcut_subscriptions">Subscriptions</string>
 
     <!-- settings: menu -->
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_sound">Sound and queue</string>
+    <string name="settings_section_lyrics">Lyrics</string>
+    <string name="settings_section_library">Feed and library</string>
+    <string name="settings_section_data">Storage and data</string>
+    <string name="settings_section_application">About the app</string>
+    <string name="settings_account_title">Your account</string>
+    <string name="settings_account_description">Channel, sign in and sign out</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_appearance">%1$s, %2$s colors</string>
+    <string name="settings_summary_motion_reduced">Motion reduced</string>
+    <string name="settings_summary_strength_calm">Gentle</string>
+    <string name="settings_summary_strength_standard">Normal</string>
+    <string name="settings_summary_strength_expressive">Lively</string>
+    <string name="settings_summary_strength_extra">Very lively</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_animations">%1$s, speed %2$s×</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_player">%1$s, %2$s bar</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_gestures">%1$d on, double tap %2$d s</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_sound">%1$s, no crossfade</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_sound_crossfade">%1$s, crossfade %2$d s</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_video_skip_on">Wi-Fi: %1$s, ad skipping on</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_video_skip_off">Wi-Fi: %1$s, ad skipping off</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_captions_on">On, size %1$d%2$s</string>
+    <string name="settings_summary_captions_off">Turned on in the video</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_lyrics">Size %1$d, no translation</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_lyrics_translated">Size %1$d, with translation</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_summary_library">Start: %1$s, filters, playlists</string>
+    <string name="settings_summary_data">Downloads, cache, backup, history</string>
+    <string name="settings_summary_application">Updates, links, diagnostics</string>
+    <string name="settings_group_more">More</string>
+    <string name="settings_group_size_font">Size and font</string>
+    <string name="settings_group_look">Look</string>
+    <string name="settings_group_bar">Progress bar</string>
+    <string name="settings_group_quality">Quality</string>
+    <string name="settings_group_transitions">Transitions</string>
+    <string name="settings_group_behavior">Behavior</string>
+    <string name="settings_group_translation">Translation</string>
+    <string name="settings_group_home">Home</string>
+    <string name="settings_group_hide">Don't show</string>
+    <string name="settings_group_downloads">Downloads</string>
+    <string name="settings_group_cache">Cache</string>
+    <string name="settings_group_history">History and privacy</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_page_reset">Restore defaults</string>
+    <string name="settings_page_reset_description">The settings of this section go back to their original values. Your account, downloads, cache and history are not touched.</string>
+    <string name="settings_page_reset_confirm">Restore</string>
+    <string name="settings_theme_needs_material_you">The app is dark while Material You colors are off</string>
+    <string name="settings_hide_header">Hide the header while scrolling</string>
+    <string name="settings_hide_header_description">The app name leaves as you scroll down and comes back as you scroll up</string>
+    <string name="settings_audio_quality_mobile">Quality on mobile data</string>
+    <string name="settings_audio_quality_mobile_description">Also used on paid Wi-Fi hotspots and for songs downloaded there</string>
+    <string name="settings_quality_same_as_wifi">Same as Wi-Fi</string>
+    <string name="settings_equalizer_enabled">Use the equalizer</string>
+    <string name="settings_sleep_timer_duration">Usual time</string>
+    <string name="settings_queue_lock">Lock the queue</string>
+    <string name="settings_queue_lock_description">Songs in the queue can't be moved by accident</string>
+    <string name="settings_playlist_lock">Lock playlists</string>
+    <string name="settings_playlist_lock_description">Songs in your playlists can't be moved by accident</string>
+    <string name="settings_lyrics_show_translations">Show translated lines</string>
+    <string name="settings_lyrics_show_translations_description">Under each line when a translation exists</string>
+    <string name="settings_hidden_content">Hidden and blocked</string>
+    <string name="settings_hidden_content_description">Songs, artists, shelves and playlists you removed</string>
+    <string name="settings_library_columns">Columns in the library</string>
+    <string name="settings_grid_item_size">Cover size</string>
+    <string name="settings_import_playlists">Transfer playlists</string>
+    <string name="settings_import_playlists_description">From other music services</string>
+    <string name="settings_download_videos_wifi">Download videos over Wi-Fi only</string>
+    <string name="settings_download_videos_wifi_description">On mobile data the queue waits</string>
+    <string name="settings_song_cache_limit">Limit for songs</string>
+    <string name="settings_image_cache_limit">Limit for images</string>
+    <string name="settings_animated_cache_limit">Limit for animated covers</string>
+    <string name="settings_clear_cache">Storage and cleanup</string>
+    <string name="settings_history_sync">Send history to YouTube Music</string>
+    <string name="settings_history_sync_description">What you listen to here also counts there</string>
+    <string name="settings_updates_check_now">Check now</string>
+    <string name="settings_open_youtube_links">Open YouTube links here</string>
+    <string name="settings_video_clips">Music videos</string>
+    <string name="settings_search_nothing">Nothing found. Try another word.</string>
+    <string name="settings_preview_chip_all">All</string>
+    <string name="settings_preview_chip_energy">Energy</string>
+    <string name="settings_preview_chip_calm">Calm</string>
+    <string name="settings_preview_song">Night Train</string>
+    <string name="settings_preview_artist">Northern Shore</string>
+    <string name="settings_preview_long_title">A song with a very long title that does not fit</string>
+    <string name="settings_preview_first_song">Song 1</string>
+    <string name="settings_preview_second_song">Song 2</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_preview_seconds">%1$d s</string>
+    <string name="settings_preview_volume_levelled">Volume evened out</string>
+    <string name="settings_preview_volume_original">Volume as recorded</string>
+    <string name="settings_preview_liked">Liked</string>
+    <string name="settings_preview_downloaded">Downloaded</string>
+    <string name="settings_preview_playlist_road">On the road</string>
+    <string name="settings_preview_playlist_evening">Evening</string>
+    <string name="settings_preview_playlist_sport">Workout</string>
+    <string name="settings_preview_playlist_morning">Morning</string>
+    <string name="settings_preview_playlist_home">At home</string>
+    <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
+    <string name="settings_preview_cache_total">Cache takes up to %1$s</string>
+    <string name="settings_preview_cache_unlimited">Cache has no limit</string>
+    <string name="settings_preview_cache_songs">Songs</string>
+    <string name="settings_preview_cache_images">Images</string>
+    <string name="settings_preview_cache_covers">Animated covers</string>
+    <!-- Translators: The settings_search_ strings are never shown. They list other words people type to find a setting. -->
+    <string name="settings_search_theme">theme dark light night black mode</string>
+    <string name="settings_search_colors">color colour palette accent wallpaper</string>
+    <string name="settings_search_fonts">font typeface text letters</string>
+    <string name="settings_search_density">size scale zoom dpi large small</string>
+    <string name="settings_search_refresh_rate">hertz hz smooth 120 fps</string>
+    <string name="settings_search_header">header top bar hide</string>
+    <string name="settings_search_icon">icon launcher logo</string>
+    <string name="settings_search_language">language locale translation</string>
+    <string name="settings_search_haptics">vibration haptic buzz shake</string>
+    <string name="settings_search_animation">animation motion speed fast slow smooth</string>
+    <string name="settings_search_player_look">player look design style background</string>
+    <string name="settings_search_slider">seek bar progress line wave</string>
+    <string name="settings_search_mini_player">mini player small video</string>
+    <string name="settings_search_screen_on">screen awake sleep turn off</string>
+    <string name="settings_search_brightness">brightness swipe gesture</string>
+    <string name="settings_search_volume">volume loudness louder quieter</string>
+    <string name="settings_search_seek">seek rewind forward double tap seconds</string>
+    <string name="settings_search_quality">quality bitrate sound data traffic</string>
+    <string name="settings_search_crossfade">crossfade gapless mix transition</string>
+    <string name="settings_search_equalizer">equalizer eq bass treble</string>
+    <string name="settings_search_sleep">sleep timer night</string>
+    <string name="settings_search_speed">speed tempo faster slower</string>
+    <string name="settings_search_offline">offline no internet</string>
+    <string name="settings_search_ads">ads sponsor sponsorblock skip</string>
+    <string name="settings_search_captions">captions subtitles cc</string>
+    <string name="settings_search_translation">translate lyrics language</string>
+    <string name="settings_search_explicit">explicit swearing clean</string>
+    <string name="settings_search_ai_artists">ai generated neural</string>
+    <string name="settings_search_blocked">blocked hidden blacklist</string>
+    <string name="settings_search_import">import transfer spotify apple music deezer</string>
+    <string name="settings_search_statistics">statistics stats wrapped year</string>
+    <string name="settings_search_cache">cache memory space clean limit</string>
+    <string name="settings_search_downloads">download offline folder</string>
+    <string name="settings_search_backup">backup restore copy</string>
+    <string name="settings_search_private">private privacy incognito history screenshot</string>
+    <string name="settings_search_updates">update version new</string>
+    <string name="settings_search_about">version license github what's new</string>
+    <string name="settings_search_gestures">gesture swipe tap pinch</string>
+    <string name="settings_search_video">video youtube shorts resolution 1080 4k</string>
+    <string name="settings_search_lyrics">lyrics karaoke words text</string>
     <!-- /settings: menu -->
 
     <!-- settings: animations -->

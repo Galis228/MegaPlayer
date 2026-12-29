@@ -78,6 +78,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         title = stringResource(Res.string.settings_section_appearance),
         icon = MegaPlayerIcons.Outlined.Palette,
         tone = SettingsTone.ORANGE,
+        preview = { AppearancePreview(it) },
     ) {
         group("theme", stringResource(Res.string.appearance_theme)) {
             // Without Material You the Android app has one dark look for all its sections.
@@ -440,6 +441,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         title = stringResource(Res.string.appearance_player),
         icon = MegaPlayerIcons.Outlined.MusicNote,
         tone = SettingsTone.ROSE,
+        preview = { PlayerPreview(it) },
     ) {
         group("layout", stringResource(Res.string.layout)) {
             switch(

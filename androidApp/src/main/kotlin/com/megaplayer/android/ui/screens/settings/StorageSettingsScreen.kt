@@ -90,13 +90,10 @@ import com.megaplayer.shared.generated.resources.library_offline_songs
 import com.megaplayer.shared.generated.resources.max_animated_artwork_cache_size
 import com.megaplayer.shared.generated.resources.max_image_cache_size
 import com.megaplayer.shared.generated.resources.max_song_cache_size
-import com.megaplayer.shared.generated.resources.music_video_quality
-import com.megaplayer.shared.generated.resources.music_video_quality_auto
-import com.megaplayer.shared.generated.resources.music_video_quality_desc
-import com.megaplayer.shared.generated.resources.music_video_quality_resolution
 import com.megaplayer.shared.generated.resources.ok
 import com.megaplayer.shared.generated.resources.retry
 import com.megaplayer.shared.generated.resources.settings_download_folder_summary
+import com.megaplayer.shared.generated.resources.settings_video_clips
 import com.megaplayer.shared.generated.resources.song_cache
 import com.megaplayer.shared.generated.resources.song_cache_directory
 import com.megaplayer.shared.generated.resources.song_cache_location
@@ -108,7 +105,6 @@ import com.megaplayer.shared.generated.resources.song_cache_location_shared_medi
 import com.megaplayer.shared.generated.resources.song_cache_location_shared_media_desc
 import com.megaplayer.shared.generated.resources.storage
 import com.megaplayer.shared.generated.resources.unlimited
-import com.megaplayer.shared.settings.MusicVideoQuality
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.storage.ResizableImageDiskCache
 import com.megaplayer.shared.storage.SongCacheLimitsMb
@@ -191,7 +187,6 @@ fun StorageSettingsScreen(
     val imageLoader = context.imageLoader
     var audioCacheLocation by remember { mutableStateOf(Settings.shared.audioCacheLocation) }
     var downloadLocation by remember { mutableStateOf(Settings.shared.downloadLocation) }
-    var musicVideoQuality by remember { mutableStateOf(Settings.shared.musicVideoQuality) }
 
     var deviceCapacity by remember { mutableLongStateOf(0L) }
     var songCacheSize by remember { mutableLongStateOf(0L) }
@@ -789,32 +784,11 @@ fun StorageSettingsScreen(
             }
 
             SettingsSubScreenGroup(
-                title = stringResource(Res.string.music_video_quality),
+                title = stringResource(Res.string.settings_video_clips),
             ) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    SettingsSubScreenItemRow(
-                        item =
-                            listChooserSettingsItem(
-                                title = stringResource(Res.string.music_video_quality),
-                                description = stringResource(Res.string.music_video_quality_desc),
-                                options = MusicVideoQuality.entries,
-                                selectedOption = musicVideoQuality,
-                                optionToString = {
-                                    when (it) {
-                                        MusicVideoQuality.AUTO -> stringResource(Res.string.music_video_quality_auto)
-                                        else -> stringResource(Res.string.music_video_quality_resolution, it.name.drop(1))
-                                    }
-                                },
-                                onOptionSelected = { option ->
-                                    Settings.shared.musicVideoQuality = option
-                                    musicVideoQuality = option
-                                },
-                            ),
-                        isFirst = true,
-                        isLast = false,
-                    )
                     SettingsSubScreenItemRow(
                         item =
                             SettingsSubScreenItem(
@@ -822,7 +796,7 @@ fun StorageSettingsScreen(
                                 description = stringResource(Res.string.clear_music_video_cache_desc),
                                 onClick = { clearMusicVideoCacheDialog = true },
                             ),
-                        isFirst = false,
+                        isFirst = true,
                         isLast = true,
                     )
                 }

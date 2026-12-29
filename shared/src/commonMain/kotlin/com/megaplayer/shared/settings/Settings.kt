@@ -1212,6 +1212,7 @@ class Settings(
     var videoResizeMode by preference(VideoResizeMode.FIT)
     var videoRepeatMode by preference(VideoRepeatMode.OFF)
     var videoSeekPreviews by preference(true)
+
     // SponsorBlock category ids, comma-separated.
     var sponsorBlockCategories by preference("sponsor,selfpromo,interaction")
     var sponsorBlockAction by preference(SponsorBlockAction.AUTO)
@@ -1225,8 +1226,10 @@ class Settings(
     var youtubeShowComments by preference(true)
 
     var captionsDefaultOn by preference(false)
+
     // A language code, or LAST for the language picked last in the player.
     var captionsPreferredLanguage by preference("LAST")
+
     // A language code, or NONE.
     var captionsFallbackLanguage by preference("NONE")
     var captionsAllowAutomatic by preference(true)

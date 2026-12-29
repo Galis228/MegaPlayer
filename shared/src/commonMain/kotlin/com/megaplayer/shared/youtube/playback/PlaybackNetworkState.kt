@@ -11,6 +11,8 @@ data class PlaybackNetworkState(
     val scope: String,
     val connected: Boolean = true,
     val isCellular: Boolean = false,
+    /** Whether traffic on this network is paid for, as on mobile data or a hotspot. */
+    val isMetered: Boolean = false,
 ) {
     init {
         require(scope.length <= 128) { "Network scope is too long" }

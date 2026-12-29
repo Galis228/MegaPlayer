@@ -60,8 +60,8 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
         title = stringResource(Res.string.settings_section_sound),
         icon = MegaPlayerIcons.Outlined.GraphicEq,
         tone = SettingsTone.ROSE,
+        preview = { SoundPreview(it) },
     ) {
-
         group("audio", stringResource(Res.string.general)) {
             choice(
                 id = "audioQuality",

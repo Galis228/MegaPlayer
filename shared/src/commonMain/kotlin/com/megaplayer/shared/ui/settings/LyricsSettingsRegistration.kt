@@ -13,6 +13,7 @@ package com.megaplayer.shared.ui.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -60,6 +61,7 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
         title = stringResource(Res.string.settings_section_lyrics),
         icon = MegaPlayerIcons.Outlined.Lyrics,
         tone = SettingsTone.ROSE,
+        preview = { host.lyricsPreview(it.height(220.dp)) },
     ) {
         group("alignment", stringResource(Res.string.lyrics_alignment)) {
             choice(

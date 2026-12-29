@@ -83,6 +83,7 @@ internal val settingsSectionLayouts =
                     SettingsSectionGroup(Res.string.settings_group_bar, "sliderStyle", "sliderThickness"),
                     SettingsSectionGroup(
                         Res.string.appearance_mini_player,
+                        "playVideosInMiniPlayer",
                         "miniPlayerType",
                         "miniPlayerBackground",
                         "expressiveMiniPlayerCookieArtwork",
@@ -166,7 +167,13 @@ internal val settingsSectionLayouts =
             page = SettingsPageId.LIBRARY,
             groups =
                 listOf(
-                    SettingsSectionGroup(Res.string.settings_group_home, "defaultOpenTab", "homeSections", "voiceSearch"),
+                    SettingsSectionGroup(
+                        Res.string.settings_group_home,
+                        "defaultOpenTab",
+                        "homeSections",
+                        "showOnlySelectedHomeSections",
+                        "voiceSearch",
+                    ),
                     SettingsSectionGroup(
                         Res.string.settings_group_hide,
                         "blockAiArtists",
@@ -231,7 +238,6 @@ internal val settingsSectionLayouts =
                     SettingsSectionGroup(Res.string.settings_group_app, "supportedLinks", "about"),
                     SettingsSectionGroup(Res.string.privacy_diagnostics, "sentry", "diagnosticLogging"),
                 ),
-            borrowed = setOf("sentry", "diagnosticLogging"),
         ),
     )
 

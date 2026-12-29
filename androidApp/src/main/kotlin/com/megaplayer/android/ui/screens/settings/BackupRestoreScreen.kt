@@ -60,7 +60,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.megaplayer.android.R
-import com.megaplayer.android.backup.AutomaticBackupWorker
 import com.megaplayer.android.backup.BackupRestoreManager
 import com.megaplayer.android.onboarding.LegacyInstallMigration
 import com.megaplayer.android.playlistimport.AmazonMusicLoginScreen
@@ -82,7 +81,6 @@ import com.megaplayer.android.utils.displayName
 import com.megaplayer.android.utils.launchSafely
 import com.megaplayer.android.utils.startActivitySafely
 import com.megaplayer.shared.amazonmusicimport.AmazonMusicImportManager
-import com.megaplayer.shared.backup.AutoBackupFrequency
 import com.megaplayer.shared.backup.defaultBackupFilename
 import com.megaplayer.shared.backup.foreignImportMessage
 import com.megaplayer.shared.backup.importForeignBackup
@@ -92,15 +90,8 @@ import com.megaplayer.shared.deezerimport.DeezerImportManager
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.action_backup
 import com.megaplayer.shared.generated.resources.action_restore
-import com.megaplayer.shared.generated.resources.automatic_backup
-import com.megaplayer.shared.generated.resources.automatic_backup_daily
-import com.megaplayer.shared.generated.resources.automatic_backup_description
-import com.megaplayer.shared.generated.resources.automatic_backup_frequency
-import com.megaplayer.shared.generated.resources.automatic_backup_location
-import com.megaplayer.shared.generated.resources.automatic_backup_monthly
 import com.megaplayer.shared.generated.resources.automatic_backup_restore
 import com.megaplayer.shared.generated.resources.automatic_backup_restore_empty
-import com.megaplayer.shared.generated.resources.automatic_backup_weekly
 import com.megaplayer.shared.generated.resources.back
 import com.megaplayer.shared.generated.resources.backup_create_failed
 import com.megaplayer.shared.generated.resources.backup_create_success
@@ -287,13 +278,6 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         remember(context, database) {
             BackupRestoreManager(context.applicationContext, database)
         }
-    LaunchedEffect(appSettings.autoBackupEnabled, appSettings.autoBackupFrequency) {
-        AutomaticBackupWorker.schedule(
-            context.applicationContext,
-            appSettings.autoBackupEnabled,
-            AutoBackupFrequency.fromSetting(appSettings.autoBackupFrequency),
-        )
-    }
     val playlistImportManager =
         remember(database) {
             PlaylistImportManager(database, GlobalYouTubeRepository.instance)
@@ -1861,36 +1845,6 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         title = stringResource(Res.string.backup_restore_title),
         onNavigateBack = onNavigateBack,
     ) {
-        val frequency = AutoBackupFrequency.fromSetting(appSettings.autoBackupFrequency)
-        SettingsSubScreenGroup(
-            title = stringResource(Res.string.automatic_backup),
-            description = stringResource(Res.string.automatic_backup_location),
-            items =
-                listOf(
-                    switchSettingsItem(
-                        title = stringResource(Res.string.automatic_backup),
-                        description = stringResource(Res.string.automatic_backup_description),
-                        checked = appSettings.autoBackupEnabled,
-                        currentChecked = { appSettings.autoBackupEnabled },
-                        onCheckedChange = { appSettings.autoBackupEnabled = it },
-                    ),
-                    listChooserSettingsItem(
-                        title = stringResource(Res.string.automatic_backup_frequency),
-                        options = AutoBackupFrequency.entries,
-                        selectedOption = frequency,
-                        optionToString = { selectedFrequency ->
-                            stringResource(
-                                when (selectedFrequency) {
-                                    AutoBackupFrequency.DAILY -> Res.string.automatic_backup_daily
-                                    AutoBackupFrequency.WEEKLY -> Res.string.automatic_backup_weekly
-                                    AutoBackupFrequency.MONTHLY -> Res.string.automatic_backup_monthly
-                                },
-                            )
-                        },
-                        enabled = appSettings.autoBackupEnabled,
-                    ) { selectedFrequency -> appSettings.autoBackupFrequency = selectedFrequency.name },
-                ),
-        )
         if (isBusy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
         SettingsSubScreenGroup(
             title = stringResource(Res.string.backup_restore_title),

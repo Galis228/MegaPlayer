@@ -40,6 +40,7 @@ class GlobalPlaybackNetworkMonitor(
                         network,
                         capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET),
                         capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR),
+                        !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED),
                     )
                 ) {
                     publish()
@@ -107,6 +108,7 @@ class GlobalPlaybackNetworkMonitor(
                         network,
                         capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET),
                         capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR),
+                        !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED),
                     )
                 }
             }
@@ -129,7 +131,7 @@ class GlobalPlaybackNetworkMonitor(
                             .joinToString("") { byte -> "%02x".format(byte) }
                     "network-$digest"
                 }
-            PlaybackNetworkStateAdapter.publish(scope, state.connected, state.isCellular)
+            PlaybackNetworkStateAdapter.publish(scope, state.connected, state.isCellular, state.isMetered)
         }
 }
 
@@ -140,6 +142,8 @@ internal class DefaultPlaybackNetworkState<T> {
     private var blocked = false
     var isCellular = false
         private set
+    var isMetered = false
+        private set
     val connected: Boolean get() = network != null && internet && !blocked
 
     fun available(value: T) {
@@ -148,17 +152,20 @@ internal class DefaultPlaybackNetworkState<T> {
         internet = false
         blocked = false
         isCellular = false
+        isMetered = false
     }
 
     fun capabilities(
         value: T,
         hasInternet: Boolean,
         isCellular: Boolean = false,
+        isMetered: Boolean = false,
     ): Boolean {
         if (network != value) return false
         // Android validation probes can fail even when YouTube is reachable.
         internet = hasInternet
         this.isCellular = isCellular
+        this.isMetered = isMetered
         return true
     }
 
@@ -177,6 +184,7 @@ internal class DefaultPlaybackNetworkState<T> {
         internet = false
         blocked = false
         isCellular = false
+        isMetered = false
         return true
     }
 }

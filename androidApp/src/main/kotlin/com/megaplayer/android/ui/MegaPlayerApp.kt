@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
@@ -2571,6 +2572,48 @@ fun NavKey.isVisibleNavigationScreen(): Boolean =
         else -> false
     }
 
+@Composable
+private fun SettingsEntry(
+    navigator: Navigator,
+    initialPage: SettingsPageId?,
+    onSignOut: () -> Unit,
+) {
+    val context = LocalContext.current
+    var showAccountMenu by remember { mutableStateOf(false) }
+    Box {
+        SettingsScreen(
+            initialPage = initialPage,
+            onNavigateBack = {
+                val target = resolveAndPersistStartupScreen()
+                navigator.state.startRoute = target
+                navigator.goBack()
+                if (!navigator.state.topLevelRoute.isVisibleNavigationScreen()) navigator.navigate(target)
+            },
+            onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
+            onNavigateToArtist = { navigator.navigate(Screen.Artist(it)) },
+            onOpenAccount = { showAccountMenu = true },
+            onOpenPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
+            onOpenStatistics = { navigator.navigate(Screen.Statistics) },
+        )
+        // The menu opens at its parent, so this places it below the top bar.
+        Box(Modifier.statusBarsPadding().padding(start = 16.dp, top = 56.dp)) {
+            if (showAccountMenu) {
+                AccountMenu(
+                    onClose = { showAccountMenu = false },
+                    onNavigateToLogin = { navigator.navigate(Screen.Login) },
+                    onNavigateToTokenLogin = { navigator.navigate(Screen.TokenLogin) },
+                    onNavigateToSwitchChannel = { navigator.navigate(Screen.SwitchChannel) },
+                    onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
+                    onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
+                    onNavigateToSettings = {},
+                    onNavigateToVideos = { context.startActivitySafely(Intent(context, VideoLibraryActivity::class.java)) },
+                    onLogout = onSignOut,
+                )
+            }
+        }
+    }
+}
+
 fun getEntryProvider(
     navigator: Navigator,
     // Getters: nav3 keeps a retained entry's content across provider changes, so entries must read the current value.
@@ -2989,30 +3032,11 @@ fun getEntryProvider(
         }
 
         entry<Screen.Settings>(metadata = navTabMetadata) {
-            SettingsScreen(
-                onNavigateBack = {
-                    val target = resolveAndPersistStartupScreen()
-                    navigator.state.startRoute = target
-                    navigator.goBack()
-                    if (!navigator.state.topLevelRoute.isVisibleNavigationScreen()) navigator.navigate(target)
-                },
-                onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
-                onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
-            )
+            SettingsEntry(navigator, initialPage = null, onSignOut)
         }
 
         entry<Screen.SettingsPage>(metadata = navTabMetadata) { route ->
-            SettingsScreen(
-                initialPage = route.page,
-                onNavigateBack = {
-                    val target = resolveAndPersistStartupScreen()
-                    navigator.state.startRoute = target
-                    navigator.goBack()
-                    if (!navigator.state.topLevelRoute.isVisibleNavigationScreen()) navigator.navigate(target)
-                },
-                onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
-                onNavigateToArtist = { navigator.navigate(Screen.Artist(it)) },
-            )
+            SettingsEntry(navigator, route.page, onSignOut)
         }
 
         entry<Screen.Statistics>(metadata = navTabMetadata) {
@@ -3157,5 +3181,4 @@ private fun LibraryDownloadsTopBarAction(
 val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mutableStateOf(false) }
 
 // The local intent stays true while buffering.
-private fun PlayerConnection.playbackActive() =
-    combine(wantsPlaybackState, isPlaying) { wants, playing -> wants || playing }
+private fun PlayerConnection.playbackActive() = combine(wantsPlaybackState, isPlaying) { wants, playing -> wants || playing }

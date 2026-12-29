@@ -61,6 +61,7 @@ import com.megaplayer.android.youtube.YouTubeRed
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.recognize_nearby_music
 import com.megaplayer.shared.generated.resources.search
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.HomeTitle
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import org.jetbrains.compose.resources.stringResource
@@ -149,7 +150,7 @@ internal fun AppHeader(
     val colors = MaterialTheme.colorScheme
     val overVideo = section == AppSection.Shorts
     val limit = with(LocalDensity.current) { BrandHeight.toPx() }
-    val canHide = !overVideo && !lowWindow
+    val canHide = !overVideo && !lowWindow && Settings.shared.hideHeaderOnScroll
     LaunchedEffect(state, limit, canHide) {
         state.limit = limit
         state.canHide = canHide

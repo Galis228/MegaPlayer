@@ -27,9 +27,9 @@ fun OnboardingPreferences(
         when (page) {
             OnboardingPage.LANGUAGE_LYRICS -> {
                 mapOf(
-                    SettingsPageId.CONTENT to setOf("appLanguage"),
-                    SettingsPageId.LYRICS_AI_TRANSLATION to setOf("translationEnabled"),
-                    SettingsPageId.LYRICS_ROMANIZATION to setOf("romanizationLargerText", "showSecondaryLyrics"),
+                    SettingsPageId.APPEARANCE to setOf("appLanguage"),
+                    SettingsPageId.LYRICS to setOf("translationEnabled", "showSecondaryLyrics"),
+                    SettingsPageId.LYRICS_ROMANIZATION to setOf("romanizationLargerText"),
                 )
             }
 

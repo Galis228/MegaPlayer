@@ -35,6 +35,7 @@ fun rememberMegaPlayerSettingsRegistry(
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)
     builder.registerPrivacySettings(host)
+    builder.registerApplicationSettings(host)
 
     @Composable
     fun customPage(
@@ -70,7 +71,6 @@ fun rememberMegaPlayerSettingsRegistry(
                                     listOf(
                                         Res.string.song_cache_location,
                                         Res.string.song_cache_directory,
-                                        Res.string.music_video_quality,
                                     ),
                                 )
                             }
@@ -248,34 +248,16 @@ fun rememberMegaPlayerSettingsRegistry(
         SettingsTone.BLUE,
     )
 
-    builder.rootGroup(
-        stringResource(Res.string.settings_interface),
-        SettingsPageId.APPEARANCE,
-        SettingsPageId.CONTENT,
-    )
-    builder.rootGroup(
-        stringResource(Res.string.settings_playback),
-        SettingsPageId.PLAYER,
-        SettingsPageId.LYRICS,
-    )
-    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
-    builder.rootGroup(
-        stringResource(Res.string.settings_storage_data),
-        *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE)
-            .filter {
-                it in host.availablePages
-            }.toTypedArray(),
-    )
-    builder.rootGroup(
-        stringResource(Res.string.settings_application_about),
-        *listOf(
-            SettingsPageId.UPDATES,
-            SettingsPageId.ANDROID_AUTO,
-            SettingsPageId.SUPPORTED_LINKS,
-            SettingsPageId.ABOUT,
-            SettingsPageId.DEVTOOLS,
-        ).filter { it in host.availablePages }
-            .toTypedArray(),
-    )
-    return organizeSettingsRegistry(builder.build())
+    val sections =
+        listOf(
+            listOf(SettingsPageId.APPEARANCE, SettingsPageId.ANIMATIONS, SettingsPageId.PLAYER, SettingsPageId.GESTURES),
+            listOf(SettingsPageId.SOUND, SettingsPageId.VIDEO, SettingsPageId.CAPTIONS, SettingsPageId.LYRICS),
+            listOf(SettingsPageId.LIBRARY, SettingsPageId.DATA, SettingsPageId.APPLICATION),
+        )
+    val registry = builder.build()
+    return registry
+        .copy(rootGroups = sections.map { group -> SettingsRootGroupRegistration("", group.filter { registry[it] != null }) })
+        .withSectionLayouts()
+        .withSectionSummaries()
+        .withSearchSynonyms()
 }

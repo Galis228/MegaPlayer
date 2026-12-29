@@ -40,6 +40,7 @@ import coil3.imageLoader
 import com.megaplayer.android.BuildConfig
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.R
+import com.megaplayer.android.backup.AutomaticBackupWorker
 import com.megaplayer.android.extensions.findActivity
 import com.megaplayer.android.locale.AppLocale
 import com.megaplayer.android.locale.rememberAppLanguageChoices
@@ -59,6 +60,8 @@ import com.megaplayer.android.ui.screens.settings.PlaybackBenchmarkSettingsScree
 import com.megaplayer.android.ui.screens.settings.StorageSettingsScreen
 import com.megaplayer.android.ui.screens.settings.UpdateDetailsScreen
 import com.megaplayer.android.ui.screens.settings.UpdatesScreen
+import com.megaplayer.android.ui.screens.settings.appUpdateSettings
+import com.megaplayer.android.ui.screens.settings.videoDownloadSettings
 import com.megaplayer.android.update.AppUpdateManager
 import com.megaplayer.android.update.pendingRelease
 import com.megaplayer.android.utils.AppFontManager
@@ -71,6 +74,8 @@ import com.megaplayer.android.utils.launchSafely
 import com.megaplayer.android.utils.startActivitySafely
 import com.megaplayer.android.viewmodels.HomeViewModel
 import com.megaplayer.android.viewmodels.SearchViewModel
+import com.megaplayer.android.youtube.download.YouTubeDownloads
+import com.megaplayer.shared.backup.AutoBackupFrequency
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.app_font_active
 import com.megaplayer.shared.generated.resources.app_font_applied
@@ -126,6 +131,9 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToDownloads: () -> Unit,
     onNavigateToArtist: (String) -> Unit = {},
+    onOpenAccount: (() -> Unit)? = null,
+    onOpenPlaylistImport: (() -> Unit)? = null,
+    onOpenStatistics: (() -> Unit)? = null,
     initialPage: SettingsPageId? = null,
 ) {
     val pageViewModels = rememberViewModelStoreProvider()
@@ -147,6 +155,12 @@ fun SettingsScreen(
     val requireDownloadNotifications = rememberDownloadPermissionGate()
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
+    val autoBackup = SharedPreferences.shared.autoBackupEnabled
+    val autoBackupFrequency = SharedPreferences.shared.autoBackupFrequency
+    LaunchedEffect(autoBackup, autoBackupFrequency) {
+        AutomaticBackupWorker.schedule(context.applicationContext, autoBackup, AutoBackupFrequency.fromSetting(autoBackupFrequency))
+    }
+    remember(context) { YouTubeDownloads.start(context.applicationContext) }
     val appUpdateState by AppUpdateManager.state.collectAsState()
     val updateAvailable = appUpdateState.pendingRelease != null
     val configuration = LocalConfiguration.current
@@ -357,7 +371,6 @@ fun SettingsScreen(
     val availablePages =
         buildSet {
             add(SettingsPageId.FONTS)
-            add(SettingsPageId.PLAYER_STYLE)
             add(SettingsPageId.PLAYER_ARTWORK)
             add(SettingsPageId.LYRICS_SOURCES)
             add(SettingsPageId.LYRICS_AI_TRANSLATION)
@@ -414,6 +427,11 @@ fun SettingsScreen(
                     rememberMetroEqProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
                     onClose = onNavigateBack,
                     onOpenArtist = onNavigateToArtist,
+                    onOpenAccount = onOpenAccount,
+                    onOpenPlaylistImport = onOpenPlaylistImport,
+                    onOpenStatistics = onOpenStatistics,
+                    downloadSettings = { videoDownloadSettings() },
+                    updateSettings = if (BuildConfig.UPDATER_ENABLED) ({ appUpdateSettings() }) else null,
                     homeSections = settingsHomeSections(homeState),
                     onHomeSectionVisibilityChanged = SharedPreferences.shared::toggleHomeSectionVisibility,
                     bottomContentPadding = miniPlayerInset,

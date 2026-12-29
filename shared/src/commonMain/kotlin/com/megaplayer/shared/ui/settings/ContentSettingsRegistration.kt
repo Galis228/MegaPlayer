@@ -63,6 +63,7 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
         title = stringResource(Res.string.settings_section_library),
         icon = MegaPlayerIcons.Outlined.Home,
         tone = SettingsTone.ROSE,
+        preview = { LibraryPreview(it) },
     ) {
         host.onSwitchYouTubeChannel?.let { switchChannel ->
             group("youtubeAccount", stringResource(Res.string.account)) {

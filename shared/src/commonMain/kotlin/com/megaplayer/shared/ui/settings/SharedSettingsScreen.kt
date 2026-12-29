@@ -57,6 +57,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -183,12 +184,15 @@ internal fun SharedSettingsRegistryScreen(
 ) {
     var settingsRevision by remember { mutableIntStateOf(0) }
     var pageStack by rememberSaveable {
-        mutableStateOf(host.initialPage?.let { listOf(it.name) }.orEmpty())
+        mutableStateOf(host.initialPage?.let { listOf(it.currentPage().name) }.orEmpty())
     }
     var highlightedItemId by rememberSaveable { mutableStateOf<String?>(null) }
     val registry = registryFactory(settingsRevision)
     LaunchedEffect(host.initialPage, registry) {
-        val initialPage = host.initialPage
+        // A stack saved before the sections were rearranged can name a page that is gone.
+        val currentStack = currentSettingsPageStack(pageStack)
+        if (currentStack != pageStack) pageStack = currentStack
+        val initialPage = host.initialPage?.currentPage()
         if (initialPage != null && pageStack == listOf(initialPage.name)) {
             pageStack = registry.settingsPageStack(initialPage)
         }
@@ -202,11 +206,16 @@ internal fun SharedSettingsRegistryScreen(
     val pageListStates = registry.pages.associate { page -> key(page.id) { page.id to rememberLazyListState() } }
 
     fun openPage(
-        pageId: SettingsPageId,
+        requestedPageId: SettingsPageId,
         parentPageId: SettingsPageId? = null,
         highlightedId: String? = null,
     ) {
-        if (registry[pageId] == null) return
+        val pageId = requestedPageId.currentPage()
+        val page = registry[pageId] ?: return
+        page.groups
+            .firstOrNull { group -> group.tab != null && group.items.any { it.id == highlightedId } }
+            ?.tab
+            ?.let { page.tabs?.selected = it }
         val nextStack = registry.settingsPageStackOnNavigate(pageStack, pageId, parentPageId, host.externalPages)
         if (nextStack == null) {
             host.onOpenPage(pageId)
@@ -253,6 +262,7 @@ internal fun SharedSettingsRegistryScreen(
                         registry = registry,
                         selectedPageId = registry.pages.firstOrNull { it.id.name == pageStack.firstOrNull() }?.id ?: detailPageId,
                         updateAvailable = host.updateAvailable,
+                        onOpenAccount = host.onOpenAccount,
                         bottomContentPadding = host.bottomContentPadding,
                         onPageSelected = { openPage(it) },
                         onSearchResultSelected = { pageId, itemId ->
@@ -288,6 +298,7 @@ internal fun SharedSettingsRegistryScreen(
                                     modifier = Modifier.singleLineMarquee(),
                                 )
                             }
+                            detailPageId?.let { SettingsPageResetButton(it, host) { settingsRevision++ } }
                             IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MegaPlayerIcons.Default.Close, stringResource(Res.string.close))
                             }
@@ -339,15 +350,11 @@ internal fun SharedSettingsRegistryScreen(
                         CompactSettingsDetail(
                             page = page,
                             listState = pageListStates.getValue(page.id),
-                            bottomContentPadding = host.bottomContentPadding,
-                            pageContent = host.pageContent,
-                            lyricsPreview = host.lyricsPreview,
+                            host = host,
                             highlightedItemId = itemId,
                             onBack = ::closePage,
                             onNavigate = { openPage(it, parentPageId = page.id) },
                             onSettingValueChanged = { settingsRevision++ },
-                            onRefresh = host.pageRefresh(page.id),
-                            platform = host.platform,
                         )
                     }
                 }
@@ -422,6 +429,7 @@ private fun CompactSettingsHome(
             SettingsHomeList(
                 registry = registry,
                 updateAvailable = host.updateAvailable,
+                onOpenAccount = host.onOpenAccount,
                 listState = listState,
                 customPageIcons = host.customPageIcons,
                 onPageSelected = onPageSelected,
@@ -440,15 +448,11 @@ private fun CompactSettingsHome(
 private fun CompactSettingsDetail(
     page: SettingsPageRegistration,
     listState: LazyListState,
-    bottomContentPadding: Dp,
-    pageContent: @Composable (SettingsPageId, () -> Unit, (SettingsPageId) -> Unit) -> Unit,
-    lyricsPreview: @Composable (Modifier) -> Unit = { LyricsSettingsPreview(it) },
+    host: SharedSettingsHost,
     highlightedItemId: String?,
     onBack: () -> Unit,
     onNavigate: (SettingsPageId) -> Unit,
     onSettingValueChanged: () -> Unit,
-    onRefresh: (() -> Unit)? = null,
-    platform: SettingsPlatform? = null,
 ) {
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
@@ -457,27 +461,40 @@ private fun CompactSettingsDetail(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            CollapsingTopAppBar(
-                title = page.title,
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier =
-                            Modifier.focusProperties {
-                                if (isTv) down = contentFocusRequester
-                            },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
-                    }
-                },
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                scrollBehavior = scrollBehavior,
-            )
+            val navigationIcon: @Composable () -> Unit = {
+                IconButton(
+                    onClick = onBack,
+                    modifier =
+                        Modifier.focusProperties {
+                            if (isTv) down = contentFocusRequester
+                        },
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                }
+            }
+            val colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                )
+            if (page.preview != null) {
+                // The example below stays in place, so a tall title would leave little room for the settings.
+                TopAppBar(
+                    title = { Text(page.title, maxLines = 1, modifier = Modifier.singleLineMarquee()) },
+                    navigationIcon = navigationIcon,
+                    actions = { SettingsPageResetButton(page.id, host, onSettingValueChanged) },
+                    colors = colors,
+                )
+            } else {
+                CollapsingTopAppBar(
+                    title = page.title,
+                    navigationIcon = navigationIcon,
+                    actions = { SettingsPageResetButton(page.id, host, onSettingValueChanged) },
+                    colors = colors,
+                    scrollBehavior = scrollBehavior,
+                )
+            }
         },
     ) { padding ->
         Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
@@ -489,26 +506,25 @@ private fun CompactSettingsDetail(
                             .padding(top = padding.calculateTopPadding()),
                 ) {
                     CompositionLocalProvider(
-                        LocalSettingsPageBottomPadding provides bottomContentPadding,
+                        LocalSettingsPageBottomPadding provides host.bottomContentPadding,
                         LocalSettingsPageHasTopBar provides true,
                     ) {
-                        pageContent(page.id, onBack, onNavigate)
+                        host.pageContent(page.id, onBack, onNavigate)
                     }
                 }
             } else {
                 SettingsPageList(
                     page = page,
                     listState = listState,
-                    lyricsPreview = lyricsPreview,
                     highlightedItemId = highlightedItemId,
                     onNavigate = onNavigate,
                     onSettingValueChanged = onSettingValueChanged,
                     contentPadding =
                         PaddingValues(
                             top = padding.calculateTopPadding() + 12.dp,
-                            bottom = 24.dp + bottomContentPadding,
+                            bottom = 24.dp + host.bottomContentPadding,
                         ),
-                    onRefresh = onRefresh,
+                    onRefresh = host.pageRefresh(page.id),
                 )
             }
         }
@@ -520,6 +536,7 @@ private fun SettingsNavigationPane(
     registry: SettingsUiRegistry,
     selectedPageId: SettingsPageId?,
     updateAvailable: Boolean,
+    onOpenAccount: (() -> Unit)?,
     bottomContentPadding: Dp,
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
@@ -542,25 +559,43 @@ private fun SettingsNavigationPane(
                 contentPadding = PaddingValues(bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
-                    item(group.title) {
-                        Text(
-                            text = group.title,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
-                        )
+                onOpenAccount?.let { open ->
+                    item("account") { SettingsAccountCard(open, Modifier.padding(bottom = 12.dp)) }
+                }
+                registry.rootGroups.filter { it.pages.isNotEmpty() }.forEachIndexed { groupIndex, group ->
+                    item("group$groupIndex") {
+                        if (group.title.isBlank()) {
+                            Spacer(Modifier.height(if (groupIndex == 0) 0.dp else 8.dp))
+                        } else {
+                            Text(
+                                text = group.title,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+                            )
+                        }
                     }
                     items(group.pages.size, key = { group.pages[it].name }) { index ->
                         val pageId = group.pages[index]
                         registry[pageId]?.let { page ->
-                            NavigationPaneItem(
-                                page = page,
-                                selected = pageId == selectedPageId,
-                                first = index == 0,
-                                last = index == group.pages.lastIndex,
-                                onClick = { onPageSelected(pageId) },
-                            )
+                            if (group.title.isBlank()) {
+                                SettingsSectionRow(
+                                    page = page,
+                                    groupIndex = groupIndex,
+                                    index = index,
+                                    last = index == group.pages.lastIndex,
+                                    onClick = { onPageSelected(pageId) },
+                                    selected = pageId == selectedPageId,
+                                )
+                            } else {
+                                NavigationPaneItem(
+                                    page = page,
+                                    selected = pageId == selectedPageId,
+                                    first = index == 0,
+                                    last = index == group.pages.lastIndex,
+                                    onClick = { onPageSelected(pageId) },
+                                )
+                            }
                         }
                     }
                 }
@@ -581,6 +616,7 @@ private fun SettingsNavigationPane(
 private fun SettingsHomeList(
     registry: SettingsUiRegistry,
     updateAvailable: Boolean,
+    onOpenAccount: (() -> Unit)?,
     listState: LazyListState,
     customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit>,
     onPageSelected: (SettingsPageId) -> Unit,
@@ -589,47 +625,50 @@ private fun SettingsHomeList(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val searchResults = rememberSettingsSearchResults(registry, query)
-    DragScrollableColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(if (query.isBlank()) 16.dp else 4.dp),
-    ) {
-        item("search") {
-            SettingsSearchField(
-                query = query,
-                onQueryChange = { query = it },
-                modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = if (query.isBlank()) 0.dp else 12.dp),
-            )
-        }
-        if (query.isBlank()) {
-            if (updateAvailable && registry[SettingsPageId.UPDATES] != null) {
-                item("updateAvailable") {
-                    UpdateAvailableRow(
-                        onClick = { onPageSelected(SettingsPageId.UPDATES) },
+    Column(Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
+        SettingsSearchField(
+            query = query,
+            onQueryChange = { query = it },
+            modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp),
+        )
+        DragScrollableColumn(
+            state = listState,
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+            verticalArrangement = Arrangement.spacedBy(if (query.isBlank()) 16.dp else 4.dp),
+        ) {
+            if (query.isBlank()) {
+                if (updateAvailable && registry[SettingsPageId.UPDATES] != null) {
+                    item("updateAvailable") {
+                        UpdateAvailableRow(
+                            onClick = { onPageSelected(SettingsPageId.UPDATES) },
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                }
+                onOpenAccount?.let { open ->
+                    item("account") { SettingsAccountCard(open, Modifier.padding(horizontal = 16.dp)) }
+                }
+                registry.rootGroups.filter { it.pages.isNotEmpty() }.forEachIndexed { index, group ->
+                    item("group$index") {
+                        SettingsRootGroup(group, index, registry, customPageIcons, onPageSelected)
+                    }
+                }
+            } else if (searchResults.isNotEmpty()) {
+                items(searchResults.size, key = { "${searchResults[it].page.id}:${searchResults[it].item?.id}" }) { index ->
+                    Box(Modifier.padding(horizontal = 16.dp)) {
+                        SearchResultRow(searchResults[index], query, index == 0, index == searchResults.lastIndex, onSearchResultSelected)
+                    }
+                }
+            } else {
+                item("results") {
+                    SettingsSearchResults(
+                        registry = registry,
+                        query = query,
+                        onResultSelected = onSearchResultSelected,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
-            }
-            registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
-                item(group.title) {
-                    SettingsRootGroup(group, registry, customPageIcons, onPageSelected)
-                }
-            }
-        } else if (searchResults.isNotEmpty()) {
-            items(searchResults.size, key = { "${searchResults[it].page.id}:${searchResults[it].item?.id}" }) { index ->
-                Box(Modifier.padding(horizontal = 16.dp)) {
-                    SearchResultRow(searchResults[index], query, index == 0, index == searchResults.lastIndex, onSearchResultSelected)
-                }
-            }
-        } else {
-            item("results") {
-                SettingsSearchResults(
-                    registry = registry,
-                    query = query,
-                    onResultSelected = onSearchResultSelected,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
             }
         }
     }
@@ -658,7 +697,6 @@ private fun SettingsDetailPane(
         SettingsPageList(
             page = page,
             listState = listState,
-            lyricsPreview = host.lyricsPreview,
             highlightedItemId = highlightedItemId,
             onNavigate = onNavigate,
             onSettingValueChanged = onSettingValueChanged,
@@ -671,7 +709,6 @@ private fun SettingsDetailPane(
 @Composable
 private fun SettingsPageList(
     page: SettingsPageRegistration,
-    lyricsPreview: @Composable (Modifier) -> Unit,
     listState: LazyListState,
     highlightedItemId: String?,
     onNavigate: (SettingsPageId) -> Unit,
@@ -680,7 +717,9 @@ private fun SettingsPageList(
     onRefresh: (() -> Unit)? = null,
 ) {
     var dialogItem by remember { mutableStateOf<SettingsItemRegistration?>(null) }
-    val groups = page.groups.filter { it.items.isNotEmpty() }
+    var activeHighlight by remember(page.id, highlightedItemId) { mutableStateOf(highlightedItemId) }
+    val selectedTab = page.tabs?.selected
+    val groups = page.groups.filter { it.items.isNotEmpty() && (it.tab == null || it.tab == selectedTab) }
     val mainSwitch =
         groups
             .firstOrNull()
@@ -688,7 +727,7 @@ private fun SettingsPageList(
             ?.singleOrNull()
             ?.takeIf { it.control == SettingsControl.MAIN_SWITCH }
     val highlightedGroupIndex =
-        groups.indexOfFirst { group -> group.items.any { it.id == highlightedItemId } }.let { index ->
+        groups.indexOfFirst { group -> group.items.any { it.id == activeHighlight } }.let { index ->
             when {
                 index < 0 -> {
                     -1
@@ -700,20 +739,40 @@ private fun SettingsPageList(
 
                 else -> {
                     groups.take(index).sumOf { it.items.size + 1 } + 1 +
-                        groups[index].items.indexOfFirst { it.id == highlightedItemId } +
+                        groups[index].items.indexOfFirst { it.id == activeHighlight } +
                         if (mainSwitch != null && index > 0) 1 else 0
                 }
             }
         }
-    LaunchedEffect(page.id, highlightedItemId, highlightedGroupIndex) {
-        if (highlightedGroupIndex >= 0) listState.scrollToItem(highlightedGroupIndex)
+    LaunchedEffect(page.id, highlightedItemId) {
+        delay(HIGHLIGHT_DURATION)
+        activeHighlight = null
     }
-    val hasPreview = page.id == SettingsPageId.LYRICS
-    val fixedPreview = hasPreview && !LocalIsTv.current
-    val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported && !LocalIsTv.current }
-    BoxWithConstraints(Modifier.fillMaxSize().padding(top = if (fixedPreview) contentPadding.calculateTopPadding() else 0.dp)) {
-        val previewHeight = minOf(300.dp, maxHeight * 0.4f)
+    var shownTab by rememberSaveable(page.id) { mutableStateOf(selectedTab) }
+    LaunchedEffect(selectedTab) {
+        if (selectedTab != shownTab) {
+            shownTab = selectedTab
+            if (activeHighlight == null) listState.scrollToItem(0)
+        }
+    }
+    val preview = page.preview
+    val isTv = LocalIsTv.current
+    val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported && !isTv }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // On a short screen a pinned example would hide the settings, so it scrolls with them.
+        val fixedPreview = preview != null && !isTv && maxHeight >= 520.dp
+        val previewHeight = maxHeight * 0.42f
+        val fixedHeader = fixedPreview || page.tabs != null
+        val headerRows = if (preview != null && !fixedPreview) 1 else 0
+        LaunchedEffect(page.id, activeHighlight, highlightedGroupIndex, headerRows) {
+            if (highlightedGroupIndex >= 0) listState.scrollToItem(highlightedGroupIndex + headerRows)
+        }
         val listContent: LazyListScope.() -> Unit = {
+            if (preview != null && !fixedPreview) {
+                item("preview") {
+                    preview(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp))
+                }
+            }
             groups.forEachIndexed { groupIndex, group ->
                 item("heading_${group.id}", contentType = "heading") {
                     AnimatedVisibility(
@@ -733,7 +792,7 @@ private fun SettingsPageList(
                                     },
                             ),
                         ) {
-                            SettingsItemGroup(group.copy(items = emptyList()), highlightedItemId, onSettingValueChanged, {})
+                            SettingsItemGroup(group.copy(items = emptyList()), activeHighlight, onSettingValueChanged, {})
                         }
                     }
                 }
@@ -764,7 +823,7 @@ private fun SettingsPageList(
                                     },
                                 first = index == 0,
                                 last = index == group.items.lastIndex,
-                                highlighted = item.id == highlightedItemId,
+                                highlighted = item.id == activeHighlight,
                                 onSettingValueChanged = onSettingValueChanged,
                                 onClick = {
                                     when (item.control) {
@@ -818,48 +877,26 @@ private fun SettingsPageList(
                     }
                 }
             }
-            if (hasPreview && !fixedPreview) {
-                item("lyrics_preview") {
-                    lyricsPreview(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp)
-                            .height(previewHeight)
-                            .padding(horizontal = 16.dp),
-                    )
-                }
-            }
         }
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (fixedPreview) 16.dp else 0.dp)) {
+        val listPadding =
+            if (fixedHeader) PaddingValues(top = 12.dp, bottom = contentPadding.calculateBottomPadding()) else contentPadding
+        Column(Modifier.fillMaxSize().padding(top = if (fixedHeader) contentPadding.calculateTopPadding() else 0.dp)) {
             if (fixedPreview) {
-                lyricsPreview(Modifier.fillMaxWidth().height(previewHeight).padding(horizontal = 16.dp))
+                preview?.invoke(Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(max = previewHeight))
             }
+            page.tabs?.let { SettingsTabChips(it, Modifier.padding(top = if (fixedPreview) 12.dp else 0.dp)) }
             if (effectiveOnRefresh != null) {
                 SettingsPullToRefreshPageList(
                     effectiveOnRefresh,
                     listState,
-                    contentPadding =
-                        if (fixedPreview) {
-                            PaddingValues(
-                                bottom = contentPadding.calculateBottomPadding(),
-                            )
-                        } else {
-                            contentPadding
-                        },
+                    contentPadding = listPadding,
                     content = listContent,
                 )
             } else {
                 DragScrollableColumn(
                     state = listState,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding =
-                        if (fixedPreview) {
-                            PaddingValues(
-                                bottom = contentPadding.calculateBottomPadding(),
-                            )
-                        } else {
-                            contentPadding
-                        },
+                    contentPadding = listPadding,
                     content = listContent,
                 )
             }
@@ -904,6 +941,30 @@ private fun SettingsPageList(
             else -> {
             }
         }
+    }
+}
+
+private val HIGHLIGHT_DURATION = 1800.milliseconds
+
+/** Applies the renamed pages to a stack that may have been saved by an older version. */
+private fun currentSettingsPageStack(pageStack: List<String>): List<String> {
+    val pages =
+        pageStack.mapNotNull { name ->
+            SettingsPageId.entries
+                .firstOrNull { it.name == name }
+                ?.currentPage()
+                ?.name
+        }
+    return pages.filterIndexed { index, name -> index == 0 || name != pages[index - 1] }
+}
+
+@Composable
+private fun SettingsTabChips(
+    tabs: SettingsPageTabs,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier.padding(horizontal = 16.dp)) {
+        SettingsChoiceChips(tabs.choices, tabs.selected, enabled = true) { tabs.selected = it }
     }
 }
 
@@ -969,10 +1030,27 @@ private fun UpdateAvailableRow(
 @Composable
 private fun SettingsRootGroup(
     group: SettingsRootGroupRegistration,
+    groupIndex: Int,
     registry: SettingsUiRegistry,
     customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit>,
     onPageSelected: (SettingsPageId) -> Unit,
 ) {
+    if (group.title.isBlank()) {
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            group.pages.forEachIndexed { index, pageId ->
+                registry[pageId]?.let { page ->
+                    SettingsSectionRow(
+                        page = page,
+                        groupIndex = groupIndex,
+                        index = index,
+                        last = index == group.pages.lastIndex,
+                        onClick = { onPageSelected(pageId) },
+                    )
+                }
+            }
+        }
+        return
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = group.title,
@@ -1156,14 +1234,30 @@ private fun SettingsItemRow(
         )
         return
     }
-    if (item.control == SettingsControl.CUSTOM) {
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(highlighted) {
+        if (highlighted) {
+            delay(50.milliseconds)
+            bringIntoViewRequester.bringIntoView()
+        }
+    }
+    val inlineChoices = item.control == SettingsControl.CHOICE && item.choices.size in 1..MAX_INLINE_CHOICES
+    if (item.control == SettingsControl.CUSTOM || inlineChoices) {
+        val containerColor by animateColorAsState(
+            if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.settingsRowContainerColor(),
+            label = "settingsContentRow",
+        )
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().bringIntoViewRequester(bringIntoViewRequester),
             shape = connectedShape(first, last, outer = 20.dp, inner = 5.dp),
-            color = MaterialTheme.colorScheme.settingsRowContainerColor(),
+            color = containerColor,
         ) {
             Box(Modifier.alpha(if (item.enabled) 1f else 0.38f)) {
-                item.customContent?.invoke(onSettingValueChanged)
+                if (inlineChoices) {
+                    SettingsInlineChoice(item, onSettingValueChanged)
+                } else {
+                    item.customContent?.invoke(onSettingValueChanged)
+                }
             }
         }
         return
@@ -1188,13 +1282,6 @@ private fun SettingsItemRow(
         if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
         label = "settingsItemValue",
     )
-    val bringIntoViewRequester = remember { BringIntoViewRequester() }
-    LaunchedEffect(highlighted) {
-        if (highlighted) {
-            delay(50.milliseconds)
-            bringIntoViewRequester.bringIntoView()
-        }
-    }
     val interactive = item.enabled && item.control != SettingsControl.CUSTOM
     var choiceMenuExpanded by remember(item.id) { mutableStateOf(false) }
     var choiceMenuOffset by remember(item.id) { mutableStateOf(IntOffset.Zero) }
@@ -1341,6 +1428,30 @@ private fun SettingsItemRow(
                     onSettingValueChanged()
                 },
             )
+        }
+    }
+}
+
+@Composable
+private fun SettingsInlineChoice(
+    item: SettingsItemRegistration,
+    onSettingValueChanged: () -> Unit,
+) {
+    val onSelected: (String) -> Unit = {
+        item.onChoiceSelected?.invoke(it)
+        onSettingValueChanged()
+    }
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(item.title, style = MaterialTheme.typography.bodyLarge)
+            (item.annotatedDescription ?: item.description?.let(::AnnotatedString))?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (item.choices.all { it.preview != null }) {
+            SettingsChoiceThumbnails(item.choices, item.selectedChoiceId, item.enabled, onSelected)
+        } else {
+            SettingsChoiceChips(item.choices, item.selectedChoiceId, item.enabled, onSelected)
         }
     }
 }

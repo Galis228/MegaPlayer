@@ -12,8 +12,9 @@ object PlaybackNetworkStateAdapter {
         scope: String,
         connected: Boolean,
         isCellular: Boolean = false,
+        isMetered: Boolean = false,
     ) {
-        latest = PlaybackNetworkState(scope = scope, connected = connected, isCellular = isCellular)
+        latest = PlaybackNetworkState(scope = scope, connected = connected, isCellular = isCellular, isMetered = isMetered)
         PlaybackNetworkStateStore.publish(latest)
     }
 }

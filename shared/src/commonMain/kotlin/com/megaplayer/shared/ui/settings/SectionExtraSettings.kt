@@ -81,7 +81,7 @@ internal fun SettingsGroupRegistryBuilder.soundExtras(host: SharedSettingsHost) 
     }
     tempoSlider(
         id = "playbackPitch",
-        title = stringResource(Res.string.settings_playback_pitch),
+        title = stringResource(Res.string.playback_pitch),
         value = settings.playbackPitch,
         enabled = !settings.varispeed,
     ) { pitch ->
@@ -141,7 +141,11 @@ internal fun SettingsGroupRegistryBuilder.libraryExtras(host: SharedSettingsHost
                 Text(stringResource(Res.string.settings_home_sections), style = MaterialTheme.typography.bodyLarge)
                 SettingsToggleChips(
                     choices = host.homeSections.map { SettingsChoice(it.id, it.title) },
-                    selectedIds = host.homeSections.filter { it.visible }.map { it.id }.toSet(),
+                    selectedIds =
+                        host.homeSections
+                            .filter { it.visible }
+                            .map { it.id }
+                            .toSet(),
                 ) { id, visible ->
                     host.homeSections.firstOrNull { it.id == id }?.let { host.onHomeSectionVisibilityChanged(it.preferenceKey, visible) }
                     onSettingValueChanged()
@@ -161,7 +165,7 @@ internal fun SettingsGroupRegistryBuilder.libraryExtras(host: SharedSettingsHost
         title = stringResource(Res.string.settings_library_columns),
         valueLabel = columns.toString(),
         value = columns.toFloat(),
-        defaultValue = DEFAULT_LIBRARY_COLUMNS,
+        defaultValue = DEFAULT_LIBRARY_COLUMNS.toFloat(),
         range = 2f..5f,
         steps = 2,
     ) { settings.libraryGridColumns = it.roundToInt() }
@@ -174,7 +178,11 @@ internal fun SettingsGroupRegistryBuilder.libraryExtras(host: SharedSettingsHost
                 SettingsChoice(GridItemSize.SMALL.name, stringResource(Res.string.small)),
             ),
         selectedChoiceId = settings.gridItemSize.name,
-    ) { settings.gridItemSize = GridItemSize.valueOf(it) }
+    ) {
+        settings.gridItemSize = GridItemSize.valueOf(it)
+        // A size chosen here replaces the one set by pinching the grid.
+        settings.libraryPinchColumns = 0
+    }
     host.onOpenPlaylistImport?.let { open ->
         action(
             id = "importPlaylists",
@@ -184,7 +192,7 @@ internal fun SettingsGroupRegistryBuilder.libraryExtras(host: SharedSettingsHost
         )
     }
     host.onOpenStatistics?.let { open ->
-        action(id = "statistics", title = stringResource(Res.string.settings_statistics), onClick = open)
+        action(id = "statistics", title = stringResource(Res.string.statistics), onClick = open)
     }
     switch(
         id = "playlistEditLock",
@@ -267,7 +275,7 @@ internal fun SettingsGroupRegistryBuilder.dataExtras(host: SharedSettingsHost) {
         ) { settings.autoBackupFrequency = it }
         navigation(
             id = "backupRestore",
-            title = stringResource(Res.string.settings_backup_restore),
+            title = stringResource(Res.string.backup_restore_title),
             destination = SettingsPageId.BACKUP_RESTORE,
             description = stringResource(Res.string.settings_backup_restore_description),
         )
@@ -283,6 +291,7 @@ internal fun SettingsGroupRegistryBuilder.dataExtras(host: SharedSettingsHost) {
 
 @Composable
 internal fun SettingsUiRegistryBuilder.registerApplicationSettings(host: SharedSettingsHost) {
+    val settings = Settings.shared
     page(
         id = SettingsPageId.APPLICATION,
         title = stringResource(Res.string.settings_section_application),
@@ -306,8 +315,36 @@ internal fun SettingsUiRegistryBuilder.registerApplicationSettings(host: SharedS
                 if (destination in host.availablePages) navigation(id, stringResource(title), destination, description)
             }
         }
+        if (host.crashReportingAvailable || host.platform != SettingsPlatform.ANDROID || host.privacyDiagnosticActions.isNotEmpty()) {
+            group("diagnostics", stringResource(Res.string.privacy_diagnostics)) {
+                if (host.crashReportingAvailable) {
+                    switch(
+                        id = "sentry",
+                        title = stringResource(Res.string.sentry_reporting),
+                        description = stringResource(Res.string.sentry_reporting_desc),
+                        checked = settings.sentryEnabled,
+                    ) {
+                        host.onSettingChanged(SettingsChangeEffect.SENTRY, it)
+                    }
+                }
+                if (host.platform != SettingsPlatform.ANDROID) {
+                    switch(
+                        id = "diagnosticLogging",
+                        title = stringResource(Res.string.settings_diagnostic_logging),
+                        description = stringResource(Res.string.settings_diagnostic_logging_description),
+                        checked = settings.enableLogging,
+                    ) {
+                        settings.enableLogging = it
+                        host.onSettingChanged(SettingsChangeEffect.LOGGING, it)
+                    }
+                }
+                host.privacyDiagnosticActions.forEach { item ->
+                    action(item.id, item.title, item.description, enabled = item.enabled, onClick = item.onClick)
+                }
+            }
+        }
     }
 }
 
-private const val DEFAULT_LIBRARY_COLUMNS = 3f
+internal const val DEFAULT_LIBRARY_COLUMNS = 3
 private const val BYTES_PER_MEGABYTE = 1024L * 1024L

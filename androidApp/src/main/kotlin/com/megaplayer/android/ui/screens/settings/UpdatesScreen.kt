@@ -2,7 +2,6 @@
 
 package com.megaplayer.android.ui.screens.settings
 
-import android.Manifest
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -53,7 +52,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -107,9 +105,6 @@ import com.megaplayer.shared.generated.resources.settings_notification_access_su
 import com.megaplayer.shared.generated.resources.settings_release_overview
 import com.megaplayer.shared.generated.resources.settings_share_apk_summary
 import com.megaplayer.shared.generated.resources.update_pending
-import com.megaplayer.shared.generated.resources.updates_auto_check
-import com.megaplayer.shared.generated.resources.updates_auto_install
-import com.megaplayer.shared.generated.resources.updates_auto_install_desc
 import com.megaplayer.shared.generated.resources.updates_changelog
 import com.megaplayer.shared.generated.resources.updates_changelogs
 import com.megaplayer.shared.generated.resources.updates_check
@@ -136,7 +131,6 @@ import com.megaplayer.shared.generated.resources.updates_nightly_builds
 import com.megaplayer.shared.generated.resources.updates_nightly_builds_desc
 import com.megaplayer.shared.generated.resources.updates_no_updates
 import com.megaplayer.shared.generated.resources.updates_notification_settings
-import com.megaplayer.shared.generated.resources.updates_notifications
 import com.megaplayer.shared.generated.resources.updates_pending_title
 import com.megaplayer.shared.generated.resources.updates_release_date_age
 import com.megaplayer.shared.generated.resources.updates_release_unavailable
@@ -190,24 +184,10 @@ fun UpdatesScreen(
     val shareApkError = stringResource(Res.string.updates_share_apk_error)
     var expandedRelease by remember { mutableStateOf<GitHubRelease?>(null) }
 
-    var notificationsAllowed by remember { mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled()) }
     var installMethod by remember { mutableStateOf(AppUpdateManager.installMethod()) }
-    var autoInstall by remember { mutableStateOf(AppSettings.shared.autoInstallUpdates) }
-    var canAutoInstall by remember { mutableStateOf(AppUpdateManager.canInstallWithoutPrompt(context)) }
-    LifecycleResumeEffect(context) {
-        notificationsAllowed = NotificationManagerCompat.from(context).areNotificationsEnabled()
-        canAutoInstall = AppUpdateManager.canInstallWithoutPrompt(context)
-        onPauseOrDispose { }
-    }
     val rootDenied = stringResource(Res.string.updates_root_unavailable)
     val shizukuMissing = stringResource(Res.string.updates_shizuku_unavailable)
     val shizukuDenied = stringResource(Res.string.updates_shizuku_denied)
-
-    val notificationPermissionLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            AppSettings.shared.updateNotifications = granted
-            notificationsAllowed = NotificationManagerCompat.from(context).areNotificationsEnabled()
-        }
 
     var nightlyBuilds by remember {
         mutableStateOf(followsNightlyUpdates(AppSettings.shared.updateChannel, AppUpdateManager.currentVersion))
@@ -228,12 +208,6 @@ fun UpdatesScreen(
             title = stringResource(Res.string.general),
             items =
                 listOf(
-                    switchSettingsItem(
-                        title = stringResource(Res.string.updates_auto_check),
-                        wrapTitle = true,
-                        checked = AppSettings.shared.checkForUpdates,
-                        onCheckedChange = { AppSettings.shared.checkForUpdates = it },
-                    ),
                     switchSettingsItem(
                         title = stringResource(Res.string.updates_nightly_builds),
                         description = stringResource(Res.string.updates_nightly_builds_desc),
@@ -275,33 +249,6 @@ fun UpdatesScreen(
                                         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                                     }
                                 }
-                                canAutoInstall = AppUpdateManager.canInstallWithoutPrompt(context)
-                            }
-                        },
-                    ),
-                    switchSettingsItem(
-                        title = stringResource(Res.string.updates_auto_install),
-                        description = stringResource(Res.string.updates_auto_install_desc),
-                        wrapTitle = true,
-                        checked = autoInstall && canAutoInstall,
-                        enabled = canAutoInstall,
-                        onCheckedChange = { enabled ->
-                            AppSettings.shared.autoInstallUpdates = enabled
-                            autoInstall = enabled
-                        },
-                    ),
-                    switchSettingsItem(
-                        title = stringResource(Res.string.updates_notifications),
-                        wrapTitle = true,
-                        checked = AppSettings.shared.updateNotifications && notificationsAllowed,
-                        onCheckedChange = { enabled ->
-                            if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            } else if (enabled && !notificationsAllowed) {
-                                AppSettings.shared.updateNotifications = true
-                                context.startActivitySafely(appNotificationSettingsIntent(context))
-                            } else {
-                                AppSettings.shared.updateNotifications = enabled
                             }
                         },
                     ),
@@ -803,7 +750,7 @@ fun UpdateDetailsScreen(
 }
 
 // Per-app notification settings only exist from Android 8; older versions manage them on the app details page.
-private fun appNotificationSettingsIntent(context: Context): Intent =
+internal fun appNotificationSettingsIntent(context: Context): Intent =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
     } else {
