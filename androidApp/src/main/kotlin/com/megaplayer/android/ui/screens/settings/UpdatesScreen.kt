@@ -22,16 +22,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -151,6 +148,9 @@ import com.megaplayer.shared.generated.resources.updates_size
 import com.megaplayer.shared.generated.resources.updates_status_current
 import com.megaplayer.shared.generated.resources.updates_title
 import com.megaplayer.shared.generated.resources.updates_version
+import com.megaplayer.shared.ui.components.Button
+import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.OutlinedButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.settings.LocalSettingsPageHasTopBar
 import com.megaplayer.shared.ui.settings.settingsPageSubtitle

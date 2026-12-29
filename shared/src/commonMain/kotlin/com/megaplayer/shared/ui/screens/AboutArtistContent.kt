@@ -38,13 +38,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.carousel.CarouselDefaults
@@ -111,6 +109,8 @@ import com.megaplayer.shared.generated.resources.subscribers
 import com.megaplayer.shared.generated.resources.total_views
 import com.megaplayer.shared.model.ArtistItem
 import com.megaplayer.shared.ui.components.ExpandableText
+import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.loadingShimmer
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.ContentMaxWidth

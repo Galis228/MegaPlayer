@@ -208,12 +208,13 @@ fun Modifier.albumArtworkTransition(
         ) { state -> if (state == EnterExitState.Visible) cornerRadius else otherRadius }
     val overlayClip = remember(overlay) { ScrollContainerOverlayClip(overlay) }
     overlayClip.carouselItem = carouselItem
-    overlayClip.cornerRadius = { radius.value }
+    overlayClip.cornerRadius = { radius.value.coerceAtLeast(0.dp) }
     return then(placementModifier)
         .onPlaced { overlayClip.element = it }
         .expressiveNavigationElement(key, restingShape, overlayClip)
         .graphicsLayer {
-            val currentRadius = radius.value
+            // A springy corner swings below zero, which no shape accepts.
+            val currentRadius = radius.value.coerceAtLeast(0.dp)
             shape = if (currentRadius == cornerRadius) restingShape else RoundedCornerShape(currentRadius)
             this.clip = true
         }

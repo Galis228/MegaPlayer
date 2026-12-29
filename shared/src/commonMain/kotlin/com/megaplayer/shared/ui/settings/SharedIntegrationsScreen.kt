@@ -27,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -58,6 +57,7 @@ import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.PopupContent
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource

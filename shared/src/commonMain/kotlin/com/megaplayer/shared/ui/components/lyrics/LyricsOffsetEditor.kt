@@ -20,9 +20,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -71,6 +69,8 @@ import com.megaplayer.shared.generated.resources.lyrics_offset_later
 import com.megaplayer.shared.generated.resources.milliseconds_unit
 import com.megaplayer.shared.generated.resources.settings_reset_to_default
 import com.megaplayer.shared.ui.LocalIsTv
+import com.megaplayer.shared.ui.components.FilledTonalIconButton
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource

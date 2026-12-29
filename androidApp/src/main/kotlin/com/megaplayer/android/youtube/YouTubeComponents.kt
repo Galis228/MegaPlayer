@@ -79,6 +79,8 @@ import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.youtube.download.DownloadSheet
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.DropdownMenu
+import com.megaplayer.shared.ui.components.listAppearance
+import com.megaplayer.shared.ui.components.pressEffect
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -127,11 +129,10 @@ fun SectionSwitch(
                             .weight(1f)
                             .height(48.dp)
                             .clip(shape)
-                            .background(color)
                             .selectable(selected = current, role = Role.Tab) {
                                 if (!current) haptics.perform(HapticEvent.TOGGLE_ON)
                                 onSelect(section)
-                            },
+                            }.background(color, shape),
                 ) {
                     Text(
                         section.title,
@@ -191,6 +192,7 @@ internal fun PillChips(
                 modifier =
                     Modifier
                         .height(48.dp)
+                        .pressEffect()
                         .selectable(
                             selected = index == selected,
                             interactionSource = null,
@@ -346,7 +348,7 @@ internal fun VideoCard(
     modifier: Modifier = Modifier,
     onHide: (() -> Unit)? = null,
 ) {
-    Column(modifier.clickable { actions.onVideo(video) }.padding(bottom = 18.dp)) {
+    Column(modifier.listAppearance().clickable { actions.onVideo(video) }.padding(bottom = 18.dp)) {
         Thumbnail(
             video.thumbnail,
             video.length,
@@ -397,6 +399,7 @@ internal fun VideoRow(
 ) {
     Row(
         modifier
+            .listAppearance()
             .fillMaxWidth()
             .clickable { actions.onVideo(video) }
             .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
@@ -441,6 +444,7 @@ private fun PlaylistRow(
 ) {
     Row(
         Modifier
+            .listAppearance()
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -459,6 +463,7 @@ private fun ChannelCard(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             Modifier
+                .listAppearance()
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -517,10 +522,11 @@ internal fun ShortCard(
 ) {
     Box(
         modifier
+            .listAppearance()
             .aspectRatio(9f / 15f)
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)),
     ) {
         AsyncImage(short.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Column(

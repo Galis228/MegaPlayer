@@ -30,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -56,6 +55,7 @@ import com.megaplayer.shared.api.lyrics.AiProviderPreset
 import com.megaplayer.shared.api.lyrics.AiProviderPresets
 import com.megaplayer.shared.generated.resources.*
 import com.megaplayer.shared.ui.components.BasicAlertDialog
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
 import com.megaplayer.shared.ui.menu.trackPressPosition

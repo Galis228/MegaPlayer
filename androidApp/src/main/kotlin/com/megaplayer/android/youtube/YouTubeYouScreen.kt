@@ -50,6 +50,7 @@ import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.SeeAllButton
+import com.megaplayer.shared.ui.components.listAppearance
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Screen
 import kotlinx.coroutines.CancellationException
@@ -284,7 +285,7 @@ internal fun SmallCard(
     watched: Int? = null,
     onClick: () -> Unit,
 ) {
-    Column(Modifier.width(156.dp).clickable(onClick = onClick)) {
+    Column(Modifier.listAppearance().width(156.dp).clickable(onClick = onClick)) {
         Thumbnail(picture, badge, RoundedCornerShape(10.dp), Modifier.fillMaxWidth(), progress = watched?.let { it / 100f })
         Text(
             title,

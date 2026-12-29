@@ -6,13 +6,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +42,9 @@ import com.megaplayer.shared.generated.resources.statistics_top_albums
 import com.megaplayer.shared.generated.resources.statistics_top_artists
 import com.megaplayer.shared.generated.resources.statistics_top_tracks
 import com.megaplayer.shared.ui.components.AlertDialog
+import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.screens.StatisticsUiState
 import com.megaplayer.shared.ui.screens.hasMeasuredPlayTime
 import com.megaplayer.shared.ui.screens.statisticsArtworkShape

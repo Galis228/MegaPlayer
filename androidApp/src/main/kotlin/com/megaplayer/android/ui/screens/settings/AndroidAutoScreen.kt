@@ -23,7 +23,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -94,6 +93,7 @@ import com.megaplayer.shared.settings.setAutomotivePinnedPlaylists
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.libraryArtwork
 import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource

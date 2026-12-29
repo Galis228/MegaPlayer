@@ -33,7 +33,7 @@ fun GroupedListItem(
             container = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
         )
 
-    Box(modifier.padding(bottom = if (index < count - 1) 3.dp else 0.dp)) {
+    Box(modifier.listAppearance().padding(bottom = if (index < count - 1) 3.dp else 0.dp)) {
         CompositionLocalProvider(LocalSwipeRowShape provides shape) {
             container {
                 Surface(

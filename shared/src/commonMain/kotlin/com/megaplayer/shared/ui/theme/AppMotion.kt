@@ -55,7 +55,7 @@ fun appMotionScheme(strength: AnimationStrength): MotionScheme =
         AnimationStrength.CALM -> SpringMotionScheme(MotionSpring(1f, 450f), MotionSpring(1f, 900f), MotionSpring(1f, 200f))
         AnimationStrength.STANDARD -> MotionScheme.standard()
         AnimationStrength.EXPRESSIVE -> MotionScheme.expressive()
-        AnimationStrength.EXTRA -> SpringMotionScheme(MotionSpring(0.68f, 340f), MotionSpring(0.55f, 700f), MotionSpring(0.7f, 180f))
+        AnimationStrength.EXTRA -> SpringMotionScheme(MotionSpring(0.68f, 340f), MotionSpring(0.6f, 700f), MotionSpring(0.7f, 180f))
     }
 
 private class MotionSpring(

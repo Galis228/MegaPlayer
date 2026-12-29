@@ -490,6 +490,7 @@ fun SpeedDialGridItem(
     Box(
         modifier =
             modifier
+                .listAppearance()
                 .navigationPopupSource(shape)
                 .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
                 .clip(shape)

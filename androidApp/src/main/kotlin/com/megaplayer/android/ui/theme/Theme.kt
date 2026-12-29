@@ -38,6 +38,7 @@ import com.megaplayer.android.utils.isAndroidTv
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.FocusOutlineProvider
+import com.megaplayer.shared.ui.components.PressFeedbackProvider
 import com.megaplayer.shared.ui.haptics.MegaPlayerHapticsProvider
 import com.megaplayer.shared.ui.theme.DefaultThemeColor
 import com.megaplayer.shared.ui.theme.LocalPlayerDarkThemeColorScheme
@@ -105,7 +106,7 @@ fun MegaPlayerTheme(
         ) {
             CompositionLocalProvider(LocalIsTv provides isTv) {
                 MegaPlayerHapticsProvider {
-                    FocusOutlineProvider(enabled = isTv, content = content)
+                    PressFeedbackProvider { FocusOutlineProvider(enabled = isTv, content = content) }
                 }
             }
         }

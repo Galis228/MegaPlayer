@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.megaplayer.shared.settings.PlayerExpandAnimation
 import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.player.LocalPlayerArtworkHandoff
 import com.megaplayer.shared.ui.player.PlayerArtworkHandoff
@@ -204,19 +205,34 @@ fun BottomSheet(
     isDraggableWhenCollapsed: Boolean = true,
     preserveContentWhenCollapsed: Boolean = false,
     morphCollapsedContainer: Boolean = false,
+    expandAnimation: PlayerExpandAnimation = PlayerExpandAnimation.MORPH,
     backHandlerEnabled: Boolean = true,
     predictiveBack: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val density = LocalDensity.current
     val container = remember(morphCollapsedContainer) { if (morphCollapsedContainer) PlayerSheetContainerState() else null }
-    val artworkHandoff = remember(morphCollapsedContainer) { if (morphCollapsedContainer) PlayerArtworkHandoff() else null }
+    val morphs = morphCollapsedContainer && expandAnimation == PlayerExpandAnimation.MORPH
+    val slides = morphCollapsedContainer && expandAnimation == PlayerExpandAnimation.SLIDE
+    val fades = morphCollapsedContainer && expandAnimation == PlayerExpandAnimation.FADE
+    val artworkHandoff = remember(morphs) { if (morphs) PlayerArtworkHandoff() else null }
     val outlineCache = remember { PlayerSheetOutlineCache() }
     val motionScheme = MaterialTheme.motionScheme
     val motion = remember(motionScheme) { PlayerSheetMotion(motionScheme) }
     val expandedColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)
-    val expandedAlpha = if (morphCollapsedContainer) motion::expandedAlpha else contentAlpha
-    val miniPlayerAlpha = if (morphCollapsedContainer) motion::collapsedAlpha else collapsedContentAlpha
+    val expandedAlpha: (Float) -> Float =
+        when {
+            morphs -> motion::expandedAlpha
+            fades -> { progress -> progress }
+            else -> contentAlpha
+        }
+    val miniPlayerAlpha = if (morphs || fades) motion::collapsedAlpha else collapsedContentAlpha
+
+    // While the player only fades in, the sheet waits at the mini player and the page is drawn over the whole screen.
+    val fadesInPlace = { fades && state.value > state.collapsedBound && state.progress < 1f }
+    val sheetTop = { if (fadesInPlace()) state.expandedBound - state.collapsedBound else state.expandedBound - state.value }
+    // A sliding player is a full-width panel almost at once.
+    val containerProgress = { progress: Float -> if (slides) (progress * 6f).coerceAtMost(1f) else progress }
 
     val fadeStrategy = CompositingStrategy.Auto
     val focusManager = LocalFocusManager.current
@@ -244,13 +260,13 @@ fun BottomSheet(
 
     val dragGestureModifier =
         if (isExpandable) {
-            Modifier.pointerInput(state) {
+            Modifier.pointerInput(state, fades) {
                 val velocityTracker = VelocityTracker()
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val headerHeightPx = with(density) { currentHeaderHeight.toPx() }
                     if (state.isCollapsed && down.position.y > headerHeightPx) return@awaitEachGesture
-                    val translationY = with(density) { (state.expandedBound - state.value).toPx().coerceAtLeast(0f) }
+                    val translationY = with(density) { sheetTop().toPx().coerceAtLeast(0f) }
                     val dragAccepted = down.position.y + translationY < size.height - mandatoryGestures.getBottom(density)
                     if (!dragAccepted) return@awaitEachGesture
 
@@ -357,7 +373,7 @@ fun BottomSheet(
                 .fillMaxSize()
                 .graphicsLayer {
                     val y =
-                        (state.expandedBound - state.value)
+                        sheetTop()
                             .toPx()
                             .coerceAtLeast(0f)
                     translationY = y
@@ -366,7 +382,7 @@ fun BottomSheet(
                     val clampedProgress = state.progress.coerceIn(0f, 1f)
                     shape =
                         if (bounds != null && style != null) {
-                            outlineCache.shape(bounds, style, clampedProgress)
+                            outlineCache.shape(bounds, style, containerProgress(clampedProgress))
                         } else {
                             currentShape.configure(
                                 progress = state.progress,
@@ -380,12 +396,22 @@ fun BottomSheet(
                             )
                         }
                     shadowElevation = if (style != null) style.elevation.toPx() * (1f - state.progress.coerceIn(0f, 0.5f) * 2f) else 0f
-                    clip = true
+                    clip = !fadesInPlace()
                 }.onGloballyPositioned { container?.coordinates = it }
                 .drawWithContent {
                     val style = container?.style
                     val bounds = container?.bounds
-                    val progress = state.progress.coerceIn(0f, 1f)
+                    if (fadesInPlace()) {
+                        val shown = state.progress.coerceIn(0f, 1f)
+                        if (style != null && bounds != null) {
+                            val mini = outlineCache.shape(bounds, style, 0f).createOutline(size, layoutDirection, this)
+                            drawOutline(mini, style.color.copy(alpha = 1f), alpha = 1f - shown)
+                        }
+                        drawRect(expandedColor, Offset(0f, -sheetTop().toPx()), size, alpha = shown)
+                        drawContent()
+                        return@drawWithContent
+                    }
+                    val progress = containerProgress(state.progress.coerceIn(0f, 1f))
                     val outline =
                         if (bounds != null && style != null) {
                             outlineCache.shape(bounds, style, progress).createOutline(size, layoutDirection, this)
@@ -433,6 +459,7 @@ fun BottomSheet(
                             compositingStrategy =
                                 if (currentAlpha > 0f && currentAlpha < 1f) CompositingStrategy.Offscreen else fadeStrategy
                             alpha = currentAlpha
+                            if (fadesInPlace()) translationY = -sheetTop().toPx()
                             if (backProgress != null) {
                                 applySheetBackTransform(backProgress.value, (state.expandedBound - state.value).toPx().coerceAtLeast(0f))
                             }

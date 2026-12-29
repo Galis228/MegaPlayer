@@ -14,13 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +51,9 @@ import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
+import com.megaplayer.shared.ui.components.FilledTonalButton
+import com.megaplayer.shared.ui.components.OutlinedButton
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.onboarding.OnboardingPage
 import com.megaplayer.shared.ui.onboarding.OnboardingPageContent

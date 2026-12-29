@@ -813,7 +813,7 @@ private fun LandscapePlayerCollapseButton(
     val useLightClassicColors = isClassic && Settings.shared.monochromePlayerControls && isLightPlayerAppTheme()
     FilledIconButton(
         onClick = onClick,
-        shapes = IconButtonDefaults.shapes(shape = CircleShape),
+        shapes = playerIconButtonShapes(),
         colors =
             IconButtonDefaults.filledIconButtonColors(
                 containerColor =
@@ -1030,7 +1030,7 @@ internal fun LandscapePlayerContent(
                     hapticManager.perform(HapticEvent.PRESS)
                     onShowPlayerMenu()
                 },
-                shapes = IconButtonDefaults.shapes(shape = CircleShape),
+                shapes = playerIconButtonShapes(),
                 colors =
                     IconButtonDefaults.filledIconButtonColors(
                         containerColor = playerInactiveControlContainerColor(),
@@ -1909,7 +1909,7 @@ private fun LyricsHeaderButton(
             hapticManager.perform(HapticEvent.PRESS)
             onClick()
         },
-        shapes = IconButtonDefaults.shapes(shape = CircleShape),
+        shapes = playerIconButtonShapes(),
         colors =
             IconButtonDefaults.filledIconButtonColors(
                 containerColor = playerInactiveControlContainerColor(),

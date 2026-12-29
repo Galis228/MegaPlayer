@@ -37,7 +37,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -66,6 +65,7 @@ import com.megaplayer.shared.generated.resources.back
 import com.megaplayer.shared.generated.resources.beta_tag
 import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.CollapsingTopAppBar
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.singleLineMarquee
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.settings.LocalSettingsPageHasTopBar

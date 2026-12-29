@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
@@ -54,6 +53,7 @@ import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.playback.PlayerConnection
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.enter_fullscreen
+import com.megaplayer.shared.ui.components.FilledTonalIconButton
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.player.LocalPlayerPositionActive

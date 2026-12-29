@@ -109,7 +109,7 @@ fun PlayerGroupToggleButton(
             checked = checked,
             onCheckedChange = onCheckedChange,
             // A fixed height: the button's 40dp minimum would overflow a shorter group and be clipped by the blend layer.
-            modifier = modifier.height(height),
+            modifier = modifier.height(height).pressEffect(enabled),
             enabled = enabled,
             shapes = playerGroupButtonShapes(leading, trailing),
             colors =

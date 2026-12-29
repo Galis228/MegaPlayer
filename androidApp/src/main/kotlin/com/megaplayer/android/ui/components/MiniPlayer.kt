@@ -130,6 +130,7 @@ import com.megaplayer.shared.ui.components.MiniPlayerActions
 import com.megaplayer.shared.ui.components.PlayerSheetSurface
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isLikedAsState
+import com.megaplayer.shared.ui.components.rememberMiniPlayerPressScale
 import com.megaplayer.shared.ui.components.rememberTrackMarquee
 import com.megaplayer.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.megaplayer.shared.ui.components.sliders.progressAtPixel
@@ -514,7 +515,7 @@ internal fun MiniPlayerCard(
 
     val animatedScale =
         animateFloatAsState(
-            targetValue = if (isPressed) 0.98f else 1f,
+            targetValue = if (isPressed) rememberMiniPlayerPressScale() else 1f,
             animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
             label = "miniPlayerScale",
         )

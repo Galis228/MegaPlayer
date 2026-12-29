@@ -153,6 +153,7 @@ fun ExpressiveFilterChip(
             modifier =
                 modifier
                     .heightIn(min = ChipShelfHeight)
+                    .pressEffect(enabled)
                     .tvFocusHighlight(YouTubeChipShape)
                     .selectable(
                         selected = selected,
@@ -198,6 +199,7 @@ fun ExpressiveFilterChip(
         modifier =
             modifier
                 .heightIn(min = chipHeight)
+                .pressEffect(enabled)
                 .tvFocusHighlight(ToggleButtonDefaults.shape)
                 .semantics { this.selected = selected },
     ) {

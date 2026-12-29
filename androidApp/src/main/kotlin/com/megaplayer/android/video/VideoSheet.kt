@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -96,12 +97,34 @@ import com.megaplayer.android.youtube.YouTubeWatchViewModel
 import com.megaplayer.android.youtube.shareUrl
 import com.megaplayer.android.youtube.toMediaItem
 import com.megaplayer.android.youtube.youTubeVideo
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
+import com.megaplayer.shared.ui.theme.AppMotionDurationScale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 val VideoMiniPlayerHeight = 60.dp
+
+/**
+ * Always ends at [target]. A late movement of the finger can break the animation off, and then nothing would start it
+ * again, so the sheet would stay halfway.
+ */
+private suspend fun Animatable<Float, AnimationVector1D>.settleTo(
+    target: Float,
+    velocity: Float,
+    held: () -> Boolean,
+) {
+    try {
+        animateTo(target, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 500f), initialVelocity = velocity)
+    } catch (interrupted: CancellationException) {
+        currentCoroutineContext().ensureActive()
+        if (!held()) snapTo(target)
+    }
+}
 
 /** A finger let go with this speed, whichever way the video ends up going. */
 private class Release(
@@ -198,23 +221,22 @@ private fun VideoSheetContent(
         val progress = remember { Animatable(if (expanded) 1f else 0f) }
         // Moves all of it down out of sight, when the video appears and when the bar is swiped away.
         val hidden = remember { Animatable(if (expanded) fullHeight else barHeight) }
-        val animatedFull = animateFloatAsState(if (showsFull) 1f else 0f, tween(300, easing = FastOutSlowInEasing), label = "fullscreen")
+        val fullscreenMs = Settings.shared.videoFullscreenDurationMs
+        val animatedFull = animateFloatAsState(if (showsFull) 1f else 0f, tween(fullscreenMs, easing = FastOutSlowInEasing), label = "fullscreen")
         val full = { if (inPip) 1f else animatedFull.value }
         val shown = { if (inPip) 1f else progress.value }
         val barTop = { fullHeight - barHeight - with(density) { collapsedBottom().toPx() } }
+        // What the finger holds has to stay on the screen until it is let go, or the gesture breaks off halfway.
+        var dragging by remember { mutableStateOf(false) }
         var release by remember { mutableStateOf(Release(0f)) }
 
         LaunchedEffect(Unit) { hidden.animateTo(0f, tween(300, easing = FastOutSlowInEasing)) }
         LaunchedEffect(expanded, release) {
-            progress.animateTo(
-                if (expanded) 1f else 0f,
-                spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 500f),
-                initialVelocity = release.velocity,
-            )
+            progress.settleTo(if (expanded) 1f else 0f, release.velocity) { dragging }
             updatePip()
         }
         LaunchedEffect(showsFull, landscape) {
-            delay(350)
+            delay((fullscreenMs * AppMotionDurationScale.scaleFactor).toLong() + 50)
             updatePip()
         }
 
@@ -230,9 +252,6 @@ private fun VideoSheetContent(
         }
 
         val canExpand = item?.youTubeVideo != null
-        // What the finger holds has to stay on the screen until it is let go, or the gesture breaks off halfway.
-        var dragging by remember { mutableStateOf(false) }
-
         fun settle(velocity: Float) {
             dragging = false
             if (!InAppVideo.expanded && hidden.value > 0f) {

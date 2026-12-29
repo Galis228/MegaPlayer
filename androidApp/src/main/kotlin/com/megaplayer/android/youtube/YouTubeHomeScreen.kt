@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,6 +43,7 @@ import com.megaplayer.android.LocalStartupPresentation
 import com.megaplayer.android.ui.component.LocalAppHeaderState
 import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.android.video.ResumeState
+import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.navigation.Screen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

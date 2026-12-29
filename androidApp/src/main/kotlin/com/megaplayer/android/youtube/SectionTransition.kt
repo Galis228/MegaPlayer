@@ -11,6 +11,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.LocalListAppearance
+import com.megaplayer.shared.ui.components.rememberListAppearance
 import com.megaplayer.shared.ui.navigation.rememberNavigationMotion
 
 /** True while the page of a section moves away. It has to let go of the player, the back gesture and the status bar at once. */
@@ -23,6 +25,8 @@ fun SectionTransition(
     content: @Composable (AppSection) -> Unit,
 ) {
     val motion = rememberNavigationMotion()
+    // Kept here because the page of a section goes away with it.
+    val appearances = AppSection.entries.map { rememberListAppearance(it) }
     AnimatedContent(
         targetState = section,
         modifier = Modifier.fillMaxSize(),
@@ -37,7 +41,10 @@ fun SectionTransition(
                 .fillMaxSize()
                 .then(if (moving) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier),
         ) {
-            CompositionLocalProvider(LocalSectionLeaving provides (transition.targetState == EnterExitState.PostExit)) {
+            CompositionLocalProvider(
+                LocalSectionLeaving provides (transition.targetState == EnterExitState.PostExit),
+                LocalListAppearance provides appearances[shown.ordinal],
+            ) {
                 content(shown)
             }
         }

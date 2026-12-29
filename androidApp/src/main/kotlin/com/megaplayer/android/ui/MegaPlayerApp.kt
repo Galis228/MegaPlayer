@@ -2012,6 +2012,7 @@ fun MegaPlayerApp(
                             isDraggableWhenCollapsed = true,
                             preserveContentWhenCollapsed = true,
                             morphCollapsedContainer = true,
+                            expandAnimation = Settings.shared.playerExpandAnimation,
                             collapsedContent = {
                                 if (shouldRenderMiniPlayer) {
                                     MiniPlayer(
