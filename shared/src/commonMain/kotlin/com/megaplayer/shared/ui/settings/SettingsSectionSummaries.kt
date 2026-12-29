@@ -10,13 +10,16 @@ import com.megaplayer.shared.settings.Settings
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
+private fun SettingsUiRegistry.item(
+    page: SettingsPageId,
+    id: String,
+): SettingsItemRegistration? = get(page)?.groups?.firstNotNullOfOrNull { group -> group.items.firstOrNull { it.id == id } }
+
 private fun SettingsUiRegistry.selectedLabel(
     page: SettingsPageId,
-    item: String,
+    id: String,
 ): String =
-    get(page)
-        ?.groups
-        ?.firstNotNullOfOrNull { group -> group.items.firstOrNull { it.id == item } }
+    item(page, id)
         ?.let { choice -> choice.choices.firstOrNull { it.id == choice.selectedChoiceId }?.label }
         .orEmpty()
 
@@ -82,7 +85,7 @@ internal fun SettingsUiRegistry.sectionSummary(page: SettingsPageId): String? {
                 settings.videoQualityWifi.takeIf { it > 0 }?.let { "${it}p" }
                     ?: stringResource(Res.string.audio_quality_auto).lowercase()
             stringResource(
-                if (settings.sponsorBlockEnabled) {
+                if (item(page, "youtubeSponsorBlock")?.checked == true) {
                     Res.string.settings_summary_video_skip_on
                 } else {
                     Res.string.settings_summary_video_skip_off
