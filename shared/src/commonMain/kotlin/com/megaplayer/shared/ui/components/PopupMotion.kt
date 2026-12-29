@@ -58,7 +58,7 @@ internal class PopupSession {
     var origin: NavigationPopupOrigin? = null
 }
 
-private fun popupHiddenScale(
+internal fun popupHiddenScale(
     animation: PopupAnimation,
     strength: AnimationStrength,
 ): Float =
