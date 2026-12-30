@@ -2,12 +2,10 @@
 
 package com.megaplayer.android.video
 
-import androidx.compose.foundation.background
+import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Text
@@ -20,9 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -30,10 +26,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import com.megaplayer.android.MainActivity
 import com.megaplayer.android.youtube.YouTubeAccount
 import com.megaplayer.android.youtube.YouTubeCaption
 import com.megaplayer.android.youtube.YouTubeCaptions
 import com.megaplayer.android.youtube.YouTubeStreams
+import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.captions.CaptionText
+import com.megaplayer.shared.ui.captions.rememberCaptionLook
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
@@ -46,7 +46,7 @@ internal fun CaptionsOverlay(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val choice = YouTubeCaptions.choice(context)
+    val choice = YouTubeCaptions.choice(context, videoId)
     val track = YouTubeCaptions.pick(YouTubeCaptions.tracks[videoId].orEmpty(), choice)
     var captions by remember(videoId, track?.id) { mutableStateOf<List<YouTubeCaption>>(emptyList()) }
     var shown by remember(videoId, track?.id) { mutableStateOf("") }
@@ -67,24 +67,13 @@ internal fun CaptionsOverlay(
         // Nobody reads them with the screen off.
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                shown = YouTubeCaptions.at(captions, player.currentPosition)
+                shown = YouTubeCaptions.at(captions, player.currentPosition - Settings.shared.captionsDelayMs)
                 delay(100)
             }
         }
     }
     if (shown.isEmpty()) return
-    Text(
-        shown,
-        color = Color.White,
-        fontSize = fontSize,
-        lineHeight = fontSize * 1.3f,
-        textAlign = TextAlign.Center,
-        modifier =
-            modifier
-                .widthIn(max = 640.dp)
-                .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(4.dp))
-                .padding(horizontal = 8.dp, vertical = 3.dp),
-    )
+    CaptionText(shown, rememberCaptionLook(), fontSize, modifier)
 }
 
 /** The subtitles to choose from in a sheet. */
@@ -101,15 +90,17 @@ internal fun CaptionOptions(
             OptionList(
                 title = "Субтитры",
                 options = listOf("Выключены" to null) + tracks.map { it.title to it.id },
-                selected = YouTubeCaptions.pick(tracks, YouTubeCaptions.choice(context))?.id,
+                selected = YouTubeCaptions.pick(tracks, YouTubeCaptions.choice(context, videoId))?.id,
+                footer = { CaptionSettingsLink(onChosen) },
             ) { id ->
-                YouTubeCaptions.choose(context, tracks.firstOrNull { it.id == id })
+                YouTubeCaptions.choose(context, videoId, tracks.firstOrNull { it.id == id })
                 onChosen()
             }
         }
 
         tracks != null -> {
             Text("У этого видео нет субтитров", Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+            CaptionSettingsLink(onChosen)
         }
 
         YouTubeCaptions.failed[videoId] == true -> {
@@ -124,9 +115,26 @@ internal fun CaptionOptions(
     }
 }
 
+/** Opens the look and the language of subtitles in the settings of the app. */
+@Composable
+internal fun CaptionSettingsLink(onOpen: () -> Unit) {
+    val context = LocalContext.current
+    TextButton(
+        onClick = {
+            onOpen()
+            context.startActivity(
+                Intent(context, MainActivity::class.java)
+                    .setAction(MainActivity.ACTION_CAPTION_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        },
+        modifier = Modifier.padding(horizontal = 8.dp),
+    ) { Text("Язык и вид субтитров…") }
+}
+
 @Composable
 internal fun captionsTitle(videoId: String?): String {
-    val choice = YouTubeCaptions.choice(LocalContext.current) ?: return "Выключены"
+    val choice = YouTubeCaptions.choice(LocalContext.current, videoId) ?: return "Выключены"
     val tracks = YouTubeCaptions.tracks[videoId] ?: return "Включены"
     return YouTubeCaptions.pick(tracks, choice)?.title ?: "Нет на этом языке"
 }

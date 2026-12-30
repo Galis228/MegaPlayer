@@ -1,5 +1,6 @@
 package com.megaplayer.shared.playback.sponsorblock
 
+import androidx.compose.runtime.snapshotFlow
 import com.megaplayer.shared.model.SongItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,11 +20,12 @@ suspend fun observeSponsorBlockSkipping(
     client: SponsorBlockClient = SponsorBlockClient.shared,
     onSegmentStartsChanged: (String?, List<Long>) -> Unit = { _, _ -> },
     currentPositionMs: () -> Long = { currentPosition.value },
+    categories: Flow<Set<String>> = snapshotFlow { chosenSponsorBlockCategories() },
 ) {
-    combine(currentSong, enabled) { song, active -> song to active }
+    combine(currentSong, enabled, categories) { song, active, chosen -> Triple(song, active, chosen) }
         .distinctUntilChanged()
-        .collectLatest { (song, active) ->
-            val segments = client.segments(song, active)
+        .collectLatest { (song, active, chosen) ->
+            val segments = client.segments(song, active, chosen)
             if (segments.isEmpty()) return@collectLatest
             var pendingTarget: Long? = null
             try {

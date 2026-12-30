@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.content.edit
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
@@ -27,6 +26,7 @@ import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
 import com.megaplayer.shared.playback.SeekableMediaSource
 import com.megaplayer.shared.settings.MusicVideoQuality
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.utils.Logger
 import com.megaplayer.shared.youtube.extraction.models.automaticVideoMaxHeight
@@ -62,9 +62,6 @@ data class YouTubeQuality(
 /** Finds and opens the streams of ordinary YouTube videos for the video player. */
 @UnstableApi
 object YouTubeStreams {
-    private const val PREFS = "youtube_settings"
-    private const val MAX_HEIGHT = "max_height"
-
     private class Playing(
         val resource: PlaybackResource,
         val hints: ContentHints,
@@ -134,25 +131,25 @@ object YouTubeStreams {
     /** Plays without the picture and without downloading it. */
     var audioOnly by mutableStateOf(false)
 
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
-    /** The chosen quality; null picks one by the connection speed. */
-    fun maxHeight(context: Context): Int? = prefs(context).getInt(MAX_HEIGHT, 0).takeIf { it > 0 }
+    /** The quality chosen for the present network; null picks one by the connection speed. */
+    fun maxHeight(context: Context): Int? = YouTubeQualityChoice.maxHeight(YouTubeQualityChoice.onMobile(context))
 
     fun setMaxHeight(
         context: Context,
         height: Int?,
-    ) = prefs(context).edit { putInt(MAX_HEIGHT, height ?: 0) }
+    ) = YouTubeQualityChoice.choose(YouTubeQualityChoice.onMobile(context), height)
 
     private fun hints(
         context: Context,
         videoId: String,
         isLive: Boolean,
     ): ContentHints {
-        val chosen = maxHeight(context)
+        val mobile = YouTubeQualityChoice.onMobile(context)
+        val chosen = YouTubeQualityChoice.maxHeight(mobile)
         val height =
             if (chosen == null) {
-                androidVideoMaxHeight(MusicVideoQuality.AUTO, automaticVideoMaxHeight())
+                val limit = if (mobile) YouTubeQualityChoice.AUTO_MOBILE_MAX_HEIGHT else Int.MAX_VALUE
+                androidVideoMaxHeight(MusicVideoQuality.AUTO, automaticVideoMaxHeight().coerceAtMost(limit))
             } else {
                 androidVideoMaxHeight(MusicVideoQuality.P1080, chosen)
             }
@@ -190,7 +187,7 @@ object YouTubeStreams {
                 onResponseStatus = { entry.status = it },
                 onAudioSourceOpened = sources::add,
                 onVideoSourceOpened = sources::add,
-                initialPositionMs = if (isLive) 0L else ResumeStore.startPosition(context, youTubeVideoUri(videoId)),
+                initialPositionMs = if (isLive) 0L else openingPosition(context, videoId),
                 // Long videos would push the songs out of the music cache.
                 useSongCache = false,
             )
@@ -204,11 +201,30 @@ object YouTubeStreams {
         }
     }
 
+    /** Where the last video is, for opening it again when the saved places are not to be used. */
+    @Volatile private var lastPosition: Pair<String, Long>? = null
+
+    /** A video opened by the user starts anew instead of where it was last. */
+    internal fun forgetPosition() {
+        lastPosition = null
+    }
+
+    private fun openingPosition(
+        context: Context,
+        videoId: String,
+    ): Long =
+        if (Settings.shared.videoResume) {
+            ResumeStore.startPosition(context, youTubeVideoUri(videoId))
+        } else {
+            lastPosition?.takeIf { it.first == videoId }?.second ?: 0L
+        }
+
     /** Streams are downloaded only a little ahead of the position, so they have to know it. */
     internal fun updatePosition(
         videoId: String,
         positionMs: Long,
     ) {
+        lastPosition = videoId to positionMs
         playing[videoId]?.sources?.forEach { it.updatePlaybackPosition(positionMs) }
     }
 
@@ -310,7 +326,7 @@ internal class YouTubePlaybackListener(
                     val id = videoId ?: break
                     YouTubeStreams.updatePosition(id, player.currentPosition)
                     reporter.playing(id, player.currentPosition)
-                    if (!shorts) YouTubeSponsorBlock.skip(context, player, id)
+                    if (!shorts) YouTubeSponsorBlock.skip(player, id)
                     delay(500)
                 }
             }
@@ -331,7 +347,7 @@ internal class YouTubePlaybackListener(
         if (!shorts) {
             mediaItem?.youTubeVideo?.let {
                 YouTubeHistory.add(context, it)
-                YouTubeSponsorBlock.load(context, it.id, scope)
+                YouTubeSponsorBlock.load(it.id, scope)
             }
         }
         if (videoId != null && player.isPlaying) onIsPlayingChanged(true)

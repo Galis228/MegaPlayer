@@ -5,6 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.settings.StartSection
+import com.megaplayer.shared.settings.YouTubeStartTab
 import com.megaplayer.shared.ui.navigation.Screen
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -17,6 +20,19 @@ enum class AppSection(
     YouTube("YouTube"),
     Shorts("Shorts"),
 }
+
+/** The parts offered on top. A short video tapped in a list still opens without the switch for it. */
+internal fun visibleSections(): List<AppSection> =
+    if (Settings.shared.youtubeHideShortsSection) AppSection.entries - AppSection.Shorts else AppSection.entries
+
+/** The tab a part of the app opens with. */
+internal val AppSection.startTab: Screen
+    get() =
+        when (Settings.shared.youtubeStartTab.takeIf { this == AppSection.YouTube }) {
+            YouTubeStartTab.SUBSCRIPTIONS -> Screen.YouTubeSubscriptions
+            YouTubeStartTab.YOU -> Screen.YouTubeYou
+            else -> Screen.Home
+        }
 
 /** Which part of the app is open. Remembered between launches. */
 object YouTubeSection {
@@ -41,10 +57,27 @@ object YouTubeSection {
         if (!loaded) {
             loaded = true
             val prefs = prefs(context)
-            state = prefs.getString(SECTION, null)?.let { saved -> AppSection.entries.firstOrNull { it.name == saved } }
-                ?: if (prefs.getBoolean(OLD_SELECTED, false)) AppSection.YouTube else AppSection.Music
+            val last =
+                prefs.getString(SECTION, null)?.let { saved -> AppSection.entries.firstOrNull { it.name == saved } }
+                    ?: if (prefs.getBoolean(OLD_SELECTED, false)) AppSection.YouTube else AppSection.Music
+            state = firstSection(Settings.shared.startSection, last, Settings.shared.youtubeHideShortsSection)
         }
         return state
+    }
+
+    internal fun firstSection(
+        start: StartSection,
+        last: AppSection,
+        shortsHidden: Boolean,
+    ): AppSection {
+        val section =
+            when (start) {
+                StartSection.LAST -> last
+                StartSection.MUSIC -> AppSection.Music
+                StartSection.YOUTUBE -> AppSection.YouTube
+                StartSection.SHORTS -> AppSection.Shorts
+            }
+        return if (section == AppSection.Shorts && shortsHidden) AppSection.YouTube else section
     }
 
     fun select(
