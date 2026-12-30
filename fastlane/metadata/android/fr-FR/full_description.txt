@@ -2,10 +2,7 @@
 <li>Lecture ultra-rapide et sans interruption de YouTube Music</li>
 <li>Prise en charge de la connexion à YouTube Music ; les utilisateurs non connectés peuvent également profiter de l’application</li>
 <li>Matériel 3 : Conception expressive</li>
-<li>Scrobbling via Last.fm et Listenbrainz</li>
 <li>Pas de publicité</li>
-<li>Écoutez en direct avec d'autres personnes en ligne</li>
-<li>Diffusion sur Google Cast, F-Cast, des enceintes SONOS et via DLNA</li>
 <li>Importation de sauvegardes/listes de lecture provenant de plus de 30 autres clients et 6 services différents</li>
 <li>Reconnaissance musicale via Shazam</li>
 <li>Fournisseur rapide de paroles personnalisées, traductions et romanisation des paroles</li>

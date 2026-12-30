@@ -2,10 +2,7 @@
 <li>Songs und Videos von YT Music abspielen</li>
 <li>unterstützt YouTube Music-Kontoanmeldung</li>
 <li>Material 3</li>
-<li>Scrobbling über Last.fm und Listenbrainz</li>
 <li>Keine Werbung</li>
-<li>Gemeinsam Hören mit anderen Leuten online in Echtzeit</li>
-<li>Casting an Google Cast, F-Cast, Lautsprecher von Sonos und über DLNA</li>
 <li>Importieren von Backups/Playlist aus über 30 anderen Clients und 6 verschiedenen Diensten</li>
 <li>Musikerkennung mit Shazam</li>
 <li>Schneller Anbieter von benutzerdefinierten Liedtexten, Liedtextübersetzungen und Transkriptionen</li>

@@ -2,10 +2,7 @@
 <li>Toque qualquer música ou vídeo do YT Music</li>
 <li>Apoia à login com a conta do YouTube Music</li>
 <li>Material 3</li>
-<li>Scrobbling thru Last.fm and Listenbrainz</li>
 <li>No ads</li>
-<li>Listen Together with other people online in real-time</li>
-<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
 <li>Importing backups/playlists from 30+ other clients and 6 different services</li>
 <li>Music recognition thru Shazam</li>
 <li>Fast custom lyrics provider, lyrics translations and romanization</li>

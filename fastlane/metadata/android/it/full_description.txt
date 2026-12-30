@@ -2,10 +2,7 @@
 <li>Riproduzione di YouTube Music ultra rapida e senza interruzioni</li>
 <li>Supporto per l'accesso a YouTube Music, utilizzabile appieno anche senza login</li>
 <li>Design Material 3 Expressive</li>
-<li>Scrobbling tramite Last.fm e ListenBrainz</li>
 <li>Nessuna pubblicità</li>
-<li>Ascolta insieme ad altre persone online in tempo reale</li>
-<li>Trasmissione su Google Cast, F-Cast, dispositivi SONOS e tramite DLNA</li>
 <li>Importazione di backup e playlist da oltre 30 client e 6 servizi diversi</li>
 <li>Riconoscimento musicale tramite Shazam</li>
 <li>Provider per i testi personalizzato ad alta velocità, con supporto per traduzione e romanizzazione</li>
