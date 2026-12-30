@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
@@ -70,10 +71,80 @@ object YouTubeApi {
             innerTube.browse(YouTubeClient.WEB, browseId = channelId, params = CHANNEL_VIDEOS)
         }
 
-    suspend fun channelPlaylists(channelId: String): YouTubePage =
-        load({ root -> YouTubeParser.page(root["contents"]) }) {
-            innerTube.browse(YouTubeClient.WEB, browseId = channelId, params = CHANNEL_PLAYLISTS)
-        }.let { page -> page.copy(items = page.items.filterIsInstance<YouTubePlaylist>()) }
+    /** The page a channel opens with, and the list of the tab it opens on. Without tabs in the answer it is the list of videos. */
+    suspend fun channelStart(channelId: String): Pair<YouTubeChannelPage, YouTubePage> {
+        val (page, first) =
+            load({ root ->
+                val page = YouTubeParser.channelPage(root, channelId)
+                page to page.selected?.let { tabPage(it, root["contents"], page.channel) }
+            }) {
+                innerTube.browse(YouTubeClient.WEB, browseId = channelId)
+            }
+        if (first != null && page.selected in page.tabs) return page to first
+        val videos = channel(channelId)
+        val tabs =
+            page.tabs.ifEmpty {
+                mapOf(
+                    YouTubeChannelTab.Videos to CHANNEL_VIDEOS,
+                    YouTubeChannelTab.Shorts to CHANNEL_SHORTS,
+                    YouTubeChannelTab.Playlists to CHANNEL_PLAYLISTS,
+                )
+            }
+        return videos.copy(tabs = mapOf(YouTubeChannelTab.Videos to CHANNEL_VIDEOS) + tabs, selected = YouTubeChannelTab.Videos) to
+            videos.videos
+    }
+
+    /** The orders offered on a tab and its list. */
+    suspend fun channelTab(
+        channel: YouTubeChannel,
+        tab: YouTubeChannelTab,
+        params: String,
+    ): Pair<List<YouTubeSort>, YouTubePage> =
+        load({ root -> YouTubeParser.sorts(root) to tabPage(tab, root["contents"], channel) }) {
+            innerTube.browse(YouTubeClient.WEB, browseId = channel.id, params = params)
+        }
+
+    /** The next page of a tab, or its list in another order. */
+    suspend fun moreOfChannel(
+        channel: YouTubeChannel,
+        tab: YouTubeChannelTab,
+        token: String,
+    ): YouTubePage =
+        load({ root -> tabPage(tab, root, channel) }) {
+            innerTube.browse(YouTubeClient.WEB, continuation = token)
+        }
+
+    suspend fun channelAbout(token: String): YouTubeChannelAbout =
+        load(YouTubeParser::channelAbout) {
+            innerTube.browse(YouTubeClient.WEB, continuation = token)
+        }
+
+    private fun tabPage(
+        tab: YouTubeChannelTab,
+        root: JsonElement?,
+        channel: YouTubeChannel,
+    ): YouTubePage =
+        when (tab) {
+            YouTubeChannelTab.Home -> {
+                YouTubeParser.channelItems(root, channel)
+            }
+
+            YouTubeChannelTab.Posts -> {
+                YouTubeParser.channelItems(root, channel).let { page -> page.copy(items = page.items.filterIsInstance<YouTubePost>()) }
+            }
+
+            YouTubeChannelTab.Videos, YouTubeChannelTab.Streams -> {
+                YouTubeParser.page(root).withChannel(channel)
+            }
+
+            YouTubeChannelTab.Shorts -> {
+                YouTubeParser.page(root).shortsOnly()
+            }
+
+            YouTubeChannelTab.Playlists -> {
+                YouTubeParser.page(root).let { page -> page.copy(items = page.items.filterIsInstance<YouTubePlaylist>()) }
+            }
+        }
 
     suspend fun playlist(playlistId: String): YouTubePlaylistPage =
         load(YouTubeParser::playlistPage) {
@@ -102,13 +173,6 @@ object YouTubeApi {
     suspend fun playlists(): YouTubePage =
         load(YouTubeParser::page, account = true) { browse("FEplaylist_aggregation") }
             .let { page -> page.copy(items = page.items.filterIsInstance<YouTubePlaylist>()) }
-
-    suspend fun channelShorts(channelId: String): YouTubePage =
-        load({ root -> YouTubeParser.page(root["contents"]) }) {
-            innerTube.browse(YouTubeClient.WEB, browseId = channelId, params = CHANNEL_SHORTS)
-        }.shortsOnly()
-
-    suspend fun moreShortsOfChannel(token: String): YouTubePage = moreBrowse(token).shortsOnly()
 
     suspend fun shorts(continuation: String?): YouTubeShortsPage =
         load(YouTubeParser::shorts) {

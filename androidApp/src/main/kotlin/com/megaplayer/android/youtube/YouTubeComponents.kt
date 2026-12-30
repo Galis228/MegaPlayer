@@ -394,6 +394,8 @@ internal fun VideoRow(
     progress: Float? = video.watched?.let { it / 100f },
     note: String? = null,
     onHide: (() -> Unit)? = null,
+    /** False on the page of the channel itself. */
+    showChannel: Boolean = true,
 ) {
     Row(
         modifier
@@ -409,7 +411,7 @@ internal fun VideoRow(
             live = video.isLive,
             progress = progress,
         )
-        RowText(video.title, listOf(video.channel, note ?: video.meta), Modifier.weight(1f))
+        RowText(video.title, listOf(if (showChannel) video.channel else "", note ?: video.meta), Modifier.weight(1f))
         VideoMenu(video, actions, onHide, Modifier.width(44.dp))
     }
 }
@@ -514,10 +516,11 @@ internal fun ShortCard(
     short: YouTubeShort,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    ratio: Float = 9f / 15f,
 ) {
     Box(
         modifier
-            .aspectRatio(9f / 15f)
+            .aspectRatio(ratio)
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .clickable(onClick = onClick),
@@ -562,6 +565,9 @@ internal fun LazyListScope.feedItems(
     largeVideos: Boolean = false,
     emptyText: String = "Здесь пока ничего нет",
     canHide: Boolean = false,
+    showChannel: Boolean = true,
+    /** Three to a row on the page of a channel, as in YouTube itself. */
+    shortsInRow: Int = 2,
     filter: (YouTubeVideo) -> Boolean = { true },
 ) {
     val all = feed.items.filter { it !is YouTubeVideo || filter(it) }
@@ -572,7 +578,11 @@ internal fun LazyListScope.feedItems(
             when (item) {
                 is YouTubeVideo -> {
                     val hide = if (canHide) ({ feed.remove(item) }) else null
-                    if (largeVideos) VideoCard(item, actions, onHide = hide) else VideoRow(item, actions, onHide = hide)
+                    if (largeVideos) {
+                        VideoCard(item, actions, onHide = hide)
+                    } else {
+                        VideoRow(item, actions, onHide = hide, showChannel = showChannel)
+                    }
                 }
 
                 is YouTubeChannel -> {
@@ -583,21 +593,29 @@ internal fun LazyListScope.feedItems(
                     PlaylistRow(item) { actions.onPlaylist(item) }
                 }
 
-                // Shown in rows of two below.
+                // Shown in rows below.
                 is YouTubeShort -> {
+                    Unit
+                }
+
+                // Only channels have these, and their page shows them itself.
+                is YouTubeTrailer, is YouTubeShelf, is YouTubePost -> {
                     Unit
                 }
             }
         }
 
     fun shorts(list: List<YouTubeShort>) =
-        items(list.chunked(2), key = { "Shorts:${it.first().id}" }) { pair ->
+        items(list.chunked(shortsInRow), key = { "Shorts:${it.first().id}" }) { row ->
+            val dense = shortsInRow > 2
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (dense) 4.dp else 8.dp),
+                modifier = Modifier.padding(horizontal = if (dense) 4.dp else 12.dp).padding(bottom = if (dense) 4.dp else 8.dp),
             ) {
-                pair.forEach { short -> ShortCard(short, { actions.onShort(short) }, Modifier.weight(1f)) }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                row.forEach { short ->
+                    ShortCard(short, { actions.onShort(short) }, Modifier.weight(1f), if (dense) 9f / 16f else 9f / 15f)
+                }
+                repeat(shortsInRow - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     val shortVideos = all.filterIsInstance<YouTubeShort>()

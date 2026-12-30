@@ -120,6 +120,107 @@ class YouTubeParserTest {
     }
 
     @Test
+    fun channelHeaderHasTheHandleTheMarkAndTheTabs() {
+        val page = YouTubeParser.channelPage(sample("chan_home"), KURZGESAGT)
+
+        assertEquals("@kurzgesagt", page.handle)
+        assertTrue(page.verified)
+        assertTrue(page.description.startsWith("Animation videos"))
+        assertTrue(page.description.contains("nothing is boring"))
+        assertEquals("shop.kgs.link/cool и ещё 7 ссылок", page.links)
+        assertNotNull(page.aboutToken)
+        // Shows and the shop are left out.
+        assertEquals(
+            listOf(
+                YouTubeChannelTab.Home,
+                YouTubeChannelTab.Videos,
+                YouTubeChannelTab.Shorts,
+                YouTubeChannelTab.Playlists,
+                YouTubeChannelTab.Posts,
+            ),
+            page.tabs.keys.toList(),
+        )
+        assertEquals("EgZzaG9ydHPyBgUKA5oBAA==", page.tabs[YouTubeChannelTab.Shorts])
+        assertEquals(YouTubeChannelTab.Home, page.selected)
+        assertEquals(YouTubeChannelTab.Videos, YouTubeParser.channelPage(sample("chanv"), KURZGESAGT).selected)
+    }
+
+    @Test
+    fun channelHomeHasTheTrailerAndShelves() {
+        val items = home("chan_home", KURZGESAGT)
+
+        val trailer = items.first() as YouTubeTrailer
+        assertEquals("Kurzgesagt Channel Trailer", trailer.video.title)
+        assertTrue(trailer.description.startsWith("Well."))
+        assertComplete(trailer.video)
+        val shelves = items.filterIsInstance<YouTubeShelf>()
+        assertEquals(items.size - 1, shelves.size)
+        assertEquals(YouTubeChannelTab.Videos, shelves.first { it.title == "Видео" }.tab)
+        assertEquals("PLFs4vir_WsTzcfD7ZE8uO3yX-GCKUk9xZ", shelves.first { it.title == "Our Best Stuff" }.playlistId)
+        shelves.flatMap { it.items }.filterIsInstance<YouTubeVideo>().forEach(::assertComplete)
+        assertTrue(shelves.first { it.title == "Shorts" }.items.all { it is YouTubeShort })
+        val channels = shelves.first { it.title == "Good Stuff" }.items.map { it as YouTubeChannel }
+        assertTrue(channels.all { it.name.isNotBlank() && it.subscribers.contains("подписчик") })
+        val posts = shelves.first { it.title == "Записи" }
+        assertEquals(YouTubeChannelTab.Posts, posts.tab)
+        assertTrue(posts.items.all { it is YouTubePost })
+    }
+
+    @Test
+    fun channelOnAirStartsWithItsStream() {
+        val shelves = home("chan_live", "UCLA_DiR1FfKNvjuUpBHmylQ").map { it as YouTubeShelf }
+
+        assertTrue((shelves.first().items.single() as YouTubeVideo).isLive)
+        assertTrue(shelves.first().title.isBlank())
+        // One shelf may mix videos and Shorts.
+        val mixed = shelves.last().items
+        mixed.filterIsInstance<YouTubeVideo>().also { assertTrue(it.isNotEmpty()) }.forEach(::assertComplete)
+        assertTrue(mixed.filterIsInstance<YouTubeShort>().let { shorts -> shorts.isNotEmpty() && shorts.all { it.title.isNotBlank() } })
+    }
+
+    @Test
+    fun postsKeepTheirPicturesVideosAndLinks() {
+        val page = YouTubeParser.channelItems(sample("chan_posts")["contents"], YouTubeChannel(KURZGESAGT, "Kurzgesagt"))
+        val posts = page.items.map { it as YouTubePost }
+
+        assertEquals(3, posts.size)
+        assertNotNull(page.continuation)
+        posts.forEach {
+            assertTrue(it.author.startsWith("Kurzgesagt"))
+            assertTrue(it.text.isNotBlank())
+            assertTrue(it.age.contains("назад"))
+            assertTrue(it.likes.isNotBlank())
+        }
+        assertEquals(1, posts[0].images.size)
+        assertTrue(posts[1].images.size > 1)
+        assertEquals("39", posts[1].comments)
+        val link = posts[1].links.single()
+        assertEquals("https://shop.kgs.link/space-artbook", posts[1].text.substring(link.start, link.end))
+        assertEquals(YouTubeLinkTarget.Web("https://shop.kgs.link/space-artbook"), link.target)
+        assertComplete(checkNotNull(posts[2].video))
+    }
+
+    @Test
+    fun pollKeepsItsAnswers() {
+        val post = YouTubeParser.channelItems(sample("chan_poll"), YouTubeChannel("UC", "")).items.single() as YouTubePost
+
+        assertEquals(listOf("Yes, ban it.", "No, but ban the \"Lunge\" Enchantment.", "No, allow it all."), post.choices)
+        assertTrue(post.votes.endsWith("голосов"))
+    }
+
+    @Test
+    fun channelAboutHasLinksDateAndViews() {
+        val about = YouTubeParser.channelAbout(sample("chan_about"))
+
+        assertTrue(about.description.startsWith("Animation videos"))
+        assertEquals(YouTubeChannelLink("Shop", "shop.kgs.link/cool", "https://shop.kgs.link/cool"), about.links.first())
+        assertTrue(about.links.all { "youtube.com/redirect" !in it.url })
+        assertTrue(about.joined.contains("2013"))
+        assertTrue(about.views.endsWith("просмотров"))
+        assertEquals("Германия", about.country)
+    }
+
+    @Test
     fun playlistPageListsItsVideos() {
         val page = YouTubeParser.playlistPage(sample("playlist"))
 
@@ -157,6 +258,14 @@ class YouTubeParserTest {
         assertNull(page.continuation)
     }
 
+    private fun home(
+        sample: String,
+        channelId: String,
+    ): List<YouTubeItem> {
+        val root = sample(sample)
+        return YouTubeParser.channelItems(root["contents"], YouTubeParser.channelPage(root, channelId).channel).items
+    }
+
     private fun assertComplete(video: YouTubeVideo) {
         assertEquals(11, video.id.length)
         assertTrue(video.title.isNotBlank())
@@ -170,4 +279,8 @@ class YouTubeParserTest {
         Json
             .parseToJsonElement(checkNotNull(javaClass.getResource("/youtube/$name.json")).readText())
             .jsonObject
+
+    private companion object {
+        const val KURZGESAGT = "UCsXVk37bltHxD1rDPwtNM8Q"
+    }
 }
