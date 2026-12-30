@@ -62,7 +62,6 @@ data class PersistPlayerState(
     val radioQueueParams: String? = null,
     val radioQueueExplicitFeed: Boolean? = null,
     val revision: String? = null,
-    val recommendationLocked: Boolean = false,
     val mixingOrigin: String? = null,
 ) : java.io.Serializable
 

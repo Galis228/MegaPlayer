@@ -6,11 +6,11 @@ import androidx.sqlite.execSQL
 import com.megaplayer.shared.auth.invalidateYouTubeSession
 import com.megaplayer.shared.db.cacheRemotePlaylist
 import com.megaplayer.shared.db.createHistoricalLibrary
+import com.megaplayer.shared.db.entities.PendingScrobble
+import com.megaplayer.shared.db.entities.ScrobbleProvider
 import com.megaplayer.shared.db.libraryDatabaseBuilder
 import com.megaplayer.shared.model.PlaylistItem
 import com.megaplayer.shared.model.SongItem
-import com.megaplayer.shared.scrobble.PendingScrobble
-import com.megaplayer.shared.scrobble.ScrobbleProvider
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.GlobalInnerTube
 import com.megaplayer.shared.viewmodels.LibraryViewModel

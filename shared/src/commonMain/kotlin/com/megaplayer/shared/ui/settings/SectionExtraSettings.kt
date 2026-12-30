@@ -309,8 +309,6 @@ internal fun SettingsUiRegistryBuilder.registerApplicationSettings(host: SharedS
                     stringResource(Res.string.settings_supported_links_overview),
                 Triple("about", SettingsPageId.ABOUT, Res.string.settings_about_title) to
                     stringResource(Res.string.settings_about_summary),
-                Triple("androidAuto", SettingsPageId.ANDROID_AUTO, Res.string.android_auto_title) to
-                    stringResource(Res.string.settings_android_auto_overview),
                 Triple("devtools", SettingsPageId.DEVTOOLS, Res.string.devtools_title) to
                     stringResource(Res.string.settings_devtools_overview),
             ).forEach { (link, description) ->

@@ -51,27 +51,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -99,7 +90,6 @@ import com.megaplayer.shared.model.RepeatMode
 import com.megaplayer.shared.playback.LocalPlayerSession
 import com.megaplayer.shared.playback.SleepTimerState
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.BlurredArtworkBackground
 import com.megaplayer.shared.ui.components.PlayerConnectedButtonGroup
 import com.megaplayer.shared.ui.components.PlayerLikeShareButtons
@@ -353,26 +343,13 @@ private fun FullscreenControlsOverlay(
     onVisibilityChange: (Boolean) -> Unit,
     viewModel: PlayerViewModel,
 ) {
-    val isTv = LocalIsTv.current
-    val videoFocusRequester = remember { FocusRequester() }
-    val playPauseFocusRequester = remember { FocusRequester() }
-    var remoteInteractionVersion by remember { mutableIntStateOf(0) }
 
     val isPlaybackLoading by viewModel.isPlaybackLoading.collectWhilePlayerActive()
     val contentActive = LocalPlayerContentActive.current
-    LaunchedEffect(isPlaying, isPlaybackLoading, visible, remoteInteractionVersion, contentActive) {
+    LaunchedEffect(isPlaying, isPlaybackLoading, visible, contentActive) {
         if (isPlaying && !isPlaybackLoading && visible && contentActive) {
             delay(5000.milliseconds)
             onVisibilityChange(false)
-        }
-    }
-    LaunchedEffect(isTv, visible, canControlPlayback) {
-        if (isTv) {
-            withFrameNanos { }
-            val _ =
-                runCatching {
-                    if (visible && canControlPlayback) playPauseFocusRequester.requestFocus() else videoFocusRequester.requestFocus()
-                }
         }
     }
 
@@ -384,32 +361,7 @@ private fun FullscreenControlsOverlay(
         modifier =
             Modifier
                 .fillMaxSize()
-                .focusRequester(videoFocusRequester)
-                .onPreviewKeyEvent { event ->
-                    if (!isTv || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key) {
-                        Key.DirectionUp,
-                        Key.DirectionDown,
-                        Key.DirectionLeft,
-                        Key.DirectionRight,
-                        Key.DirectionCenter,
-                        Key.Enter,
-                        Key.NumPadEnter,
-                        -> {
-                            remoteInteractionVersion++
-                            if (!visible) {
-                                onVisibilityChange(true)
-                                true
-                            } else {
-                                false
-                            }
-                        }
-
-                        else -> {
-                            false
-                        }
-                    }
-                }.clickable(
+                .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                 ) { onVisibilityChange(!visible) },
@@ -490,7 +442,6 @@ private fun FullscreenControlsOverlay(
                             buttonHeight = 56.dp,
                             showLabels = true,
                             useRoundedRect = Settings.shared.useRoundedRectPlayButton,
-                            playPauseFocusRequester = if (isTv) playPauseFocusRequester else null,
                         )
                     }
                 }

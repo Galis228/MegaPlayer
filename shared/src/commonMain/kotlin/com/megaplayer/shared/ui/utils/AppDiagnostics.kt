@@ -10,14 +10,9 @@ import com.megaplayer.shared.generated.resources.diagnostics_enabled
 import com.megaplayer.shared.generated.resources.diagnostics_logged_in
 import com.megaplayer.shared.generated.resources.diagnostics_logged_out
 import com.megaplayer.shared.generated.resources.diagnostics_no_override
-import com.megaplayer.shared.generated.resources.diagnostics_not_set_up
 import com.megaplayer.shared.generated.resources.diagnostics_override
 import com.megaplayer.shared.generated.resources.diagnostics_report
-import com.megaplayer.shared.generated.resources.diagnostics_session_expired
-import com.megaplayer.shared.generated.resources.diagnostics_signed_in
 import com.megaplayer.shared.generated.resources.diagnostics_unavailable
-import com.megaplayer.shared.scrobble.ScrobbleProvider
-import com.megaplayer.shared.scrobble.ScrobbleSessions
 import com.megaplayer.shared.settings.Settings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -42,14 +37,6 @@ internal fun rememberCopyAppDiagnostics(isSignedIn: Boolean): () -> Unit {
         scope.launch {
             val settings = Settings.shared
             val account = getString(if (isSignedIn) Res.string.diagnostics_logged_in else Res.string.diagnostics_logged_out)
-            val lastFm =
-                getString(
-                    when {
-                        ScrobbleSessions.current(ScrobbleProvider.LAST_FM) == null -> Res.string.diagnostics_not_set_up
-                        settings.lastFmSessionExpired -> Res.string.diagnostics_session_expired
-                        else -> Res.string.diagnostics_signed_in
-                    },
-                )
             val devtools = getString(if (settings.devtoolsUnlocked) Res.string.diagnostics_enabled else Res.string.diagnostics_disabled)
             val override =
                 if (settings.devtoolsPlaybackClient == "AUTO") {
@@ -66,7 +53,6 @@ internal fun rememberCopyAppDiagnostics(isSignedIn: Boolean): () -> Unit {
                     device.version,
                     device.device,
                     account,
-                    lastFm,
                     device.crashes?.toString() ?: getString(Res.string.diagnostics_unavailable),
                     devtools,
                     override,

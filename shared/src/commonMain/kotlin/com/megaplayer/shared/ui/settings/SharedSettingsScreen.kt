@@ -20,7 +20,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -80,10 +79,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -106,7 +101,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.megaplayer.shared.generated.resources.*
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.CollapsingTopAppBar
 import com.megaplayer.shared.ui.components.ExpressiveSwitch
 import com.megaplayer.shared.ui.components.RefreshIndicator
@@ -395,8 +389,6 @@ private fun CompactSettingsHome(
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
 ) {
-    val isTv = LocalIsTv.current
-    val contentFocusRequester = remember { FocusRequester() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -407,10 +399,6 @@ private fun CompactSettingsHome(
                 navigationIcon = {
                     IconButton(
                         onClick = host.onClose,
-                        modifier =
-                            Modifier.focusProperties {
-                                if (isTv) down = contentFocusRequester
-                            },
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
@@ -425,22 +413,19 @@ private fun CompactSettingsHome(
             )
         },
     ) { padding ->
-        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
-            SettingsHomeList(
-                registry = registry,
-                updateAvailable = host.updateAvailable,
-                onOpenAccount = host.onOpenAccount,
-                listState = listState,
-                customPageIcons = host.customPageIcons,
-                onPageSelected = onPageSelected,
-                onSearchResultSelected = onSearchResultSelected,
-                contentPadding =
-                    PaddingValues(
-                        top = padding.calculateTopPadding() + 12.dp,
-                        bottom = 24.dp + host.bottomContentPadding,
-                    ),
-            )
-        }
+        SettingsHomeList(
+            registry = registry,
+            updateAvailable = host.updateAvailable,
+            onOpenAccount = host.onOpenAccount,
+            listState = listState,
+            onPageSelected = onPageSelected,
+            onSearchResultSelected = onSearchResultSelected,
+            contentPadding =
+                PaddingValues(
+                    top = padding.calculateTopPadding() + 12.dp,
+                    bottom = 24.dp + host.bottomContentPadding,
+                ),
+        )
     }
 }
 
@@ -454,8 +439,6 @@ private fun CompactSettingsDetail(
     onNavigate: (SettingsPageId) -> Unit,
     onSettingValueChanged: () -> Unit,
 ) {
-    val isTv = LocalIsTv.current
-    val contentFocusRequester = remember { FocusRequester() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -464,10 +447,6 @@ private fun CompactSettingsDetail(
             val navigationIcon: @Composable () -> Unit = {
                 IconButton(
                     onClick = onBack,
-                    modifier =
-                        Modifier.focusProperties {
-                            if (isTv) down = contentFocusRequester
-                        },
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
@@ -497,36 +476,34 @@ private fun CompactSettingsDetail(
             }
         },
     ) { padding ->
-        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
-            if (page.custom) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(top = padding.calculateTopPadding()),
+        if (page.custom) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(top = padding.calculateTopPadding()),
+            ) {
+                CompositionLocalProvider(
+                    LocalSettingsPageBottomPadding provides host.bottomContentPadding,
+                    LocalSettingsPageHasTopBar provides true,
                 ) {
-                    CompositionLocalProvider(
-                        LocalSettingsPageBottomPadding provides host.bottomContentPadding,
-                        LocalSettingsPageHasTopBar provides true,
-                    ) {
-                        host.pageContent(page.id, onBack, onNavigate)
-                    }
+                    host.pageContent(page.id, onBack, onNavigate)
                 }
-            } else {
-                SettingsPageList(
-                    page = page,
-                    listState = listState,
-                    highlightedItemId = highlightedItemId,
-                    onNavigate = onNavigate,
-                    onSettingValueChanged = onSettingValueChanged,
-                    contentPadding =
-                        PaddingValues(
-                            top = padding.calculateTopPadding() + 12.dp,
-                            bottom = 24.dp + host.bottomContentPadding,
-                        ),
-                    onRefresh = host.pageRefresh(page.id),
-                )
             }
+        } else {
+            SettingsPageList(
+                page = page,
+                listState = listState,
+                highlightedItemId = highlightedItemId,
+                onNavigate = onNavigate,
+                onSettingValueChanged = onSettingValueChanged,
+                contentPadding =
+                    PaddingValues(
+                        top = padding.calculateTopPadding() + 12.dp,
+                        bottom = 24.dp + host.bottomContentPadding,
+                    ),
+                onRefresh = host.pageRefresh(page.id),
+            )
         }
     }
 }
@@ -618,7 +595,6 @@ private fun SettingsHomeList(
     updateAvailable: Boolean,
     onOpenAccount: (() -> Unit)?,
     listState: LazyListState,
-    customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit>,
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
     contentPadding: PaddingValues,
@@ -651,7 +627,7 @@ private fun SettingsHomeList(
                 }
                 registry.rootGroups.filter { it.pages.isNotEmpty() }.forEachIndexed { index, group ->
                     item("group$index") {
-                        SettingsRootGroup(group, index, registry, customPageIcons, onPageSelected)
+                        SettingsRootGroup(group, index, registry, onPageSelected)
                     }
                 }
             } else if (searchResults.isNotEmpty()) {
@@ -756,11 +732,10 @@ private fun SettingsPageList(
         }
     }
     val preview = page.preview
-    val isTv = LocalIsTv.current
-    val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported && !isTv }
+    val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // On a short screen a pinned example would hide the settings, so it scrolls with them.
-        val fixedPreview = preview != null && !isTv && maxHeight >= 520.dp
+        val fixedPreview = preview != null && maxHeight >= 520.dp
         val previewHeight = maxHeight * 0.42f
         val fixedHeader = fixedPreview || page.tabs != null
         val headerRows = if (preview != null && !fixedPreview) 1 else 0
@@ -1032,7 +1007,6 @@ private fun SettingsRootGroup(
     group: SettingsRootGroupRegistration,
     groupIndex: Int,
     registry: SettingsUiRegistry,
-    customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit>,
     onPageSelected: (SettingsPageId) -> Unit,
 ) {
     if (group.title.isBlank()) {
@@ -1069,7 +1043,6 @@ private fun SettingsRootGroup(
                         title = page.title,
                         subtitle = page.subtitle,
                         icon = page.icon,
-                        customIcon = customPageIcons[pageId],
                         first = index == 0,
                         last = index == group.pages.lastIndex,
                         onClick = { onPageSelected(pageId) },
@@ -1089,7 +1062,6 @@ internal fun SettingsNavigationRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    customIcon: (@Composable (Color) -> Unit)? = null,
     iconSize: Dp = 24.dp,
     iconTint: Color? = null,
     titleFontSize: TextUnit = TextUnit.Unspecified,
@@ -1126,11 +1098,7 @@ internal fun SettingsNavigationRow(
             modifier = Modifier.size(iconSize + 8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            if (customIcon != null) {
-                customIcon(resolvedIconTint)
-            } else {
-                Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(iconSize))
-            }
+            Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(iconSize))
         }
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

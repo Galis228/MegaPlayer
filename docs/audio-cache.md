@@ -74,8 +74,6 @@ SABR downloads and incomplete playback captures use validated transfers. Tokenle
 
 iOS capture validates URLs, redirects, response ranges and lengths. Captures retain session ownership through preloads and crossfades. Cache clear prevents publication while allowing attached readers to finish. Startup removes abandoned session files.
 
-For fragmented AAC with an empty sample table, iOS clears container durations that AVFoundation would count twice. Files with samples in `moov` remain unchanged. Saved catalog duration takes precedence over an inflated file timeline. See [iOS Opus](ios-opus.md) for remux limits and offline priority.
-
 ## Animated artwork
 
 `animatedArtworkCacheSize` defaults to 2048 MiB; zero disables retention.

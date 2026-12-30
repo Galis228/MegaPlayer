@@ -12,7 +12,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -28,8 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -39,7 +36,6 @@ import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreProvider
 import coil3.imageLoader
 import com.megaplayer.android.BuildConfig
 import com.megaplayer.android.LocalMiniPlayerBottomInset
-import com.megaplayer.android.R
 import com.megaplayer.android.backup.AutomaticBackupWorker
 import com.megaplayer.android.extensions.findActivity
 import com.megaplayer.android.locale.AppLocale
@@ -53,7 +49,6 @@ import com.megaplayer.android.ui.components.getAvailableAppIcons
 import com.megaplayer.android.ui.download.rememberDownloadPermissionGate
 import com.megaplayer.android.ui.player.CanvasCache
 import com.megaplayer.android.ui.screens.settings.AndroidAboutScreen
-import com.megaplayer.android.ui.screens.settings.AndroidAutoScreen
 import com.megaplayer.android.ui.screens.settings.BackupRestoreScreen
 import com.megaplayer.android.ui.screens.settings.DevtoolsSettingsScreen
 import com.megaplayer.android.ui.screens.settings.PlaybackBenchmarkSettingsScreen
@@ -391,7 +386,6 @@ fun SettingsScreen(
                 add(SettingsPageId.DEVTOOLS)
                 add(SettingsPageId.PLAYBACK_BENCHMARK)
             }
-            add(SettingsPageId.ANDROID_AUTO)
         }
 
     fun openSupportedLinks() {
@@ -462,17 +456,6 @@ fun SettingsScreen(
                             currentPage = page
                         }
                     },
-                    customPageIcons =
-                        mapOf(
-                            SettingsPageId.ANDROID_AUTO to { tint ->
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_android_auto),
-                                    contentDescription = null,
-                                    tint = tint,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            },
-                        ),
                     hostChoices =
                         mapOf(
                             SettingsHostChoice.CONTENT_LANGUAGE to contentLanguageChoices,
@@ -536,10 +519,6 @@ fun SettingsScreen(
                             LocalViewModelStoreOwner provides rememberViewModelStoreOwner(page, pageViewModels),
                         ) {
                             when (page) {
-                                SettingsPageId.ANDROID_AUTO -> {
-                                    AndroidAutoScreen(onNavigateBack = onBack)
-                                }
-
                                 SettingsPageId.STORAGE -> {
                                     StorageSettingsScreen(onBack, onNavigateToDownloads)
                                 }

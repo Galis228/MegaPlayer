@@ -81,7 +81,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,7 +89,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -101,16 +99,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
@@ -200,7 +194,6 @@ import com.megaplayer.android.ui.screens.DownloadsScreen
 import com.megaplayer.android.ui.screens.HistoryScreen
 import com.megaplayer.android.ui.screens.HomeScreen
 import com.megaplayer.android.ui.screens.HomeSectionScreen
-import com.megaplayer.android.ui.screens.IntegrationsScreen
 import com.megaplayer.android.ui.screens.LibraryScreen
 import com.megaplayer.android.ui.screens.LoginScreen
 import com.megaplayer.android.ui.screens.MusicYouLinks
@@ -213,7 +206,6 @@ import com.megaplayer.android.ui.screens.SearchScreen
 import com.megaplayer.android.ui.screens.SettingsScreen
 import com.megaplayer.android.ui.screens.openRecognition
 import com.megaplayer.android.ui.screens.settings.AndroidAboutScreen
-import com.megaplayer.android.ui.screens.settings.AndroidAutoScreen
 import com.megaplayer.android.ui.screens.settings.AndroidWrappedScreen
 import com.megaplayer.android.ui.screens.settings.BackupRestoreScreen
 import com.megaplayer.android.ui.screens.settings.DevtoolsSettingsScreen
@@ -231,8 +223,6 @@ import com.megaplayer.android.ui.utils.resetHeightOffset
 import com.megaplayer.android.update.AppUpdateManager
 import com.megaplayer.android.update.AppUpdateState
 import com.megaplayer.android.update.GitHubRelease
-import com.megaplayer.android.utils.isAndroidAutomotive
-import com.megaplayer.android.utils.isAndroidTv
 import com.megaplayer.android.utils.startActivitySafely
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.video.VideoLibraryActivity
@@ -274,8 +264,6 @@ import com.megaplayer.shared.generated.resources.devtools_title
 import com.megaplayer.shared.generated.resources.downloads
 import com.megaplayer.shared.generated.resources.error
 import com.megaplayer.shared.generated.resources.filter_library
-import com.megaplayer.shared.generated.resources.lastfm_session_expired_description
-import com.megaplayer.shared.generated.resources.lastfm_session_expired_title
 import com.megaplayer.shared.generated.resources.menu_history
 import com.megaplayer.shared.generated.resources.menu_stop
 import com.megaplayer.shared.generated.resources.mysterious_fourth_tab
@@ -302,7 +290,6 @@ import com.megaplayer.shared.playback.PlaybackSnackbarEvents
 import com.megaplayer.shared.playlist.PlaylistCollaboration
 import com.megaplayer.shared.playlistimport.PlaylistImportProgressCard
 import com.megaplayer.shared.playlistimport.PlaylistImportStatusManager
-import com.megaplayer.shared.scrobble.ScrobbleSessions
 import com.megaplayer.shared.settings.ResumeOnOpenMode
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.defaultOpenTabRoot
@@ -312,7 +299,6 @@ import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.state.UploadNotificationState
 import com.megaplayer.shared.state.applyContentRegion
 import com.megaplayer.shared.state.observeDownloadedSongIds
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.TokenLoginScreen
 import com.megaplayer.shared.ui.YouTubeSyncSnackbar
 import com.megaplayer.shared.ui.components.AlertDialog
@@ -328,6 +314,7 @@ import com.megaplayer.shared.ui.components.PlaylistSnackbarHost
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.UnavailableSongSnackbar
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.megaplayer.shared.ui.components.rememberBottomSheetState
 import com.megaplayer.shared.ui.haptics.HapticEvent
@@ -365,13 +352,12 @@ import com.megaplayer.shared.ui.navigation.withPointerInput
 import com.megaplayer.shared.ui.playback.LocalPlaybackController
 import com.megaplayer.shared.ui.player.LocalPlayerPlatform
 import com.megaplayer.shared.ui.player.PlayerScreen
+import com.megaplayer.shared.ui.settings.SettingsPageId
 import com.megaplayer.shared.ui.screens.pageKey
 import com.megaplayer.shared.ui.screens.toHomeSection
-import com.megaplayer.shared.ui.settings.SettingsPageId
 import com.megaplayer.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.megaplayer.shared.ui.theme.LocalYouTubeLook
 import com.megaplayer.shared.ui.theme.resolveThemeSeedColor
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.LocalMouseScrollFactors
 import com.megaplayer.shared.ui.utils.derivedInset
 import com.megaplayer.shared.utils.BlockScreenshots
@@ -399,9 +385,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.milliseconds
 import coil3.compose.AsyncImage as CoilAsyncImage
-import com.megaplayer.android.ui.screens.settings.IntegrationsScreen as SettingsIntegrationsScreen
 
 private const val NAVIGATION_ROUTE_METADATA_KEY = "megaplayer:route"
 
@@ -418,7 +402,6 @@ fun MegaPlayerApp(
     val context = LocalContext.current
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val directionToNavigationRail = if (isLtr) FocusDirection.Left else FocusDirection.Right
-    val directionFromNavigationRail = if (isLtr) FocusDirection.Right else FocusDirection.Left
     val stopPlaybackLabel = stringResource(Res.string.menu_stop)
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val authManager = remember { AuthManager() }
@@ -588,33 +571,6 @@ fun MegaPlayerApp(
                 },
                 dismissButton = {
                     TextButton(onClick = YouTubeSessionState::dismissExpiredSessionNotice, shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(Res.string.action_not_now))
-                    }
-                },
-            )
-        }
-        PopupVisibility(
-            visible =
-                ScrobbleSessions.showLastFmExpiredNotice.collectAsState().value &&
-                    !YouTubeSessionState.showExpiredSessionNotice.collectAsState().value,
-        ) {
-            AlertDialog(
-                onDismissRequest = ScrobbleSessions::dismissLastFmExpiredNotice,
-                title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
-                text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            ScrobbleSessions.dismissLastFmExpiredNotice()
-                            navigator.navigate(Screen.LastFm)
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(Res.string.action_login))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.action_not_now))
                     }
                 },
@@ -820,14 +776,6 @@ fun MegaPlayerApp(
         }
 
         var searchResultsVisible by rememberSaveable { mutableStateOf(false) }
-        val isAndroidTv = remember(context) { context.isAndroidTv() }
-        val isAutomotive = remember(context) { context.isAndroidAutomotive() }
-        val adaptiveFormFactor =
-            when {
-                isAutomotive -> AdaptiveFormFactor.AUTOMOTIVE
-                isAndroidTv -> AdaptiveFormFactor.TELEVISION
-                else -> AdaptiveFormFactor.TOUCH
-            }
         val hasMouseDevice = rememberHasMouseDevice()
         val isDeskMode =
             LocalConfiguration.current.uiMode and Configuration.UI_MODE_TYPE_MASK ==
@@ -835,7 +783,7 @@ fun MegaPlayerApp(
         val useDesktopLayout = hasMouseDevice || isDeskMode
         val adaptiveLayout =
             currentAdaptiveLayout(
-                adaptiveFormFactor,
+                AdaptiveFormFactor.TOUCH,
                 forceBottomNavBar = Settings.shared.forceBottomNavBar,
                 slimNavBar = true,
             ).withPointerInput(useDesktopLayout)
@@ -849,7 +797,6 @@ fun MegaPlayerApp(
             derivedInset(captionBar, statusBars, useDesktopLayout) {
                 shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionBar.getTop(this), useDesktopLayout, statusBars.getTop(this))
             }
-        // A remote reaches the rail and the mini player only through the page's edge, so TV pages always keep the rail.
         val signOut: () -> Unit = {
             coroutineScope.launch {
                 authManager.clearAllCredentials()
@@ -861,12 +808,8 @@ fun MegaPlayerApp(
             }
         }
         val shouldShowNavigationBar =
-            isAndroidTv ||
-                (
-                    (useDesktopUi || currentRoute in topLevelRoutes || currentRoute.isYouTubePage) &&
-                        !(currentRoute == Screen.Search && searchResultsVisible)
-                )
-        val usesDirectionalNavigation = isAndroidTv || isAutomotive
+            (useDesktopUi || currentRoute in topLevelRoutes || currentRoute.isYouTubePage) &&
+                !(currentRoute == Screen.Search && searchResultsVisible)
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
         val density = LocalDensity.current
@@ -890,8 +833,8 @@ fun MegaPlayerApp(
         val shouldRenderVideoBar = shouldShowVideoBar && !shouldHideMiniPlayerForIme
         val shouldRenderBar = shouldRenderMiniPlayer || shouldRenderVideoBar
 
-        // A remote or a mouse keeps the bar it had in music; the other sections have the same header everywhere.
-        val usesAppHeader = !usesDirectionalNavigation && !useDesktopUi && !hasDesktopCaption
+        // A car or a mouse keeps the bar it had in music; the other sections have the same header everywhere.
+        val usesAppHeader = !useDesktopUi && !hasDesktopCaption
         val showsAppHeader = usesAppHeader || !inMusic
         val lowWindow = adaptiveLayout.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT
         val topLevelScreens = remember { setOf(Screen.Home, Screen.Library, Screen.EasterEgg) }
@@ -909,14 +852,6 @@ fun MegaPlayerApp(
         val topAppBarScrollBehavior = appBarScrollBehavior()
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
-        val railFocusGate = remember { TvRailFocusGate() }
-
-        LaunchedEffect(usesDirectionalNavigation, useNavigationRail, shouldShowNavigationBar) {
-            if (usesDirectionalNavigation && useNavigationRail && shouldShowNavigationBar) {
-                withFrameNanos { }
-                val _ = runCatching { selectedRailFocusRequester.requestFocus() }
-            }
-        }
 
         LaunchedEffect(navigationState.topLevelRoute, currentRoute) {
             if (currentRoute in topLevelScreens || currentRoute == Screen.Search) {
@@ -1010,10 +945,7 @@ fun MegaPlayerApp(
             maxOf(navigationBottomInset, safeBottomPadding) -
                 if (hasBottomNavigation) navigationBottomInset else 0.dp
         val miniPlayerRailPadding = {
-            if (
-                adaptiveFormFactor == AdaptiveFormFactor.TOUCH &&
-                useNavigationRail
-            ) {
+            if (useNavigationRail) {
                 WideNavigationRailCollapsedWidth * navigationVisibilityProgress.value
             } else {
                 0.dp
@@ -1024,24 +956,8 @@ fun MegaPlayerApp(
         // Stretch overscroll re-renders the whole list into an offscreen layer every frame at the edges.
         val overscrollFactory = LocalOverscrollFactory.current
 
-        var tvAppHasFocus by remember { mutableStateOf(false) }
-        var tvFocusDrops by remember { mutableIntStateOf(0) }
-        val latestShouldShowNavigationBar by rememberUpdatedState(shouldShowNavigationBar)
-        val latestUseNavigationRail by rememberUpdatedState(useNavigationRail)
-        val tvAppHasFocusProvider = remember { { tvAppHasFocus } }
-        val tvFocusDropsProvider = remember { { tvFocusDrops } }
-        val tvNavigationFocusFallback =
-            remember(selectedRailFocusRequester) {
-                {
-                    latestShouldShowNavigationBar && latestUseNavigationRail &&
-                        runCatching { selectedRailFocusRequester.requestFocus() }.getOrDefault(false)
-                }
-            }
         NavigationContentProvider(
             miniPlayerTargetContentInset,
-            LocalTvAppHasFocus provides tvAppHasFocusProvider,
-            LocalTvFocusDrops provides tvFocusDropsProvider,
-            LocalTvNavigationFocusFallback provides tvNavigationFocusFallback,
             LocalOverscrollFactory provides overscrollFactory,
             LocalNavigator provides navigator,
             LocalNavigationContainerState provides navigator.state.containers,
@@ -1050,7 +966,6 @@ fun MegaPlayerApp(
             LocalPlayerConnection provides playerConnection,
             LocalPlayerSession provides playerConnection,
             LocalPlayerPlatform provides playerPlatform,
-            LocalIsTv provides isAndroidTv,
             LocalUseDesktopUi provides useDesktopUi,
             LocalContextMenuAnchor provides menuAnchor,
             LocalMouseScrollFactors provides rememberMouseScrollFactors(),
@@ -1075,11 +990,7 @@ fun MegaPlayerApp(
                                 } else {
                                     buttonModifier
                                 }
-                            ).tvFocusHighlight(
-                                CircleShape,
-                                scale = 1.08f,
-                                bringIntoView = false,
-                            ).navigationPopupSource(),
+                            ).focusOutline(CircleShape).navigationPopupSource(),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         TopBarProfileAvatar(
@@ -1097,7 +1008,6 @@ fun MegaPlayerApp(
                                 navigator.navigate(Screen.SwitchChannel)
                             },
                             onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
-                            onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                             onNavigateToSettings = { navigator.navigate(Screen.Settings) },
                             onNavigateToVideos = {
                                 context.startActivitySafely(Intent(context, VideoLibraryActivity::class.java))
@@ -1110,7 +1020,6 @@ fun MegaPlayerApp(
             Column(
                 Modifier
                     .fillMaxSize()
-                    .then(if (isAndroidTv) Modifier.onFocusChanged { tvAppHasFocus = it.hasFocus }.focusGroup() else Modifier)
                     .contextMenuAnchor(menuAnchor)
                     .drawBehind {
                         val left = horizontalSystemBars.getLeft(this, layoutDirection).toFloat()
@@ -1339,10 +1248,6 @@ fun MegaPlayerApp(
                                 navigator.navigate(Screen.Recognition)
                             }
 
-                            IncomingDestination.LastFm -> {
-                                navigator.navigate(Screen.LastFm)
-                            }
-
                             IncomingDestination.Player -> {
                                 pendingOpenPlayer = true
                             }
@@ -1490,8 +1395,6 @@ fun MegaPlayerApp(
                                     } else {
                                         FocusRequester.Cancel
                                     },
-                                contentFocusRequester = contentFocusRequester,
-                                acceptsFocus = { !railFocusGate.closed },
                                 onScrollToTop = ::requestScrollToTop,
                                 modifier =
                                     Modifier
@@ -1501,9 +1404,6 @@ fun MegaPlayerApp(
                                             onEnter = {
                                                 if (isPlayerExpandedOrExpanding) {
                                                     cancelFocusChange()
-                                                } else if (isAndroidTv && requestedFocusDirection == FocusDirection.Down) {
-                                                    // The focused item disappeared, so Android restarts from the first one, which is in the rail.
-                                                    tvFocusDrops++
                                                 }
                                             }
                                         }.focusGroup()
@@ -1556,26 +1456,6 @@ fun MegaPlayerApp(
                                         topBar = {
                                             AnimatedVisibility(
                                                 visible = shouldShowTopBar,
-                                                modifier =
-                                                    if (usesDirectionalNavigation) {
-                                                        Modifier
-                                                            .onFocusChanged {
-                                                                if (it.hasFocus) {
-                                                                    coroutineScope.launch {
-                                                                        topAppBarScrollBehavior.state.resetHeightOffset()
-                                                                    }
-                                                                }
-                                                            }.focusProperties {
-                                                                // The rail's first item is closer to the bar than the page's restored item.
-                                                                onExit = {
-                                                                    if (requestedFocusDirection == FocusDirection.Down) {
-                                                                        contentFocusRequester.requestFocus()
-                                                                    }
-                                                                }
-                                                            }.focusGroup()
-                                                    } else {
-                                                        Modifier
-                                                    },
                                                 enter = if (navigationMotion.enabled) fadeIn(topBarEffectsSpec) else EnterTransition.None,
                                                 exit = if (navigationMotion.enabled) fadeOut(topBarEffectsSpec) else ExitTransition.None,
                                             ) {
@@ -1677,12 +1557,7 @@ fun MegaPlayerApp(
                                                     ) {
                                                         IconButton(
                                                             onClick = { navigator.navigate(Screen.History) },
-                                                            modifier =
-                                                                Modifier.tvFocusHighlight(
-                                                                    CircleShape,
-                                                                    scale = 1.08f,
-                                                                    bringIntoView = false,
-                                                                ),
+                                                            modifier = Modifier.focusOutline(CircleShape),
                                                         ) {
                                                             Icon(
                                                                 MegaPlayerIcons.Outlined.MusicHistory,
@@ -1700,12 +1575,7 @@ fun MegaPlayerApp(
                                                     if (Settings.shared.devtoolsUnlocked) {
                                                         IconButton(
                                                             onClick = { navigator.navigate(Screen.Devtools) },
-                                                            modifier =
-                                                                Modifier.tvFocusHighlight(
-                                                                    CircleShape,
-                                                                    scale = 1.08f,
-                                                                    bringIntoView = false,
-                                                                ),
+                                                            modifier = Modifier.focusOutline(CircleShape),
                                                         ) {
                                                             Icon(
                                                                 MegaPlayerIcons.Outlined.Settings,
@@ -1765,27 +1635,14 @@ fun MegaPlayerApp(
                                                     modifier =
                                                         Modifier
                                                             .fillMaxSize()
+                                                            .focusProperties { canFocus = !isPlayerExpanded }
+                                                            .focusGroup()
                                                             .then(
-                                                                if (!isAndroidTv) {
-                                                                    Modifier
-                                                                        .focusProperties { canFocus = !isPlayerExpanded }
-                                                                        .focusGroup()
-                                                                } else {
-                                                                    Modifier.tvSkipRailVertically(railFocusGate)
-                                                                },
-                                                            ).then(
                                                                 if (useNavigationRail && shouldShowNavigationBar) {
                                                                     Modifier.focusProperties {
                                                                         onExit = {
-                                                                            when (requestedFocusDirection) {
-                                                                                directionToNavigationRail -> {
-                                                                                    selectedRailFocusRequester.requestFocus()
-                                                                                }
-
-                                                                                // Nothing sits past this edge, so the search would pick the top bar.
-                                                                                directionFromNavigationRail -> {
-                                                                                    if (isAndroidTv) cancelFocusChange()
-                                                                                }
+                                                                            if (requestedFocusDirection == directionToNavigationRail) {
+                                                                                selectedRailFocusRequester.requestFocus()
                                                                             }
                                                                         }
                                                                     }
@@ -1976,15 +1833,7 @@ fun MegaPlayerApp(
                                         clipRect(bottom = (size.height - bottomInset).coerceAtLeast(0f)) {
                                             this@drawWithContent.drawContent()
                                         }
-                                    }.then(
-                                        if (!isAndroidTv ||
-                                            (isLandscape && (Settings.shared.immersivePlayer || playerBottomSheetState.progress > 0f))
-                                        ) {
-                                            Modifier
-                                        } else {
-                                            Modifier.windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
-                                        },
-                                    ).zIndex(
+                                    }.zIndex(
                                         if (playerBottomSheetState.isDismissed || !shouldShowMiniPlayer || immersiveContent.value) {
                                             -1f
                                         } else {
@@ -2050,13 +1899,6 @@ fun MegaPlayerApp(
                                                                 true
                                                             },
                                                         )
-                                                }.onPreviewKeyEvent { event ->
-                                                    if (isAndroidTv && event.key == Key.DirectionUp) {
-                                                        event.type == KeyEventType.KeyUp ||
-                                                            contentFocusRequester.requestFocus(FocusDirection.Up)
-                                                    } else {
-                                                        false
-                                                    }
                                                 }.layout { measurable, constraints ->
                                                     val start = miniPlayerRailPadding().roundToPx()
                                                     val child = measurable.measure(constraints.offset(horizontal = -start))
@@ -2071,9 +1913,9 @@ fun MegaPlayerApp(
                             MaterialTheme(colorScheme = LocalPlayerDarkThemeColorScheme.current ?: MaterialTheme.colorScheme) {
                                 PlayerScreen(
                                     isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
-                                    showCollapseButton = usesDirectionalNavigation,
-                                    supportsLandscapeLyricsExpansion = !usesDirectionalNavigation,
-                                    supportsLandscapeOverlayControls = !usesDirectionalNavigation,
+                                    showCollapseButton = false,
+                                    supportsLandscapeLyricsExpansion = true,
+                                    supportsLandscapeOverlayControls = true,
                                     viewModel = playerViewModel,
                                     bottomSheetState = playerBottomSheetState,
                                     requestPlayPauseFocus = focusPlayPauseOnPlayerExpand,
@@ -2091,12 +1933,6 @@ fun MegaPlayerApp(
                                     },
                                     onClose = {
                                         playerBottomSheetState.collapseSoft()
-                                        if (usesDirectionalNavigation) {
-                                            coroutineScope.launch {
-                                                delay(250.milliseconds)
-                                                val _ = runCatching { miniPlayerFocusRequester.requestFocus() }
-                                            }
-                                        }
                                     },
                                     onNavigateToAlbum = { albumId ->
                                         playerBottomSheetState.collapseSoft()
@@ -2105,10 +1941,6 @@ fun MegaPlayerApp(
                                     onNavigateToArtist = { artistId ->
                                         playerBottomSheetState.collapseSoft()
                                         navigator.navigate(Screen.Artist(artistId))
-                                    },
-                                    onNavigateToIntegrations = {
-                                        playerBottomSheetState.collapseSoft()
-                                        navigator.navigate(Screen.Integrations)
                                     },
                                 )
                             }
@@ -2371,8 +2203,6 @@ sealed class IncomingDestination {
 
     object Recognition : IncomingDestination()
 
-    object LastFm : IncomingDestination()
-
     object Player : IncomingDestination()
 
     data class Search(
@@ -2502,10 +2332,6 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
             IncomingDestination.Recognition
         }
 
-        MainActivity.ACTION_LASTFM -> {
-            IncomingDestination.LastFm
-        }
-
         else -> {
             null
         }
@@ -2604,7 +2430,6 @@ private fun SettingsEntry(
                     onNavigateToTokenLogin = { navigator.navigate(Screen.TokenLogin) },
                     onNavigateToSwitchChannel = { navigator.navigate(Screen.SwitchChannel) },
                     onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
-                    onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                     onNavigateToSettings = {},
                     onNavigateToVideos = { context.startActivitySafely(Intent(context, VideoLibraryActivity::class.java)) },
                     onLogout = onSignOut,
@@ -2776,7 +2601,6 @@ fun getEntryProvider(
                         onStatistics = { navigator.navigate(Screen.Statistics) },
                         onDownloads = { navigator.navigate(Screen.Downloads) },
                         onImport = { navigator.navigate(Screen.PlaylistImport) },
-                        onIntegrations = { navigator.navigate(Screen.Integrations) },
                         onDevtools = { navigator.navigate(Screen.Devtools) },
                     ),
                 hasPendingUpdate = hasPendingUpdate(),
@@ -2924,12 +2748,6 @@ fun getEntryProvider(
             }
         }
 
-        entry<Screen.Integrations>(metadata = navTabMetadata) {
-            IntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-            )
-        }
-
         entry<Screen.Playlist>(metadata = navTabMetadata + detailViewModelMetadata) { playlist ->
             val builtin = BuiltinPlaylist.fromId(playlist.id)
             val collectionType = builtin?.collectionType
@@ -3005,30 +2823,12 @@ fun getEntryProvider(
             }
         }
 
-        entry<Screen.LastFm>(metadata = navTabMetadata) {
-            SettingsIntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                initialPage = SettingsPageId.SCROBBLING,
-            )
-        }
-
-        entry<Screen.ListenBrainz>(metadata = navTabMetadata) {
-            SettingsIntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                initialPage = SettingsPageId.SCROBBLING,
-            )
-        }
-
         entry<Screen.BackupRestore>(metadata = navTabMetadata) {
             BackupRestoreScreen(onNavigateBack = { navigator.goBack() })
         }
 
         entry<Screen.PlaylistImport>(metadata = navTabMetadata) {
             PlaylistImportScreen(onNavigateBack = { navigator.goBack() })
-        }
-
-        entry<Screen.AndroidAuto>(metadata = navTabMetadata) {
-            AndroidAutoScreen(onNavigateBack = { navigator.goBack() })
         }
 
         entry<Screen.Settings>(metadata = navTabMetadata) {
@@ -3103,12 +2903,7 @@ fun getEntryProvider(
                 contentKey = entry.contentKey,
                 metadata = entry.metadata + (NAVIGATION_ROUTE_METADATA_KEY to route),
             ) {
-                TvNavigationFocus(
-                    requestInitialFocus = !route.isVisibleNavigationScreen(),
-                    hasFocusableContent = route != Screen.EasterEgg,
-                ) {
-                    NavigationDestination(route as Screen, LocalNavAnimatedContentScope.current) { entry.Content() }
-                }
+                NavigationDestination(route as Screen, LocalNavAnimatedContentScope.current) { entry.Content() }
             }
         }
     }

@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -50,7 +49,6 @@ import com.megaplayer.android.update.AppUpdateState
 import com.megaplayer.android.update.GitHubRelease
 import com.megaplayer.android.utils.CrashHandler
 import com.megaplayer.android.utils.CrashLogUploader
-import com.megaplayer.android.utils.isAndroidTv
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.crash_close
 import com.megaplayer.shared.generated.resources.crash_description
@@ -62,8 +60,6 @@ import com.megaplayer.shared.generated.resources.crash_share_title
 import com.megaplayer.shared.generated.resources.crash_updates_install
 import com.megaplayer.shared.generated.resources.download_error_storage_full
 import com.megaplayer.shared.settings.ThemePaletteStyle
-import com.megaplayer.shared.ui.LocalIsTv
-import com.megaplayer.shared.ui.components.FocusOutlineProvider
 import com.megaplayer.shared.ui.crash.CrashLogsScreen
 import com.megaplayer.shared.ui.crash.CrashScreen
 import com.megaplayer.shared.ui.crash.CrashTheme
@@ -117,7 +113,6 @@ class CrashActivity : ComponentActivity() {
         }
 
         setContent {
-            val isTv = remember { isAndroidTv() }
             val darkTheme = isSystemInDarkTheme()
             val colorScheme = rememberCrashColorScheme(darkTheme)
             SideEffect {
@@ -140,93 +135,91 @@ class CrashActivity : ComponentActivity() {
                 }
             }
             CrashTheme(darkTheme, colorScheme) {
-                CrashTvProvider(isTv) {
-                    if (intent.action == ACTION_STORAGE_FULL) {
-                        AlertDialog(
-                            onDismissRequest = { finishAffinity() },
-                            text = { Text(stringResource(Res.string.download_error_storage_full)) },
-                            confirmButton = {
-                                TextButton(onClick = ::restartApp, shapes = ButtonDefaults.shapes()) {
-                                    Text(stringResource(Res.string.crash_retry))
-                                }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { finishAffinity() }, shapes = ButtonDefaults.shapes()) {
-                                    Text(stringResource(Res.string.crash_close))
-                                }
-                            },
+                if (intent.action == ACTION_STORAGE_FULL) {
+                    AlertDialog(
+                        onDismissRequest = { finishAffinity() },
+                        text = { Text(stringResource(Res.string.download_error_storage_full)) },
+                        confirmButton = {
+                            TextButton(onClick = ::restartApp, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(Res.string.crash_retry))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { finishAffinity() }, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(Res.string.crash_close))
+                            }
+                        },
+                    )
+                    return@CrashTheme
+                }
+                var showLogs by rememberSaveable {
+                    mutableStateOf(intent.action == CrashHandler.ACTION_LOGS && !incomingUpdateActionState.value)
+                }
+                var showUpdate by rememberSaveable {
+                    mutableStateOf(incomingUpdateActionState.value || incomingInstallErrorState.value != null)
+                }
+                val scope = rememberCoroutineScope()
+                val updateState by AppUpdateManager.state.collectAsState()
+                val incomingUpdateAction = incomingUpdateActionState.value
+                val incomingInstallError = incomingInstallErrorState.value
+                LaunchedEffect(incomingUpdateAction, incomingInstallError) {
+                    if (incomingUpdateAction) {
+                        showLogs = false
+                        showUpdate = true
+                        incomingUpdateActionState.value = false
+                    }
+                    incomingInstallError?.let { (error, attemptToken) ->
+                        AppUpdateManager.restoreInstallFailure(error, attemptToken)
+                        showLogs = false
+                        showUpdate = true
+                        incomingInstallErrorState.value = null
+                    }
+                }
+                LaunchedEffect(Unit) {
+                    val _ =
+                        AppUpdateManager.check(
+                            this@CrashActivity,
+                            crashRecovery = true,
+                            preserveInstallError = true,
                         )
-                        return@CrashTvProvider
-                    }
-                    var showLogs by rememberSaveable {
-                        mutableStateOf(intent.action == CrashHandler.ACTION_LOGS && !incomingUpdateActionState.value)
-                    }
-                    var showUpdate by rememberSaveable {
-                        mutableStateOf(incomingUpdateActionState.value || incomingInstallErrorState.value != null)
-                    }
-                    val scope = rememberCoroutineScope()
-                    val updateState by AppUpdateManager.state.collectAsState()
-                    val incomingUpdateAction = incomingUpdateActionState.value
-                    val incomingInstallError = incomingInstallErrorState.value
-                    LaunchedEffect(incomingUpdateAction, incomingInstallError) {
-                        if (incomingUpdateAction) {
-                            showLogs = false
-                            showUpdate = true
-                            incomingUpdateActionState.value = false
-                        }
-                        incomingInstallError?.let { (error, attemptToken) ->
-                            AppUpdateManager.restoreInstallFailure(error, attemptToken)
-                            showLogs = false
-                            showUpdate = true
-                            incomingInstallErrorState.value = null
-                        }
-                    }
-                    LaunchedEffect(Unit) {
-                        val _ =
-                            AppUpdateManager.check(
-                                this@CrashActivity,
-                                crashRecovery = true,
-                                preserveInstallError = true,
-                            )
-                    }
-                    val closeLogs = { if (intent.action == CrashHandler.ACTION_LOGS) finish() else showLogs = false }
-                    if (showLogs) {
-                        CrashLogsScreen(CrashHandler.store(this), onClose = closeLogs, onShare = ::shareCrashLog)
-                    } else if (BuildConfig.UPDATER_ENABLED && showUpdate) {
-                        BackHandler { showUpdate = false }
-                        UpdateDetailsScreen(onNavigateBack = { showUpdate = false }, crashRecovery = true)
-                    } else {
-                        CrashScreen(
-                            report = report,
-                            description = stringResource(Res.string.crash_description),
-                            continueLabel = stringResource(Res.string.crash_restart),
-                            shareLabel = stringResource(Res.string.crash_share_logs),
-                            onContinue = ::restartApp,
-                            onShare = ::shareCrashLog,
-                            onClose = { finishAffinity() },
-                            onLogs = { showLogs = true },
-                            update =
-                                if (BuildConfig.UPDATER_ENABLED) {
-                                    CrashUpdateActions(
-                                        state = updateState.toCrashUpdate(),
-                                        label = stringResource(Res.string.crash_updates_install),
-                                        onUpdate = {
-                                            val release = (updateState as? AppUpdateState.Available)?.release
-                                            showUpdate = true
-                                            if (release != null) {
-                                                scope.launch {
-                                                    AppUpdateManager.download(this@CrashActivity, release, crashRecovery = true)
-                                                }
+                }
+                val closeLogs = { if (intent.action == CrashHandler.ACTION_LOGS) finish() else showLogs = false }
+                if (showLogs) {
+                    CrashLogsScreen(CrashHandler.store(this), onClose = closeLogs, onShare = ::shareCrashLog)
+                } else if (BuildConfig.UPDATER_ENABLED && showUpdate) {
+                    BackHandler { showUpdate = false }
+                    UpdateDetailsScreen(onNavigateBack = { showUpdate = false }, crashRecovery = true)
+                } else {
+                    CrashScreen(
+                        report = report,
+                        description = stringResource(Res.string.crash_description),
+                        continueLabel = stringResource(Res.string.crash_restart),
+                        shareLabel = stringResource(Res.string.crash_share_logs),
+                        onContinue = ::restartApp,
+                        onShare = ::shareCrashLog,
+                        onClose = { finishAffinity() },
+                        onLogs = { showLogs = true },
+                        update =
+                            if (BuildConfig.UPDATER_ENABLED) {
+                                CrashUpdateActions(
+                                    state = updateState.toCrashUpdate(),
+                                    label = stringResource(Res.string.crash_updates_install),
+                                    onUpdate = {
+                                        val release = (updateState as? AppUpdateState.Available)?.release
+                                        showUpdate = true
+                                        if (release != null) {
+                                            scope.launch {
+                                                AppUpdateManager.download(this@CrashActivity, release, crashRecovery = true)
                                             }
-                                        },
-                                        onDetails = { showUpdate = true },
-                                    )
-                                } else {
-                                    null
-                                },
-                            upload = CrashUploadActions(crashViewModel.uploadState, crashViewModel::upload),
-                        )
-                    }
+                                        }
+                                    },
+                                    onDetails = { showUpdate = true },
+                                )
+                            } else {
+                                null
+                            },
+                        upload = CrashUploadActions(crashViewModel.uploadState, crashViewModel::upload),
+                    )
                 }
             }
         }
@@ -298,12 +291,6 @@ class CrashActivity : ComponentActivity() {
         startActivity(Intent.createChooser(shareIntent, getString(R.string.crash_share_title)))
     }
 }
-
-@Composable
-private fun CrashTvProvider(
-    isTv: Boolean,
-    content: @Composable () -> Unit,
-) = CompositionLocalProvider(LocalIsTv provides isTv) { FocusOutlineProvider(enabled = isTv, content = content) }
 
 private fun AppUpdateState.toCrashUpdate(): CrashUpdate =
     when (this) {
