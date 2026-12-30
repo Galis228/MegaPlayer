@@ -91,7 +91,6 @@ fun LyricsSearchDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         // The online actions share one row, so each button draws its own focus outline.
-        outlineActions = onSearchOnline == null,
         icon = { Icon(MegaPlayerIcons.Default.Search, contentDescription = null) },
         title = { Text(stringResource(Res.string.search_lyrics)) },
         text = {

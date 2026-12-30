@@ -45,9 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import com.megaplayer.shared.api.lyrics.AiModelCatalog
 import com.megaplayer.shared.api.lyrics.AiModelInfo
 import com.megaplayer.shared.api.lyrics.AiProviderGroup
@@ -58,13 +56,13 @@ import com.megaplayer.shared.ui.components.BasicAlertDialog
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
-import com.megaplayer.shared.ui.menu.trackPressPosition
+import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
-import org.jetbrains.compose.resources.stringResource
-import org.koin.mp.KoinPlatform
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import org.jetbrains.compose.resources.stringResource
+import org.koin.mp.KoinPlatform
 
 @Composable
 internal fun AiPickerRow(
@@ -144,8 +142,7 @@ internal fun AiProviderPicker(
     onSelected: (AiProviderPreset) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    var anchorOffset by remember { mutableStateOf(IntOffset.Zero) }
-    Box(Modifier.trackPressPosition { anchorOffset = it.round() }) {
+    Box(Modifier.navigationPopupSource()) {
         AiPickerRow(
             stringResource(Res.string.ai_provider),
             lyricsAiProviderLabel(selected.id),
@@ -154,7 +151,6 @@ internal fun AiProviderPicker(
         ExpressiveSelectionMenu(
             expanded = open,
             onDismissRequest = { open = false },
-            anchorOffset = anchorOffset,
             options = AiProviderPresets.all,
             selectedOption = selected,
             optionLabel = { lyricsAiProviderLabel(it.id) },

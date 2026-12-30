@@ -30,16 +30,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.playlist_direction_ascending
 import com.megaplayer.shared.generated.resources.playlist_direction_descending
 import com.megaplayer.shared.model.SortDirection
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
-import com.megaplayer.shared.ui.menu.trackPressPosition
+import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import org.jetbrains.compose.resources.stringResource
 
 private val LeadingShape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 4.dp, bottomEnd = 4.dp)
@@ -62,7 +60,6 @@ internal fun <T> SortSplitButton(
     takesFocus: Boolean = false,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var menuOffset by remember { mutableStateOf(IntOffset.Zero) }
     val leadingFocusRequester = remember { FocusRequester() }
     val trailingFocusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -73,7 +70,7 @@ internal fun <T> SortSplitButton(
         if (takesFocus && !requester.requestFocus()) focusManager.clearFocus()
     }
 
-    Box(modifier.trackPressPosition { menuOffset = it.round() }) {
+    Box(modifier.navigationPopupSource()) {
         SplitButtonLayout(
             leadingButton = {
                 SplitButtonDefaults.TonalLeadingButton(
@@ -140,7 +137,6 @@ internal fun <T> SortSplitButton(
         ExpressiveSelectionMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            anchorOffset = menuOffset,
             options = options,
             selectedOption = selectedOption,
             optionLabel = optionLabel,

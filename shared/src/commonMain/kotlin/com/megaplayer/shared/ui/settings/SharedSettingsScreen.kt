@@ -95,10 +95,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import com.megaplayer.shared.generated.resources.*
 import com.megaplayer.shared.ui.components.CollapsingTopAppBar
 import com.megaplayer.shared.ui.components.ExpressiveSwitch
@@ -111,19 +109,19 @@ import com.megaplayer.shared.ui.equalizer.MetroEqScreen
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
-import com.megaplayer.shared.ui.menu.trackPressPosition
 import com.megaplayer.shared.ui.navigation.AdaptivePanes
 import com.megaplayer.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.megaplayer.shared.ui.navigation.PredictiveNavigationContent
+import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.navigation.rememberHingeSplitState
 import com.megaplayer.shared.ui.navigation.rememberNavigationMotion
 import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.segmentedGroupShape
 import com.megaplayer.shared.utils.isPullToRefreshSupported
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun SharedSettingsScreen(
@@ -1249,8 +1247,7 @@ private fun SettingsItemRow(
             item.control != SettingsControl.MAIN_SWITCH &&
             item.valueLabel != null &&
             (item.valueLabel.length > 20 || LocalDensity.current.fontScale >= 1.3f)
-    var choiceMenuOffset by remember(item.id) { mutableStateOf(IntOffset.Zero) }
-    Box(modifier = Modifier.fillMaxWidth().trackPressPosition { choiceMenuOffset = it.round() }) {
+    Box(modifier = Modifier.fillMaxWidth().navigationPopupSource()) {
         Row(
             modifier =
                 Modifier
@@ -1390,7 +1387,6 @@ private fun SettingsItemRow(
             ExpressiveSelectionMenu(
                 expanded = choiceMenuExpanded,
                 onDismissRequest = { choiceMenuExpanded = false },
-                anchorOffset = choiceMenuOffset,
                 options = item.choices,
                 selectedOption = item.choices.find { it.id == item.selectedChoiceId },
                 optionLabel = { it.label },

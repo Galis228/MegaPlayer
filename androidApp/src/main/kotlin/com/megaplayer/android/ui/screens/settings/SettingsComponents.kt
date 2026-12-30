@@ -12,11 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.round
-import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
-import com.megaplayer.shared.ui.menu.trackPressPosition
 import com.megaplayer.shared.ui.components.ExpressiveSwitch as SharedExpressiveSwitch
+import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
+import com.megaplayer.shared.ui.navigation.navigationPopupSource
 
 @Composable
 fun switchSettingsItem(
@@ -80,19 +78,17 @@ fun <T> listChooserSettingsItem(
     onOptionSelected: (T) -> Unit,
 ): SettingsSubScreenItem {
     var expanded by remember { mutableStateOf(false) }
-    var anchorOffset by remember { mutableStateOf(IntOffset.Zero) }
 
     return SettingsSubScreenItem(
         title = title,
         description = description ?: optionToString(selectedOption),
         enabled = enabled,
         isBeta = isBeta,
-        modifier = Modifier.trackPressPosition { anchorOffset = it.round() },
+        modifier = Modifier.navigationPopupSource(),
         menuContent = {
             ExpressiveSelectionMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
-                anchorOffset = anchorOffset,
                 options = options,
                 selectedOption = selectedOption,
                 optionLabel = optionToString,

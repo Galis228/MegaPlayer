@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 
 data class PlayerMenuAction(
@@ -56,6 +58,12 @@ data class PlayerMenuAction(
     val prominent: Boolean = false,
     val onLongClick: (() -> Unit)? = null,
     val isLoading: Boolean = false,
+    /** What is chosen now, shown at the end of the row. */
+    val value: String? = null,
+    /** The row leads to another page or menu, so it ends with an arrow. */
+    val opensMenu: Boolean = false,
+    /** Deleting, blocking, signing out: shown in the error color. */
+    val destructive: Boolean = false,
     val onClick: () -> Unit,
 )
 
@@ -100,6 +108,7 @@ fun PlayerMenuActionGroup(
                 colors =
                     CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = if (action.destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                     ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
@@ -134,6 +143,7 @@ fun PlayerMenuActionGroup(
                         Spacer(Modifier.width(16.dp))
                         ExpressiveSwitch(checked = selected, onCheckedChange = null, enabled = action.enabled)
                     }
+                    PlayerMenuActionEnd(action)
                 }
             }
         }
@@ -155,11 +165,11 @@ fun PlayerMenuPrimaryActions(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         actions.forEachIndexed { index, action ->
-            val shape = connectedRowShape(index, actions.size)
+            val shape = if (action.selected == true) RoundedCornerShape(28.dp) else connectedRowShape(index, actions.size)
             Surface(
                 shape = shape,
-                color = appColorScheme.secondaryContainer,
-                contentColor = appColorScheme.onSecondaryContainer,
+                color = if (action.selected == true) appColorScheme.primary else appColorScheme.surfaceContainerHighest,
+                contentColor = if (action.selected == true) appColorScheme.onPrimary else appColorScheme.onSurface,
                 modifier =
                     Modifier
                         .weight(1f)
@@ -280,7 +290,7 @@ private fun connectedRowShape(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Modifier.playerMenuActionClickable(
+internal fun Modifier.playerMenuActionClickable(
     action: PlayerMenuAction,
     shape: Shape,
 ): Modifier =
@@ -305,5 +315,25 @@ fun PlayerMenuActionIcon(
         ContainedLoadingIndicator(modifier)
     } else {
         Icon(action.icon, contentDescription = null, modifier = modifier)
+    }
+}
+
+/** The chosen value and the arrow of a row that leads further. */
+@Composable
+internal fun PlayerMenuActionEnd(action: PlayerMenuAction) {
+    action.value?.let { value ->
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 140.dp),
+        )
+    }
+    if (action.opensMenu) {
+        Spacer(Modifier.width(8.dp))
+        Icon(MegaPlayerIcons.Outlined.ChevronRight, contentDescription = null, modifier = Modifier.size(22.dp))
     }
 }

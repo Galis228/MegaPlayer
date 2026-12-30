@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource as androidStringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -121,6 +122,7 @@ import com.megaplayer.shared.ui.settings.StorageSummary
 import com.megaplayer.shared.ui.settings.StorageUsageRow
 import com.megaplayer.shared.ui.settings.settingsPageSubtitle
 import com.megaplayer.shared.ui.utils.rememberFileSizeFormatter
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -128,8 +130,6 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import timber.log.Timber
-import kotlin.math.roundToInt
-import androidx.compose.ui.res.stringResource as androidStringResource
 
 @OptIn(
     ExperimentalCoilApi::class,
@@ -498,7 +498,6 @@ fun StorageSettingsScreen(
                     Text(androidStringResource(android.R.string.cancel))
                 }
             },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         )
     }
 
@@ -556,7 +555,6 @@ fun StorageSettingsScreen(
                     Text(androidStringResource(android.R.string.cancel))
                 }
             },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         )
     }
 

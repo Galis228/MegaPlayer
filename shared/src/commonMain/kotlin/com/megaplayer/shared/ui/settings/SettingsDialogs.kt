@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
@@ -30,7 +29,6 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
@@ -43,29 +41,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.*
-import com.megaplayer.shared.ui.components.BasicAlertDialog
 import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.ModalBottomSheet
 import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
+import kotlin.math.roundToInt
 import kotlinx.coroutines.cancel
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 @Composable
 internal fun SettingsDialogSurface(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            modifier = Modifier.widthIn(min = 280.dp, max = 560.dp),
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ) {
-            content()
-        }
-    }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) { content() }
 }
 
 @Composable
@@ -79,7 +70,7 @@ internal fun SettingsSliderDialog(
     var value by remember(item.id, initial) { mutableStateOf(initial) }
     SettingsDialogSurface(onDismiss) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(item.title, style = MaterialTheme.typography.headlineSmall)
@@ -129,7 +120,7 @@ internal fun SettingsTextDialog(
     var secretVisible by remember(item.id) { mutableStateOf(false) }
     SettingsDialogSurface(onDismiss) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(item.title, style = MaterialTheme.typography.headlineSmall)
@@ -214,7 +205,7 @@ internal fun SettingsConfirmDialog(
 ) {
     SettingsDialogSurface(onDismiss) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(title, style = MaterialTheme.typography.headlineSmallEmphasized)

@@ -267,7 +267,5 @@ fun StorageConfirmationDialog(
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(Res.string.cancel)) }
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(24.dp),
     )
 }

@@ -43,9 +43,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import com.megaplayer.shared.api.lyrics.AiModelCatalog
 import com.megaplayer.shared.api.lyrics.AiProviderPreset
 import com.megaplayer.shared.api.lyrics.AiProviderPresets
@@ -60,7 +58,7 @@ import com.megaplayer.shared.ui.components.OutlinedButton
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
-import com.megaplayer.shared.ui.menu.trackPressPosition
+import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.utils.getSystemLanguage
 import com.megaplayer.shared.utils.tryOpenUrl
@@ -369,7 +367,6 @@ private fun SetupLanguagePicker(
     onSelected: (String) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    var offset by remember { mutableStateOf(IntOffset.Zero) }
     val available =
         choices.filterNot { it.id == "device" || it.id == "SYSTEM" }.let { languages ->
             if (languages.any { it.id == language } ||
@@ -380,7 +377,7 @@ private fun SetupLanguagePicker(
                 listOf(SettingsChoice(language, language)) + languages
             }
         }
-    Box(Modifier.trackPressPosition { offset = it.round() }) {
+    Box(Modifier.navigationPopupSource()) {
         AiPickerRow(
             stringResource(Res.string.ai_setup_language),
             available
@@ -396,7 +393,6 @@ private fun SetupLanguagePicker(
         ExpressiveSelectionMenu(
             expanded = open,
             onDismissRequest = { open = false },
-            anchorOffset = offset,
             options = available,
             selectedOption = available.firstOrNull { it.id == language },
             optionLabel = { it.label },

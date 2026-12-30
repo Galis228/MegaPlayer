@@ -37,8 +37,11 @@ fun Button(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = PressedControl(modifier, enabled) { pressed ->
-    MaterialButton(onClick, pressed, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) {
+    LocalDialogAction.current?.let { return DialogPill(it, onClick, modifier, enabled, content) }
+    PressedControl(modifier, enabled) { pressed ->
+        MaterialButton(onClick, pressed, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -54,8 +57,11 @@ fun Button(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = PressedControl(modifier, enabled) { pressed ->
-    MaterialButton(onClick, shapes, pressed, enabled, colors, elevation, border, contentPadding, interactionSource, content)
+) {
+    LocalDialogAction.current?.let { return DialogPill(it, onClick, modifier, enabled, content) }
+    PressedControl(modifier, enabled) { pressed ->
+        MaterialButton(onClick, shapes, pressed, enabled, colors, elevation, border, contentPadding, interactionSource, content)
+    }
 }
 
 @Composable
@@ -70,8 +76,11 @@ fun FilledTonalButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = PressedControl(modifier, enabled) { pressed ->
-    MaterialFilledTonalButton(onClick, pressed, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) {
+    LocalDialogAction.current?.let { return DialogPill(it, onClick, modifier, enabled, content) }
+    PressedControl(modifier, enabled) { pressed ->
+        MaterialFilledTonalButton(onClick, pressed, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -87,8 +96,11 @@ fun FilledTonalButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = PressedControl(modifier, enabled) { pressed ->
-    MaterialFilledTonalButton(onClick, shapes, pressed, enabled, colors, elevation, border, contentPadding, interactionSource, content)
+) {
+    LocalDialogAction.current?.let { return DialogPill(it, onClick, modifier, enabled, content) }
+    PressedControl(modifier, enabled) { pressed ->
+        MaterialFilledTonalButton(onClick, shapes, pressed, enabled, colors, elevation, border, contentPadding, interactionSource, content)
+    }
 }
 
 @Composable
@@ -103,8 +115,11 @@ fun OutlinedButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = PressedControl(modifier, enabled) { pressed ->
-    MaterialOutlinedButton(onClick, pressed, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) {
+    LocalDialogAction.current?.let { return DialogPill(it, onClick, modifier, enabled, content) }
+    PressedControl(modifier, enabled) { pressed ->
+        MaterialOutlinedButton(onClick, pressed, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -120,8 +135,11 @@ fun OutlinedButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = PressedControl(modifier, enabled) { pressed ->
-    MaterialOutlinedButton(onClick, shapes, pressed, enabled, colors, elevation, border, contentPadding, interactionSource, content)
+) {
+    LocalDialogAction.current?.let { return DialogPill(it, onClick, modifier, enabled, content) }
+    PressedControl(modifier, enabled) { pressed ->
+        MaterialOutlinedButton(onClick, shapes, pressed, enabled, colors, elevation, border, contentPadding, interactionSource, content)
+    }
 }
 
 @Composable
@@ -136,8 +154,11 @@ fun TextButton(
     contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = PressedControl(modifier, enabled) { pressed ->
-    MaterialTextButton(onClick, pressed, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+) {
+    LocalDialogAction.current?.let { return DialogPill(it, onClick, modifier, enabled, content) }
+    PressedControl(modifier, enabled) { pressed ->
+        MaterialTextButton(onClick, pressed, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -153,8 +174,11 @@ fun TextButton(
     contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = PressedControl(modifier, enabled) { pressed ->
-    MaterialTextButton(onClick, shapes, pressed, enabled, colors, elevation, border, contentPadding, interactionSource, content)
+) {
+    LocalDialogAction.current?.let { return DialogPill(it, onClick, modifier, enabled, content) }
+    PressedControl(modifier, enabled) { pressed ->
+        MaterialTextButton(onClick, shapes, pressed, enabled, colors, elevation, border, contentPadding, interactionSource, content)
+    }
 }
 
 @Composable
