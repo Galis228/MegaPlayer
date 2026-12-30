@@ -131,100 +131,6 @@ internal class AndroidQueueCoordinator(
         private set
     private val pendingRestorePosition = PendingQueueRestorePosition()
 
-    @Volatile
-    var recommendationLockedSessionId: Long? = null
-
-    @Volatile
-    private var radioSeedLockedSessionId: Long? = null
-    val recommendationsLocked: Boolean get() = recommendationLockedSessionId == queueSessionId
-
-    fun lockRecommendationsForSelectedSong() {
-        synchronized(queueSessionLock) {
-            recommendationLockedSessionId = queueSessionId
-        }
-    }
-
-    fun lockRecommendationsForRadioSeed() {
-        synchronized(queueSessionLock) {
-            radioSeedLockedSessionId = queueSessionId
-        }
-    }
-
-    fun applyRemoteRecommendationLock(locked: Boolean) {
-        val wasLocked =
-            synchronized(queueSessionLock) {
-                val wasLocked = recommendationLockedSessionId == queueSessionId
-                recommendationLockedSessionId = queueSessionId.takeIf { locked }
-                wasLocked
-            }
-        if (wasLocked && !locked) rearmAutoLoadMore()
-    }
-
-    fun rearmAutoLoadMore() {
-        lastAutoLoadedSongId = null
-        scheduleAutoLoadMore(currentAutoLoadMoreTrigger())
-    }
-
-    private fun currentAutoLoadMoreTrigger(sessionId: Long = queueSessionId): AutoLoadMoreTrigger {
-        val currentIndex = player.currentMediaItemIndex.value
-        val queue = player.songQueue.value
-        return AutoLoadMoreTrigger(
-            sessionId = sessionId,
-            currentIndex = currentIndex,
-            queueSize = queue.size,
-            currentSongId = queue.getOrNull(currentIndex)?.id,
-            shouldLoadMore =
-                shouldAutoLoadMore(
-                    currentIndex = currentIndex,
-                    queue = queue,
-                    autoLoadMore = Settings.shared.autoLoadMore,
-                    repeatMode = repeatMode.value,
-                ),
-        )
-    }
-
-    fun releaseRadioSeedLock(
-        sessionId: Long? = null,
-        rearmAutoLoad: Boolean = true,
-    ) {
-        val releasedSessionId =
-            synchronized(queueSessionLock) {
-                val lockedSessionId = radioSeedLockedSessionId
-                if (lockedSessionId != null && (sessionId == null || lockedSessionId == sessionId)) {
-                    radioSeedLockedSessionId = null
-                    lockedSessionId
-                } else {
-                    null
-                }
-            } ?: return
-        onSave()
-        if (!rearmAutoLoad || releasedSessionId != queueSessionId) return
-        lastAutoLoadedSongId = null
-        scheduleAutoLoadMore(currentAutoLoadMoreTrigger(releasedSessionId))
-    }
-
-    fun releaseRadioSeedLockKeepingSeed() {
-        val lockedSessionId =
-            synchronized(queueSessionLock) {
-                val locked = radioSeedLockedSessionId
-                if (locked == queueSessionId) {
-                    recommendationSeedSongId?.let { seed ->
-                        pendingRadioBootstrapSeedId = seed
-                        isRadioQueue = true
-                        explicitRadioQueueState.value = true
-                        isFiniteQueue = false
-                        _repeatMode.value = Player.REPEAT_MODE_OFF
-                    }
-                }
-                locked
-            }
-        if (lockedSessionId != null) releaseRadioSeedLock(lockedSessionId)
-    }
-
-    fun clearPendingRadioBootstrapSeed() {
-        synchronized(queueSessionLock) { pendingRadioBootstrapSeedId = null }
-    }
-
     fun saveShuffleMode() {
         val queue = player.queueSnapshots.value
         if (queue.displayedItems.isNotEmpty()) Settings.shared.shuffleEnabled = queue.isShuffled
@@ -241,7 +147,6 @@ internal class AndroidQueueCoordinator(
         if (queue.displayedItems.isEmpty()) return null
         val currentIndex = queue.currentIndex.coerceIn(queue.displayedItems.indices)
         val persistedQueue = queue.copy(currentIndex = currentIndex)
-        val radioSeedPending = radioSeedLockedSessionId == queueSessionId
 
         val playing = player.isPlaying.value
         return PersistPlayerState(
@@ -250,16 +155,16 @@ internal class AndroidQueueCoordinator(
             currentPosition = player.getRealtimePositionMs(),
             queueSnapshot = persistedQueue,
             playbackState = if (playing) 3 else 1,
-            repeatMode = if (radioSeedPending) Player.REPEAT_MODE_OFF else repeatMode.value,
+            repeatMode = repeatMode.value,
             shuffleModeEnabled = persistedQueue.isShuffled,
             volume = 1.0f,
             queueTitle = queueTitleState.value,
             radioQueueSeedSongId = recommendationSeedSongId,
-            radioQueueFinite = !radioSeedPending && isFiniteQueue,
-            radioQueue = isRadioQueue || radioSeedPending,
-            explicitRadioQueue = explicitRadioQueueState.value || radioSeedPending,
-            radioQueueBootstrapPending = pendingRadioBootstrapSeedId != null || radioSeedPending,
-            queueSessionId = queueSessionId.takeIf { isRadioQueue || radioSeedPending },
+            radioQueueFinite = isFiniteQueue,
+            radioQueue = isRadioQueue,
+            explicitRadioQueue = explicitRadioQueueState.value,
+            radioQueueBootstrapPending = pendingRadioBootstrapSeedId != null,
+            queueSessionId = queueSessionId.takeIf { isRadioQueue },
             radioQueueChips =
                 queueChipsState.value.map { chip ->
                     PersistRadioQueueChip(chip.id, chip.title, chip.playlistId, chip.params, chip.isSelected)
@@ -272,7 +177,6 @@ internal class AndroidQueueCoordinator(
             radioQueuePlaylistId = radioQueuePlaylistId,
             radioQueueParams = radioQueueParams,
             radioQueueExplicitFeed = radioQueueExplicitFeed,
-            recommendationLocked = recommendationsLocked,
             mixingOrigin = mixingOrigin?.takeUnless { persistedQueue.isShuffled },
         )
     }
@@ -301,7 +205,6 @@ internal class AndroidQueueCoordinator(
             // Restoring without remembered shuffle can retain a shuffled prefix in the new order.
             mixingOrigin = state.mixingOrigin?.takeUnless { state.queueSnapshot?.isShuffled ?: state.shuffleModeEnabled }
             val restoredPosition = state.currentPosition
-            recommendationLockedSessionId = queueSessionId.takeIf { state.recommendationLocked }
             isRadioQueue = state.radioQueue || restoredMix
             explicitRadioQueueState.value = state.explicitRadioQueue ?: false
             if (
@@ -730,9 +633,7 @@ internal class AndroidQueueCoordinator(
         )
 
     private fun canBootstrapRecommendations(): Boolean =
-        recommendationLockedSessionId != queueSessionId &&
-            radioSeedLockedSessionId != queueSessionId &&
-            shouldBootstrapQueueRecommendations(isFiniteQueue, Settings.shared.autoLoadMore, playlistPage?.hasMore == true)
+        shouldBootstrapQueueRecommendations(isFiniteQueue, Settings.shared.autoLoadMore, playlistPage?.hasMore == true)
 
     fun selectQueueChip(chipId: String) {
         val chip = queueChipsState.value.firstOrNull { it.id == chipId } ?: return
@@ -993,7 +894,6 @@ internal class AndroidQueueCoordinator(
         recommendationBootstrapJob?.join()
         if (!PlaybackNetworkStateStore.current.connected || sessionId != queueSessionId) return false
         if (!Settings.shared.autoLoadMore || repeatMode.value != Player.REPEAT_MODE_OFF) return false
-        if (recommendationLockedSessionId == sessionId || radioSeedLockedSessionId == sessionId) return false
 
         val currentQueue = player.songQueue.value
         val currentIndex = player.currentMediaItemIndex.value

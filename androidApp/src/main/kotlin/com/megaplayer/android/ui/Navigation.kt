@@ -27,11 +27,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import com.megaplayer.android.youtube.AppSection
@@ -47,7 +45,7 @@ import com.megaplayer.shared.generated.resources.search
 import com.megaplayer.shared.generated.resources.settings
 import com.megaplayer.shared.generated.resources.statistics
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.LocalIsTv
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -60,7 +58,6 @@ import com.megaplayer.shared.ui.navigation.Navigator
 import com.megaplayer.shared.ui.navigation.Screen
 import com.megaplayer.shared.ui.navigation.isNavigationBar
 import com.megaplayer.shared.ui.navigation.visibleSidebarScreens
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -82,8 +79,8 @@ val Screen.labelRes: StringResource?
 
 internal val musicNavigationItems = listOf(Screen.Home, Screen.Library, Screen.YouTubeYou)
 
-/** With a remote the search is easier to reach here, and the account stays in the bar on top. */
-private val remoteNavigationItems = listOf(Screen.Home, Screen.Search, Screen.Library)
+/** Without the app header the search is reached from here, and the account stays in the bar on top. */
+private val headerlessNavigationItems = listOf(Screen.Home, Screen.Search, Screen.Library)
 
 /** The menu of the YouTube part; its texts exist in Russian only. */
 internal val youTubeNavigationItems = listOf(Screen.Home, Screen.YouTubeSubscriptions, Screen.YouTubeYou)
@@ -145,13 +142,10 @@ fun MegaPlayerNavigationScaffold(
     searchInHeader: Boolean = false,
     selectedItemFocusRequester: FocusRequester = FocusRequester.Default,
     bottomExitFocusRequester: FocusRequester = FocusRequester.Default,
-    contentFocusRequester: FocusRequester = FocusRequester.Default,
-    acceptsFocus: () -> Boolean = { true },
     onScrollToTop: (Screen) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val useDesktopUi = LocalUseDesktopUi.current
-    val isTv = LocalIsTv.current
     val context = LocalContext.current
     val section = YouTubeSection.current(context)
     val screens =
@@ -162,9 +156,8 @@ fun MegaPlayerNavigationScaffold(
         } else if (searchInHeader) {
             musicNavigationItems
         } else {
-            remoteNavigationItems
+            headerlessNavigationItems
         }
-    val layoutDirection = LocalLayoutDirection.current
     val selectedScreen =
         (navigationState.currentRoute.takeIf { it in screens } ?: navigationState.topLevelRoute)
             .takeIf { it in screens } ?: screens.first()
@@ -184,7 +177,6 @@ fun MegaPlayerNavigationScaffold(
     var suppressSearchClick by remember { mutableStateOf(false) }
     val recognizeNearbyMusic = stringResource(Res.string.recognize_nearby_music)
     val usesNavigationRail = !navigationSuiteType.isNavigationBar
-    val itemFocusRequesters = remember(screens) { screens.map { FocusRequester() } }
 
     fun searchLongPressModifier(screen: Screen): Modifier =
         if (screen == Screen.Search && Settings.shared.voiceSearchEnabled) {
@@ -253,20 +245,9 @@ fun MegaPlayerNavigationScaffold(
         itemModifier = { screen ->
             val index = screens.indexOf(screen)
             searchLongPressModifier(screen)
-                .focusProperties { canFocus = navigationVisible && acceptsFocus() }
-                .tvFocusHighlight(
-                    shape = RoundedCornerShape(16.dp),
-                    scale = 1.04f,
-                    bringIntoView = false,
-                ).then(
-                    if (usesNavigationRail && isTv) {
-                        Modifier.focusRequester(itemFocusRequesters[index]).focusProperties {
-                            up = itemFocusRequesters.getOrNull(index - 1) ?: FocusRequester.Cancel
-                            down = itemFocusRequesters.getOrNull(index + 1) ?: bottomExitFocusRequester
-                            left = if (layoutDirection == LayoutDirection.Ltr) FocusRequester.Cancel else contentFocusRequester
-                            right = if (layoutDirection == LayoutDirection.Ltr) contentFocusRequester else FocusRequester.Cancel
-                        }
-                    } else if (usesNavigationRail && index == screens.lastIndex) {
+                .focusProperties { canFocus = navigationVisible }
+                .focusOutline(shape = RoundedCornerShape(16.dp)).then(
+                    if (usesNavigationRail && index == screens.lastIndex) {
                         Modifier.focusProperties { down = bottomExitFocusRequester }
                     } else {
                         Modifier

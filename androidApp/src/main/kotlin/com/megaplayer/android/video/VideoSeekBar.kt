@@ -31,7 +31,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -48,10 +47,12 @@ import com.megaplayer.android.youtube.YouTubeRed
 import com.megaplayer.android.youtube.YouTubeSponsorBlock
 import com.megaplayer.android.youtube.YouTubeStoryboardLevel
 import com.megaplayer.android.youtube.indexAt
+import com.megaplayer.shared.playback.sponsorblock.chosenSponsorBlockCategories
+import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.settings.sponsorBlockColor
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private val SponsorGreen = Color(0xFF00D400)
 private val ThumbSize = 14.dp
 
 /** Where the video is and where a finger wants it. Only the small parts that show it read it, not the whole player. */
@@ -84,7 +85,7 @@ internal fun barParts(
     return edges.zipWithNext { from, to -> from..to }
 }
 
-/** The seek bar, divided into chapters. Green marks on it are the parts that SponsorBlock skips. */
+/** The seek bar, divided into chapters. Marks on it are the parts known to SponsorBlock, in a colour for each kind. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SeekSlider(
@@ -98,11 +99,15 @@ internal fun SeekSlider(
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
     val duration = seek.duration
     val marks =
-        if (videoId != null && duration > 0 && YouTubeSponsorBlock.enabled(context)) {
-            YouTubeSponsorBlock.segments[videoId].orEmpty().filter { it.last <= duration + 1_000 }
+        if (videoId != null && duration > 0 && Settings.shared.youtubeSponsorBlock && Settings.shared.sponsorBlockShowOnBar) {
+            val saved = Settings.shared.sponsorBlockCategories
+            val all = YouTubeSponsorBlock.parts[videoId]
+            remember(all, saved, duration) {
+                val chosen = chosenSponsorBlockCategories(saved)
+                all.orEmpty().filter { it.category in chosen && it.range.last <= duration + 1_000 }
+            }
         } else {
             emptyList()
         }
@@ -125,7 +130,8 @@ internal fun SeekSlider(
                             fill(0f, 1f, Color.White.copy(alpha = 0.3f), 0f)
                             fill(0f, played, accent, 0f)
                             marks.forEach { mark ->
-                                fill(mark.first / duration.toFloat(), mark.last / duration.toFloat(), SponsorGreen, 2.dp.toPx())
+                                val color = sponsorBlockColor(mark.category)
+                                fill(mark.range.first / duration.toFloat(), mark.range.last / duration.toFloat(), color, 2.dp.toPx())
                             }
                         }
                     }

@@ -13,9 +13,11 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import com.megaplayer.android.youtube.YouTubeCaptions
 import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.android.youtube.YouTubeVideo
 import com.megaplayer.android.youtube.toMediaItem
+import com.megaplayer.shared.settings.Settings
 import java.util.Locale
 
 /** What plays in the one video player, whichever screen shows it. */
@@ -62,9 +64,23 @@ internal object VideoPlayback {
         val startIndex = index.coerceIn(items.indices)
         val uri = items[startIndex].localConfiguration!!.uri
         val startPosition = ResumeStore.startPosition(context, uri)
-        savedSpeed = ResumeStore.get(context, uri)?.speed?.takeIf { it in 0.25f..4f } ?: 1f
+        val lastSpeed = if (Settings.shared.videoRememberSpeed) ResumeStore.get(context, uri)?.speed?.takeIf { it in 0.25f..4f } else null
+        savedSpeed = lastSpeed ?: Settings.shared.videoDefaultSpeed
+        YouTubeStreams.forgetPosition()
         player.setMediaItems(items, startIndex, startPosition)
         player.setPlaybackSpeed(savedSpeed)
+        val languages = if (wakeMode == C.WAKE_MODE_LOCAL) YouTubeCaptions.fileLanguages(context) else emptyList()
+        val wantedText = player.trackSelectionParameters
+        // Without a wish of the user the languages come from the settings of Android.
+        if (languages.isNotEmpty() || wantedText.selectUndeterminedTextLanguage) {
+            val builder =
+                wantedText
+                    .buildUpon()
+                    .setPreferredTextLanguages(*languages.toTypedArray())
+                    .setSelectUndeterminedTextLanguage(languages.isNotEmpty())
+            if (languages.isNotEmpty()) builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+            player.trackSelectionParameters = builder.build()
+        }
         player.prepare()
         player.play()
         resumedFrom = startPosition.takeIf { it > 0 }
@@ -129,7 +145,7 @@ internal object VideoPlayback {
     ) {
         val player = VideoPlayerHolder.peek() ?: return
         saveProgress(context)
-        val goesOn = (VideoSettings.backgroundPlay(context) || audioOnly) && player.isGoing
+        val goesOn = (Settings.shared.videoBackgroundPlay || audioOnly) && player.isGoing
         if (goesOn) setPicture(false) else player.pause()
     }
 

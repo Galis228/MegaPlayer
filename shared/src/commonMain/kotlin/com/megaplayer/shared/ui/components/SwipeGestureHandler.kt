@@ -32,7 +32,6 @@ import com.megaplayer.shared.generated.resources.play_next
 import com.megaplayer.shared.generated.resources.remove_from_playlist
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.SongSwipeAction
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -100,9 +99,8 @@ fun SwipeGestureHandler(
     onRemove: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    // A remote cannot swipe, and changing containers when selection starts would drop the row's focus.
     val hasAction = startAction != SongSwipeAction.NONE || endAction != SongSwipeAction.NONE || onRemove != null
-    if (!enabled || !hasAction || LocalIsTv.current) {
+    if (!enabled || !hasAction) {
         Box(modifier) { content() }
         return
     }

@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.Message
 import android.util.AndroidRuntimeException
 import android.view.View
-import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -19,10 +18,8 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +29,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,7 +45,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,9 +52,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -73,7 +65,6 @@ import com.megaplayer.shared.auth.singleAccountDataSyncId
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.authentication_data_extraction_failed
 import com.megaplayer.shared.generated.resources.back
-import com.megaplayer.shared.generated.resources.cancel
 import com.megaplayer.shared.generated.resources.channel_switch_browse_hint
 import com.megaplayer.shared.generated.resources.choose_youtube_channel
 import com.megaplayer.shared.generated.resources.choose_youtube_channel_description
@@ -84,21 +75,15 @@ import com.megaplayer.shared.generated.resources.login_failed_with_error
 import com.megaplayer.shared.generated.resources.login_webview_unavailable
 import com.megaplayer.shared.generated.resources.page_load_failed_with_error
 import com.megaplayer.shared.generated.resources.retry
-import com.megaplayer.shared.generated.resources.sign_in_on_tv
 import com.megaplayer.shared.generated.resources.sign_in_to_youtube_music
 import com.megaplayer.shared.generated.resources.switch_youtube_channel
-import com.megaplayer.shared.generated.resources.token_login
-import com.megaplayer.shared.generated.resources.tv_sign_in_warning
 import com.megaplayer.shared.state.SongLikeState
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.AccountPickerList
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
-import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.signInBlockedByOfflineMode
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.sanitizeDataSyncId
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.utils.BlockScreenshots
 import com.megaplayer.shared.utils.Logger
 import com.megaplayer.shared.youtube.logging.YtLogger
@@ -219,9 +204,6 @@ fun LoginScreen(
     var onYouTubeMusic by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     val loginError = stringResource(Res.string.login_failed_with_error, stringResource(Res.string.error))
-    val isTv = LocalIsTv.current
-    var tvWarningAccepted by remember { mutableStateOf(!isTv) }
-    val tvWebViewFocusRequester = remember { FocusRequester() }
 
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     val popupWebViews = remember { mutableSetOf<WebView>() }
@@ -485,33 +467,12 @@ fun LoginScreen(
                     .fillMaxSize()
                     .padding(paddingValues),
         ) {
-            if (tvWarningAccepted && (errorMessage == null || webViewRef != null)) {
+            if (errorMessage == null || webViewRef != null) {
                 AndroidView(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .then(
-                                if (isTv) {
-                                    Modifier
-                                        .focusRequester(tvWebViewFocusRequester)
-                                        .onFocusChanged { focusState ->
-                                            if (focusState.hasFocus) {
-                                                webViewRef?.requestFocus(View.FOCUS_DOWN)
-                                            }
-                                        }.focusable()
-                                } else {
-                                    Modifier
-                                },
-                            ),
+                    modifier = Modifier.fillMaxSize(),
                     factory = { webViewContext ->
                         val webView = createLoginWebView(webViewContext) ?: return@AndroidView View(webViewContext)
                         webView.apply {
-                            if (isTv) {
-                                isFocusable = true
-                                isFocusableInTouchMode = true
-                                descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
-                                post { requestFocus(View.FOCUS_DOWN) }
-                            }
                             webViewRef = this
                             webViewClient =
                                 object : WebViewClient() {
@@ -631,49 +592,9 @@ fun LoginScreen(
                         }
                     },
                 )
-                if (isTv) {
-                    LaunchedEffect(tvWarningAccepted) {
-                        delay(100.milliseconds)
-                        val _ = runCatching { tvWebViewFocusRequester.requestFocus() }
-                        webViewRef?.post { webViewRef?.requestFocus(View.FOCUS_DOWN) }
-                    }
-                }
             }
 
-            PopupVisibility(visible = !tvWarningAccepted) {
-                AlertDialog(
-                    onDismissRequest = onNavigateBack,
-                    outlineActions = false,
-                    title = { Text(stringResource(Res.string.sign_in_on_tv)) },
-                    text = { Text(stringResource(Res.string.tv_sign_in_warning)) },
-                    dismissButton = {
-                        Row {
-                            TextButton(
-                                onClick = onNavigateToTokenLogin,
-                                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
-                                shapes = ButtonDefaults.shapes(),
-                            ) { Text(stringResource(Res.string.token_login)) }
-                            TextButton(
-                                onClick = onNavigateBack,
-                                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
-                                shapes = ButtonDefaults.shapes(),
-                            ) { Text(stringResource(Res.string.cancel)) }
-                        }
-                    },
-                    confirmButton = {
-                        Button(
-                            onClick = { tvWarningAccepted = true },
-                            modifier =
-                                Modifier.tvFocusHighlight(
-                                    RoundedCornerShape(100.dp),
-                                ),
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.continue_action)) }
-                    },
-                )
-            }
-
-            if (tvWarningAccepted && isLoading && loginStage != LoginStage.SelectingAccount) {
+            if (isLoading && loginStage != LoginStage.SelectingAccount) {
                 ContainedLoadingIndicator(
                     modifier = Modifier.align(Alignment.Center),
                 )

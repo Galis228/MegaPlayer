@@ -102,17 +102,6 @@ fun rememberMegaPlayerSettingsRegistry(
                         )
                     }
 
-                    SettingsPageId.ANDROID_AUTO -> {
-                        listOf(
-                            Res.string.android_auto_templates,
-                            Res.string.android_auto_pinned_playlists,
-                            Res.string.android_auto_pinned_playlist_mode,
-                            Res.string.android_auto_song_playback_mode,
-                            Res.string.android_auto_voice_search_name_conflict,
-                            Res.string.android_auto_quick_add_playlist,
-                        )
-                    }
-
                     SettingsPageId.UPDATES -> {
                         listOf(
                             Res.string.updates_auto_check,
@@ -183,13 +172,6 @@ fun rememberMegaPlayerSettingsRegistry(
         stringResource(Res.string.settings_equalizer_overview),
         MegaPlayerIcons.Outlined.BarChart,
         SettingsTone.PURPLE,
-    )
-    customPage(
-        SettingsPageId.ANDROID_AUTO,
-        stringResource(Res.string.android_auto_title),
-        stringResource(Res.string.settings_android_auto_overview),
-        MegaPlayerIcons.Outlined.Settings,
-        SettingsTone.ORANGE,
     )
     customPage(
         SettingsPageId.STORAGE,
@@ -270,7 +252,6 @@ fun rememberMegaPlayerSettingsRegistry(
         stringResource(Res.string.settings_application_about),
         *listOf(
             SettingsPageId.UPDATES,
-            SettingsPageId.ANDROID_AUTO,
             SettingsPageId.SUPPORTED_LINKS,
             SettingsPageId.ABOUT,
             SettingsPageId.DEVTOOLS,

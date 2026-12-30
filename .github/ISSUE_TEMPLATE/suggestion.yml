@@ -29,8 +29,6 @@ body:
       multiple: true
       options:
         - Android
-        - Android Auto
-        - Android TV
   - type: input
     id: version
     attributes:

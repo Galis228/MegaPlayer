@@ -6,8 +6,6 @@ import com.megaplayer.shared.constants.LyricsOpenRouterOAuthKey
 import com.megaplayer.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.megaplayer.shared.constants.RemoteApiClientsKey
 import com.megaplayer.shared.constants.SendspinCredentialsKey
-import com.megaplayer.shared.constants.SonosphereTokenKey
-import com.megaplayer.shared.constants.TealAppPasswordKey
 
 internal val secureSettingsKeys =
     setOf(
@@ -17,10 +15,6 @@ internal val secureSettingsKeys =
         DelegatedSessionIdKey,
         DelegatedSessionDataSyncIdKey,
         "innerTubeAuthUser",
-        "lastFmSession",
-        "listenBrainzToken",
-        SonosphereTokenKey,
-        TealAppPasswordKey,
         "lyricsAiApiKey",
         "lyricsAiApiKeys",
         LyricsOpenRouterOAuthKey,
@@ -39,4 +33,4 @@ internal val secureSettingsKeys =
         "listenTogetherPairedRoomCode",
         "spotifySession",
         SendspinCredentialsKey,
-    ) + retiredDiscordSecretKeys
+    ) + retiredDiscordSecretKeys + retiredScrobblerSecretKeys

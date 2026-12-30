@@ -65,7 +65,6 @@ import com.megaplayer.android.ui.MegaPlayerApp
 import com.megaplayer.android.ui.theme.MegaPlayerTheme
 import com.megaplayer.android.ui.toIncomingDestination
 import com.megaplayer.android.utils.CrashHandler
-import com.megaplayer.android.utils.isAndroidTv
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.playback.playbackAudioQuality
 import com.megaplayer.shared.settings.LibraryFilterType
@@ -74,7 +73,6 @@ import com.megaplayer.shared.settings.defaultOpenTabRoot
 import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.state.applyContentRegion
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.LocalDecorativeAnimationInterval
 import com.megaplayer.shared.ui.components.LocalVisualWorkActive
 import com.megaplayer.shared.ui.theme.appearanceDensity
@@ -118,13 +116,13 @@ class MainActivity : ComponentActivity() {
         const val ACTION_YOUTUBE = "com.megaplayer.music.action.YOUTUBE"
         const val ACTION_SUBSCRIPTIONS = "com.megaplayer.music.action.SUBSCRIPTIONS"
         const val ACTION_SHORTS = "com.megaplayer.music.action.SHORTS"
+        const val ACTION_CAPTION_SETTINGS = "com.megaplayer.music.action.CAPTION_SETTINGS"
         const val ACTION_UPDATES = "com.megaplayer.music.action.UPDATES"
         const val EXTRA_UPDATE_INSTALL_ERROR = "update_install_error"
         const val EXTRA_UPDATE_INSTALL_ATTEMPT = "update_install_attempt"
         const val ACTION_LOGIN = "com.megaplayer.music.action.LOGIN"
         const val ACTION_BACKUP_RESTORE = "com.megaplayer.music.action.BACKUP_RESTORE"
         const val ACTION_RECOGNITION = "com.megaplayer.music.action.RECOGNITION"
-        const val ACTION_LASTFM = "com.megaplayer.music.action.LASTFM"
         const val ACTION_VIDEO = "com.megaplayer.music.action.VIDEO"
 
         const val ACTION_OPEN_TARGET = "com.megaplayer.music.action.OPEN_WIDGET_TARGET"
@@ -347,7 +345,7 @@ class MainActivity : ComponentActivity() {
                             navigationSaveKey = navigationRestoration.saveKey,
                             incomingIntent = incomingIntentState.value,
                             incomingPlaybackSong = incomingPlaybackSong,
-                            onExitApp = ::exitApp,
+                            onExitApp = ::finish,
                             onIncomingIntentConsumed = { consumed ->
                                 if (incomingIntentState.value === consumed) {
                                     incomingIntentState.value = null
@@ -356,25 +354,22 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     } else {
-                        val tvDevice = remember { isAndroidTv() }
-                        CompositionLocalProvider(LocalIsTv provides tvDevice) {
-                            MegaPlayerTheme {
-                                OnboardingScreen(
-                                    migration = app.legacyInstallMigration,
-                                    hasLegacyInstallationOverride = app.hadLegacyInstallationAtStartup,
-                                    onComplete = { sendCrashReports, destination ->
-                                        app.completeOnboarding(sendCrashReports)
-                                        incomingIntentState.value =
-                                            when (destination) {
-                                                OnboardingDestination.HOME -> incomingIntentState.value
-                                                OnboardingDestination.LOGIN -> Intent(ACTION_LOGIN)
-                                                OnboardingDestination.BACKUP_RESTORE -> Intent(ACTION_BACKUP_RESTORE)
-                                            }
-                                        prepareIncomingPlayback()
-                                        onboardingComplete = true
-                                    },
-                                )
-                            }
+                        MegaPlayerTheme {
+                            OnboardingScreen(
+                                migration = app.legacyInstallMigration,
+                                hasLegacyInstallationOverride = app.hadLegacyInstallationAtStartup,
+                                onComplete = { sendCrashReports, destination ->
+                                    app.completeOnboarding(sendCrashReports)
+                                    incomingIntentState.value =
+                                        when (destination) {
+                                            OnboardingDestination.HOME -> incomingIntentState.value
+                                            OnboardingDestination.LOGIN -> Intent(ACTION_LOGIN)
+                                            OnboardingDestination.BACKUP_RESTORE -> Intent(ACTION_BACKUP_RESTORE)
+                                        }
+                                    prepareIncomingPlayback()
+                                    onboardingComplete = true
+                                },
+                            )
                         }
                     }
                 }

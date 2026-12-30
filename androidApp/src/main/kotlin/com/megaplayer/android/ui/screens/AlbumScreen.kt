@@ -89,13 +89,13 @@ import com.megaplayer.shared.ui.components.LocalDownloadedSongIds
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.SongSelectionControls
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isLikedAsState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.screens.AlbumContent
 import com.megaplayer.shared.ui.screens.albumContentText
 import com.megaplayer.shared.ui.selection.rememberSelectionState
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.utils.ShareUrls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -278,7 +278,7 @@ fun AlbumScreen(
                     navigationIcon = {
                         IconButton(
                             onClick = onBackClick,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            modifier = Modifier.focusOutline(CircleShape),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
@@ -289,7 +289,7 @@ fun AlbumScreen(
                     },
                     actions = {
                         IconButton(
-                            modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
+                            modifier = Modifier.focusOutline(CircleShape).navigationPopupSource(),
                             onClick = { showMenu = true },
                             shapes = IconButtonDefaults.shapes(),
                         ) {

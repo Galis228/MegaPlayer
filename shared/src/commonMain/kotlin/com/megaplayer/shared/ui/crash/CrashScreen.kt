@@ -39,8 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalClipboard
@@ -73,9 +71,8 @@ import com.megaplayer.shared.generated.resources.crash_uploaded
 import com.megaplayer.shared.generated.resources.crash_uploading
 import com.megaplayer.shared.ui.components.CollapsingTopAppBar
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
-import com.megaplayer.shared.ui.components.materialFocusOutline
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.tv.RequestTvFocus
 import com.megaplayer.shared.ui.utils.setText
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -154,9 +151,6 @@ fun CrashScreen(
     val uploadRow = if (upload == null || report == null) null else crashUploadRow(upload, onCopyLink = { copy(it) })
     val logText = log ?: stringResource(Res.string.crash_no_log)
     val pageScroll = rememberScrollState()
-    val continueFocus = remember { FocusRequester() }
-    RequestTvFocus(continueFocus)
-
     // A Surface, because recovery hosts draw no background of their own.
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         BoxWithConstraints {
@@ -199,7 +193,7 @@ fun CrashScreen(
                                 CrashRowGroup(detailRows)
                                 CrashRowGroup(listOfNotNull(uploadRow))
                             }
-                            CrashButton(continueLabel, onContinue, Modifier.fillMaxWidth().focusRequester(continueFocus))
+                            CrashButton(continueLabel, onContinue, Modifier.fillMaxWidth())
                         }
                         CrashLogPane(logText, onCopyLog, onShareLog, currentShareLabel, shareIcon, Modifier.weight(1f))
                     }
@@ -229,7 +223,7 @@ fun CrashScreen(
                                     tonal = true,
                                 )
                             }
-                            CrashButton(continueLabel, onContinue, Modifier.weight(1f).focusRequester(continueFocus))
+                            CrashButton(continueLabel, onContinue, Modifier.weight(1f))
                         }
                     },
                 ) { padding ->
@@ -321,7 +315,7 @@ private fun crashUpdateRow(update: CrashUpdateActions): CrashRowItem {
                         Button(
                             onClick = update.onUpdate,
                             shapes = ButtonDefaults.shapes(),
-                            modifier = Modifier.materialFocusOutline(ButtonDefaults.shape),
+                            modifier = Modifier.focusOutline(ButtonDefaults.shape),
                         ) { Text(update.label) }
                     }
                 },
@@ -409,7 +403,7 @@ internal fun CrashIconButton(
     label: String,
     onClick: () -> Unit,
 ) {
-    IconButton(onClick, shapes = IconButtonDefaults.shapes(), modifier = Modifier.materialFocusOutline(IconButtonDefaults.standardShape)) {
+    IconButton(onClick, shapes = IconButtonDefaults.shapes(), modifier = Modifier.focusOutline(IconButtonDefaults.standardShape)) {
         Icon(icon, contentDescription = label)
     }
 }

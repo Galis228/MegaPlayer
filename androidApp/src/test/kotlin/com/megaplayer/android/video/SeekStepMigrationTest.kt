@@ -29,18 +29,18 @@ class SeekStepMigrationTest {
     @Test
     fun theOldStepIsTakenOverOnce() {
         old.edit().putInt("seek_step", 30).commit()
-        VideoSettings.migrateSeekStep(context)
-        assertEquals(30, VideoSettings.seekStepSec())
+        VideoSettingsMigration.run(context)
+        assertEquals(30, Settings.shared.videoSeekStepSeconds)
         assertFalse(old.contains("seek_step"))
-        VideoSettings.setSeekStepSec(15)
-        VideoSettings.migrateSeekStep(context)
-        assertEquals(15, VideoSettings.seekStepSec())
+        Settings.shared.videoSeekStepSeconds = 15
+        VideoSettingsMigration.run(context)
+        assertEquals(15, Settings.shared.videoSeekStepSeconds)
     }
 
     @Test
     fun withoutAnOldStepTheDefaultStays() {
         old.edit().clear().commit()
-        VideoSettings.migrateSeekStep(context)
-        assertEquals(10, VideoSettings.seekStepSec())
+        VideoSettingsMigration.run(context)
+        assertEquals(10, Settings.shared.videoSeekStepSeconds)
     }
 }

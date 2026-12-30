@@ -630,8 +630,6 @@
     <string name="storage_in_total">%1$s in total</string>
     <!-- Translators: Option or section label for downloads in the settings and Library. -->
     <string name="downloads">Downloads</string>
-    <!-- Translators: Label for YouTube playlists in the Library. -->
-    <string name="youtube_playlists">YouTube playlists</string>
     <!-- Translators: Label for podcasts in the multiple app screens. -->
     <string name="podcasts">Podcasts</string>
     <!-- Translators: Imperative action label for location in the downloads. -->
@@ -788,19 +786,12 @@
     <!-- Integrations Screen -->
     <!-- Translators: Option or section label for integrations in the integration settings and account menu. -->
     <string name="advanced">Advanced</string>
-    <string name="integration_on">On</string>
-    <string name="integration_off">Off</string>
-    <string name="integration_on_account">On · %1$s</string>
-    <string name="integration_on_signed_out">On · Not logged in</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
-    <string name="integrations">Integrations</string>
     <!-- Translators: Supporting text beneath the integration option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for Last.fm in the integration settings and onboarding. -->
+    <!-- Translators: Name of the Last.fm website, the source of artist photos. -->
     <string name="brand_lastfm" translatable="false">Last.fm</string>
     <!-- Translators: Supporting text beneath the integration option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for ListenBrainz in the integration settings. -->
-    <string name="brand_listenbrainz" translatable="false">ListenBrainz</string>
     <!-- Translators: Supporting text beneath the integration option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the integration option; retained for translation compatibility but not currently referenced by app code. -->
 
@@ -1260,55 +1251,8 @@
         <item quantity="other">%1$d artists blocked</item>
     </plurals>
 
-    <!-- Settings: Android Auto -->
-    <!-- Translators: Heading for android auto in the Android Auto settings. -->
-    <string name="android_auto_title" translatable="false">Android Auto</string>
-    <!-- Translators: Option or section label for pinned playlists in the Android Auto settings. -->
-    <string name="android_auto_pinned_playlists">Pinned driving playlists</string>
-    <!-- Translators: Supporting text beneath the pinned playlists option in the Android Auto settings. -->
-    <string name="android_auto_pinned_playlists_order">Playlists appear on the car home screen in the order you pin them.</string>
-    <!-- Translators: Option or section label for pinned playlists count in the Android Auto settings. %1$d is the pinned playlist count; %2$d is the total playlist count. -->
-    <string name="android_auto_pinned_playlists_count">Pinned: %1$d of %2$d</string>
-    <!-- Translators: Imperative action label for choose pinned playlists in the Android Auto settings. -->
-    <string name="android_auto_choose_pinned_playlists">Choose driving playlists</string>
-    <!-- Translators: Option or section label for pinned playlist mode in the Android Auto settings. -->
-    <string name="android_auto_pinned_playlist_mode">Playlist playback</string>
-    <!-- Translators: Supporting text beneath the pinned playlist mode option in the Android Auto settings. -->
-    <string name="android_auto_pinned_playlist_mode_desc">Choose how pinned driving playlists start</string>
-    <!-- Translators: Imperative action label for play in order in the Android Auto settings. -->
-    <string name="android_auto_play_in_order">Play in order</string>
-    <!-- Translators: Option for pinned playlist mode in the Android Auto settings. Tapping a pinned playlist opens its track list instead of starting playback. -->
-    <string name="android_auto_show_tracks">Show tracks</string>
-    <!-- Translators: Option or section label for no playlists in the Android Auto settings. -->
-    <string name="android_auto_no_playlists">No playlists are available.</string>
-    <!-- Translators: Option or section label for local playlist in the Android Auto settings. -->
-    <string name="android_auto_local_playlist">Saved playlist</string>
-    <!-- Translators: Option or section label for YouTube playlist in the Android Auto settings. -->
+    <!-- Translators: Label for a playlist that is stored on YouTube. -->
     <string name="android_auto_youtube_playlist">YouTube playlist</string>
-    <!-- Translators: Option or section label for driving playlists in the Android Auto settings. -->
-    <string name="android_auto_driving_playlists">Driving playlists</string>
-    <!-- Translators: Title of the setting that controls what happens when a song is selected in Android Auto search results. -->
-    <string name="android_auto_song_playback_mode">Search song playback</string>
-    <!-- Translators: Description text beneath the song playback mode option in the Android Auto settings. -->
-    <string name="android_auto_song_playback_mode_desc">Select what plays when clicking a song from the search results</string>
-    <!-- Translators: Option label for playing a queue of search results in the Android Auto settings. -->
-    <string name="android_auto_play_queue">Search results queue</string>
-    <!-- Translators: Option label for playing only the selected song in the Android Auto settings. -->
-    <string name="android_auto_play_single_song">Selected song only</string>
-    <!-- Translators: Option label for playing a radio mix starting from the selected song in the Android Auto settings. -->
-    <string name="android_auto_play_radio">Selected song radio mix</string>
-    <!-- Translators: Switch title in the Android Auto settings for the car screens built from Android Auto templates. -->
-    <string name="android_auto_templates">Driver-focused car screens</string>
-    <!-- Translators: Description of the Android Auto templates switch. -->
-    <string name="android_auto_templates_desc">Show home sections and a full playback screen in Android Auto. Turn off to use the standard media browser. Reconnect your phone to apply.</string>
-    <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
-    <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
-    <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
-    <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
-    <string name="android_auto_voice_search_prefer_song">Prefer song</string>
-    <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
-    <string name="android_auto_voice_search_prefer_artist">Prefer artist</string>
     <!-- Translators: Label for my top 100 in the multiple app screens. -->
     <string name="my_top_100">My top 100</string>
     <!-- Translators: Confirmation message about uploaded playlist name in the multiple app screens. -->
@@ -1450,59 +1394,13 @@
     <string name="backup_sensitive_message">Backups contain your API keys, account credentials, authentication cookies, session tokens, and other sensitive information. Anyone with this file can access your accounts. Store it securely. Never share it.</string>
     <!-- Translators: Progress or status message for in progress in the Backup & Restore. -->
     <string name="restore_in_progress">Restoring your backup…\nMegaPlayer will restart automatically.</string>
-    <!-- Translators: Section heading for scrobbling account and behavior settings. -->
     <!-- Translators: Option or section label for not connected; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for signed in as; retained for translation compatibility but not currently referenced by app code. %1$s is the account name. -->
     <!-- Translators: Option or section label for connected as; retained for translation compatibility but not currently referenced by app code. %1$s is the account name. -->
-    <!-- Translators: Option or section label for tap to disconnect in the scrobbling settings. -->
-    <string name="scrobble_tap_to_disconnect">Tap to disconnect</string>
-    <!-- Translators: Imperative action label for scrobble enable in the scrobbling settings. -->
-    <string name="scrobble_enable">Scrobbling</string>
-    <!-- Translators: Option or section label for now playing in the scrobbling settings. -->
-    <string name="scrobble_now_playing">Now Playing updates</string>
-    <!-- Translators: Status while connecting a scrobbling service account. -->
-    <string name="scrobble_connecting">Connecting…</string>
     <!-- Translators: Error message about login required; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Error message about login; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Error message about connection in the scrobbling settings. -->
+    <!-- Translators: Error message shown when connecting an OpenRouter account fails. -->
     <string name="scrobble_connection_failed">Connection failed</string>
-    <!-- Translators: Option or section label for sensitivity in the scrobbling settings. -->
-    <!-- Translators: Option or section label for delay in the scrobbling settings. -->
-    <string name="scrobble_delay">Scrobble delay</string>
-    <!-- Translators: Supporting text beneath the delay option in the scrobbling settings. -->
-    <string name="scrobble_delay_description">Percentage of song length to wait before scrobbling</string>
-    <!-- Translators: Supporting text beneath the min duration option in the scrobbling settings. -->
-    <string name="scrobble_min_duration_description">Minimum track length in seconds to scrobble</string>
-    <!-- Translators: Option or section label for max delay in the scrobbling settings. -->
-    <string name="scrobble_max_delay">Max delay</string>
-    <!-- Translators: Supporting text beneath the max delay option in the scrobbling settings. -->
-    <string name="scrobble_max_delay_description">Maximum seconds before forced scrobble</string>
-    <!-- Translators: Imperative action label for connect account in the Last.fm settings. -->
-    <string name="lastfm_connect_account">Connect your Last.fm account</string>
-    <!-- Translators: Supporting text beneath the Last.fm enable option in the Last.fm settings. -->
-    <string name="lastfm_enable_description">Scrobble played tracks to your Last.fm account</string>
-    <!-- Translators: Supporting text beneath the now playing option in the Last.fm settings. -->
-    <string name="lastfm_now_playing_description">Show the currently playing track on Last.fm</string>
-    <!-- Translators: Heading for connect in the Last.fm settings. -->
-    <string name="lastfm_connect_title">Connect Last.fm</string>
-    <!-- Translators: Supporting text beneath the connect option in the Last.fm settings. -->
-    <string name="lastfm_connect_description">Enter your Last.fm credentials to enable scrobbling</string>
-    <!-- Translators: Heading for home in the Last.fm settings. -->
-    <!-- Translators: Option or section label for source badge in the Last.fm settings. -->
-    <!-- Translators: Heading for obsession in the Last.fm settings. -->
-    <!-- Translators: Option or section label for play count in the Last.fm settings. %1$s is the localized play count. -->
-    <!-- Translators: Heading for friends in the Last.fm settings. -->
-    <!-- Translators: Supporting text beneath the friends option in the Last.fm settings. -->
-    <!-- Translators: Imperative action label for connect token in the ListenBrainz settings. -->
-    <string name="listenbrainz_connect_token">Connect with a ListenBrainz user token</string>
-    <!-- Translators: Supporting text beneath the ListenBrainz enable option in the ListenBrainz settings. -->
-    <string name="listenbrainz_enable_description">Submit played tracks to ListenBrainz</string>
-    <!-- Translators: Supporting text beneath the now playing option in the ListenBrainz settings. -->
-    <string name="listenbrainz_now_playing_description">Show the currently playing track on ListenBrainz</string>
-    <!-- Translators: Heading for connect in the ListenBrainz settings. -->
-    <string name="listenbrainz_connect_title">Connect ListenBrainz</string>
-    <!-- Translators: Option or section label for user token in the ListenBrainz settings. -->
-    <string name="listenbrainz_user_token">User token</string>
     <!-- Translators: Section heading for lyrics already saved from lyrics providers, in the lyrics source settings. -->
     <string name="fetched_lyrics">Fetched lyrics</string>
     <!-- Translators: Action that deletes lyrics saved from lyrics providers. -->
@@ -1531,53 +1429,6 @@
     <string name="updates_auto_install">Install updates automatically</string>
     <!-- Translators: Supporting text for the automatic update install switch. -->
     <string name="updates_auto_install_desc">Download and install updates while nothing is playing. Needs root, Shizuku, or Android 12 and newer with permission to install apps.</string>
-    <!-- Translators: Label for the optional ListenBrainz-compatible server address field in the connect dialog. -->
-    <string name="listenbrainz_server_url">Server URL</string>
-    <!-- Translators: Help text under the ListenBrainz server address field. -->
-    <string name="listenbrainz_server_url_description">Leave empty for ListenBrainz. For a compatible server such as Koito, enter its API address.</string>
-    <!-- Translators: Error shown when the ListenBrainz server address is not a web address. -->
-    <string name="listenbrainz_invalid_server_url">Enter an http or https address</string>
-    <string name="scrobble_create_account">Create account</string>
-    <!-- Translators: Title of the settings page that sends played tracks to scrobbling services such as Last.fm. -->
-    <string name="scrobbling">Scrobbling</string>
-    <!-- Translators: Supporting text beneath the main scrobbling switch. Services are scrobbling services such as Last.fm and ListenBrainz. -->
-    <string name="scrobbling_description">Send played tracks to every service you turn on</string>
-    <!-- Translators: Account row in the scrobbling settings. %1$s is the account name or handle. -->
-    <string name="scrobble_connected_as">Connected as %1$s</string>
-    <!-- Translators: Option or section label for Sonosphere in the scrobbling settings. -->
-    <string name="brand_sonosphere" translatable="false">Sonosphere</string>
-    <!-- Translators: Option or section label for teal.fm in the scrobbling settings. -->
-    <string name="brand_teal" translatable="false">teal.fm</string>
-    <!-- Translators: Supporting text beneath the Sonosphere enable option in the scrobbling settings. -->
-    <string name="sonosphere_enable_description">Submit played tracks to Sonosphere</string>
-    <!-- Translators: Supporting text beneath the now playing option for Sonosphere. -->
-    <string name="sonosphere_now_playing_description">Show the currently playing track on Sonosphere</string>
-    <!-- Translators: Action that opens the Sonosphere connect dialog. -->
-    <string name="sonosphere_connect_token">Connect with a Sonosphere token</string>
-    <!-- Translators: Supporting text for the Sonosphere connect action. "Settings" and "Applications" are pages on the Sonosphere website. -->
-    <string name="sonosphere_connect_description">Create a token on Sonosphere under Settings, Applications</string>
-    <!-- Translators: Heading of the Sonosphere connect dialog. -->
-    <string name="sonosphere_connect_title">Connect Sonosphere</string>
-    <!-- Translators: Label for the Sonosphere token field and the link to the page that creates it. -->
-    <string name="sonosphere_token">Token</string>
-    <!-- Translators: Supporting text beneath the teal.fm enable option. An Atmosphere account is the account used for Bluesky and other AT Protocol apps. -->
-    <string name="teal_enable_description">Save played tracks to your Atmosphere account for teal.fm</string>
-    <!-- Translators: Supporting text beneath the now playing option for teal.fm. -->
-    <string name="teal_now_playing_description">Show the currently playing track on teal.fm</string>
-    <!-- Translators: Action that opens the teal.fm connect dialog. An Atmosphere account is the account used for Bluesky and other AT Protocol apps. -->
-    <string name="teal_connect_account">Connect your Atmosphere account</string>
-    <!-- Translators: Supporting text for the teal.fm connect action. -->
-    <string name="teal_connect_description">Sign in with your handle and an app password</string>
-    <!-- Translators: Heading of the teal.fm connect dialog. -->
-    <string name="teal_connect_title">Connect teal.fm</string>
-    <!-- Translators: Label for the account handle field in the teal.fm connect dialog, such as alice.bsky.social. -->
-    <string name="teal_handle">Handle</string>
-    <!-- Translators: Label for the app password field and the link to the page that creates one. -->
-    <string name="teal_app_password">App password</string>
-    <!-- Translators: Notice in the teal.fm connect dialog. -->
-    <string name="teal_public_notice">teal.fm saves your plays in your account, where anyone can see them.</string>
-    <!-- Translators: Error in the teal.fm connect dialog. -->
-    <string name="teal_invalid_credentials">Check your handle and app password</string>
     <!-- Translators: Message explaining database incompatible in the Backup & Restore. %1$d is the backup database version; %2$d is the newest supported database version. -->
     <string name="restore_database_incompatible">This backup uses database version %1$d, but this app supports up to version %2$d. Update MegaPlayer and try again.</string>
     <!-- Translators: Error message about failed detail in the Backup & Restore. %1$s is the restore stage; %2$s is the failure reason. -->
@@ -1975,10 +1826,6 @@
     <!-- Translators: Label for section app; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for friend activity in the side menu. -->
     <!-- Translators: Label for friend activity live; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Input hint for friends connect in the Last.fm settings. -->
-    <!-- Translators: Progress or status message for friends loading in the Last.fm settings. -->
-    <!-- Translators: Empty-state message for friends empty in the Last.fm settings. -->
-    <!-- Translators: Error message about friends in the Last.fm settings. -->
     <!-- Translators: Imperative action label for pin to app bar; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for unpin from app bar; retained for translation compatibility but not currently referenced by app code. -->
 
@@ -2129,8 +1976,6 @@
     <string name="artist_link">Artist link</string>
     <!-- Translators: Label for artist menu; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for artist monthly audience; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Imperative action label for artist refresh in the artist screen. -->
-    <string name="artist_refresh">Refresh artist</string>
     <!-- Translators: Error message about authentication data extraction in the sign-in flow. -->
     <string name="authentication_data_extraction_failed">Failed to extract authentication data. Try again.</string>
     <!-- Translators: Option or section label for automatic in the settings. -->
@@ -2640,8 +2485,6 @@
     <string name="share_song_to_story">Share to story</string>
     <!-- Translators: Imperative action label for shuffle artist in the search. -->
     <!-- Translators: Imperative action label for shuffle playlist in the search. -->
-    <!-- Translators: Imperative action label for sign in on tv in the sign-in flow. -->
-    <string name="sign_in_on_tv">Sign in on TV</string>
     <!-- Translators: Imperative action label for sign in to YouTube music in the sign-in flow. -->
     <string name="sign_in_to_youtube_music">Sign in to YouTube Music</string>
     <!-- Translators: Imperative action label for choose YouTube channel in the sign-in flow. -->
@@ -2763,8 +2606,6 @@
     <string name="theme_mode_dark">Dark</string>
     <!-- Translators: Option or section label for mode light in the Appearance settings. -->
     <string name="theme_mode_light">Light</string>
-    <!-- Translators: Message explaining tv sign in warning in the sign-in flow. -->
-    <string name="tv_sign_in_warning">Google sign-in pages may be difficult to use with a remote. Connect a keyboard or mouse if D-pad navigation does not reach a field.</string>
     <!-- Translators: Error message about unable to load podcast in the podcast screen. -->
     <string name="unable_to_load_podcast">Unable to load podcast</string>
     <!-- Translators: Error message in the podcast screen when a signed-out user opens a podcast that YouTube Music did not return. -->
@@ -3758,23 +3599,10 @@
     <!-- Translators: Label for ready to migrate in the onboarding. -->
     <string name="ready_to_migrate">Ready to migrate</string>
 
-    <!-- Last.fm Activity -->
     <!-- Translators: Option or section label for profile; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for on; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for off; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Heading for activity in the Last.fm activity settings. -->
-    <!-- Translators: Supporting text beneath the enable scrobbling option in the Last.fm activity settings. -->
-    <!-- Translators: Imperative action label for hide from others in the Last.fm activity settings. -->
-    <!-- Translators: Supporting text beneath the hide from others option in the Last.fm activity settings. -->
-    <!-- Translators: Option or section label for manage on Last.fm in the Last.fm activity settings. -->
-    <!-- Translators: Heading for activity in the Last.fm friend activity. %1$s is the friend's username. -->
-    <!-- Translators: Label for go to profile in the Last.fm friend activity. -->
-    <!-- Translators: Label for you follow in the Last.fm friend activity. %1$s is the friend's username. -->
-    <!-- Translators: Label for listening now in the Last.fm friend activity. -->
-    <!-- Translators: Label for last listened in the Last.fm friend activity. %1$s is the formatted elapsed time. -->
-    <!-- Translators: Imperative action label for play on ytm in the Last.fm friend activity. -->
     <!-- Translators: Progress or status message for resolving; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Empty-state message for not found in the Last.fm friend activity. -->
     <!-- Translators: Label for new episodes in the Library. -->
     <string name="new_episodes">New episodes</string>
     <!-- Translators: Label for episodes for later in the Library and playlist screen. -->
@@ -3815,7 +3643,7 @@
     <string name="account_menu_title" translatable="false">MegaPlayer (%1$s)</string>
     <!-- Translators: Label for not signed in in the account menu. -->
     <!-- Translators: Progress or status message for logging out; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Last.fm and ListenBrainz). -->
+    <!-- Translators: Confirmation prompt for logging out in the account menu. -->
     <string name="account_logout_confirm">Log out?</string>
     <!-- Translators: Confirmation message shown when logging out of YouTube Music in the account menu. -->
     <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
@@ -3928,7 +3756,6 @@
     <string name="settings_artist_banner_source">Artist banner source</string>
     <!-- Translators: Option or section label for artist source YouTube in the settings. -->
     <!-- Translators: Option or section label for artist source itunes in the settings. -->
-    <!-- Translators: Option or section label for artist source Last.fm in the settings. -->
     <!-- Translators: Option or section label for artist source custom in the settings. -->
     <!-- Translators: Option or section label for seconds value in the settings. %1$d is the second count. -->
     <string name="settings_seconds_value">%1$d seconds</string>
@@ -4088,13 +3915,8 @@
     <!-- Translators: Label for button number; retained for translation compatibility but not currently referenced by app code. %1$d is the button number. -->
     <!-- Translators: Option or section label for logout in the integration settings. -->
     <string name="logout">Log out</string>
-    <!-- Translators: Imperative action label for enable scrobbling; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Supporting text beneath the scrobbling option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for send now playing; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the send now playing option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Legacy Last.fm setting for the minimum track duration; retained for translation compatibility but not currently referenced by app code. %1$d is the duration in seconds. -->
-    <!-- Translators: Legacy Last.fm setting for the maximum scrobble delay; retained for translation compatibility but not currently referenced by app code. %1$d is the delay in seconds. -->
-    <!-- Translators: Label for login to Last.fm; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for deleting history item; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Message explaining deleting history wait; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for edit metadata; retained for translation compatibility but not currently referenced by app code. -->
@@ -4112,12 +3934,9 @@
     <!-- Translators: Pluralized count or status for remove songs from device in the downloaded and cached songs. %1$d is the song count. -->
     <!-- Translators: Pluralized count or status for delete history items; retained for translation compatibility but not currently referenced by app code. %1$d is the item count. -->
 
-    <!-- Desktop: integrations overlay (ListenBrainz) -->
     <!-- Translators: Imperative action label for show artist icons; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the show artist icons option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the submit option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Supporting text beneath the scrobbling option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Imperative action label for connect ListenBrainz; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for user token; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for check for updates in the settings. -->
     <!-- Translators: Supporting text beneath the check for updates option in the settings. -->
@@ -4434,44 +4253,15 @@
     <!-- Translators: Message explaining app ID help; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for account section in the integration settings. -->
     <!-- Translators: Option or section label for basic settings in the integration settings. -->
-    <!-- Translators: Supporting text beneath the Last.fm option; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for logged in as in the Last.fm settings. %1$s is the Last.fm username. -->
-    <string name="lastfm_logged_in_as">Logged in as %1$s</string>
-    <!-- Translators: Option or section label for not logged in in the Last.fm settings. -->
-    <!-- Translators: Option or section label for scrobble music; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Heading for scrobble sensitivity; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for scrobble percentage in the Last.fm settings. %1$d is the percentage; %2$s is the percent symbol. -->
-    <string name="lastfm_scrobble_percentage">Percentage: %1$d%2$s</string>
     <!-- Translators: Option or section label for changes save automatically; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for invalid credentials in the Last.fm settings. -->
-    <string name="lastfm_invalid_credentials">Invalid username or password. Check your Last.fm credentials.</string>
-    <!-- Translators: Title of the dialog and notification shown when the saved Last.fm sign-in stopped working. -->
-    <string name="lastfm_session_expired_title">Last.fm sign-in expired</string>
-    <!-- Translators: Settings action shown when the saved Last.fm sign-in stopped working and the user must sign in again. -->
-    <string name="lastfm_session_expired">Sign in to Last.fm again</string>
-    <!-- Translators: Description beneath the Last.fm sign-in-again action. Plays are listens waiting to be scrobbled. -->
-    <string name="lastfm_session_expired_description">Your Last.fm sign-in is no longer valid. Plays are saved and sent after you sign in.</string>
-    <!-- Translators: Option or section label for login session invalid in the Last.fm settings. -->
-    <string name="lastfm_login_session_invalid">Invalid session response</string>
     <!-- Translators: Error message about login; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for logging in; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Option or section label for account section in the Last.fm settings. -->
-    <!-- Translators: Option or section label for scrobbling section; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Supporting text beneath the ListenBrainz option in the ListenBrainz settings. -->
-    <string name="listenbrainz_description">Connect ListenBrainz and adjust scrobble settings</string>
-    <!-- Translators: Option or section label for connected as in the ListenBrainz settings. %1$s is the ListenBrainz username. -->
-    <string name="listenbrainz_connected_as">Connected as %1$s</string>
-    <!-- Translators: Option or section label for not connected in the ListenBrainz settings. -->
     <!-- Translators: Imperative action label for update settings in the app updates. -->
     <!-- Translators: Progress or status message for downloading manager in the app updates. -->
     <!-- Translators: Error message about update in the app updates. -->
     <string name="update_failed">Update failed</string>
     <!-- Translators: Imperative action label for available in the app updates. -->
     <!-- Translators: Label for version available in the app updates. %1$s is the available app version. -->
-    <!-- Translators: Progress or status message for connect to ListenBrainz in progress; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Error message about connect in the ListenBrainz settings. -->
-    <string name="listenbrainz_connect_failed">Connection failed</string>
-    <!-- Translators: Error message about connect ListenBrainz; retained for translation compatibility but not currently referenced by app code. -->
 
     <!-- Desktop: history screen -->
     <!-- Translators: Imperative action label for refresh history; retained for translation compatibility but not currently referenced by app code. -->
@@ -5197,7 +4987,6 @@
 <string name="album_charts">Top Albums</string>
 <string name="recap_playlists">Recap playlists</string>
 <string name="apply">Apply</string>
-<string name="max_delay">Maximum Delay: %1$ds</string>
 <string name="blocked_users">Blocked users</string>
 <string name="server">Server</string>
 <string name="auto_approve_suggestions">Auto-approve song suggestions</string>
@@ -5260,7 +5049,6 @@
     <string name="library_load_failed">Could not load your library. Check your connection and try again.</string>
     <string name="recognition_microphone_permission_description">Allow microphone access to recognize music. If the permission prompt no longer appears, enable it in app settings.</string>
     <string name="app_font_reset_confirm">Remove the imported font and use the system font?</string>
-    <string name="android_auto_playlists_load_failed">Could not load all YouTube playlists.</string>
     <string name="import_choose_single_playlist">Choose a playlist or liked songs to import into its own destination.</string>
     <string name="import_error_track_limit">Choose fewer playlists. One import can contain up to %1$d tracks.</string>
     <string name="updates_notification_settings">Android notification settings</string>
@@ -5333,7 +5121,6 @@
     <string name="mark_as_played">Mark as played</string>
     <!-- Translators: Imperative action label for marking a podcast episode as unplayed. -->
     <string name="mark_as_unplayed">Mark as unplayed</string>
-    <string name="lastfm_service_error">Last.fm sign-in is unavailable. Please try again later.</string>
     <string name="crash_logs" translatable="false">Crash logs</string>
     <string name="crash_restart" translatable="false">Restart</string>
     <string name="database_downgrade" translatable="false">Database downgrades are never supported because they would cause data loss. Install the newer version of MegaPlayer again.</string>
@@ -5351,10 +5138,6 @@
     <string name="download_filter_unavailable">Could not load the complete playlist. Showing all downloads. Retry to apply the playlist filter.</string>
     <string name="statistics_share">Share listening statistics</string>
     <string name="statistics_share_failed">Could not create or share the statistics image. Please try again.</string>
-    <string name="queue_move">Move</string>
-    <string name="queue_multi_select">Multi-select</string>
-    <string name="queue_move_hint">Move: press OK to pick up or place a track, Up/Down to move it, and Back to finish.</string>
-    <string name="queue_select_hint">Multi-select: press OK to select tracks. Press Right or hold OK to open actions.</string>
     <string name="device_connect_direct_title">Connect by IP address</string>
     <string name="device_connect_direct_address">IP address and port</string>
     <string name="device_connect_direct_hint">This device listens on port %1$d. Enter the other device’s LAN or VPN IP and its listening port as IPv4:port or [IPv6]:port. Compare the pairing code on both devices.</string>
@@ -5398,8 +5181,6 @@
     <string name="artist_photo_uploaded">Uploaded %1$s</string>
     <string name="artist_photo_view_author">View uploader's Last.fm profile</string>
     <string name="artist_photo_details_unavailable">Image details unavailable</string>
-    <string name="android_auto_quick_add_playlist">Quick-add playlist</string>
-    <string name="android_auto_quick_add_playlist_not_set">Choose a quick-add playlist in Android Auto settings.</string>
     <string name="artist_lastfm_listeners">Last.fm listeners</string>
     <string name="artist_lastfm_scrobbles">Last.fm scrobbles</string>
     <string name="artist_lastfm_biography">Last.fm biography</string>
@@ -5509,7 +5290,6 @@
 
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Theme, fonts and player appearance</string>
-    <string name="settings_android_auto_overview">Driving playlists and quick-add destination</string>
     <string name="settings_about_summary">Version, what\u0027s new, source code and license</string>
     <string name="settings_supported_links_overview">Choose which YouTube links open in MegaPlayer</string>
     <string name="settings_equalizer_overview">Sound presets, frequency bands and profiles</string>
@@ -5521,7 +5301,6 @@
     <string name="settings_lyrics_romanization_overview">Latin-letter lyrics, placement and language detection</string>
     <string name="settings_updates_overview">Update checks, notifications and release notes</string>
     <string name="settings_devtools_overview">Playback clients and diagnostic logs</string>
-    <string name="settings_lastfm_overview">Listening reports, now-playing status and timing</string>
     <string name="settings_listen_together_overview">Server, join requests and song suggestions</string>
     <string name="settings_device_connect_overview">Nearby devices, pairing and remote playback</string>
     <string name="settings_release_overview">Release notes and installation options</string>
@@ -5542,13 +5321,12 @@
     <string name="settings_mini_player_progress_summary">Show playback progress around the mini player's artwork</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>
-    <string name="settings_stop_on_close_summary">Stop playback when MegaPlayer is swiped out of recent apps. On Android TV, playback also pauses when you leave the app.</string>
+    <string name="settings_stop_on_close_summary">Stop playback when MegaPlayer is swiped out of recent apps.</string>
     <string name="settings_screen_awake_summary">Choose whether the player or lyrics keep the display awake</string>
     <string name="settings_translation_mode_summary">Translate words or transcribe pronunciation into the target script</string>
     <string name="settings_translation_provider_summary">Choose the service that translates lyrics</string>
     <string name="settings_translation_model_summary">Model for translating or transcribing lyrics</string>
     <string name="settings_translation_formality_summary">Choose formal or casual language for DeepL translations</string>
-    <string name="settings_quick_add_summary">Playlist for the Add to playlist button in Android Auto</string>
     <string name="settings_room_server_summary">Choose the server that connects room members</string>
     <string name="settings_room_blocks_summary">People you block from joining your rooms</string>
     <string name="settings_room_help_summary">Room codes, host controls and song suggestions</string>
@@ -5628,10 +5406,6 @@
     <string name="wrapped_soundtrack">Soundtrack</string>
     <string name="wrapped_share_history_note">Saved history; older YouTube plays may be missing. Daily overlap may undercount.</string>
     <string name="wrapped_share_sync_failed">YouTube refresh failed.</string>
-    <string name="wrapped_share_lastfm_loading">Last.fm history is still loading.</string>
-    <string name="wrapped_share_lastfm_failed">Last.fm refresh failed; saved results may be used.</string>
-    <string name="wrapped_share_lastfm_included">Last.fm included; ambiguous matches are excluded.</string>
-    <string name="wrapped_lastfm_failed">Last.fm could not refresh. This recap uses the last complete result from this visit, if available.</string>
     <string name="wrapped_sync_failed">YouTube history could not refresh. This recap uses history already saved on this device.</string>
     <string name="wrapped_top_song">Your top song</string>
     <string name="wrapped_top_artist">Your top artist</string>
@@ -5651,53 +5425,10 @@
     <string name="wrapped_home_title">Your %1$s Wrapped is here</string>
     <string name="wrapped_home_body">See your year in music and share it.</string>
     <string name="wrapped_home_card_dismissed">You can find your %1$s Wrapped in Statistics until December 31.</string>
-    <string name="car_lights_title">Car lights</string>
-    <string name="settings_car_lights_overview">Magic CarLight theme colors over Bluetooth</string>
-    <string name="car_lights_enable">Enable car lights</string>
-    <string name="car_lights_enable_description">Send theme colors to your car lights over Bluetooth</string>
-    <string name="car_lights_auto_connect">Auto-connect</string>
-    <string name="car_lights_auto_connect_description">Connect to saved lights in range while MegaPlayer is running</string>
-    <string name="car_lights_auto_connect_description_legacy">Connect while MegaPlayer is open or playing. Android 10 and 11 restrict background scans.</string>
-    <string name="car_lights_zone_all">Light color</string>
-    <string name="car_lights_status_off">Not connected</string>
-    <string name="car_lights_status_waiting">Waiting for %1$s</string>
-    <string name="car_lights_status_connecting">Connecting to %1$s</string>
-    <string name="car_lights_status_connected">Connected to %1$s</string>
-    <string name="car_lights_device_section">Lights</string>
-    <string name="car_lights_device_details">%1$s, %2$d dBm</string>
-    <string name="car_lights_search">Search for car lights</string>
-    <string name="car_lights_search_description">Switch the lights on and keep the phone close</string>
-    <string name="car_lights_searching">Searching…</string>
-    <string name="car_lights_no_devices">No car lights found yet</string>
-    <string name="car_lights_disconnect">Disconnect</string>
-    <string name="car_lights_forget">Forget saved lights</string>
-    <string name="car_lights_forget_description">Stop auto-connecting to %1$s</string>
-    <string name="car_lights_permission_needed">Allow Bluetooth access to find and control your lights</string>
-    <string name="car_lights_grant_permission">Grant Bluetooth access</string>
-    <string name="car_lights_bluetooth_off">Bluetooth is turned off</string>
-    <string name="car_lights_turn_on_bluetooth">Turn on Bluetooth</string>
-    <string name="car_lights_turn_on_location">Turn on Location</string>
-    <string name="car_lights_location_off">Android 11 and older require Location for Bluetooth scans</string>
-    <string name="car_lights_zones_section">Zones</string>
-    <string name="car_lights_zone_central">Center console</string>
-    <string name="car_lights_zone_doors">Doors</string>
-    <string name="car_lights_zone_rear">Rear and trunk</string>
-    <string name="car_lights_role_off">Off (leave unchanged)</string>
-    <string name="car_lights_role_primary">Primary</string>
-    <string name="car_lights_role_secondary">Secondary</string>
-    <string name="car_lights_role_tertiary">Tertiary</string>
-    <string name="car_lights_roles_section">Theme colors</string>
-    <string name="car_lights_vivid">Vivid colors</string>
-    <string name="car_lights_vivid_description">Increase saturation for pale theme colors on LEDs</string>
-    <string name="car_lights_send_now">Send colors now</string>
-    <string name="car_lights_send_now_description">Send the current theme colors again</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="diagnostics_report" translatable="false">MegaPlayer: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Last.fm [%6$s]\nCrashes: %7$s\nDevtools: %8$s, %9$s</string>
+    <string name="diagnostics_report" translatable="false">MegaPlayer: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nCrashes: %6$s\nDevtools: %7$s, %8$s</string>
     <string name="diagnostics_logged_in" translatable="false">Logged in</string>
     <string name="diagnostics_logged_out" translatable="false">Logged out</string>
-    <string name="diagnostics_signed_in" translatable="false">signed in</string>
-    <string name="diagnostics_not_set_up" translatable="false">not set up</string>
-    <string name="diagnostics_session_expired" translatable="false">session expired</string>
     <string name="diagnostics_enabled" translatable="false">Enabled</string>
     <string name="diagnostics_disabled" translatable="false">Disabled</string>
     <string name="diagnostics_no_override" translatable="false">no override</string>
@@ -5842,8 +5573,133 @@
     <!-- /settings: gestures -->
 
     <!-- settings: video -->
+    <string name="settings_video_title">Video and YouTube</string>
+    <string name="settings_video_subtitle">Quality, playback, sponsor skipping, Shorts</string>
+    <string name="settings_video_group_quality">Quality</string>
+    <string name="settings_video_group_watching">Watching</string>
+    <string name="settings_video_group_start">Start and feed</string>
+    <string name="settings_video_group_more">More</string>
+    <string name="settings_video_quality_wifi">Quality on Wi-Fi</string>
+    <string name="settings_video_quality_mobile">Quality on mobile data</string>
+    <string name="settings_video_quality_auto_mobile">Auto, up to 720p</string>
+    <string name="settings_video_quality_mobile_desc">Also used on metered Wi-Fi, such as a hotspot</string>
+    <string name="settings_video_autoplay">Autoplay the next video</string>
+    <string name="settings_video_countdown">Countdown before the next video</string>
+    <string name="settings_video_countdown_desc">Without the picture on the screen the next video starts at once</string>
+    <string name="settings_video_countdown_off">Off</string>
+    <string name="settings_video_preview_countdown">The next video will start in %1$s s</string>
+    <string name="settings_video_speed">Default speed</string>
+    <string name="settings_video_remember_speed">Remember the speed of each video</string>
+    <string name="settings_video_resume">Continue where you left off</string>
+    <string name="settings_video_resize">Default picture size</string>
+    <string name="settings_video_resize_desc">For full screen</string>
+    <string name="settings_video_resize_fit">Whole</string>
+    <string name="settings_video_resize_zoom">Fill</string>
+    <string name="settings_video_resize_fill">Stretch</string>
+    <string name="settings_video_controls_timeout">Hide the buttons after</string>
+    <string name="settings_seconds_short">%1$s s</string>
+    <string name="settings_video_auto_pip">Small window on leaving</string>
+    <string name="settings_video_auto_pip_desc">Works on Android 8 and newer</string>
+    <string name="settings_video_background">Sound in the background</string>
+    <string name="settings_video_background_desc">The video keeps sounding with the screen off</string>
+    <string name="settings_sponsorblock_group">Skipping sponsors (SponsorBlock)</string>
+    <string name="settings_sponsorblock_videos">Skip sponsors in videos</string>
+    <string name="settings_sponsorblock_podcasts">Skip sponsors in podcasts</string>
+    <string name="settings_sponsorblock_categories">What to skip</string>
+    <string name="settings_sponsorblock_sponsor">Sponsors</string>
+    <string name="settings_sponsorblock_selfpromo">Self-promotion</string>
+    <string name="settings_sponsorblock_interaction">Like reminders</string>
+    <string name="settings_sponsorblock_intro">Intro</string>
+    <string name="settings_sponsorblock_outro">End cards</string>
+    <string name="settings_sponsorblock_preview">Recap</string>
+    <string name="settings_sponsorblock_filler">Tangents</string>
+    <string name="settings_sponsorblock_music_offtopic">Not music</string>
+    <string name="settings_sponsorblock_action">How to skip</string>
+    <string name="settings_sponsorblock_action_auto">By itself</string>
+    <string name="settings_sponsorblock_action_button">With a button</string>
+    <string name="settings_sponsorblock_action_mark">Only mark</string>
+    <string name="settings_sponsorblock_bar">Mark on the seek bar</string>
+    <string name="settings_sponsorblock_undo">“Undo” button after a skip</string>
+    <string name="settings_sponsorblock_undo_never">Don’t show</string>
+    <string name="settings_shorts_hide_feed">Remove Shorts from feeds</string>
+    <string name="settings_shorts_hide_section">Remove the Shorts section on top</string>
+    <string name="settings_shorts_hide_header">Hide the header while watching</string>
+    <string name="settings_shorts_hide_header_desc">It comes back on pause and when you swipe back</string>
+    <string name="settings_shorts_end">When a short video ends</string>
+    <string name="settings_shorts_end_loop">Repeat</string>
+    <string name="settings_shorts_end_next">Next one</string>
+    <string name="settings_shorts_end_stop">Stop</string>
+    <string name="settings_start_section">Section to start with</string>
+    <string name="settings_start_section_last">Last opened</string>
+    <string name="settings_start_section_music">Music</string>
+    <string name="settings_youtube_start_tab">First YouTube tab</string>
+    <string name="settings_youtube_tab_you">You</string>
+    <string name="settings_youtube_comments">Show comments</string>
+    <string name="settings_video_repeat">Default repeat</string>
+    <string name="settings_video_repeat_off">Off</string>
+    <string name="settings_video_repeat_one">This video</string>
+    <string name="settings_video_repeat_all">Whole queue</string>
+    <string name="settings_video_seek_previews">Pictures while seeking</string>
+    <string name="settings_video_seek_previews_desc">For YouTube videos</string>
+    <string name="settings_video_library_sort">Order of videos on the phone</string>
+    <string name="settings_video_sort_date">By date</string>
+    <string name="settings_video_sort_name">By name</string>
+    <string name="settings_video_sort_size">By size</string>
+    <string name="settings_video_sort_length">By length</string>
+    <string name="settings_video_preview_quality">Wi-Fi %1$s · mobile %2$s</string>
+    <string name="settings_video_preview_skipped">Skipped · Undo</string>
+    <string name="settings_video_preview_skip">Skip</string>
+    <string name="settings_video_preview_nothing">Nothing is skipped</string>
+    <string name="settings_video_preview_next">The next video will start by itself</string>
+    <string name="settings_video_preview_stop">Playback stops after the video</string>
     <!-- /settings: video -->
 
     <!-- settings: captions -->
+    <string name="settings_captions_subtitle">Language, size, colours, position</string>
+    <string name="settings_captions_group_start">Turning on</string>
+    <string name="settings_captions_group_look">Look</string>
+    <string name="settings_captions_default_on">On by default</string>
+    <string name="settings_captions_language">Preferred language</string>
+    <string name="settings_captions_language_last">Last chosen</string>
+    <string name="settings_captions_fallback">Second language if the first is missing</string>
+    <string name="settings_captions_fallback_none">Don’t show</string>
+    <string name="settings_captions_fallback_any">Any</string>
+    <string name="settings_captions_automatic">Automatic subtitles</string>
+    <string name="settings_captions_automatic_desc">If a video has none written by people</string>
+    <string name="settings_captions_system">Same as in Android</string>
+    <string name="settings_captions_system_desc">Take the size and colours from Android settings</string>
+    <string name="settings_captions_size">Size</string>
+    <string name="settings_captions_text_color">Text colour</string>
+    <string name="settings_captions_background_color">Background colour</string>
+    <string name="settings_captions_background_opacity">Background opacity</string>
+    <string name="settings_captions_font">Font</string>
+    <string name="settings_captions_font_app">Same as in the app</string>
+    <string name="settings_captions_font_sans">Sans serif</string>
+    <string name="settings_captions_font_serif">Serif</string>
+    <string name="settings_captions_font_mono">Monospace</string>
+    <string name="settings_captions_font_casual">Handwriting</string>
+    <string name="settings_captions_bold">Bold text</string>
+    <string name="settings_captions_edge">Letter edges</string>
+    <string name="settings_captions_edge_none">None</string>
+    <string name="settings_captions_edge_shadow">Shadow</string>
+    <string name="settings_captions_edge_outline">Outline</string>
+    <string name="settings_captions_position">Position</string>
+    <string name="settings_captions_position_bottom">Bottom</string>
+    <string name="settings_captions_position_top">Top</string>
+    <string name="settings_captions_offset">Distance from the edge</string>
+    <string name="settings_captions_delay">Time shift</string>
+    <string name="settings_captions_delay_desc">For YouTube videos: plus shows them later, minus earlier</string>
+    <string name="settings_captions_preview_on">They turn on by themselves</string>
+    <string name="settings_captions_preview_off">Example: turned on by hand</string>
+    <string name="settings_captions_preview_line_1">We left before dawn</string>
+    <string name="settings_captions_preview_line_2">to meet the sun in the mountains.</string>
+    <string name="settings_color_white">White</string>
+    <string name="settings_color_yellow">Yellow</string>
+    <string name="settings_color_light_blue">Light blue</string>
+    <string name="settings_color_green">Green</string>
+    <string name="settings_color_pink">Pink</string>
+    <string name="settings_color_black">Black</string>
+    <string name="settings_color_dark_blue">Dark blue</string>
+    <string name="settings_color_dark_red">Dark red</string>
     <!-- /settings: captions -->
 </resources>

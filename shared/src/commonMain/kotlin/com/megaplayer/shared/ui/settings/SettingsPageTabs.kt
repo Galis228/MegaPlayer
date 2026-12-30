@@ -27,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
+import com.megaplayer.shared.ui.components.focusOutline
 
 /** The row under the preview that switches the groups of a long page. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -61,7 +61,7 @@ internal fun SettingsPageTabRow(
             Box(
                 Modifier
                     .bringIntoViewRequester(place)
-                    .tvFocusHighlight(shape)
+                    .focusOutline(shape)
                     .heightIn(min = 48.dp)
                     .clip(shape)
                     .background(container)

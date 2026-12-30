@@ -24,8 +24,6 @@ Kotlin 2.5's unused-result diagnostics use explicit unnamed locals where validat
 
 Gradle's problem summary threshold is raised from 15 to 1,000 per problem type so compiler warnings remain visible during upgrades.
 
-Car App Library 1.9 still requires `MediaSessionCompat.Token` in `MediaPlaybackManager.registerMediaPlaybackToken`. AndroidX Media 1.8 deprecates that type without providing a replacement accepted by this Car App API. The service retains the compatibility token with scoped deprecation annotations so templated Android Auto controls keep working.
-
 The current ktlint engine embeds a Kotlin compiler that uses `sun.misc.Unsafe`. Java 25 reports that deprecated access during lint. JVM tests already permit their dependencies' Unsafe access explicitly; the build tool warning remains visible.
 
 ## Cast TLS

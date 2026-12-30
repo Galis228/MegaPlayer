@@ -138,6 +138,7 @@ import com.megaplayer.shared.ui.components.GridCard
 import com.megaplayer.shared.ui.components.ListCard
 import com.megaplayer.shared.ui.components.ReorderMenu
 import com.megaplayer.shared.ui.components.SortSplitButton
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isAiLabeled
 import com.megaplayer.shared.ui.components.libraryArtwork
 import com.megaplayer.shared.ui.components.libraryCover
@@ -155,7 +156,6 @@ import com.megaplayer.shared.ui.player.staticConnectedLeadingButtonShapes
 import com.megaplayer.shared.ui.player.staticConnectedTrailingButtonShapes
 import com.megaplayer.shared.ui.theme.LocalYouTubeLook
 import com.megaplayer.shared.ui.theme.shelfEdgePadding
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.DragScrollableGrid
 import com.megaplayer.shared.utils.containsNormalized
 import com.megaplayer.shared.utils.normalizeForSearch
@@ -905,7 +905,7 @@ private fun LibraryHeader(
                 )
                 FilledTonalIconButton(
                     onClick = onSearchToggle,
-                    modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape),
+                    modifier = Modifier.size(40.dp).focusOutline(CircleShape),
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor =
@@ -944,7 +944,7 @@ private fun LibraryHeader(
                                 checked = isGridView == grid,
                                 interactionSource = interactionSource,
                                 onCheckedChange = { onGridViewChange(grid) },
-                                modifier = Modifier.size(40.dp).animateWidth(interactionSource, 12.dp).tvFocusHighlight(shapes.shape),
+                                modifier = Modifier.size(40.dp).animateWidth(interactionSource, 12.dp).focusOutline(shapes.shape),
                                 shapes = shapes,
                                 contentPadding = PaddingValues(0.dp),
                             ) {

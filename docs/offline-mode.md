@@ -13,7 +13,7 @@ Requests are also refused at the transport, so a missed check cannot use data:
 - Media3 HTTP sources on Android are wrapped in `OfflineModeDataSourceFactory`.
 - WebViews, AVPlayer and Sentry load data themselves. Check `blocked` before starting them.
 
-Loopback and local network addresses stay reachable, so Device Connect, casting and local AI servers keep working.
+Loopback and local network addresses stay reachable, so local AI servers keep working.
 
 ## Home and playback
 

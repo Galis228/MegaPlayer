@@ -139,9 +139,9 @@ import com.megaplayer.shared.playlist.PlaylistCollaboration
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.state.SongLikeState
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.CollectionPreviews
 import com.megaplayer.shared.ui.components.PopupContent
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isLikedAsState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.loadMediaItemSongs
@@ -153,8 +153,6 @@ import com.megaplayer.shared.ui.navigation.Screen
 import com.megaplayer.shared.ui.screens.SearchBar
 import com.megaplayer.shared.ui.screens.SearchScreen
 import com.megaplayer.shared.ui.screens.searchScreenText
-import com.megaplayer.shared.ui.tv.tvFloatingButton
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.utils.ShareUrls
 import com.megaplayer.shared.utils.parseYouTubeStartPositionMs
 import com.megaplayer.shared.utils.parseYouTubeUrl
@@ -199,7 +197,7 @@ internal fun SearchSideSwitch(
                         .height(42.dp)
                         .clip(CircleShape)
                         .background(if (current) colors.primary else Color.Transparent)
-                        .tvFocusHighlight(CircleShape, scale = 1f)
+                        .focusOutline(CircleShape)
                         .selectable(selected = current, role = Role.Tab) { onSelect(side) },
             ) {
                 Text(
@@ -320,7 +318,6 @@ private fun SearchPage(
     }
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
-    val isTv = LocalIsTv.current
     val density = LocalDensity.current
     val fullWindowWidth =
         with(density) {
@@ -567,8 +564,8 @@ private fun SearchPage(
         if (initialQuery != null) onInitialQueryConsumed()
     }
 
-    LaunchedEffect(isSubmitted, initialQuery, isTv, isPlayerExpanded) {
-        if (isTv || isPlayerExpanded) {
+    LaunchedEffect(isSubmitted, initialQuery, isPlayerExpanded) {
+        if (isPlayerExpanded) {
             keyboardController?.hide()
         } else if (!isSubmitted && initialQuery.isNullOrBlank()) {
             if (!searchViewModel.hasRequestedInitialFocus && query.isEmpty()) {
@@ -772,7 +769,7 @@ private fun SearchPage(
             }
 
             AnimatedVisibility(
-                visible = sides.side == SearchSide.Music && !isSubmitted && (isTv || showFloatingAction) && !isImeVisible,
+                visible = sides.side == SearchSide.Music && !isSubmitted && showFloatingAction && !isImeVisible,
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
                 modifier =
@@ -781,7 +778,6 @@ private fun SearchPage(
                         .padding(end = 16.dp, bottom = maxOf(imeBottomInset, floatingActionsBottomInset.value) + 16.dp),
             ) {
                 FloatingActionButton(
-                    modifier = Modifier.tvFloatingButton(),
                     onClick = { navigator.openRecognition() },
                     shape = RoundedCornerShape(12.dp),
                     containerColor = MaterialTheme.colorScheme.primaryContainer,

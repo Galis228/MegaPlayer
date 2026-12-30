@@ -11,7 +11,6 @@
 
 package com.megaplayer.shared.ui.settings
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,13 +25,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.megaplayer.shared.ui.LocalIsTv
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.utils.isCrashReportingAvailable
 
 enum class SettingsPlatform {
@@ -50,8 +46,6 @@ enum class SettingsPageId {
     CONTENT_HOME,
     LYRICS,
     PRIVACY,
-    ANDROID_AUTO,
-    CAR_LIGHTS,
     FONTS,
     PLAYER_STYLE,
     PLAYER_ARTWORK,
@@ -72,7 +66,6 @@ enum class SettingsPageId {
     DEVTOOLS,
     PLAYBACK_BENCHMARK,
     SUPPORTED_LINKS,
-    SCROBBLING,
     EQUALIZER,
     ANIMATIONS,
     GESTURES,
@@ -148,7 +141,6 @@ data class SharedSettingsHost(
     val crashReportingAvailable: Boolean = isCrashReportingAvailable(),
     val onClearSearchHistory: (() -> Unit)? = null,
     val onSwitchYouTubeChannel: (() -> Unit)? = null,
-    val customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit> = emptyMap(),
     val pageContent: @Composable (SettingsPageId, onBack: () -> Unit, onNavigate: (SettingsPageId) -> Unit) -> Unit = { _, _, _ -> },
     // Pages that support a pull-to-refresh gesture; the callback runs that page's refresh action.
     val refreshablePages: Set<SettingsPageId> = emptySet(),
@@ -267,13 +259,6 @@ enum class SettingsTone {
     PURPLE,
     ROSE,
     NEUTRAL,
-}
-
-@Composable
-fun buildSettingsGroups(content: @Composable SettingsPageRegistryBuilder.() -> Unit): List<SettingsGroupRegistration> {
-    val builder = SettingsPageRegistryBuilder()
-    builder.content()
-    return builder.build()
 }
 
 class SettingsPageRegistryBuilder internal constructor() {
@@ -485,9 +470,7 @@ class SettingsGroupRegistryBuilder internal constructor(
         title: String,
         description: String,
     ) = custom(id, title, description) {
-        // A remote scrolls only by moving focus, so on TV the text needs to take it.
-        val focus = if (LocalIsTv.current) Modifier.tvFocusHighlight(MaterialTheme.shapes.medium, outlined = true).focusable() else Modifier
-        Column(Modifier.fillMaxWidth().then(focus).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
                 description,

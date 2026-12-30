@@ -19,9 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -33,8 +31,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -79,6 +75,7 @@ import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.youtube.download.DownloadSheet
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -104,7 +101,8 @@ fun SectionSwitch(
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             modifier = modifier.selectableGroup(),
         ) {
-            AppSection.entries.forEachIndexed { index, section ->
+            val sections = visibleSections()
+            sections.forEachIndexed { index, section ->
                 val current = section == selected
                 val color by animateColorAsState(
                     if (current) colors.primary else background,
@@ -118,7 +116,7 @@ fun SectionSwitch(
                 )
                 val corner = inner.coerceAtLeast(0.dp)
                 val start = if (index == 0) 24.dp else corner
-                val end = if (index == AppSection.entries.lastIndex) 24.dp else corner
+                val end = if (index == sections.lastIndex) 24.dp else corner
                 val shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end)
                 Box(
                     contentAlignment = Alignment.Center,
@@ -379,6 +377,7 @@ internal fun VideoCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 3.dp),
                 )
+                if (video.sponsorsOnly) SponsorsOnlyLabel()
             }
             VideoMenu(video, actions, onHide, Modifier.width(44.dp))
         }
@@ -394,6 +393,8 @@ internal fun VideoRow(
     progress: Float? = video.watched?.let { it / 100f },
     note: String? = null,
     onHide: (() -> Unit)? = null,
+    /** False on the page of the channel itself. */
+    showChannel: Boolean = true,
 ) {
     Row(
         modifier
@@ -409,7 +410,7 @@ internal fun VideoRow(
             live = video.isLive,
             progress = progress,
         )
-        RowText(video.title, listOf(video.channel, note ?: video.meta), Modifier.weight(1f))
+        RowText(video.title, listOf(if (showChannel) video.channel else "", note ?: video.meta), Modifier.weight(1f), video.sponsorsOnly)
         VideoMenu(video, actions, onHide, Modifier.width(44.dp))
     }
 }
@@ -419,6 +420,7 @@ private fun RowText(
     title: String,
     details: List<String>,
     modifier: Modifier,
+    sponsorsOnly: Boolean = false,
 ) {
     Column(modifier.padding(start = 12.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -431,6 +433,7 @@ private fun RowText(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        if (sponsorsOnly) SponsorsOnlyLabel()
     }
 }
 
@@ -514,10 +517,11 @@ internal fun ShortCard(
     short: YouTubeShort,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    ratio: Float = 9f / 15f,
 ) {
     Box(
         modifier
-            .aspectRatio(9f / 15f)
+            .aspectRatio(ratio)
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .clickable(onClick = onClick),
@@ -538,6 +542,7 @@ internal fun ShortCard(
                 overflow = TextOverflow.Ellipsis,
             )
             if (short.views.isNotBlank()) Text(short.views, color = Color.White, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            if (short.sponsorsOnly) SponsorsOnlyLabel(color = GreenOnDark)
         }
     }
 }
@@ -562,6 +567,9 @@ internal fun LazyListScope.feedItems(
     largeVideos: Boolean = false,
     emptyText: String = "Здесь пока ничего нет",
     canHide: Boolean = false,
+    showChannel: Boolean = true,
+    /** Three to a row on the page of a channel, as in YouTube itself. */
+    shortsInRow: Int = 2,
     filter: (YouTubeVideo) -> Boolean = { true },
 ) {
     val all = feed.items.filter { it !is YouTubeVideo || filter(it) }
@@ -572,7 +580,11 @@ internal fun LazyListScope.feedItems(
             when (item) {
                 is YouTubeVideo -> {
                     val hide = if (canHide) ({ feed.remove(item) }) else null
-                    if (largeVideos) VideoCard(item, actions, onHide = hide) else VideoRow(item, actions, onHide = hide)
+                    if (largeVideos) {
+                        VideoCard(item, actions, onHide = hide)
+                    } else {
+                        VideoRow(item, actions, onHide = hide, showChannel = showChannel)
+                    }
                 }
 
                 is YouTubeChannel -> {
@@ -583,30 +595,41 @@ internal fun LazyListScope.feedItems(
                     PlaylistRow(item) { actions.onPlaylist(item) }
                 }
 
-                // Shown in rows of two below.
+                // Shown in rows below.
                 is YouTubeShort -> {
+                    Unit
+                }
+
+                // Only channels have these, and their page shows them itself.
+                is YouTubeTrailer, is YouTubeShelf, is YouTubePost -> {
                     Unit
                 }
             }
         }
 
     fun shorts(list: List<YouTubeShort>) =
-        items(list.chunked(2), key = { "Shorts:${it.first().id}" }) { pair ->
+        items(list.chunked(shortsInRow), key = { "Shorts:${it.first().id}" }) { row ->
+            val dense = shortsInRow > 2
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (dense) 4.dp else 8.dp),
+                modifier = Modifier.padding(horizontal = if (dense) 4.dp else 12.dp).padding(bottom = if (dense) 4.dp else 8.dp),
             ) {
-                pair.forEach { short -> ShortCard(short, { actions.onShort(short) }, Modifier.weight(1f)) }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                row.forEach { short ->
+                    ShortCard(short, { actions.onShort(short) }, Modifier.weight(1f), if (dense) 9f / 16f else 9f / 15f)
+                }
+                repeat(shortsInRow - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-    val shortVideos = all.filterIsInstance<YouTubeShort>()
+    // A list of nothing but short videos was opened for them.
+    val hideShorts = Settings.shared.youtubeHideShorts
+    val shortVideos = if (hideShorts && shown.isNotEmpty()) emptyList() else all.filterIsInstance<YouTubeShort>()
+    val shelf = if (hideShorts) emptyList() else feed.shorts
     if (shortVideos.isNotEmpty()) shorts(shortVideos)
-    val beforeShorts = if (feed.shorts.isEmpty()) 0 else 1
+    val beforeShorts = if (shelf.isEmpty()) 0 else 1
     entries(shown.take(beforeShorts))
-    if (feed.shorts.isNotEmpty()) item(key = "shorts") { ShortsShelf(feed.shorts, actions) }
+    if (shelf.isNotEmpty()) item(key = "shorts") { ShortsShelf(shelf, actions) }
     entries(shown.drop(beforeShorts))
-    feedState(feed, isEmpty = all.isEmpty() && feed.shorts.isEmpty(), emptyText)
+    feedState(feed, isEmpty = all.isEmpty() && shelf.isEmpty(), emptyText)
 }
 
 internal fun LazyListScope.feedState(
@@ -696,7 +719,7 @@ fun rememberYouTubeActions(navigator: Navigator): YouTubeActions {
 
         fun open(section: AppSection) {
             YouTubeSection.select(context, section)
-            navigator.navigateToRoot(Screen.Home)
+            navigator.navigateToRoot(section.startTab)
         }
         YouTubeActions(
             onVideo = { play(listOf(it), 0) },

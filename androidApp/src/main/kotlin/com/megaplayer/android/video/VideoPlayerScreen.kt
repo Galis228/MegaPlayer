@@ -61,7 +61,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -82,6 +81,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -96,17 +96,20 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import com.megaplayer.android.R
+import com.megaplayer.android.youtube.SPONSORS_ONLY_MESSAGE
 import com.megaplayer.android.youtube.YouTubeChapter
 import com.megaplayer.android.youtube.YouTubeSponsorBlock
 import com.megaplayer.android.youtube.YouTubeStoryboards
 import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.android.youtube.YouTubeVideo
 import com.megaplayer.android.youtube.download.YouTubeDownloads
+import com.megaplayer.android.youtube.rememberSponsorsOnly
 import com.megaplayer.android.youtube.within
 import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.playback.PlaybackFailureCategory
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.settings.VideoResizeMode
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -149,7 +152,6 @@ internal fun PlayerScreen(
     controlsAlpha: () -> Float = { 1f },
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val sleepLabel = VideoSleepTimer.label
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
 
@@ -169,10 +171,19 @@ internal fun PlayerScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var buffering by remember { mutableStateOf(player.playbackState == Player.STATE_BUFFERING) }
 
+    val rules = remember(player) { VideoPlayerHolder.rules }
+    LifecycleStartEffect(rules, pictureOnly) {
+        val viewer = Any()
+        rules?.setSeen(viewer, !pictureOnly)
+        onStopOrDispose { rules?.setSeen(viewer, false) }
+    }
+    val countdown = rules?.countdown?.left
+
     var controlsVisible by remember { mutableStateOf(true) }
     var locked by remember { mutableStateOf(false) }
-    var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
+    var resizeMode by remember { mutableIntStateOf(openingResizeMode(compact)) }
     var sheet by remember { mutableStateOf(Sheet.None) }
+    var fileView by remember { mutableStateOf<PlayerView?>(null) }
     var lastInteraction by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     val videoId = youTube?.id
@@ -185,7 +196,7 @@ internal fun PlayerScreen(
     val zoom = remember(compact, videoItem) { VideoZoom() }
     val seekSeries = remember(player) { SeekSeries() }
     val currentHost by rememberUpdatedState(host)
-    val step = VideoSettings.seekStepSec()
+    val step = Settings.shared.videoSeekStepSeconds
 
     val shownChapters = remember(chapters, seek.duration) { chapters.within(seek.duration) }
     val pastStart by remember(seek) { derivedStateOf { seek.position > 3_000 } }
@@ -194,7 +205,8 @@ internal fun PlayerScreen(
     var framesWanted by remember(videoId) { mutableStateOf(false) }
     val board = videoId?.let { YouTubeStoryboards.boards[it] }
     val frames = remember(board) { board?.let { StoryboardFrames(it, context) } }
-    val previewing by remember(seek, frames) { derivedStateOf { frames != null && seek.target != null } }
+    val seekFrames = frames.takeIf { Settings.shared.videoSeekPreviews }
+    val previewing by remember(seek, seekFrames) { derivedStateOf { seekFrames != null && seek.target != null } }
     val besidePreview = Modifier.graphicsLayer { alpha = if (previewing) 0f else 1f }
 
     fun poke() {
@@ -322,7 +334,7 @@ internal fun PlayerScreen(
                 lastSave = now
             }
             if (controlsVisible && isPlaying && sheet == Sheet.None && seek.scrub == null &&
-                now - lastInteraction > 3_500
+                now - lastInteraction > Settings.shared.videoControlsTimeoutMs
             ) {
                 controlsVisible = false
             }
@@ -330,11 +342,12 @@ internal fun PlayerScreen(
         }
     }
 
-    LaunchedEffect(videoId, framesWanted) {
-        if (framesWanted && videoId != null && !youTube.isLive) YouTubeStoryboards.load(videoId)
+    val loadsFrames = framesWanted && (Settings.shared.videoSeekPreviews || sheet == Sheet.Chapters)
+    LaunchedEffect(videoId, loadsFrames) {
+        if (loadsFrames && videoId != null && !youTube.isLive) YouTubeStoryboards.load(videoId)
     }
-    LaunchedEffect(frames, framesWanted) {
-        if (framesWanted) frames?.follow { seek.target ?: seek.position.takeIf { controlsVisible } }
+    LaunchedEffect(frames, loadsFrames) {
+        if (loadsFrames) frames?.follow { seek.target ?: seek.position.takeIf { controlsVisible } }
     }
 
     LaunchedEffect(VideoPlayback.resumedFrom) {
@@ -347,8 +360,16 @@ internal fun PlayerScreen(
     val skip = YouTubeSponsorBlock.lastSkip?.takeIf { it.videoId == youTube?.id }
     LaunchedEffect(skip) {
         if (skip != null) {
-            delay(5_000)
+            delay(Settings.shared.sponsorBlockUndoSeconds * 1_000L)
             YouTubeSponsorBlock.forgetSkip()
+        }
+    }
+
+    LaunchedEffect(countdown != null) {
+        if (countdown != null) {
+            sheet = Sheet.None
+        } else if (rules?.finished == true) {
+            controlsVisible = true
         }
     }
 
@@ -370,10 +391,8 @@ internal fun PlayerScreen(
     }
     LaunchedEffect(compact) {
         // The button that unlocks and the other sizes of the picture belong to the full screen.
-        if (compact) {
-            locked = false
-            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-        }
+        if (compact) locked = false
+        resizeMode = openingResizeMode(compact)
     }
 
     Box(modifier.fillMaxSize().background(Color.Black)) {
@@ -388,6 +407,7 @@ internal fun PlayerScreen(
                     // Only a texture follows the page when it is dragged and made smaller.
                     LayoutInflater.from(ctx).inflate(R.layout.music_video_player_view, null) as PlayerView
                 }.apply {
+                    if (youTube == null) fileView = this
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
                     this.player = player
                 }
@@ -395,12 +415,17 @@ internal fun PlayerScreen(
             update = { view ->
                 view.resizeMode = resizeMode
                 view.showZoom(zoom)
-                view.keepScreenOn = isPlaying
+                view.keepScreenOn = isPlaying || countdown != null
                 if (view.player !== player) view.player = player
             },
-            onRelease = { view -> view.player = null },
+            onRelease = { view ->
+                view.player = null
+                fileView = null
+            },
             modifier = Modifier.fillMaxSize().clipToBounds(),
         )
+
+        fileView?.let { FileCaptionLook(it, player) }
 
         if (youTube != null && YouTubeStreams.audioOnly) {
             AsyncImage(
@@ -459,6 +484,7 @@ internal fun PlayerScreen(
                         val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                         var startValue = 0f
                         var startPosition = 0L
+                        var startIndex = 0
                         detectVideoDrags(
                             onStart = { start, moved ->
                                 // The finger already holds the picture for speed.
@@ -475,6 +501,9 @@ internal fun PlayerScreen(
                                         swapSides = settings.videoGestureSwapSides,
                                     )
                                 startPosition = player.currentPosition
+                                startIndex = player.currentMediaItemIndex
+                                // The next video must not begin under a finger that looks for a place in this one.
+                                if (dragMode == DragMode.Seek) rules?.countdown?.cancel()
                                 if (dragMode == DragMode.Brightness) startValue = currentHost.brightness
                                 if (dragMode == DragMode.Volume) {
                                     startValue = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / maxVolume
@@ -516,7 +545,7 @@ internal fun PlayerScreen(
                                 }
                             },
                             onEnd = { completed ->
-                                if (completed) seek.swipe?.let(::seekTo)
+                                if (completed && player.currentMediaItemIndex == startIndex) seek.swipe?.let(::seekTo)
                                 seek.swipe = null
                                 dragMode = DragMode.None
                             },
@@ -556,22 +585,7 @@ internal fun PlayerScreen(
             }
 
             if (videoId != null) {
-                val lift =
-                    when {
-                        compact -> if (controlsVisible) 66.dp else 10.dp
-                        else -> if (controlsVisible && !locked) 126.dp else 24.dp
-                    }
-                CaptionsOverlay(
-                    videoId,
-                    player,
-                    fontSize = if (compact) 14.sp else 18.sp,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .then(if (compact) Modifier else Modifier.navigationBarsPadding())
-                            .padding(horizontal = 16.dp)
-                            .padding(bottom = lift),
-                )
+                VideoCaptions(videoId, player, compact, buttonsShown = controlsVisible && !locked)
             }
 
             // Between the two buttons of the top row, or above the seek bar: clear of the buttons either way.
@@ -586,7 +600,10 @@ internal fun PlayerScreen(
                         .padding(start = 24.dp, bottom = if (shownChapters.isEmpty()) 108.dp else 126.dp)
                 }
             val resumedFrom = VideoPlayback.resumedFrom
-            if (skip != null) {
+            val offered = YouTubeSponsorBlock.offered?.takeIf { it.videoId == videoId }
+            if (offered != null) {
+                Notice("Отмеченная вставка", "Пропустить", noticeModifier) { YouTubeSponsorBlock.skipOffered(player) }
+            } else if (skip != null) {
                 Notice("Вставка пропущена", "Вернуть", noticeModifier) { YouTubeSponsorBlock.undo(player) }
             } else if (resumedFrom != null) {
                 Notice("Продолжено с ${formatDuration(resumedFrom)}", "С начала", noticeModifier) {
@@ -638,7 +655,7 @@ internal fun PlayerScreen(
                                 SeekSlider(
                                     seek = seek,
                                     chapters = shownChapters,
-                                    frames = frames,
+                                    frames = seekFrames,
                                     videoId = videoId,
                                     compact = true,
                                     onScrub = ::scrub,
@@ -712,7 +729,7 @@ internal fun PlayerScreen(
                                     player.togglePlayback()
                                 },
                                 modifier = Modifier.size(56.dp),
-                            ) { PlayIcon(isPlaying, buffering) }
+                            ) { PlayIcon(isPlaying, buffering, finished = VideoPlayerHolder.rules?.finished == true) }
                             CenterButton(MegaPlayerIcons.Outlined.FastForward, "Вперёд на $step с") {
                                 poke()
                                 player.seekTo(player.currentPosition + step * 1000L)
@@ -742,7 +759,7 @@ internal fun PlayerScreen(
                         SeekSlider(
                             seek = seek,
                             chapters = shownChapters,
-                            frames = frames,
+                            frames = seekFrames,
                             videoId = videoId,
                             compact = false,
                             onScrub = ::scrub,
@@ -772,7 +789,7 @@ internal fun PlayerScreen(
                                 host.onRotate()
                             }
                             Spacer(Modifier.weight(1f))
-                            val bg = VideoSettings.backgroundPlay(context)
+                            val bg = Settings.shared.videoBackgroundPlay
                             var background by remember { mutableStateOf(bg) }
                             BarButton(
                                 MegaPlayerIcons.Outlined.Headphones,
@@ -781,7 +798,7 @@ internal fun PlayerScreen(
                             ) {
                                 poke()
                                 background = !background
-                                VideoSettings.setBackgroundPlay(context, background)
+                                Settings.shared.videoBackgroundPlay = background
                                 flash = if (background) "Звук в фоне: вкл" else "Звук в фоне: выкл"
                                 flashSide = 1
                             }
@@ -792,7 +809,7 @@ internal fun PlayerScreen(
             }
 
             // Above the controls, whose dimming would spoil the frame.
-            if (dragMode == DragMode.Seek) SwipeSeekHud(seek, frames, shownChapters, compact, Modifier.align(Alignment.Center))
+            if (dragMode == DragMode.Seek) SwipeSeekHud(seek, seekFrames, shownChapters, compact, Modifier.align(Alignment.Center))
 
             if (sheet != Sheet.None) {
                 ModalBottomSheet(
@@ -882,7 +899,8 @@ internal fun PlayerScreen(
                                 TextButton(onClick = {
                                     sheet = Sheet.None
                                     host.onPickSubtitle()
-                                }, modifier = Modifier.padding(horizontal = 16.dp)) { Text("Загрузить файл субтитров…") }
+                                }, modifier = Modifier.padding(horizontal = 8.dp)) { Text("Загрузить файл субтитров…") }
+                                CaptionSettingsLink { sheet = Sheet.None }
                             }) { (gi, ti) ->
                                 val builder = player.trackSelectionParameters.buildUpon()
                                 if (gi < 0) {
@@ -967,11 +985,8 @@ internal fun PlayerScreen(
                                 SwitchRow(
                                     "Пропускать рекламу в роликах",
                                     "Вставки отмечают зрители SponsorBlock",
-                                    YouTubeSponsorBlock.enabled(context),
-                                ) {
-                                    YouTubeSponsorBlock.setEnabled(context, it)
-                                    if (it) YouTubeSponsorBlock.load(context, youTube.id, scope)
-                                }
+                                    Settings.shared.youtubeSponsorBlock,
+                                ) { Settings.shared.youtubeSponsorBlock = it }
                             }
                             SettingsSheet(
                                 onSleep = { sheet = Sheet.Sleep },
@@ -996,6 +1011,12 @@ internal fun PlayerScreen(
                 }
             }
 
+            val sponsorsOnly = rememberSponsorsOnly(youTube?.id, failed = error != null)
+            val next = rules?.next
+            if (countdown != null && next != null) {
+                VideoCountdownOverlay(countdown, next, compact, onCancel = rules.countdown::cancel, onNow = rules::goOn)
+            }
+
             error?.let { code ->
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -1004,10 +1025,14 @@ internal fun PlayerScreen(
                 ) {
                     Column(Modifier.padding(if (compact) 12.dp else 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            if (youTube == null) "Не удалось воспроизвести файл" else "Видео не открылось",
+                            when {
+                                youTube == null -> "Не удалось воспроизвести файл"
+                                sponsorsOnly -> "Только для спонсоров"
+                                else -> "Видео не открылось"
+                            },
                             fontWeight = FontWeight.SemiBold,
                         )
-                        Text(code, style = MaterialTheme.typography.bodySmall)
+                        Text(if (sponsorsOnly) SPONSORS_ONLY_MESSAGE else code, style = MaterialTheme.typography.bodySmall)
                         Row {
                             if (youTube != null) {
                                 TextButton(onClick = {
@@ -1038,9 +1063,9 @@ private fun SettingsSheet(
     repeatMode: Int,
 ) {
     val context = LocalContext.current
-    var autoPip by remember { mutableStateOf(VideoSettings.autoPip(context)) }
-    var background by remember { mutableStateOf(VideoSettings.backgroundPlay(context)) }
-    var step by remember { mutableIntStateOf(VideoSettings.seekStepSec()) }
+    var autoPip by remember { mutableStateOf(Settings.shared.videoAutoPip) }
+    var background by remember { mutableStateOf(Settings.shared.videoBackgroundPlay) }
+    var step by remember { mutableIntStateOf(Settings.shared.videoSeekStepSeconds) }
     var repeat by remember { mutableIntStateOf(repeatMode) }
     Column {
         SheetRow("Таймер сна", sleepLabel ?: "Выключен", onClick = onSleep)
@@ -1068,16 +1093,16 @@ private fun SettingsSheet(
                     15 -> 30
                     else -> 5
                 }
-            VideoSettings.setSeekStepSec(step)
+            Settings.shared.videoSeekStepSeconds = step
         }
         SwitchRow("Звук в фоне", "Видео продолжает звучать при выключенном экране", background) {
             background = it
-            VideoSettings.setBackgroundPlay(context, it)
+            Settings.shared.videoBackgroundPlay = it
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             SwitchRow("Авто «картинка в картинке»", "При выходе на рабочий стол во время просмотра", autoPip) {
                 autoPip = it
-                VideoSettings.setAutoPip(context, it)
+                Settings.shared.videoAutoPip = it
             }
         }
     }
@@ -1231,6 +1256,14 @@ private fun Hud(
     }
 }
 
+/** The small picture is always shown whole. */
+private fun openingResizeMode(compact: Boolean): Int =
+    when (Settings.shared.videoResizeMode.takeIf { !compact }) {
+        VideoResizeMode.ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+        VideoResizeMode.FILL -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+        else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+    }
+
 private fun resizeName(mode: Int): String =
     when (mode) {
         AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> "Заполнить"
@@ -1248,13 +1281,23 @@ internal fun Player.togglePlayback() {
 private fun PlayIcon(
     isPlaying: Boolean,
     buffering: Boolean,
+    finished: Boolean,
 ) {
-    if (buffering) {
+    if (buffering && !finished) {
         LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(24.dp))
     } else {
         Icon(
-            if (isPlaying) MegaPlayerIcons.Rounded.Pause else MegaPlayerIcons.Rounded.PlayArrow,
-            contentDescription = if (isPlaying) "Пауза" else "Играть",
+            when {
+                isPlaying -> MegaPlayerIcons.Rounded.Pause
+                finished -> MegaPlayerIcons.Outlined.Replay
+                else -> MegaPlayerIcons.Rounded.PlayArrow
+            },
+            contentDescription =
+                when {
+                    isPlaying -> "Пауза"
+                    finished -> "Смотреть снова"
+                    else -> "Играть"
+                },
             modifier = Modifier.size(28.dp),
         )
     }
@@ -1367,7 +1410,7 @@ private fun BoxScope.CompactControls(
                     player.togglePlayback()
                 },
                 modifier = Modifier.size(48.dp),
-            ) { PlayIcon(isPlaying, buffering) }
+            ) { PlayIcon(isPlaying, buffering, finished = VideoPlayerHolder.rules?.finished == true) }
             CenterButton(MegaPlayerIcons.Rounded.SkipNext, "Следующее", enabled = hasNext) {
                 onTouched()
                 player.seekToNextMediaItem()

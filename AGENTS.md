@@ -39,7 +39,7 @@ Do not propose or implement these additions:
 - Before starting and before publishing, check the canonical issue and related PRs, including cross-repository references, for assignments and existing efforts. Do not take over assigned work or duplicate an existing implementation; report unclear overlap with links.
 - Preserve attribution, provenance, license notices and unrelated changes. Do not alter another contributor's work or issue assignments without authorization.
 
-Explain this policy and ask for a maintainer decision before coding a rejected feature. Do not delete existing functionality. Playlist imports, artwork and scrobbling are separate from streaming backends.
+Explain this policy and ask for a maintainer decision before coding a rejected feature. Do not delete existing functionality. Playlist imports and artwork are separate from streaming backends.
 
 - When a PR fixes an issue, always reference it in the PR body with `fixes: #<issue>` or `resolves: #<issue>`. When an issue is associated with the PR but is not resolved by it, use `related to: #<issue>`.
 - Only when pushing without a PR, put the issue reference in the commit message instead, using the same keywords. When there is a PR, keep the reference in the PR body.
@@ -104,7 +104,7 @@ Tests cost CI time and agent context, so the suite is kept small on purpose. A t
 
 - Parsers and decoders checked against recorded or reduced fixtures: InnerTube responses, lyrics formats, XML and media containers.
 - Database migrations, backup, restore and import.
-- Credential and secret storage, crypto, and the Listen Together, Device Connect and cast codecs and protocols.
+- Credential and secret storage, and crypto.
 - The embedded-server suites and the opt-in live probes.
 
 Do not add a test by default. A bug fix or feature needs no test unless it falls in that list, and the test must fail on a realistic future break of user-visible behavior. Never write tests that:

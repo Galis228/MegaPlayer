@@ -14,7 +14,16 @@ class NavigationSwipeTest {
         tabs: Boolean = true,
         sections: Boolean = true,
         hideShorts: Boolean = false,
-    ) = swipeTarget(section, tab, forward, tabs, sections, hideShorts)
+        startTab: Screen = Screen.Home,
+    ) = swipeTarget(
+        section = section,
+        tab = tab,
+        forward = forward,
+        betweenTabs = tabs,
+        betweenSections = sections,
+        sections = if (hideShorts) AppSection.entries - AppSection.Shorts else AppSection.entries,
+        startTab = { if (it == AppSection.YouTube) startTab else Screen.Home },
+    )
 
     @Test
     fun tabsComeBeforeSections() {
@@ -35,6 +44,14 @@ class NavigationSwipeTest {
         assertEquals(SwipeTarget(AppSection.YouTube, Screen.Home), target(AppSection.Music, Screen.Library, true, tabs = false))
         assertEquals(SwipeTarget(AppSection.Shorts, Screen.Home), target(AppSection.YouTube, Screen.Home, true, tabs = false))
         assertEquals(SwipeTarget(AppSection.YouTube, Screen.Home), target(AppSection.Shorts, Screen.Home, false, tabs = false))
+    }
+
+    @Test
+    fun onlySections_openTheTabChosenForThem() {
+        assertEquals(
+            SwipeTarget(AppSection.YouTube, Screen.YouTubeSubscriptions),
+            target(AppSection.Music, Screen.Home, true, tabs = false, startTab = Screen.YouTubeSubscriptions),
+        )
     }
 
     @Test

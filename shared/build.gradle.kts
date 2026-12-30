@@ -468,7 +468,6 @@ if (lastFmPropertiesFile.exists()) {
     lastFmPropertiesFile.inputStream().use { lastFmProperties.load(it) }
 }
 val committedLastFmKey = lastFmProperties.getProperty("LASTFM_API_KEY").orEmpty().trim()
-val committedLastFmSecret = lastFmProperties.getProperty("LASTFM_SECRET").orEmpty().trim()
 
 // Shared BuildConfig is generated once. Gradle expands abbreviations and aggregate tasks
 // before this callback, so mixed builds use the reproducible values for every target.
@@ -476,8 +475,8 @@ val buildsFoss = objects.property<Boolean>()
 gradle.taskGraph.whenReady {
     val foss = hasTask(":androidApp:compileFossReleaseKotlin")
     if (foss) {
-        require(committedLastFmKey.isNotEmpty() && committedLastFmSecret.isNotEmpty()) {
-            "lastfm.properties must define LASTFM_API_KEY and LASTFM_SECRET for the FOSS build"
+        require(committedLastFmKey.isNotEmpty()) {
+            "lastfm.properties must define LASTFM_API_KEY for the FOSS build"
         }
     }
     buildsFoss.set(foss)
@@ -500,15 +499,6 @@ val generateBuildConfig =
                 .orElse(providers.environmentVariable("LASTFM_API_KEY").filter { it.isNotEmpty() })
                 .orElse(providers.provider { localProperties.getProperty("LASTFM_API_KEY").orEmpty() }.filter { it.isNotEmpty() })
                 .orElse(committedLastFmKey)
-                .get()
-                .trim()
-        val lastFmSecret =
-            providers
-                .gradleProperty("LASTFM_SECRET")
-                .filter { it.isNotEmpty() }
-                .orElse(providers.environmentVariable("LASTFM_SECRET").filter { it.isNotEmpty() })
-                .orElse(providers.provider { localProperties.getProperty("LASTFM_SECRET").orEmpty() }.filter { it.isNotEmpty() })
-                .orElse(committedLastFmSecret)
                 .get()
                 .trim()
         val isReleaseTask =
@@ -575,7 +565,6 @@ val generateBuildConfig =
             "SENTRY_DSN is not a valid Sentry DSN"
         }
         inputs.property("lastFmKey", buildsFoss.map { if (it) committedLastFmKey else lastFmKey })
-        inputs.property("lastFmSecret", buildsFoss.map { if (it) committedLastFmSecret else lastFmSecret })
         inputs.property("lyprioBaseUrl", buildsFoss.map { if (it) "" else lyprioBaseUrl })
         inputs.property("lyprioHmacKey", buildsFoss.map { if (it) "" else lyprioHmacKey })
         inputs.property("sentryDsn", buildsFoss.map { if (it) "" else sentryDsn })
@@ -596,7 +585,6 @@ val generateBuildConfig =
 
                 object BuildConfig {
                     const val LASTFM_API_KEY = "${inputs.properties["lastFmKey"]}"
-                    const val LASTFM_SECRET = "${inputs.properties["lastFmSecret"]}"
                     const val LYPRIO_BASE_URL = "${inputs.properties["lyprioBaseUrl"]}"
                     const val LYPRIO_HMAC_KEY = "${inputs.properties["lyprioHmacKey"]}"
                     const val SENTRY_DSN = "${inputs.properties["sentryDsn"]}"

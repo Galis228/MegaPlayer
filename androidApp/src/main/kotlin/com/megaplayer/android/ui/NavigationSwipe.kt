@@ -33,16 +33,21 @@ internal fun swipeTarget(
     forward: Boolean,
     betweenTabs: Boolean,
     betweenSections: Boolean,
-    hideShorts: Boolean,
+    sections: List<AppSection>,
+    startTab: (AppSection) -> Screen,
 ): SwipeTarget? {
     val step = if (forward) 1 else -1
     val tabs = section.tabs
     if (betweenTabs && tab in tabs) tabs.getOrNull(tabs.indexOf(tab) + step)?.let { return SwipeTarget(section, it) }
     if (!betweenSections) return null
-    val sections = AppSection.entries.filter { it != AppSection.Shorts || !hideShorts }
     val next = sections.getOrNull(sections.indexOf(section) + step)?.takeIf { section in sections } ?: return null
     // Going back over the tabs enters the part from its end.
-    val entered = if (!forward && betweenTabs) next.tabs.lastOrNull() else next.tabs.firstOrNull()
+    val entered =
+        when {
+            !betweenTabs -> startTab(next)
+            forward -> next.tabs.firstOrNull()
+            else -> next.tabs.lastOrNull()
+        }
     return SwipeTarget(next, entered ?: Screen.Home)
 }
 

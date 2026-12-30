@@ -154,12 +154,11 @@ fun OnboardingContent(
     welcomeContent: @Composable (Modifier) -> Unit,
     featureContent: @Composable (OnboardingPage) -> Unit,
     modifier: Modifier = Modifier,
-    preferredActionModifier: Modifier = Modifier,
     previousContent: OnboardingPageContent? = null,
 ) {
     var paused by rememberSaveable { mutableStateOf(false) }
     OnboardingTransition(content, previousContent) { page ->
-        OnboardingPageLayout(page, welcomeContent, featureContent, modifier, preferredActionModifier, paused) { paused = it }
+        OnboardingPageLayout(page, welcomeContent, featureContent, modifier, paused) { paused = it }
     }
 }
 
@@ -169,7 +168,6 @@ private fun OnboardingPageLayout(
     welcomeContent: @Composable (Modifier) -> Unit,
     featureContent: @Composable (OnboardingPage) -> Unit,
     modifier: Modifier = Modifier,
-    preferredActionModifier: Modifier,
     paused: Boolean,
     onPausedChange: (Boolean) -> Unit,
 ) {
@@ -307,7 +305,6 @@ private fun OnboardingPageLayout(
                 }
                 OnboardingBottomActions(
                     content,
-                    preferredActionModifier,
                     Modifier
                         .fillMaxWidth()
                         .heightIn(max = availableHeight * 0.45f)
@@ -322,7 +319,6 @@ private fun OnboardingPageLayout(
 @Composable
 private fun OnboardingBottomActions(
     content: OnboardingPageContent,
-    preferredActionModifier: Modifier,
     modifier: Modifier,
 ) {
     val secondaryWeight by animateFloatAsState(
@@ -341,7 +337,7 @@ private fun OnboardingBottomActions(
                 TextButton(
                     onClick = content.onSecondary ?: {},
                     enabled = !content.isWorking,
-                    modifier = preferredActionModifier.weight(secondaryWeight.coerceAtLeast(0.001f)).heightIn(min = 56.dp),
+                    modifier = Modifier.weight(secondaryWeight.coerceAtLeast(0.001f)).heightIn(min = 56.dp),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(secondary) }
             } ?: run {
@@ -352,7 +348,7 @@ private fun OnboardingBottomActions(
             onClick = content.onPrimary,
             enabled = !content.isWorking,
             modifier =
-                (if (content.secondaryLabel == null) preferredActionModifier else Modifier)
+                Modifier
                     .weight(if (content.page == OnboardingPage.WELCOME) 1f else 3f - secondaryWeight)
                     .heightIn(min = if (content.page == OnboardingPage.WELCOME) 64.dp else 56.dp),
             shapes = ButtonDefaults.shapes(),

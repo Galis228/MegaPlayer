@@ -120,8 +120,14 @@ object ResumeStore {
         }
     }
 
-    /** Where to start a file: the saved spot, or the beginning if barely started or already watched. */
+    /** Where to start a file: the saved spot, or the beginning if that is chosen in the settings. */
     fun startPosition(
+        context: Context,
+        uri: Uri,
+    ): Long = if (Settings.shared.videoResume) savedPosition(context, uri) else 0L
+
+    /** The saved spot, or the beginning if barely started or already watched. */
+    fun savedPosition(
         context: Context,
         uri: Uri,
     ): Long =
@@ -140,49 +146,6 @@ object ResumeStore {
         context: Context,
         uri: Uri,
     ) = prefs(context).edit { remove(uri.toString()) }
-}
-
-object VideoSettings {
-    private const val PREFS = "video_settings"
-
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
-    fun backgroundPlay(context: Context) = prefs(context).getBoolean("background_play", false)
-
-    fun setBackgroundPlay(
-        context: Context,
-        value: Boolean,
-    ) = prefs(context).edit { putBoolean("background_play", value) }
-
-    fun autoPip(context: Context) = prefs(context).getBoolean("auto_pip", true)
-
-    fun setAutoPip(
-        context: Context,
-        value: Boolean,
-    ) = prefs(context).edit { putBoolean("auto_pip", value) }
-
-    fun librarySort(context: Context): String? = prefs(context).getString("library_sort", null)
-
-    fun setLibrarySort(
-        context: Context,
-        value: String,
-    ) = prefs(context).edit { putString("library_sort", value) }
-
-    fun seekStepSec() = Settings.shared.videoSeekStepSeconds
-
-    fun setSeekStepSec(value: Int) {
-        Settings.shared.videoSeekStepSeconds = value
-    }
-
-    /** The step moved into the common settings; what was chosen before stays. */
-    fun migrateSeekStep(context: Context) {
-        val prefs = prefs(context)
-        if (!prefs.contains(OLD_SEEK_STEP)) return
-        Settings.shared.videoSeekStepSeconds = prefs.getInt(OLD_SEEK_STEP, 10)
-        prefs.edit { remove(OLD_SEEK_STEP) }
-    }
-
-    private const val OLD_SEEK_STEP = "seek_step"
 }
 
 fun formatDuration(ms: Long): String {

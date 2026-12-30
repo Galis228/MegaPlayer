@@ -48,8 +48,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,7 +73,6 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -92,10 +93,10 @@ import com.megaplayer.android.ui.component.LocalAppHeaderState
 import com.megaplayer.android.ui.theme.DarkStatusBarEffect
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.CaptionOptions
-import com.megaplayer.android.video.CaptionsOverlay
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.video.QualityOptions
 import com.megaplayer.android.video.SheetRow
+import com.megaplayer.android.video.ShortCaptions
 import com.megaplayer.android.video.SpeedOptions
 import com.megaplayer.android.video.VideoPlayback
 import com.megaplayer.android.video.VideoSeekState
@@ -104,10 +105,12 @@ import com.megaplayer.android.video.formatDuration
 import com.megaplayer.android.video.quickStartLoadControl
 import com.megaplayer.android.video.speedLabel
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.settings.ShortsEndAction
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class YouTubeShortsViewModel : ViewModel() {
@@ -204,6 +207,9 @@ private class ShortsPlayback {
 
     /** A finger held on the picture plays it faster. */
     var boosted by mutableStateOf(false)
+
+    /** Comments or settings of a video are open, so another video must not take their place. */
+    var sheetOpen by mutableStateOf(false)
 }
 
 @OptIn(UnstableApi::class)
@@ -267,9 +273,23 @@ private fun ShortsFeed(
     val player = remember { createShortsPlayer(context.applicationContext) }
     val shorts = viewModel.shorts
     val pager = rememberPagerState(initialPage = viewModel.page) { viewModel.shorts.size }
+    val scope = rememberCoroutineScope()
 
     DisposableEffect(player) {
-        val listener = ShortsListener(player, playback)
+        val listener =
+            ShortsListener(player, playback) {
+                val from = pager.settledPage
+                val canGoOn = from + 1 < pager.pageCount && !playback.sheetOpen && !pager.isScrollInProgress
+                if (canGoOn) {
+                    scope.launch {
+                        // A finger may stop the page on its way and bring it back.
+                        runCatching { pager.animateScrollToPage(from + 1) }
+                        snapshotFlow { pager.isScrollInProgress }.first { !it }
+                        if (pager.settledPage == from) player.playAgain()
+                    }
+                }
+                canGoOn
+            }
         player.addListener(listener)
         onDispose {
             // The pause reports what was watched before the player is gone.
@@ -436,11 +456,16 @@ private fun ShortPage(
         if (active) {
             when {
                 playback.failed -> {
+                    val sponsorsOnly = rememberSponsorsOnly(short.id, failed = true)
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.align(Alignment.Center).padding(horizontal = 72.dp),
                     ) {
-                        Text("Видео не открылось", color = Color.White, textAlign = TextAlign.Center)
+                        Text(
+                            if (sponsorsOnly) SPONSORS_ONLY_MESSAGE else "Видео не открылось",
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                        )
                         TextButton(onClick = {
                             playback.failed = false
                             player.prepare()
@@ -469,12 +494,7 @@ private fun ShortPage(
             }
         }
         if (active) {
-            CaptionsOverlay(
-                short.id,
-                player,
-                fontSize = 16.sp,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(start = 14.dp, end = 76.dp, bottom = bottom + 150.dp),
-            )
+            ShortCaptions(short.id, player, bottom)
         }
         ShortButtons(
             short,
@@ -629,11 +649,17 @@ private fun ShortButtons(
             if (rating == YouTubeRating.Dislike) MegaPlayerIcons.Filled.ThumbDown else MegaPlayerIcons.Outlined.ThumbDown,
             "Не нравится",
         ) { rate(YouTubeRating.Dislike) }
-        if (details?.commentsToken != null) {
+        if (details?.commentsToken != null && Settings.shared.youtubeShowComments) {
             RoundButton(YouTubeIcons.Comment, "Комментарии", details.comments) { commentsOpen = true }
         }
         RoundButton(MegaPlayerIcons.Outlined.Share, "Поделиться") { context.shareText(shareUrl(short.id)) }
         RoundButton(MegaPlayerIcons.Outlined.Tune, "Качество, скорость и субтитры") { settingsOpen = true }
+    }
+    if (commentsOpen || settingsOpen) {
+        DisposableEffect(playback) {
+            playback.sheetOpen = true
+            onDispose { playback.sheetOpen = false }
+        }
     }
     if (settingsOpen) ShortSettings(short.id, player, playback) { settingsOpen = false }
     val token = details?.commentsToken
@@ -763,7 +789,7 @@ private fun ShortInfo(
     }
 }
 
-private fun YouTubeShort.toVideo() = YouTubeVideo(id = id, title = title, thumbnail = thumbnail)
+private fun YouTubeShort.toVideo() = YouTubeVideo(id = id, title = title, thumbnail = thumbnail, sponsorsOnly = sponsorsOnly)
 
 @OptIn(UnstableApi::class)
 private fun createShortsPlayer(context: Context): ExoPlayer =
@@ -781,18 +807,38 @@ private fun createShortsPlayer(context: Context): ExoPlayer =
         ).setHandleAudioBecomingNoisy(true)
         .build()
         .also {
-            // The end of a video starts it again instead of going on to the next one.
+            // What follows the end of a video is chosen in the settings; the pages turn together with it.
             it.pauseAtEndOfMediaItems = true
             it.addListener(YouTubePlaybackListener(context, it, shorts = true))
         }
 
+private fun Player.playAgain() {
+    seekTo(currentMediaItemIndex, 0L)
+    play()
+}
+
 private class ShortsListener(
     private val player: ExoPlayer,
     private val playback: ShortsPlayback,
+    /** Turns to the next video; false if that is not possible now. */
+    private val showNext: () -> Boolean,
 ) : Player.Listener {
-    private fun again() {
-        player.seekTo(player.currentMediaItemIndex, 0L)
-        player.play()
+    private fun ended() {
+        when (Settings.shared.shortsEndAction) {
+            ShortsEndAction.LOOP -> {
+                player.playAgain()
+            }
+
+            ShortsEndAction.NEXT -> {
+                if (!showNext()) player.playAgain()
+            }
+
+            ShortsEndAction.STOP -> {
+                player.pause()
+                player.seekTo(player.currentMediaItemIndex, 0L)
+                playback.pausedByUser = true
+            }
+        }
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -807,13 +853,13 @@ private class ShortsListener(
         playWhenReady: Boolean,
         reason: Int,
     ) {
-        if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) again()
+        if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) ended()
     }
 
     override fun onPlaybackStateChanged(playbackState: Int) {
         playback.buffering = playbackState == Player.STATE_BUFFERING
         if (playbackState != Player.STATE_IDLE) playback.failed = false
-        if (playbackState == Player.STATE_ENDED && player.playWhenReady) again()
+        if (playbackState == Player.STATE_ENDED && player.playWhenReady) ended()
     }
 
     override fun onMediaItemTransition(

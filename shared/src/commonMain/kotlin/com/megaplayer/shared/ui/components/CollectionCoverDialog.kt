@@ -22,7 +22,6 @@ import com.megaplayer.shared.generated.resources.playlist_cover_update_failed
 import com.megaplayer.shared.generated.resources.playlist_cover_youtube
 import com.megaplayer.shared.generated.resources.remove_custom_image
 import com.megaplayer.shared.ui.theme.MdSpacing
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,7 +72,7 @@ fun CollectionCoverDialog(
                 TextButton(
                     onClick = onChoose,
                     enabled = !busy,
-                    modifier = Modifier.tvFocusHighlight(CircleShape),
+                    modifier = Modifier.focusOutline(CircleShape),
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(Res.string.choose_cover_image))
@@ -82,7 +81,7 @@ fun CollectionCoverDialog(
                     TextButton(
                         onClick = onRemove,
                         enabled = !busy,
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                        modifier = Modifier.focusOutline(CircleShape),
                         shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(stringResource(Res.string.remove_custom_image))

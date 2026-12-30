@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.ButtonDefaults
@@ -39,6 +40,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -130,7 +132,6 @@ import com.megaplayer.shared.state.AlbumLikeState
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.state.SongLikeState
 import com.megaplayer.shared.state.UploadNotificationState
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.ChipShelf
 import com.megaplayer.shared.ui.components.FabMenuPopup
@@ -142,6 +143,7 @@ import com.megaplayer.shared.ui.components.PlaylistEditor
 import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.RefreshIndicator
 import com.megaplayer.shared.ui.components.ScrollingAddButton
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isLikedAsState
 import com.megaplayer.shared.ui.components.rememberScrollingFabState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -158,8 +160,6 @@ import com.megaplayer.shared.ui.screens.LibraryFilter
 import com.megaplayer.shared.ui.screens.libraryAutoPlaylists
 import com.megaplayer.shared.ui.screens.libraryContentText
 import com.megaplayer.shared.ui.screens.rememberLibrarySearchScrollState
-import com.megaplayer.shared.ui.tv.TvTextField
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.utils.ShareUrls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -819,35 +819,31 @@ fun LibraryScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        if (LocalIsTv.current) {
-            Box(Modifier.fillMaxSize()) { content() }
-        } else {
-            var userRefreshing by remember { mutableStateOf(false) }
-            val isLoadingNow by rememberUpdatedState(uiState.isRefreshing)
-            LaunchedEffect(userRefreshing) {
-                if (!userRefreshing) return@LaunchedEffect
-                withTimeoutOrNull(1_500L) { snapshotFlow { isLoadingNow }.first { it } }
-                snapshotFlow { isLoadingNow }.first { !it }
-                userRefreshing = false
-            }
-            val refreshState = rememberPullToRefreshState()
-            PullToRefreshBox(
-                isRefreshing = userRefreshing,
-                onRefresh = {
-                    userRefreshing = true
-                    if (networkAvailable && !isLoadingNow) viewModel.shared.refresh()
-                },
-                state = refreshState,
-                indicator = {
-                    RefreshIndicator(
-                        state = refreshState,
-                        isRefreshing = userRefreshing,
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = topPadding),
-                    )
-                },
-                modifier = Modifier.fillMaxSize(),
-            ) { content() }
+        var userRefreshing by remember { mutableStateOf(false) }
+        val isLoadingNow by rememberUpdatedState(uiState.isRefreshing)
+        LaunchedEffect(userRefreshing) {
+            if (!userRefreshing) return@LaunchedEffect
+            withTimeoutOrNull(1_500L) { snapshotFlow { isLoadingNow }.first { it } }
+            snapshotFlow { isLoadingNow }.first { !it }
+            userRefreshing = false
         }
+        val refreshState = rememberPullToRefreshState()
+        PullToRefreshBox(
+            isRefreshing = userRefreshing,
+            onRefresh = {
+                userRefreshing = true
+                if (networkAvailable && !isLoadingNow) viewModel.shared.refresh()
+            },
+            state = refreshState,
+            indicator = {
+                RefreshIndicator(
+                    state = refreshState,
+                    isRefreshing = userRefreshing,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = topPadding),
+                )
+            },
+            modifier = Modifier.fillMaxSize(),
+        ) { content() }
 
         ScrollingAddButton(
             label = stringResource(Res.string.new_playlist),
@@ -864,7 +860,7 @@ fun LibraryScreen(
             ) {
                 DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                     DropdownMenuItem(
-                        modifier = Modifier.tvFocusHighlight(groupedMenuItemShapes(0, 2).shape).navigationPopupSource(),
+                        modifier = Modifier.focusOutline(groupedMenuItemShapes(0, 2).shape).navigationPopupSource(),
                         text = { Text(stringResource(Res.string.create_playlist)) },
                         shape = groupedMenuItemShapes(0, 2).shape,
                         onClick = {
@@ -875,7 +871,7 @@ fun LibraryScreen(
                         },
                     )
                     DropdownMenuItem(
-                        modifier = Modifier.tvFocusHighlight(groupedMenuItemShapes(1, 2).shape),
+                        modifier = Modifier.focusOutline(groupedMenuItemShapes(1, 2).shape),
                         text = { Text(stringResource(Res.string.import_playlist)) },
                         shape = groupedMenuItemShapes(1, 2).shape,
                         onClick = {
@@ -989,7 +985,11 @@ private fun PlaylistNameDialog(
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TvTextField(state = state, label = stringResource(Res.string.playlist_name))
+                OutlinedTextField(
+                    state = state,
+                    label = { Text(stringResource(Res.string.playlist_name)) },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                )
                 destination()
             }
         },
@@ -997,12 +997,12 @@ private fun PlaylistNameDialog(
             TextButton(
                 enabled = state.text.isNotBlank(),
                 onClick = onConfirm,
-                modifier = Modifier.tvFocusHighlight(CircleShape),
+                modifier = Modifier.focusOutline(CircleShape),
                 shapes = ButtonDefaults.shapes(),
             ) { Text(confirmLabel) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = onDismiss, modifier = Modifier.focusOutline(CircleShape), shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(Res.string.cancel))
             }
         },
