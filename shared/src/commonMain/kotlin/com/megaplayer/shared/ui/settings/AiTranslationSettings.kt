@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -26,9 +27,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,8 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.api.lyrics.AiModelCatalog
@@ -52,17 +53,24 @@ import com.megaplayer.shared.api.lyrics.AiProviderGroup
 import com.megaplayer.shared.api.lyrics.AiProviderPreset
 import com.megaplayer.shared.api.lyrics.AiProviderPresets
 import com.megaplayer.shared.generated.resources.*
-import com.megaplayer.shared.ui.components.BasicAlertDialog
+import com.megaplayer.shared.ui.components.GroupSheetContent
+import com.megaplayer.shared.ui.components.ModalBottomSheet
+import com.megaplayer.shared.ui.components.SheetChoice
+import com.megaplayer.shared.ui.components.SheetChoiceRow
+import com.megaplayer.shared.ui.components.SheetIcon
+import com.megaplayer.shared.ui.components.SheetLabel
+import com.megaplayer.shared.ui.components.SheetTitle
 import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
+import org.jetbrains.compose.resources.stringResource
+import org.koin.mp.KoinPlatform
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
-import org.jetbrains.compose.resources.stringResource
-import org.koin.mp.KoinPlatform
 
 @Composable
 internal fun AiPickerRow(
@@ -100,40 +108,21 @@ internal fun AiPickerRow(
 }
 
 @Composable
-private fun AiDialog(
-    onDismiss: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-        ) { content() }
-    }
-}
-
-@Composable
-private fun AiChoiceRow(
+private fun AiModelRow(
+    title: String,
+    description: String?,
     selected: Boolean,
+    index: Int,
+    count: Int,
     onClick: () -> Unit,
-    content: @Composable () -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .selectable(
-                    selected = selected,
-                    role = Role.RadioButton,
-                    onClick = onClick,
-                ).padding(horizontal = 24.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(Modifier.weight(1f)) { content() }
-        if (selected) Icon(MegaPlayerIcons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary)
-    }
+    SheetChoiceRow(
+        option = SheetChoice(title, title, description),
+        chosen = selected,
+        index = index,
+        count = count,
+        modifier = Modifier.selectable(selected, role = Role.RadioButton, onClick = onClick),
+    ) { RadioButton(selected = selected, onClick = null) }
 }
 
 @Composable
@@ -151,6 +140,8 @@ internal fun AiProviderPicker(
         ExpressiveSelectionMenu(
             expanded = open,
             onDismissRequest = { open = false },
+            title = stringResource(Res.string.ai_provider),
+            icon = MegaPlayerIcons.Outlined.Translate,
             options = AiProviderPresets.all,
             selectedOption = selected,
             optionLabel = { lyricsAiProviderLabel(it.id) },
@@ -215,31 +206,31 @@ internal fun AiModelPicker(
         open = false
         onSelected(id)
     }
-    AiDialog({ open = false }) {
-        Column(Modifier.padding(top = 24.dp)) {
-            Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                TextButton({ reload++ }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.refresh)) }
+    ModalBottomSheet(onDismissRequest = { open = false }, sheetState = rememberWholeSheetState()) {
+        GroupSheetContent(title = null, scrolls = false) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SheetTitle(title, Modifier.weight(1f), leading = { SheetIcon(MegaPlayerIcons.Outlined.Translate) })
+                IconButton({ reload++ }, shapes = IconButtonDefaults.shapes()) {
+                    Icon(MegaPlayerIcons.Outlined.Refresh, stringResource(Res.string.refresh))
+                }
             }
             OutlinedTextField(
                 state = query,
                 label = { Text(stringResource(Res.string.ai_model_search)) },
                 lineLimits = TextFieldLineLimits.SingleLine,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth(),
             )
-            DragScrollableColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+            DragScrollableColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (allowBlank && query.text.isBlank()) {
                     item(key = "blank") {
-                        AiChoiceRow(model.isBlank(), { pick("") }) { Text(blankLabel, style = MaterialTheme.typography.bodyLarge) }
+                        AiModelRow(blankLabel, null, model.isBlank(), 0, 1) { pick("") }
                     }
                 }
                 val typed = query.text.toString().trim()
                 val models = (state as? ModelsState.Loaded)?.models.orEmpty()
                 if (!freeOnly && typed.isNotEmpty() && models.none { it.id == typed }) {
                     item(key = "custom") {
-                        AiChoiceRow(false, { pick(typed) }) {
-                            Text("${stringResource(Res.string.ai_model_custom_id)}: $typed", style = MaterialTheme.typography.bodyLarge)
-                        }
+                        AiModelRow("${stringResource(Res.string.ai_model_custom_id)}: $typed", null, false, 0, 1) { pick(typed) }
                     }
                 }
                 when (val current = state) {
@@ -249,7 +240,7 @@ internal fun AiModelPicker(
 
                     ModelsState.Failed -> {
                         item(key = "failed") {
-                            Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
+                            Column(Modifier.padding(horizontal = 8.dp, vertical = 12.dp)) {
                                 Text(
                                     stringResource(
                                         if (apiKey.isBlank() &&
@@ -284,22 +275,19 @@ internal fun AiModelPicker(
                                 Text(
                                     stringResource(Res.string.ai_model_none_found),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
                                 )
                             }
                         }
                         if (recommended.isNotEmpty()) {
                             item(key = "recommended") {
-                                Text(
-                                    stringResource(Res.string.ai_model_recommended),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() },
-                                )
+                                SheetLabel(stringResource(Res.string.ai_model_recommended))
                             }
                         }
-                        items(recommended, key = { it.id }) { info ->
-                            AiChoiceRow(info.id == model, { pick(info.id) }) { AiModelDetails(info, catalog, preset) }
+                        itemsIndexed(recommended, key = { _, info -> info.id }) { index, info ->
+                            AiModelRow(info.name, aiModelDetails(info, catalog, preset), info.id == model, index, recommended.size) {
+                                pick(info.id)
+                            }
                         }
                         // Search, and a model picked from the full list, must stay visible.
                         val othersVisible = showAll || typed.isNotEmpty() || recommended.isEmpty() || others.any { it.id == model }
@@ -308,30 +296,23 @@ internal fun AiModelPicker(
                                 TextButton(
                                     onClick = { showAll = true },
                                     shapes = ButtonDefaults.shapes(),
-                                    modifier = Modifier.padding(horizontal = 12.dp),
                                 ) { Text(stringResource(Res.string.ai_model_show_all)) }
                             }
                         }
                         if (others.isNotEmpty() && othersVisible) {
                             if (recommended.isNotEmpty()) {
                                 item(key = "others") {
-                                    Text(
-                                        stringResource(Res.string.ai_model_others),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() },
-                                    )
+                                    SheetLabel(stringResource(Res.string.ai_model_others))
                                 }
                             }
-                            items(others, key = { it.id }) { info ->
-                                AiChoiceRow(info.id == model, { pick(info.id) }) { AiModelDetails(info, catalog, preset) }
+                            itemsIndexed(others, key = { _, info -> info.id }) { index, info ->
+                                AiModelRow(info.name, aiModelDetails(info, catalog, preset), info.id == model, index, others.size) {
+                                    pick(info.id)
+                                }
                             }
                         }
                     }
                 }
-            }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
-                TextButton({ open = false }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
             }
         }
     }
@@ -339,7 +320,7 @@ internal fun AiModelPicker(
 
 @Composable
 private fun AiModelSkeleton() {
-    Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val shape = MaterialTheme.shapes.small
         Box(
             Modifier
@@ -358,39 +339,33 @@ private fun AiModelSkeleton() {
     }
 }
 
+/** The model's id, and its price and speed on a line below. */
 @Composable
-private fun AiModelDetails(
+private fun aiModelDetails(
     info: AiModelInfo,
     catalog: AiModelCatalog,
     preset: AiProviderPreset,
-) {
+): String {
     val speed by produceState<Double?>(null, info.id) { if (preset.id == "OpenRouter") value = catalog.throughput(info.id) }
-    Column {
-        Text(info.name, style = MaterialTheme.typography.bodyLarge)
-        if (info.name !=
-            info.id
-        ) {
-            Text(info.id, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        val price =
-            when {
-                info.free -> {
-                    stringResource(Res.string.ai_model_free)
-                }
-
-                info.inputUsdPerMTok != null && info.outputUsdPerMTok != null -> {
-                    stringResource(Res.string.ai_model_price, formatUsd(info.inputUsdPerMTok), formatUsd(info.outputUsdPerMTok))
-                }
-
-                else -> {
-                    null
-                }
+    val price =
+        when {
+            info.free -> {
+                stringResource(Res.string.ai_model_free)
             }
-        val tps = speed?.let { stringResource(Res.string.ai_model_speed, it.roundToInt().toString()) }
-        listOfNotNull(price, tps).takeIf { it.isNotEmpty() }?.let {
-            Text(it.joinToString("  ·\u00a0\u00a0"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+
+            info.inputUsdPerMTok != null && info.outputUsdPerMTok != null -> {
+                stringResource(Res.string.ai_model_price, formatUsd(info.inputUsdPerMTok), formatUsd(info.outputUsdPerMTok))
+            }
+
+            else -> {
+                null
+            }
         }
-    }
+    val tps = speed?.let { stringResource(Res.string.ai_model_speed, it.roundToInt().toString()) }
+    return listOfNotNull(
+        info.id.takeIf { it != info.name },
+        listOfNotNull(price, tps).joinToString(" · ").takeIf { it.isNotEmpty() },
+    ).joinToString("\n")
 }
 
 internal fun formatUsd(value: Double): String {

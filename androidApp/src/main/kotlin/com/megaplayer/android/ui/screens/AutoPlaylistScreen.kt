@@ -1316,6 +1316,8 @@ fun AutoPlaylistScreen(
     PopupVisibility(visible = showClearConfirmation) {
         AlertDialog(
             onDismissRequest = { showClearConfirmation = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+            destructive = true,
             title = {
                 Text(
                     stringResource(
@@ -1360,6 +1362,8 @@ fun AutoPlaylistScreen(
     PopupContent(pendingRemovalIds) { removalIds ->
         AlertDialog(
             onDismissRequest = { pendingRemovalIds = null },
+            icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+            destructive = true,
             title = {
                 val count = removalIds.size
                 Text(pluralStringResource(Res.plurals.stored_remove_selected_title, count, count))
@@ -1384,7 +1388,7 @@ fun AutoPlaylistScreen(
                         }
                     },
                     shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.remove), color = MaterialTheme.colorScheme.error) }
+                ) { Text(stringResource(Res.string.remove)) }
             },
             dismissButton = {
                 TextButton(

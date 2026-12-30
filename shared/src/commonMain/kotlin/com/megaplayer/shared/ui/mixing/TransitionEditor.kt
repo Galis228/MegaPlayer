@@ -331,6 +331,8 @@ private fun TransitionDiscardDialog(guard: TransitionDiscardGuard) {
     guard.pending?.let { leave ->
         AlertDialog(
             onDismissRequest = { guard.pending = null },
+            icon = { Icon(MegaPlayerIcons.Outlined.Undo, contentDescription = null) },
+            destructive = true,
             title = { Text(stringResource(Res.string.mixing_discard_title)) },
             text = { Text(stringResource(Res.string.mixing_discard_message)) },
             confirmButton = {

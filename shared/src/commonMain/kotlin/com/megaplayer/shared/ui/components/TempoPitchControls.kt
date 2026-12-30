@@ -2,15 +2,15 @@
 
 package com.megaplayer.shared.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -19,6 +19,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -34,9 +36,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
@@ -64,8 +68,6 @@ import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.SliderDetents
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.navigation.navigationPopupSource
-import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.utils.formatPlaybackPitch
 import com.megaplayer.shared.utils.formatPlaybackSpeed
 import com.megaplayer.shared.utils.parseTempoPitchInput
@@ -130,7 +132,9 @@ fun TempoPitchControls(
     presets.firstOrNull { it.id == deletingPresetId }?.let { preset ->
         AlertDialog(
             onDismissRequest = { deletingPresetId = null },
+            icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
             text = { Text(stringResource(Res.string.tempo_pitch_delete_preset, preset.name)) },
+            destructive = true,
             confirmButton = {
                 TextButton(onClick = {
                     Settings.shared.deleteTempoPitchPreset(preset.id)
@@ -145,9 +149,10 @@ fun TempoPitchControls(
             },
         )
     }
-    Column(Modifier.verticalScrollWithDrag(rememberScrollState())) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TempoPitchSlider(
             label = speedLabel,
+            icon = MegaPlayerIcons.Outlined.Speed,
             value = speed,
             defaultValue = 1f,
             valueText = stringResource(Res.string.playback_speed_value, formatPlaybackSpeed(speed)),
@@ -157,66 +162,71 @@ fun TempoPitchControls(
             onValueChange = applySpeed,
         )
         if (!varispeed && onPitchChange != null) {
-            Spacer(Modifier.height(16.dp))
             TempoPitchSlider(
                 label = pitchLabel,
+                icon = MegaPlayerIcons.Outlined.MusicNote,
                 value = semitones,
                 defaultValue = 0f,
                 valueText = formatPlaybackPitch(semitones),
                 range = -12f..12f,
                 steps = 479,
-                showTicks = false,
                 onValueChange = { onPitchChange(semitonesToPlaybackPitch(it)) },
             )
         }
-        TextButton(modifier = Modifier.navigationPopupSource(), onClick = {
-            presetName.setTextAndPlaceCursorAtEnd("")
-            savingPreset = true
-        }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.tempo_pitch_save_preset)) }
         if (presets.isNotEmpty()) {
-            Text(stringResource(Res.string.tempo_pitch_presets))
-            presets.forEach { preset ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(
+            SheetLabel(stringResource(Res.string.tempo_pitch_presets))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                presets.forEach { preset ->
+                    InputChip(
+                        selected = false,
                         onClick = { preset.apply(speedEnabled, varispeed, onSpeedChange, onPitchChange) },
                         enabled = preset.canApply(speedEnabled, varispeed, onPitchChange != null),
-                        modifier = Modifier.weight(1f),
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(preset.name) }
-                    TextButton(
-                        onClick = { deletingPresetId = preset.id },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.delete)) }
+                        label = { Text(preset.name) },
+                        trailingIcon = {
+                            Icon(
+                                MegaPlayerIcons.Default.Close,
+                                contentDescription = stringResource(Res.string.delete),
+                                modifier = Modifier.size(24.dp).clip(CircleShape).clickable { deletingPresetId = preset.id },
+                            )
+                        },
+                    )
                 }
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(
-                onClick = {
-                    if (speedEnabled) applySpeed(1f)
-                    if (!varispeed) onPitchChange?.invoke(1f)
-                },
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.reset)) }
-            Spacer(Modifier.width(8.dp))
-            Button(onClick = onDone, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.done)) }
-        }
+        TileGrid(
+            listOf(
+                PlayerMenuAction(
+                    icon = MegaPlayerIcons.Outlined.Save,
+                    title = stringResource(Res.string.tempo_pitch_save_preset),
+                    opensMenu = true,
+                    onClick = {
+                        presetName.setTextAndPlaceCursorAtEnd("")
+                        savingPreset = true
+                    },
+                ),
+            ),
+        )
+        SheetButtons(
+            confirmText = stringResource(Res.string.done),
+            onConfirm = onDone,
+            dismissText = stringResource(Res.string.reset),
+            onDismiss = {
+                if (speedEnabled) applySpeed(1f)
+                if (!varispeed) onPitchChange?.invoke(1f)
+            },
+        )
     }
 }
 
 @Composable
 private fun TempoPitchSlider(
     label: String,
+    icon: ImageVector,
     value: Float,
     defaultValue: Float,
     valueText: String,
     range: ClosedFloatingPointRange<Float>,
     steps: Int,
-    showTicks: Boolean = true,
     enabled: Boolean = true,
     onValueChange: (Float) -> Unit,
 ) {
@@ -224,51 +234,46 @@ private fun TempoPitchSlider(
     val detents = remember(range, steps) { SliderDetents(range, steps, value) }
     detents.reset(value)
     var editing by rememberSaveable { mutableStateOf(false) }
-    Text(label)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { editing = true }, enabled = enabled, shapes = ButtonDefaults.shapes()) { Text(valueText) }
-        Spacer(Modifier.weight(1f))
-        TextButton(
-            onClick = { onValueChange(defaultValue) },
-            enabled = enabled && value != defaultValue,
-            shapes = ButtonDefaults.shapes(),
-        ) {
-            Text(stringResource(Res.string.reset))
+    SheetCard {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+            Text(label, Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
+            if (value != defaultValue) {
+                IconButton(onClick = { onValueChange(defaultValue) }, enabled = enabled, shapes = IconButtonDefaults.shapes()) {
+                    Icon(MegaPlayerIcons.Outlined.RestartAlt, contentDescription = stringResource(Res.string.reset))
+                }
+            }
+            TextButton(onClick = { editing = true }, enabled = enabled, shapes = ButtonDefaults.shapes()) { Text(valueText) }
         }
-    }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(
-            onClick = { onValueChange(stepTempoPitchValue(value, -0.05f, range)) },
-            enabled = enabled && value > range.start,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(MegaPlayerIcons.Filled.Remove, stringResource(Res.string.tempo_pitch_decrease, label))
-        }
-        val sliderState = rememberSliderState(value = value.coerceIn(range), trackRange = range, steps = steps)
-        sliderState.shouldAutoSnap = false
-        sliderState.value = value.coerceIn(range)
-        Slider(
-            state = sliderState,
-            onValueChange = {
-                val snapped = (it * 20).roundToInt() / 20f
-                if (detents.moved(snapped)) haptics.perform(HapticEvent.SEGMENT_TICK)
-                onValueChange(snapped)
-            },
-            enabled = enabled,
-            modifier = Modifier.weight(1f).semantics { contentDescription = label },
-            colors =
-                if (showTicks) {
-                    SliderDefaults.colors()
-                } else {
-                    SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = { onValueChange(stepTempoPitchValue(value, -0.05f, range)) },
+                enabled = enabled && value > range.start,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(MegaPlayerIcons.Filled.Remove, stringResource(Res.string.tempo_pitch_decrease, label))
+            }
+            val sliderState = rememberSliderState(value = value.coerceIn(range), trackRange = range, steps = steps)
+            sliderState.shouldAutoSnap = false
+            sliderState.value = value.coerceIn(range)
+            Slider(
+                state = sliderState,
+                onValueChange = {
+                    val snapped = (it * 20).roundToInt() / 20f
+                    if (detents.moved(snapped)) haptics.perform(HapticEvent.SEGMENT_TICK)
+                    onValueChange(snapped)
                 },
-        )
-        IconButton(
-            onClick = { onValueChange(stepTempoPitchValue(value, 0.05f, range)) },
-            enabled = enabled && value < range.endInclusive,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(MegaPlayerIcons.Filled.Add, stringResource(Res.string.tempo_pitch_increase, label))
+                enabled = enabled,
+                modifier = Modifier.weight(1f).semantics { contentDescription = label },
+                colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
+            )
+            IconButton(
+                onClick = { onValueChange(stepTempoPitchValue(value, 0.05f, range)) },
+                enabled = enabled && value < range.endInclusive,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(MegaPlayerIcons.Filled.Add, stringResource(Res.string.tempo_pitch_increase, label))
+            }
         }
     }
     if (editing && enabled) {

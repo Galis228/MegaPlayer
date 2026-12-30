@@ -12,9 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import com.megaplayer.shared.ui.components.ExpressiveSwitch as SharedExpressiveSwitch
 import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
+import com.megaplayer.shared.ui.components.ExpressiveSwitch as SharedExpressiveSwitch
 
 @Composable
 fun switchSettingsItem(
@@ -89,6 +89,7 @@ fun <T> listChooserSettingsItem(
             ExpressiveSelectionMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
+                title = title,
                 options = options,
                 selectedOption = selectedOption,
                 optionLabel = optionToString,

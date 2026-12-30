@@ -104,7 +104,7 @@ internal fun DownloadsPage(
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
                 )
             }
-            WiFiLine(onlyWiFi, onOnlyWiFi)
+            WiFiLine(onlyWiFi, onOnlyWiFi, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
         if (downloads.isEmpty()) {
             item(key = "empty") {
@@ -137,6 +137,10 @@ internal fun DownloadsPage(
         val download = downloads.firstOrNull { it.id == chosen.id } ?: return@let
         AlertDialog(
             onDismissRequest = { removing = null },
+            icon = {
+                Icon(if (download.active) MegaPlayerIcons.Outlined.Close else MegaPlayerIcons.Outlined.Delete, contentDescription = null)
+            },
+            destructive = true,
             title = { Text(if (download.active) "Отменить скачивание?" else "Удалить видео с телефона?") },
             text = {
                 val received = download.transfer.received

@@ -214,7 +214,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Muusikavideote vaikimisi eraldusvõime</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automaatne</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Video resolutsioon</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Vaheta resolutsiooni selle muusikavideo jaoks</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Praegu mängimas</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Muusikavideod vahemälus</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Puhasta muusikavideote vahemälu</string>

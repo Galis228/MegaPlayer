@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -34,9 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -93,20 +91,29 @@ import com.megaplayer.android.ui.theme.DarkStatusBarEffect
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.CaptionOptions
 import com.megaplayer.android.video.InAppVideo
+import com.megaplayer.android.video.OptionPage
 import com.megaplayer.android.video.QualityOptions
-import com.megaplayer.android.video.SheetRow
 import com.megaplayer.android.video.ShortCaptions
 import com.megaplayer.android.video.SpeedOptions
 import com.megaplayer.android.video.VideoPlayback
 import com.megaplayer.android.video.VideoSeekState
-import com.megaplayer.android.video.captionsTitle
 import com.megaplayer.android.video.formatDuration
+import com.megaplayer.android.video.qualityTitle
 import com.megaplayer.android.video.quickStartLoadControl
 import com.megaplayer.android.video.speedLabel
+import com.megaplayer.android.video.speedText
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.ShortsEndAction
+import com.megaplayer.shared.ui.components.GroupSheetContent
+import com.megaplayer.shared.ui.components.ModalBottomSheet
+import com.megaplayer.shared.ui.components.PlayerMenuAction
+import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
+import com.megaplayer.shared.ui.components.PlayerMenuPrimaryActions
+import com.megaplayer.shared.ui.components.SheetChoice
 import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
+import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -680,7 +687,7 @@ private fun ShortButtons(
     }
 }
 
-private enum class ShortSetting { Quality, Speed, Captions }
+private enum class ShortSetting { Quality, Speed, Captions, End }
 
 @kotlin.OptIn(ExperimentalMaterial3Api::class)
 @OptIn(UnstableApi::class)
@@ -693,12 +700,51 @@ private fun ShortSettings(
 ) {
     val context = LocalContext.current
     var opened by remember { mutableStateOf<ShortSetting?>(null) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) {
+        NavigationBackHandler(enabled = opened != null) { opened = null }
         when (opened) {
             null -> {
-                SheetRow("Качество", YouTubeStreams.maxHeight(context)?.let { "${it}p" } ?: "Авто") { opened = ShortSetting.Quality }
-                SheetRow("Скорость", "${playback.speed}×") { opened = ShortSetting.Speed }
-                SheetRow("Субтитры", captionsTitle(videoId)) { opened = ShortSetting.Captions }
+                GroupSheetContent(
+                    "Настройки Shorts",
+                    icon = MegaPlayerIcons.Outlined.Tune,
+                    supportingText = "${qualityTitle()} · ${speedText(playback.speed)}",
+                ) {
+                    PlayerMenuPrimaryActions(
+                        listOf(
+                            PlayerMenuAction(MegaPlayerIcons.Outlined.HighQuality, "Качество") { opened = ShortSetting.Quality },
+                            PlayerMenuAction(MegaPlayerIcons.Outlined.Speed, "Скорость", selected = playback.speed != 1f) {
+                                opened = ShortSetting.Speed
+                            },
+                            PlayerMenuAction(
+                                MegaPlayerIcons.Outlined.ClosedCaption,
+                                "Субтитры",
+                                selected = YouTubeCaptions.choice(context, videoId) != null,
+                            ) { opened = ShortSetting.Captions },
+                        ),
+                    )
+                    PlayerMenuActionGroup(
+                        listOf(
+                            PlayerMenuAction(
+                                MegaPlayerIcons.Outlined.Repeat,
+                                "Когда ролик кончился",
+                                value = endName(Settings.shared.shortsEndAction),
+                                opensMenu = true,
+                            ) { opened = ShortSetting.End },
+                        ),
+                    )
+                }
+            }
+
+            ShortSetting.End -> {
+                OptionPage(
+                    title = "Когда ролик кончился",
+                    icon = MegaPlayerIcons.Outlined.Repeat,
+                    options = ShortsEndAction.entries.map { SheetChoice(it, endName(it)) },
+                    selected = Settings.shared.shortsEndAction,
+                ) {
+                    Settings.shared.shortsEndAction = it
+                    opened = null
+                }
             }
 
             ShortSetting.Quality -> {
@@ -715,7 +761,6 @@ private fun ShortSettings(
                 SpeedOptions(playback.speed) {
                     player.setPlaybackSpeed(it)
                     playback.speed = it
-                    onDismiss()
                 }
             }
 
@@ -723,9 +768,15 @@ private fun ShortSettings(
                 CaptionOptions(videoId, onDismiss)
             }
         }
-        Spacer(Modifier.height(12.dp))
     }
 }
+
+private fun endName(action: ShortsEndAction): String =
+    when (action) {
+        ShortsEndAction.LOOP -> "Повторить"
+        ShortsEndAction.NEXT -> "Следующий"
+        ShortsEndAction.STOP -> "Остановить"
+    }
 
 @Composable
 private fun RoundButton(

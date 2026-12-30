@@ -8,18 +8,13 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,16 +31,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.megaplayer.android.utils.launchSafely
 import com.megaplayer.shared.generated.resources.Res
-import com.megaplayer.shared.generated.resources.cancel
 import com.megaplayer.shared.generated.resources.export_as_format
 import com.megaplayer.shared.generated.resources.export_collection
 import com.megaplayer.shared.generated.resources.export_failed
 import com.megaplayer.shared.generated.resources.export_saved
 import com.megaplayer.shared.generated.resources.exporting_collection
 import com.megaplayer.shared.model.SongItem
-import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.BasicAlertDialog
-import com.megaplayer.shared.ui.components.OutlinedButton
+import com.megaplayer.shared.ui.components.GroupSheet
+import com.megaplayer.shared.ui.components.PlayerMenuAction
+import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.utils.CollectionExportFormat
 import kotlinx.coroutines.Dispatchers
@@ -124,37 +119,18 @@ fun CollectionExportDialog(
         return
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(MegaPlayerIcons.Outlined.Share, contentDescription = null) },
-        title = { Text(stringResource(Res.string.export_collection, title)) },
-        text = {
-            Column(Modifier.fillMaxWidth()) {
-                CollectionExportFormat.entries.forEach { format ->
-                    Text(
-                        text = stringResource(Res.string.export_as_format, format.extension),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    saveLaunchers.getValue(format).launchSafely(
-                                        context,
-                                        "${title.toSafeFilename(format.extension)}.${format.extension}",
-                                    )
-                                }.padding(vertical = 12.dp),
-                    )
+    GroupSheet(onDismiss, title = stringResource(Res.string.export_collection, title), icon = MegaPlayerIcons.Outlined.Share) {
+        PlayerMenuActionGroup(
+            CollectionExportFormat.entries.map { format ->
+                PlayerMenuAction(
+                    MegaPlayerIcons.Outlined.Description,
+                    stringResource(Res.string.export_as_format, format.extension),
+                ) {
+                    saveLaunchers.getValue(format).launchSafely(context, "${title.toSafeFilename(format.extension)}.${format.extension}")
                 }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            OutlinedButton(
-                onClick = onDismiss,
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.cancel)) }
-        },
-    )
+            },
+        )
+    }
 }
 
 private fun String.toSafeFilename(extension: String): String {

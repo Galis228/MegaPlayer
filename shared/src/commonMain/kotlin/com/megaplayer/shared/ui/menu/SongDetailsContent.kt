@@ -9,19 +9,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,13 +27,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.api.ReturnYouTubeDislike
 import com.megaplayer.shared.api.SongPlayerInformation
@@ -78,6 +69,7 @@ import com.megaplayer.shared.generated.resources.percent_symbol
 import com.megaplayer.shared.generated.resources.profile
 import com.megaplayer.shared.generated.resources.sample_rate
 import com.megaplayer.shared.generated.resources.sample_rate_value
+import com.megaplayer.shared.generated.resources.share
 import com.megaplayer.shared.generated.resources.source
 import com.megaplayer.shared.generated.resources.statistics
 import com.megaplayer.shared.generated.resources.subscribers
@@ -94,16 +86,17 @@ import com.megaplayer.shared.generated.resources.youtube_music
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.settings.displayNames
 import com.megaplayer.shared.state.GlobalYouTubeRepository
+import com.megaplayer.shared.ui.components.GroupSheetContent
+import com.megaplayer.shared.ui.components.SheetButtons
+import com.megaplayer.shared.ui.components.SheetCard
+import com.megaplayer.shared.ui.components.SheetLabel
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.components.loadingShimmer
-import com.megaplayer.shared.ui.components.playbackMarquee
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.screens.statisticsDuration
 import com.megaplayer.shared.ui.statistics.StatisticsFormatter
 import com.megaplayer.shared.ui.theme.currentAppLocaleList
 import com.megaplayer.shared.ui.utils.rememberFileSizeFormatter
-import com.megaplayer.shared.ui.utils.segmentedGroupShape
-import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.utils.formatDuration
 import com.megaplayer.shared.utils.formatLoudness
 import com.megaplayer.shared.utils.parseAudienceCount
@@ -120,6 +113,7 @@ fun SongDetailsContent(
     volume: Float? = null,
     durationMs: Long? = null,
     modifier: Modifier = Modifier,
+    onShare: (() -> Unit)? = null,
 ) {
     if (song == null) {
         Text(stringResource(Res.string.no_song_selected), modifier = modifier.padding(24.dp))
@@ -311,108 +305,44 @@ fun SongDetailsContent(
             }
         val sections =
             listOf(
-                Triple(stringResource(Res.string.statistics), MegaPlayerIcons.Outlined.BarChart, statistics),
-                Triple(stringResource(Res.string.details), MegaPlayerIcons.Outlined.Info, details),
-                Triple(stringResource(Res.string.about), MegaPlayerIcons.Outlined.Description, information),
-            ).filter { it.third.isNotEmpty() }
-        val scrollState = rememberScrollState()
-        Box(modifier.fillMaxWidth()) {
-            SelectionContainer {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .verticalScrollWithDrag(scrollState)
-                            .padding(16.dp),
-                ) {
-                    SongDetailsHeader(title, artistText, thumbnail)
-                    Spacer(Modifier.height(16.dp))
-                    sections.forEachIndexed { index, (sectionTitle, icon, rows) ->
-                        if (index > 0) Spacer(Modifier.height(4.dp))
-                        SongDetailsSection(sectionTitle, icon, rows, index == 0, index == sections.lastIndex)
-                    }
+                Pair(stringResource(Res.string.statistics), statistics),
+                Pair(stringResource(Res.string.details), details),
+                Pair(stringResource(Res.string.about), information),
+            ).filter { it.second.isNotEmpty() }
+        SelectionContainer {
+            GroupSheetContent(
+                title = title,
+                modifier = modifier,
+                supportingText = artistText,
+                leading = { SongDetailsThumbnail(thumbnail) },
+            ) {
+                sections.forEach { (sectionTitle, rows) ->
+                    SheetLabel(sectionTitle)
+                    SongDetailsSection(rows)
                 }
+                onShare?.let { SheetButtons(stringResource(Res.string.share), it, confirmIcon = MegaPlayerIcons.Outlined.Share) }
             }
         }
     }
 }
 
 @Composable
-private fun SongDetailsHeader(
-    title: String,
-    subtitle: String,
-    thumbnail: String?,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            if (thumbnail != null) {
-                AsyncImage(
-                    url = thumbnail,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxWidth(),
-                    contentScale = ContentScale.Crop,
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.playbackMarquee(),
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.playbackMarquee(),
-            )
+private fun SongDetailsThumbnail(url: String?) {
+    Box(Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+        if (url != null) {
+            AsyncImage(url = url, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
     }
 }
 
 @Composable
-private fun SongDetailsSection(
-    title: String,
-    icon: ImageVector,
-    rows: List<Pair<String?, String?>>,
-    first: Boolean,
-    last: Boolean,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = segmentedGroupShape(first, last, pressed = false),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            }
-            Spacer(Modifier.height(4.dp))
+private fun SongDetailsSection(rows: List<Pair<String?, String?>>) {
+    SheetCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             rows.forEach { (label, value) ->
                 Column(Modifier.fillMaxWidth()) {
                     if (label != null) {
-                        Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (value == null) {
                         Box(
@@ -424,7 +354,7 @@ private fun SongDetailsSection(
                                 .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(4.dp)),
                         )
                     } else {
-                        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(value, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }

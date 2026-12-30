@@ -204,7 +204,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Resolusi lalai video muzik</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Auto (Disyorkan)</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Resolusi video</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Tukar resolusi untuk video muzik ini</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Sedang dimainkan</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache video muzik</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Kosongkan cache video muzik</string>

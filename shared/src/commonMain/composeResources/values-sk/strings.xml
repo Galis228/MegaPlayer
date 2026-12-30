@@ -202,7 +202,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Predvolené rozlíšenie hudobných videí</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatická</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Rozlíšenie videa</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Zmeňte rozlíšenie tohto hudobného videa</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Aktuálne video</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Medzipamäť hudobných videí</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Vymazať medzipamäť hudobných videí</string>
@@ -543,7 +542,6 @@
     <string name="equalizer">Ekvalizér</string>
     <string name="adjust_audio_equalizer">Upravte zvukový ekvalizér</string>
     <string name="eq_disabled">Vypnuté</string>
-    <string name="no_profiles">Žiadne profily ekvalizéra</string>
     <string name="import_profile">Importovať profil</string>
     <string name="system_equalizer">Systémový ekvalizér</string>
     <string name="import_from_file">Import zo súboru</string>

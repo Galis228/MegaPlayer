@@ -122,7 +122,6 @@
     <string name="delete">امسح</string>
     <string name="remove_from_queue">امسح من قائمة الانتظار</string>
     <string name="search_online">ابحث على الإنترنت</string>
-    <string name="search_online_short">عبر الإنترنت</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">تاريخ الإضافة</string>
     <string name="sort_by_name">الاسم</string>
@@ -274,7 +273,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">الجودة الافتراضية للفيديوهات الموسيقية</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">تلقائي</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">جودة الفيديو</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">تغير الجودة للفيديو الموسيقي الحالي</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">يعرض الآن</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">التخزين المؤقت للفيديوهات الموسيقية</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">مسح التخزين المؤقت للفيديوهات الموسيقية</string>

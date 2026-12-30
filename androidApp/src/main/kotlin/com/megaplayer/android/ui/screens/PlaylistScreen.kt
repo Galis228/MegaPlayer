@@ -72,7 +72,6 @@ import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.LocalPlaylistAdder
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.playback.SongDownloadManager
-import com.megaplayer.android.ui.component.AdaptiveModalBottomSheet
 import com.megaplayer.android.ui.component.SwipeGestureHandler
 import com.megaplayer.android.ui.component.TransitionEditorSheet
 import com.megaplayer.android.ui.download.rememberDownloadPermissionGate
@@ -152,6 +151,7 @@ import com.megaplayer.shared.ui.components.CollectionPreviews
 import com.megaplayer.shared.ui.components.CollectionSongsLoadingPlaceholder
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.ModalBottomSheet
 import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PlaylistCoverImage
 import com.megaplayer.shared.ui.components.PlaylistCoverMethodDialog
@@ -162,6 +162,7 @@ import com.megaplayer.shared.ui.components.SongSelectionControls
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isLikedAsState
+import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.components.withoutAiLabeled
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.mixingMenuActions
@@ -1291,6 +1292,8 @@ fun PlaylistScreen(
         PopupVisibility(visible = showDeleteDialog) {
             AlertDialog(
                 onDismissRequest = { showDeleteDialog = false },
+                icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+                destructive = true,
                 title = {
                     Text(
                         stringResource(
@@ -1400,7 +1403,7 @@ private fun AddSongSheet(
     onAddSong: (SongItem, Boolean) -> Unit,
 ) {
     val database = koinInject<MusicDatabase>()
-    AdaptiveModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) {
         AddSongSheetContent(
             database = database,
             isLocalPlaylist = isLocalPlaylist,

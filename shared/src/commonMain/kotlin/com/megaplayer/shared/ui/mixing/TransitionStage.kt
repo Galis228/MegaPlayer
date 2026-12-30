@@ -80,6 +80,7 @@ import com.megaplayer.shared.generated.resources.mixing_move_forward_beat
 import com.megaplayer.shared.generated.resources.mixing_preview
 import com.megaplayer.shared.generated.resources.mixing_stop_preview
 import com.megaplayer.shared.generated.resources.mixing_time_position
+import com.megaplayer.shared.generated.resources.mixing_transition_title
 import com.megaplayer.shared.playback.BEATS_PER_BAR
 import com.megaplayer.shared.playback.MIXING_WAVEFORM_PER_SECOND
 import com.megaplayer.shared.playback.automix.MixPreviewPlayhead
@@ -598,6 +599,8 @@ internal fun TransitionControls(
             ExpressiveSelectionMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
+                title = stringResource(Res.string.mixing_transition_title),
+                icon = MegaPlayerIcons.Outlined.GraphicEq,
                 options = state.barOptions,
                 selectedOption = state.bars,
                 onOptionSelected = state::selectBars,

@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -46,6 +47,7 @@ import com.megaplayer.shared.generated.resources.youtube_request_failed
 import com.megaplayer.shared.model.PlaylistItem
 import com.megaplayer.shared.model.canEdit
 import com.megaplayer.shared.playlist.PlaylistPartiallyUpdatedException
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -284,6 +286,8 @@ private fun PlaylistEditDialogContent(
     }
     AlertDialog(
         onDismissRequest = editor::dismiss,
+        icon = if (editor.deleting) ({ Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) }) else null,
+        destructive = editor.deleting,
         title = {
             Text(
                 stringResource(

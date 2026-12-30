@@ -1,18 +1,17 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.megaplayer.shared.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.Res
-import com.megaplayer.shared.generated.resources.cancel
 import com.megaplayer.shared.generated.resources.choose_cover_image
-import com.megaplayer.shared.generated.resources.close
 import com.megaplayer.shared.generated.resources.edit_playlist_cover
 import com.megaplayer.shared.generated.resources.edit_playlist_cover_note
 import com.megaplayer.shared.generated.resources.playlist_cover_local
@@ -20,40 +19,34 @@ import com.megaplayer.shared.generated.resources.playlist_cover_local_descriptio
 import com.megaplayer.shared.generated.resources.playlist_cover_update_failed
 import com.megaplayer.shared.generated.resources.playlist_cover_youtube
 import com.megaplayer.shared.generated.resources.remove_custom_image
-import com.megaplayer.shared.ui.theme.MdSpacing
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistCoverMethodDialog(
     onDismiss: () -> Unit,
     onSelect: (uploadToYouTube: Boolean) -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.edit_playlist_cover)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.sm)) {
-                TextButton(onClick = { onSelect(false) }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.playlist_cover_local))
-                }
-                Text(stringResource(Res.string.playlist_cover_local_description))
-                TextButton(onClick = { onSelect(true) }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.playlist_cover_youtube))
-                }
-                Text(stringResource(Res.string.edit_playlist_cover_note))
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(Res.string.cancel))
-            }
-        },
-    )
+    GroupSheet(onDismiss, title = stringResource(Res.string.edit_playlist_cover), icon = MegaPlayerIcons.Outlined.Image) {
+        PlayerMenuActionGroup(
+            listOf(
+                PlayerMenuAction(
+                    MegaPlayerIcons.Outlined.Image,
+                    stringResource(Res.string.playlist_cover_local),
+                    description = stringResource(Res.string.playlist_cover_local_description),
+                ) { onSelect(false) },
+                PlayerMenuAction(MegaPlayerIcons.Outlined.Sync, stringResource(Res.string.playlist_cover_youtube)) { onSelect(true) },
+            ),
+        )
+        Text(
+            stringResource(Res.string.edit_playlist_cover_note),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
+    }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CollectionCoverDialog(
     hasCover: Boolean,
@@ -63,42 +56,36 @@ fun CollectionCoverDialog(
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(stringResource(Res.string.edit_playlist_cover)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
-                TextButton(
-                    onClick = onChoose,
+    GroupSheet(
+        onDismissRequest = onDismiss,
+        title = stringResource(Res.string.edit_playlist_cover),
+        icon = MegaPlayerIcons.Outlined.Image,
+        sheetState = rememberWholeSheetState { !busy || it != SheetValue.Hidden },
+    ) {
+        PlayerMenuActionGroup(
+            listOfNotNull(
+                PlayerMenuAction(
+                    MegaPlayerIcons.Outlined.Image,
+                    stringResource(Res.string.choose_cover_image),
                     enabled = !busy,
-                    modifier = Modifier.focusOutline(CircleShape),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(Res.string.choose_cover_image))
-                }
-                if (hasCover) {
-                    TextButton(
-                        onClick = onRemove,
-                        enabled = !busy,
-                        modifier = Modifier.focusOutline(CircleShape),
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(Res.string.remove_custom_image))
-                    }
-                }
-                if (failed) {
-                    Text(
-                        stringResource(Res.string.playlist_cover_update_failed),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss, enabled = !busy, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(Res.string.close))
-            }
-        },
-    )
+                    onClick = onChoose,
+                ),
+                PlayerMenuAction(
+                    MegaPlayerIcons.Outlined.Delete,
+                    stringResource(Res.string.remove_custom_image),
+                    enabled = !busy,
+                    destructive = true,
+                    onClick = onRemove,
+                ).takeIf { hasCover },
+            ),
+        )
+        if (failed) {
+            Text(
+                stringResource(Res.string.playlist_cover_update_failed),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+        }
+    }
 }

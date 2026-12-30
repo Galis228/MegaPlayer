@@ -1,8 +1,7 @@
 package com.megaplayer.shared.ui.crash
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +14,8 @@ import com.megaplayer.shared.generated.resources.crash_screenshot_description
 import com.megaplayer.shared.generated.resources.crash_screenshot_title
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -39,22 +40,21 @@ private fun CrashScreenshotDialog(
     PopupVisibility(visible) {
         AlertDialog(
             onDismissRequest = onDismiss,
+            icon = { Icon(MegaPlayerIcons.Outlined.Image, contentDescription = null) },
             title = { Text(stringResource(Res.string.crash_screenshot_title)) },
             text = { Text(stringResource(Res.string.crash_screenshot_description)) },
             confirmButton = {
-                Column {
-                    if (onCopy != null) {
-                        TextButton(onClick = {
-                            onDismiss()
-                            onCopy()
-                        }) { Text(stringResource(Res.string.crash_copy_logs)) }
-                    }
-                    if (onShare != null) {
-                        TextButton(onClick = {
-                            onDismiss()
-                            onShare()
-                        }) { Text(shareLabel) }
-                    }
+                if (onCopy != null) {
+                    TextButton(onClick = {
+                        onDismiss()
+                        onCopy()
+                    }) { Text(stringResource(Res.string.crash_copy_logs)) }
+                }
+                if (onShare != null) {
+                    TextButton(onClick = {
+                        onDismiss()
+                        onShare()
+                    }) { Text(shareLabel) }
                 }
             },
             dismissButton = {

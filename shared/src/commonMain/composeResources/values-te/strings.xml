@@ -106,7 +106,6 @@
     <string name="delete">తోలగించు</string>
     <string name="remove_from_queue">క్యూ నుండి తీసేయి</string>
     <string name="search_online">ఆన్‌లైన్‌లో వెతకండి</string>
-    <string name="search_online_short">ఆన్‌లైన్</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">జోడించిన రోజు</string>
     <string name="sort_by_name">పేరు</string>
@@ -241,7 +240,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">పాట వీడియోల సాధారణ రిజల్యూషన్</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">ఆటో</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">వీడియో రిజల్యూషన్</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">ఈ పాట వీడియో రిజల్యూషన్ మార్చండి</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">ఇప్పుడు వస్తున్న పాట</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">పాట వీడియో క్యాష్</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">పాట విడియో క్యాష్ తొలగించండి</string>

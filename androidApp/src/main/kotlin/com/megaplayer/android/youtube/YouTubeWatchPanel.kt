@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,11 +51,13 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.megaplayer.android.utils.startActivitySafely
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.SheetCard
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.launch
 
@@ -104,7 +108,8 @@ internal fun WatchPanel(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 4.dp)) {
                     Text(
                         title,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
@@ -133,16 +138,19 @@ internal fun DescriptionPanel(
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
             .navigationBarsPadding(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(page?.title.orEmpty().ifBlank { video.title }, style = MaterialTheme.typography.titleMedium)
-        Row(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
-            Fact(page?.likes.orEmpty(), "Нравится")
-            // "1 234 просмотра" is a number and a word, and the word goes under the number.
-            val views = description.views.ifBlank { video.views }
-            val number = views.takeWhile { !it.isLetter() }.trim()
-            Fact(number, views.drop(number.length).trim().replaceFirstChar(Char::uppercase))
-            Fact(description.date.ifBlank { video.age }, "Дата")
-        }
+        // "1 234 просмотра" is a number and a word, and the word goes under the number.
+        val views = description.views.ifBlank { video.views }
+        val number = views.takeWhile { !it.isLetter() }.trim()
+        val facts =
+            listOf(
+                page?.likes.orEmpty() to "Нравится",
+                number to views.drop(number.length).trim().replaceFirstChar(Char::uppercase),
+                description.date.ifBlank { video.age } to "Дата",
+            ).filter { it.first.isNotBlank() }
+        if (facts.isNotEmpty()) SheetCard { Row { facts.forEach { (value, label) -> Fact(value, label) } } }
         if (description.text.isBlank()) {
             Text(
                 if (page == null) "Описание загружается…" else "Автор не добавил описание",
@@ -161,7 +169,7 @@ internal fun DescriptionPanel(
                         }
                     }
                 }
-            SelectionContainer { Text(text, style = MaterialTheme.typography.bodyMedium) }
+            SheetCard { SelectionContainer { Text(text, style = MaterialTheme.typography.bodyMedium) } }
         }
     }
 }
@@ -187,7 +195,6 @@ private fun RowScope.Fact(
     value: String,
     label: String,
 ) {
-    if (value.isBlank()) return
     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)

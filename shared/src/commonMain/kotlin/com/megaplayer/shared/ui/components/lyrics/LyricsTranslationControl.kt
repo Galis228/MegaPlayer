@@ -7,19 +7,7 @@
 
 package com.megaplayer.shared.ui.components.lyrics
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.lyrics_translation_again_description
 import com.megaplayer.shared.generated.resources.lyrics_translation_ai_available
@@ -33,7 +21,6 @@ import com.megaplayer.shared.model.LyricsEntry
 import com.megaplayer.shared.model.LyricsTranslationOutcome
 import com.megaplayer.shared.model.LyricsTranslationProgress
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import org.jetbrains.compose.resources.StringResource
 
 /** The single translation switch of the lyrics menus. It covers translations from the lyrics source and from AI. */
@@ -87,22 +74,4 @@ class LyricsTranslationControl(
     }
 
     fun retranslate() = onTranslate(true, true)
-}
-
-@Composable
-fun LyricsTranslationIcon(
-    isTranslating: Boolean,
-    modifier: Modifier = Modifier,
-    size: Dp = 24.dp,
-    tint: Color = LocalContentColor.current,
-) {
-    Crossfade(isTranslating, modifier, label = "lyricsTranslationIcon") { translating ->
-        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-            if (translating) {
-                LoadingIndicator(Modifier.size(size))
-            } else {
-                Icon(MegaPlayerIcons.Outlined.Translate, contentDescription = null, tint = tint, modifier = Modifier.size(size))
-            }
-        }
-    }
 }

@@ -5,7 +5,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -33,18 +32,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
@@ -188,86 +182,6 @@ fun PlayerMenuPrimaryActions(
                         text = action.title,
                         style = MaterialTheme.typography.labelLarge,
                         textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * Two short actions side by side as one connected pill, like a split button.
- * Falls back to full-width rows when a label would need more than two lines at half width.
- */
-@Composable
-fun PlayerMenuActionPair(
-    actions: List<PlayerMenuAction>,
-    modifier: Modifier = Modifier,
-) {
-    if (actions.isEmpty()) return
-
-    val labelStyle = MaterialTheme.typography.titleSmall
-    val textMeasurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val gap = 2.dp
-        val labelWidth = (maxWidth - gap * (actions.size - 1)) / actions.size - PAIR_LABEL_INSET
-        val labelsFit =
-            labelWidth > 0.dp &&
-                actions.all { action ->
-                    !textMeasurer
-                        .measure(
-                            text = action.title,
-                            style = labelStyle,
-                            maxLines = 2,
-                            constraints = Constraints(maxWidth = with(density) { labelWidth.roundToPx() }),
-                        ).hasVisualOverflow
-                }
-        if (labelsFit) {
-            PlayerMenuActionPairRow(actions, labelStyle, gap)
-        } else {
-            PlayerMenuActionGroup(actions)
-        }
-    }
-}
-
-// Horizontal padding on both sides, the icon and the gap after it.
-private val PAIR_LABEL_INSET = 18.dp * 2 + 22.dp + 12.dp
-
-@Composable
-private fun PlayerMenuActionPairRow(
-    actions: List<PlayerMenuAction>,
-    labelStyle: TextStyle,
-    gap: Dp,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(gap),
-    ) {
-        actions.forEachIndexed { index, action ->
-            val shape = connectedRowShape(index, actions.size)
-            Surface(
-                shape = shape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .heightIn(min = 56.dp)
-                        .alpha(if (action.enabled) 1f else 0.6f)
-                        .playerMenuActionClickable(action, shape),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    PlayerMenuActionIcon(action, Modifier.size(22.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        text = action.title,
-                        style = labelStyle,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )

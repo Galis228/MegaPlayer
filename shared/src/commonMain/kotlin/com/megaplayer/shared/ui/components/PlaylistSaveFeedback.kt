@@ -2,7 +2,7 @@ package com.megaplayer.shared.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
@@ -46,6 +46,7 @@ import com.megaplayer.shared.generated.resources.song_already_in_named_playlist
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.playlist.DuplicateChoice
 import com.megaplayer.shared.playlist.PlaylistSaves
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.utils.setText
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.getAndUpdate
@@ -84,16 +85,15 @@ class PlaylistDuplicatePrompt {
         val current = question ?: return
         AlertDialog(
             onDismissRequest = { current.answer.complete(DuplicateChoice.Skip) },
+            icon = { Icon(MegaPlayerIcons.Outlined.ContentCopy, contentDescription = null) },
             title = { Text(stringResource(Res.string.duplicates)) },
             text = { Text(stringResource(Res.string.song_already_in_named_playlist, current.song.title, current.name)) },
             confirmButton = {
                 TextButton(onClick = { current.answer.complete(DuplicateChoice.Add) }) { Text(stringResource(Res.string.add_anyway)) }
             },
             dismissButton = {
-                Row {
-                    TextButton(onClick = { current.answer.complete(DuplicateChoice.SkipAll) }) { Text(stringResource(Res.string.skip_all)) }
-                    TextButton(onClick = { current.answer.complete(DuplicateChoice.Skip) }) { Text(stringResource(Res.string.skip)) }
-                }
+                TextButton(onClick = { current.answer.complete(DuplicateChoice.SkipAll) }) { Text(stringResource(Res.string.skip_all)) }
+                TextButton(onClick = { current.answer.complete(DuplicateChoice.Skip) }) { Text(stringResource(Res.string.skip)) }
             },
         )
     }

@@ -127,7 +127,6 @@
     <string name="delete">Supprimer</string>
     <string name="remove_from_queue">Retirer de la file d'attente</string>
     <string name="search_online">Rechercher dans le navigateur</string>
-    <string name="search_online_short">En ligne</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Date d'ajout</string>
     <string name="sort_by_name">Nom</string>
@@ -269,7 +268,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Résolution des clips vidéos</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatique</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Qualité vidéo</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Modifiez la résolution de la vidéo en cours</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Résolution actuelle</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache vidéo</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Vider le cache vidéo</string>
@@ -811,7 +809,6 @@
         <item quantity="other">%1$d profils</item>
     </plurals>
     <string name="eq_disabled">Désactivé</string>
-    <string name="no_profiles">Aucun profil d'égaliseur</string>
     <string name="import_profile">Importer un profil</string>
     <string name="edit_in_metroeq">Modifier dans MetroEQ</string>
     <string name="system_equalizer">Égaliseur système</string>
@@ -2156,7 +2153,6 @@
     <string name="lyrics_share_text_size">Taille du texte : %1$d%</string>
     <string name="lyrics_share_content_scale">Échelle : %1$d%</string>
     <string name="lyrics_share_auto_fit">Rétablir les valeurs par défaut</string>
-    <string name="lyrics_share_scroll_options">Faites défiler pour personnaliser votre image.</string>
     <string name="connected_devices">Appareils connectés</string>
     <string name="available_devices">Appareils disponibles</string>
     <string name="no_device_connected">Aucun appareil connecté</string>

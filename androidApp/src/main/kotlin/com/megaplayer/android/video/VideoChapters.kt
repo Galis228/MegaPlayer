@@ -3,14 +3,15 @@ package com.megaplayer.android.video
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -31,13 +32,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.megaplayer.android.youtube.YouTubeChapter
 import com.megaplayer.android.youtube.indexAt
+import com.megaplayer.shared.ui.components.GroupSheetContent
+import com.megaplayer.shared.ui.components.SheetChoice
+import com.megaplayer.shared.ui.components.SheetChoiceRow
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 
 /** The chapter that is shown now, beside the time. It opens the list of all of them. */
@@ -82,34 +85,27 @@ internal fun ChapterList(
 ) {
     val current by remember(chapters, seek) { derivedStateOf { chapters.indexAt(seek.position) } }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (current - 1).coerceAtLeast(0))
-    Text("Главы", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
-    LazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
-        itemsIndexed(chapters, key = { _, chapter -> chapter.startMs }) { index, chapter ->
-            val selected = index == current
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .background(if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent)
-                        .selectable(selected) { onSelect(chapter) }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-            ) {
-                ChapterPicture(chapter, frames)
-                Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text(
-                        chapter.title,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        formatDuration(chapter.startMs) + if (selected) "  ·  сейчас" else "",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+    GroupSheetContent("Главы", icon = MegaPlayerIcons.AutoMirrored.Outlined.List, scrolls = false) {
+        LazyColumn(
+            state = listState,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+        ) {
+            itemsIndexed(chapters, key = { _, chapter -> chapter.startMs }) { index, chapter ->
+                val selected = index == current
+                SheetChoiceRow(
+                    option =
+                        SheetChoice(
+                            chapter,
+                            chapter.title,
+                            formatDuration(chapter.startMs) + if (selected) "  ·  сейчас" else "",
+                            leading = { ChapterPicture(chapter, frames) },
+                        ),
+                    chosen = selected,
+                    index = index,
+                    count = chapters.size,
+                    modifier = Modifier.selectable(selected) { onSelect(chapter) },
+                ) {}
             }
         }
     }

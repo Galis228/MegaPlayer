@@ -25,17 +25,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -51,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,7 +57,11 @@ import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.android.youtube.download.offlineItems
 import com.megaplayer.android.youtube.download.savedPage
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.components.GroupSheet
+import com.megaplayer.shared.ui.components.SheetButtons
+import com.megaplayer.shared.ui.components.SheetCard
+import com.megaplayer.shared.ui.components.SheetChecks
+import com.megaplayer.shared.ui.components.SheetChoice
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 
 /** What is written under the video being watched. */
@@ -311,7 +310,6 @@ private fun PillPart(
 }
 
 /** The account's playlists with a tick on those that have the video. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SaveSheet(
     videoId: String,
@@ -330,41 +328,25 @@ private fun SaveSheet(
     ) {
         targets = targets?.map { if (it.id == target.id) it.copy(contains = saved) else it }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Text("Сохранить в плейлист", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 24.dp))
-        LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 12.dp)) {
-            val list = targets
-            when {
-                failed -> {
-                    item {
-                        TextButton(onClick = { failed = false }, modifier = Modifier.padding(horizontal = 12.dp)) {
-                            Text("Не удалось загрузить. Повторить")
-                        }
-                    }
-                }
+    GroupSheet(onDismiss, "Сохранить в плейлист", icon = MegaPlayerIcons.AutoMirrored.Outlined.PlaylistAdd) {
+        val list = targets
+        when {
+            failed -> {
+                SheetCard { Text("Не удалось загрузить плейлисты") }
+                SheetButtons("Повторить", onConfirm = { failed = false })
+            }
 
-                list == null -> {
-                    item {
-                        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
-                    }
-                }
+            list == null -> {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
+            }
 
-                else -> {
-                    items(list, key = { it.id }) { target ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .toggleable(target.contains, role = Role.Checkbox) { saved ->
-                                        mark(target, saved)
-                                        YouTubeAccount.setSaved(context, videoId, target, saved, revert = { mark(target, !saved) })
-                                    }.padding(horizontal = 24.dp, vertical = 14.dp),
-                        ) {
-                            Checkbox(checked = target.contains, onCheckedChange = null)
-                            Text(target.title, modifier = Modifier.padding(start = 16.dp))
-                        }
-                    }
+            else -> {
+                SheetChecks(
+                    options = list.map { SheetChoice(it, it.title) },
+                    checked = list.filterTo(mutableSetOf()) { it.contains },
+                ) { target, saved ->
+                    mark(target, saved)
+                    YouTubeAccount.setSaved(context, videoId, target, saved, revert = { mark(target, !saved) })
                 }
             }
         }

@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.playlist_direction_ascending
 import com.megaplayer.shared.generated.resources.playlist_direction_descending
+import com.megaplayer.shared.generated.resources.sort_options
 import com.megaplayer.shared.model.SortDirection
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
@@ -137,6 +138,8 @@ internal fun <T> SortSplitButton(
         ExpressiveSelectionMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            title = menuDescription ?: stringResource(Res.string.sort_options),
+            icon = MegaPlayerIcons.Outlined.SwapVert,
             options = options,
             selectedOption = selectedOption,
             optionLabel = optionLabel,

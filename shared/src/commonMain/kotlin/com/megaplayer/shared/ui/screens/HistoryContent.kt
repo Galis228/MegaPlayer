@@ -629,6 +629,8 @@ fun DeleteHistoryDialog(
     var alsoRemote by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+        destructive = true,
         title = { Text(stringResource(Res.string.history_delete_item_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
@@ -639,7 +641,6 @@ fun DeleteHistoryDialog(
         confirmButton = {
             Button(
                 onClick = { onDelete(alsoRemote) },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(Res.string.delete)) }
         },
@@ -657,6 +658,8 @@ private fun BulkDeleteHistoryDialog(
     var alsoRemote by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+        destructive = true,
         title = { Text(pluralStringResource(Res.plurals.history_delete_items_title, count, count)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
@@ -667,7 +670,6 @@ private fun BulkDeleteHistoryDialog(
         confirmButton = {
             Button(
                 onClick = { onDelete(alsoRemote) },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(Res.string.delete)) }
         },

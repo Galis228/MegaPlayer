@@ -106,7 +106,6 @@
     <string name="delete">Poista</string>
     <string name="remove_from_queue">Poista jonosta</string>
     <string name="search_online">Hae verkossa</string>
-    <string name="search_online_short">Verkko</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Lisäyspäivä</string>
     <string name="sort_by_name">Nimi</string>
@@ -242,7 +241,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Musiikkivideoiden oletuslaatu</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automaattinen</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Videon laatu</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Vaihda tämän musiikkivideon laatua</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Tällä hetkellä soi</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Musiikkivideovälimuisti</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Tyhjennä musiikkivideovälimuisti</string>
@@ -710,7 +708,6 @@
         <item quantity="other">%1$d profiilia</item>
     </plurals>
     <string name="eq_disabled">Ei käytössä</string>
-    <string name="no_profiles">Ei taajuuskorjainprofiileja</string>
     <string name="import_profile">Tuo profiili</string>
     <string name="system_equalizer">Järjestelmän taajuuskorjain</string>
     <string name="eq_wizard">AutoEQ-haku</string>
@@ -1730,7 +1727,6 @@
     <string name="lyrics_share_text_size">Tekstin koko: %1$d%</string>
     <string name="lyrics_share_content_scale">Sisällön skaalaus: %1$d%</string>
     <string name="lyrics_share_auto_fit">Palaa automaattiseen</string>
-    <string name="lyrics_share_scroll_options">Vieritä esikatselun alle mukauttaaksesi kuvaa.</string>
     <string name="connected_devices">Yhdistetyt laitteet</string>
     <string name="available_devices">Verkon muut laitteet</string>
     <string name="no_device_connected">Ei yhdistettyjä laitteita</string>

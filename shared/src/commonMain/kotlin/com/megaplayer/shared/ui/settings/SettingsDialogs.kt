@@ -11,53 +11,37 @@
 
 package com.megaplayer.shared.ui.settings
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.*
+import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.Button
+import com.megaplayer.shared.ui.components.GroupSheet
 import com.megaplayer.shared.ui.components.IconButton
-import com.megaplayer.shared.ui.components.ModalBottomSheet
+import com.megaplayer.shared.ui.components.SheetButtons
+import com.megaplayer.shared.ui.components.SheetSlider
 import com.megaplayer.shared.ui.components.TextButton
-import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import kotlin.math.roundToInt
 import kotlinx.coroutines.cancel
 import org.jetbrains.compose.resources.stringResource
-
-@Composable
-internal fun SettingsDialogSurface(
-    onDismiss: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) { content() }
-}
+import kotlin.math.roundToInt
 
 @Composable
 internal fun SettingsSliderDialog(
@@ -68,44 +52,26 @@ internal fun SettingsSliderDialog(
     val initial = item.sliderValue ?: return
     val range = item.sliderRange ?: return
     var value by remember(item.id, initial) { mutableStateOf(initial) }
-    SettingsDialogSurface(onDismiss) {
-        Column(
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(item.title, style = MaterialTheme.typography.headlineSmall)
-            Text(
-                item.sliderValueFormatter?.invoke(value) ?: value.roundToInt().toString(),
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            val sliderState = rememberSliderState(value = value, steps = item.sliderSteps, trackRange = range)
-            sliderState.value = value
-            item.sliderPreview?.invoke(value)
-            Slider(
-                state = sliderState,
-                onValueChange = { value = it },
-                modifier = Modifier.fillMaxWidth(),
-                track = { state ->
-                    SliderDefaults.Track(
-                        sliderState = state,
-                        drawTick = { _, _ -> },
-                        drawStopIndicator = null,
-                    )
-                },
-            )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
-                TextButton(
-                    onClick = {
-                        item.onSliderChanged?.invoke(value)
-                        onSettingValueChanged()
-                        onDismiss()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.done)) }
-            }
-        }
+    // The slider has the title, so the sheet does not repeat it.
+    GroupSheet(onDismiss, title = null) {
+        item.sliderPreview?.invoke(value)
+        SheetSlider(
+            title = item.title,
+            valueText = item.sliderValueFormatter?.invoke(value) ?: value.roundToInt().toString(),
+            value = value,
+            range = range,
+            steps = item.sliderSteps,
+        ) { value = it }
+        SheetButtons(
+            confirmText = stringResource(Res.string.done),
+            onConfirm = {
+                item.onSliderChanged?.invoke(value)
+                onSettingValueChanged()
+                onDismiss()
+            },
+            dismissText = stringResource(Res.string.cancel),
+            onDismiss = onDismiss,
+        )
     }
 }
 
@@ -118,62 +84,55 @@ internal fun SettingsTextDialog(
     val textFieldState = remember(item.id, item.textValue) { TextFieldState(item.textValue.orEmpty()) }
     val error = item.textError?.invoke(textFieldState.text.toString())
     var secretVisible by remember(item.id) { mutableStateOf(false) }
-    SettingsDialogSurface(onDismiss) {
-        Column(
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(item.title, style = MaterialTheme.typography.headlineSmall)
-            if (item.secret) {
-                OutlinedSecureTextField(
-                    state = textFieldState,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = item.textPlaceholder?.let { placeholder -> ({ Text(placeholder) }) },
-                    textObfuscationMode = if (secretVisible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
-                    trailingIcon = {
-                        IconButton(onClick = { secretVisible = !secretVisible }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(
-                                imageVector =
-                                    if (secretVisible) MegaPlayerIcons.Filled.VisibilityOff else MegaPlayerIcons.Filled.Visibility,
-                                contentDescription =
-                                    stringResource(
-                                        if (secretVisible) Res.string.settings_hide_secret else Res.string.settings_show_secret,
-                                    ),
-                            )
-                        }
+    GroupSheet(onDismiss, title = item.title) {
+        if (item.secret) {
+            OutlinedSecureTextField(
+                state = textFieldState,
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = item.textPlaceholder?.let { placeholder -> ({ Text(placeholder) }) },
+                textObfuscationMode = if (secretVisible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+                trailingIcon = {
+                    IconButton(onClick = { secretVisible = !secretVisible }, shapes = IconButtonDefaults.shapes()) {
+                        Icon(
+                            imageVector =
+                                if (secretVisible) MegaPlayerIcons.Filled.VisibilityOff else MegaPlayerIcons.Filled.Visibility,
+                            contentDescription =
+                                stringResource(
+                                    if (secretVisible) Res.string.settings_hide_secret else Res.string.settings_show_secret,
+                                ),
+                        )
+                    }
+                },
+            )
+        } else {
+            OutlinedTextField(
+                state = textFieldState,
+                modifier = Modifier.fillMaxWidth(),
+                isError = error != null,
+                supportingText = error?.let { message -> ({ Text(message) }) },
+                placeholder = item.textPlaceholder?.let { placeholder -> ({ Text(placeholder) }) },
+                lineLimits =
+                    if (item.multiline) {
+                        TextFieldLineLimits.MultiLine(
+                            minHeightInLines = 4,
+                            maxHeightInLines = 12,
+                        )
+                    } else {
+                        TextFieldLineLimits.SingleLine
                     },
-                )
-            } else {
-                OutlinedTextField(
-                    state = textFieldState,
-                    modifier = Modifier.fillMaxWidth(),
-                    isError = error != null,
-                    supportingText = error?.let { message -> ({ Text(message) }) },
-                    placeholder = item.textPlaceholder?.let { placeholder -> ({ Text(placeholder) }) },
-                    lineLimits =
-                        if (item.multiline) {
-                            TextFieldLineLimits.MultiLine(
-                                minHeightInLines = 4,
-                                maxHeightInLines = 12,
-                            )
-                        } else {
-                            TextFieldLineLimits.SingleLine
-                        },
-                )
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
-                TextButton(
-                    enabled = error == null,
-                    onClick = {
-                        item.onTextChanged?.invoke(textFieldState.text.toString())
-                        onSettingValueChanged()
-                        onDismiss()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.done)) }
-            }
+            )
         }
+        SheetButtons(
+            confirmText = stringResource(Res.string.done),
+            onConfirm = {
+                item.onTextChanged?.invoke(textFieldState.text.toString())
+                onSettingValueChanged()
+                onDismiss()
+            },
+            confirmEnabled = error == null,
+            dismissText = stringResource(Res.string.cancel),
+            onDismiss = onDismiss,
+        )
     }
 }
 
@@ -192,6 +151,8 @@ internal fun SettingsConfirmationDialog(
             onSettingValueChanged()
         },
         onDismiss = onDismiss,
+        icon = MegaPlayerIcons.Outlined.Delete,
+        destructive = true,
     )
 }
 
@@ -202,34 +163,21 @@ internal fun SettingsConfirmDialog(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    icon: ImageVector,
+    destructive: Boolean = false,
 ) {
-    SettingsDialogSurface(onDismiss) {
-        Column(
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(title, style = MaterialTheme.typography.headlineSmallEmphasized)
-            message?.takeIf { it.isNotBlank() }?.let {
-                Text(it, style = MaterialTheme.typography.bodyLarge)
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.cancel))
-                }
-                Button(
-                    onClick = {
-                        onConfirm()
-                        onDismiss()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(confirmLabel)
-                }
-            }
-        }
-    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(icon, contentDescription = null) },
+        destructive = destructive,
+        title = { Text(title) },
+        text = message?.takeIf { it.isNotBlank() }?.let { { Text(it) } },
+        confirmButton = {
+            Button(onClick = {
+                onConfirm()
+                onDismiss()
+            }) { Text(confirmLabel) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    )
 }

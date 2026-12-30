@@ -23,14 +23,11 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Tab
@@ -76,7 +73,12 @@ import coil3.compose.AsyncImage
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.utils.startActivitySafely
+import com.megaplayer.shared.ui.components.GroupSheet
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.PlayerMenuAction
+import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
+import com.megaplayer.shared.ui.components.SheetCard
+import com.megaplayer.shared.ui.components.SheetLabel
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.loadingShimmer
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -480,7 +482,6 @@ private fun ChannelHeader(
 /** YouTube cuts the pictures over channels to this shape. */
 private const val BANNER_RATIO = 1060f / 175f
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AboutSheet(
     title: String,
@@ -492,16 +493,13 @@ private fun AboutSheet(
     // The sheet may be brought back with the page while the answer is not here any more.
     LaunchedEffect(page.aboutToken) { if (!viewModel.aboutFailed) viewModel.loadAbout() }
     val about = viewModel.about
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp),
-        ) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
-            AboutTitle("Описание")
+    GroupSheet(
+        onDismissRequest = onDismiss,
+        title = title,
+        supportingText = page.channel.subscribers,
+        leading = { Avatar(title, page.channel.avatar, Modifier.size(52.dp)) },
+    ) {
+        SheetCard {
             SelectionContainer {
                 Text(
                     about
@@ -512,26 +510,19 @@ private fun AboutSheet(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            if (!about?.links.isNullOrEmpty()) AboutTitle("Ссылки")
-            about?.links?.forEach { link ->
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { context.startActivitySafely(Intent(Intent.ACTION_VIEW, link.url.toUri())) }
-                        .padding(vertical = 8.dp),
-                ) {
-                    Text(link.title, style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        link.label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = linkColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            AboutTitle("Подробнее")
+        }
+        if (!about?.links.isNullOrEmpty()) {
+            SheetLabel("Ссылки")
+            PlayerMenuActionGroup(
+                about.links.map { link ->
+                    PlayerMenuAction(MegaPlayerIcons.Outlined.Link, link.title, description = link.label) {
+                        context.startActivitySafely(Intent(Intent.ACTION_VIEW, link.url.toUri()))
+                    }
+                },
+            )
+        }
+        SheetLabel("Подробнее")
+        SheetCard {
             AboutLine(
                 MegaPlayerIcons.Outlined.Language,
                 about
@@ -545,31 +536,27 @@ private fun AboutSheet(
             AboutLine(MegaPlayerIcons.Outlined.BarChart, about?.views.orEmpty())
             AboutLine(MegaPlayerIcons.Outlined.Info, about?.joined.orEmpty())
             AboutLine(MegaPlayerIcons.Outlined.Home, about?.country.orEmpty())
-            when {
-                about != null || page.aboutToken == null -> {
-                    Unit
-                }
+        }
+        when {
+            about != null || page.aboutToken == null -> {
+                Unit
+            }
 
-                viewModel.aboutFailed -> {
-                    TextButton(onClick = viewModel::loadAbout) { Text("Не удалось загрузить. Повторить") }
-                }
+            viewModel.aboutFailed -> {
+                TextButton(onClick = viewModel::loadAbout) { Text("Не удалось загрузить. Повторить") }
+            }
 
-                else -> {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.loadingShimmer().padding(vertical = 8.dp),
-                    ) {
-                        repeat(3) { Bone(Modifier.width(200.dp).height(14.dp)) }
-                    }
+            else -> {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.loadingShimmer().padding(vertical = 8.dp),
+                ) {
+                    repeat(3) { Bone(Modifier.width(200.dp).height(14.dp)) }
                 }
             }
         }
     }
 }
-
-@Composable
-private fun AboutTitle(text: String) =
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
 
 @Composable
 private fun AboutLine(

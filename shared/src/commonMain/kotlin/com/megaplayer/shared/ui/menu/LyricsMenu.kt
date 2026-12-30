@@ -7,20 +7,10 @@
 
 package com.megaplayer.shared.ui.menu
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,15 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.api.lyrics.LyricsUtils
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.copied
@@ -58,20 +40,17 @@ import com.megaplayer.shared.model.previewAspectRatio
 import com.megaplayer.shared.model.previewThumbnailUrl
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.displayNames
-import com.megaplayer.shared.ui.components.ExpressiveSwitch
-import com.megaplayer.shared.ui.components.Material3MenuGroup
-import com.megaplayer.shared.ui.components.Material3MenuItemData
+import com.megaplayer.shared.ui.components.GroupSheetContent
 import com.megaplayer.shared.ui.components.PlayerMenuAction
+import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
 import com.megaplayer.shared.ui.components.PlayerMenuPrimaryActions
 import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.lyrics.LyricsEditorScreen
 import com.megaplayer.shared.ui.components.lyrics.LyricsTranslationControl
-import com.megaplayer.shared.ui.components.lyrics.LyricsTranslationIcon
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.player.LocalPlayerPlatform
 import com.megaplayer.shared.ui.settings.SettingsPageId
 import com.megaplayer.shared.ui.utils.setText
-import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.viewmodels.LyricsUiState
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -166,14 +145,7 @@ fun LyricsMenu(
     }
 
     platform.ModalSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .verticalScrollWithDrag(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        GroupSheetContent(title = null) {
             ExpressiveMediaMenuHeader(
                 title = song.title,
                 subtitle = song.artists.displayNames(),
@@ -208,146 +180,12 @@ fun LyricsMenu(
                                 showSearchDialog = true
                             },
                         ),
-                    ),
-            )
-
-            Material3MenuGroup(
-                items =
-                    listOfNotNull(
-                        if (lyricsUiState.lyrics.isEmpty()) {
-                            null
-                        } else {
-                            Material3MenuItemData(
-                                title = { Text(stringResource(Res.string.lyrics_show_translations)) },
-                                description = {
-                                    Text(
-                                        stringResource(translation.status),
-                                        color = if (translation.failed) MaterialTheme.colorScheme.error else Color.Unspecified,
-                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                    )
-                                },
-                                icon = { LyricsTranslationIcon(translation.isTranslating) },
-                                onClick = {
-                                    if (translation.needsSetup) {
-                                        onDismiss()
-                                        onOpenLyricsSettings(SettingsPageId.LYRICS_AI_SETUP)
-                                    } else {
-                                        translation.setChecked(!translation.checked)
-                                    }
-                                },
-                                trailingContent = {
-                                    if (translation.needsSetup) {
-                                        Icon(MegaPlayerIcons.Outlined.ChevronRight, contentDescription = null)
-                                    } else {
-                                        ExpressiveSwitch(checked = translation.checked, onCheckedChange = translation::setChecked)
-                                    }
-                                },
-                            )
-                        },
-                        if (translation.offersRetranslation) {
-                            // The row stays while translating, so the rows below do not move under a finger.
-                            val rowAlpha = Modifier.alpha(if (translation.isTranslating) 0.38f else 1f)
-                            Material3MenuItemData(
-                                title = { Text(stringResource(Res.string.lyrics_translation_again), rowAlpha) },
-                                description = {
-                                    Text(
-                                        stringResource(translation.retranslationStatus),
-                                        color = if (translation.retranslationFailed) MaterialTheme.colorScheme.error else Color.Unspecified,
-                                        modifier = rowAlpha.semantics { liveRegion = LiveRegionMode.Polite },
-                                    )
-                                },
-                                icon = {
-                                    Icon(
-                                        imageVector = MegaPlayerIcons.Outlined.Cached,
-                                        contentDescription = null,
-                                        modifier = rowAlpha,
-                                    )
-                                },
-                                onClick = if (translation.isTranslating) null else translation::retranslate,
-                            )
-                        } else {
-                            null
-                        },
-                        Material3MenuItemData(
-                            title = {
-                                Text(
-                                    stringResource(
-                                        if (romanizeAsMain) {
-                                            Res.string.lyrics_romanization_show_original
-                                        } else {
-                                            Res.string.lyrics_romanize_title
-                                        },
-                                    ),
-                                )
-                            },
-                            icon = {
-                                Icon(
-                                    imageVector = MegaPlayerIcons.Outlined.Abc,
-                                    contentDescription = null,
-                                )
-                            },
+                        PlayerMenuAction(
+                            icon = MegaPlayerIcons.Outlined.ContentCopy,
+                            title = stringResource(Res.string.copy),
+                            enabled = lyricsUiState.lyrics.isNotEmpty(),
                             onClick = {
-                                if (romanizeAsMain) {
-                                    Settings.shared.lyricsShowOriginalLyrics = !toggleChecked
-                                } else {
-                                    Settings.shared.lyricsRomanizationEnabled = !toggleChecked
-                                }
-                            },
-                            trailingContent = {
-                                ExpressiveSwitch(
-                                    checked = toggleChecked,
-                                    onCheckedChange = {
-                                        if (romanizeAsMain) {
-                                            Settings.shared.lyricsShowOriginalLyrics = it
-                                        } else {
-                                            Settings.shared.lyricsRomanizationEnabled = it
-                                        }
-                                    },
-                                )
-                            },
-                        ),
-                        if (lyricsUiState.lyrics.any { it.time > 0L }) {
-                            Material3MenuItemData(
-                                title = { Text(stringResource(Res.string.lyrics_offset)) },
-                                description = {
-                                    val sign = if (lyricsUiState.timingOffsetMs > 0) "+" else ""
-                                    Text(sign + stringResource(Res.string.offset_ms, lyricsUiState.timingOffsetMs))
-                                },
-                                icon = {
-                                    Icon(
-                                        imageVector = MegaPlayerIcons.Outlined.FastForward,
-                                        contentDescription = null,
-                                    )
-                                },
-                                onClick = {
-                                    onDismiss()
-                                    onShowLyricsOffset()
-                                },
-                            )
-                        } else {
-                            null
-                        },
-                        Material3MenuItemData(
-                            title = { Text(stringResource(Res.string.copy)) },
-                            description = {
-                                Text(
-                                    lyricsUiState.lyrics
-                                        .firstOrNull()
-                                        ?.text
-                                        .orEmpty(),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            },
-                            icon = {
-                                Icon(
-                                    imageVector = MegaPlayerIcons.Outlined.ContentCopy,
-                                    contentDescription = null,
-                                )
-                            },
-                            onClick = {
-                                val textToCopy =
-                                    LyricsUtils.toPlainText(lyricsUiState.lyrics)
+                                val textToCopy = LyricsUtils.toPlainText(lyricsUiState.lyrics)
                                 coroutineScope.launch {
                                     clipboard.setText(textToCopy)
                                     if (onCopied != null) {
@@ -358,24 +196,76 @@ fun LyricsMenu(
                                 }
                             },
                         ),
-                        Material3MenuItemData(
-                            title = { Text(stringResource(Res.string.open_lyrics_settings)) },
-                            icon = {
-                                Icon(
-                                    imageVector = MegaPlayerIcons.Outlined.Settings,
-                                    contentDescription = null,
-                                )
-                            },
-                            onClick = {
-                                onDismiss()
-                                onOpenLyricsSettings(SettingsPageId.LYRICS)
-                            },
-                        ),
                     ),
             )
 
+            PlayerMenuActionGroup(
+                listOfNotNull(
+                    PlayerMenuAction(
+                        icon = MegaPlayerIcons.Outlined.Translate,
+                        title = stringResource(Res.string.lyrics_show_translations),
+                        description = stringResource(translation.status),
+                        selected = if (translation.needsSetup) null else translation.checked,
+                        opensMenu = translation.needsSetup,
+                        isLoading = translation.isTranslating,
+                    ) {
+                        if (translation.needsSetup) {
+                            onDismiss()
+                            onOpenLyricsSettings(SettingsPageId.LYRICS_AI_SETUP)
+                        } else {
+                            translation.setChecked(!translation.checked)
+                        }
+                    }.takeIf { lyricsUiState.lyrics.isNotEmpty() },
+                    // The row stays while translating, so the rows below do not move under a finger.
+                    PlayerMenuAction(
+                        icon = MegaPlayerIcons.Outlined.Cached,
+                        title = stringResource(Res.string.lyrics_translation_again),
+                        description = stringResource(translation.retranslationStatus),
+                        enabled = !translation.isTranslating,
+                        onClick = translation::retranslate,
+                    ).takeIf { translation.offersRetranslation },
+                    PlayerMenuAction(
+                        icon = MegaPlayerIcons.Outlined.Abc,
+                        title =
+                            stringResource(
+                                if (romanizeAsMain) Res.string.lyrics_romanization_show_original else Res.string.lyrics_romanize_title,
+                            ),
+                        selected = toggleChecked,
+                    ) {
+                        if (romanizeAsMain) {
+                            Settings.shared.lyricsShowOriginalLyrics = !toggleChecked
+                        } else {
+                            Settings.shared.lyricsRomanizationEnabled = !toggleChecked
+                        }
+                    },
+                    PlayerMenuAction(
+                        icon = MegaPlayerIcons.Outlined.Timer,
+                        title = stringResource(Res.string.lyrics_offset),
+                        value =
+                            (if (lyricsUiState.timingOffsetMs > 0) "+" else "") +
+                                stringResource(Res.string.offset_ms, lyricsUiState.timingOffsetMs),
+                        opensMenu = true,
+                    ) {
+                        onDismiss()
+                        onShowLyricsOffset()
+                    }.takeIf { lyricsUiState.lyrics.any { it.time > 0L } },
+                ),
+            )
+
+            PlayerMenuActionGroup(
+                listOf(
+                    PlayerMenuAction(
+                        icon = MegaPlayerIcons.Outlined.Settings,
+                        title = stringResource(Res.string.open_lyrics_settings),
+                        opensMenu = true,
+                    ) {
+                        onDismiss()
+                        onOpenLyricsSettings(SettingsPageId.LYRICS)
+                    },
+                ),
+            )
+
             SnackbarHost(snackbarHostState)
-            Spacer(Modifier.height(24.dp))
         }
     }
 }

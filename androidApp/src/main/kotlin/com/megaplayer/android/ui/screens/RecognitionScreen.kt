@@ -324,6 +324,7 @@ fun RecognitionScreen(
             activity?.let { ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO) } == true
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
+            icon = { Icon(MegaPlayerIcons.Rounded.Mic, contentDescription = null) },
             title = { Text(stringResource(Res.string.recognition_microphone_permission_not_granted)) },
             text = { Text(stringResource(Res.string.recognition_microphone_permission_description)) },
             confirmButton = {

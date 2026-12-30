@@ -404,6 +404,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             confirmLabel = stringResource(Res.string.continue_action),
             onConfirm = { settings.automixMobileData = true },
             onDismiss = { confirmAutomixMobileData = false },
+            icon = MegaPlayerIcons.Outlined.GraphicEq,
         )
     }
 }

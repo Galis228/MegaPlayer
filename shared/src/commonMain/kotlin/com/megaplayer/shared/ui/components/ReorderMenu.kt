@@ -4,14 +4,10 @@ package com.megaplayer.shared.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -19,15 +15,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.move_down
 import com.megaplayer.shared.generated.resources.move_to_bottom
 import com.megaplayer.shared.generated.resources.move_to_top
 import com.megaplayer.shared.generated.resources.move_up
 import com.megaplayer.shared.generated.resources.playlist_reorder
-import com.megaplayer.shared.ui.components.DropdownMenuPopup
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.menu.groupedMenuItemShapes
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -62,49 +58,27 @@ internal fun ReorderMenu(
                 stringResource(Res.string.playlist_reorder),
             )
         }
-        DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.move_to_top)) },
-                    shape = groupedMenuItemShapes(0, 4).shape,
-                    modifier = Modifier.focusOutline(),
-                    enabled = onMoveToTop != null,
-                    onClick = {
-                        expanded = false
-                        onMoveToTop?.invoke()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.move_up)) },
-                    shape = groupedMenuItemShapes(1, 4).shape,
-                    modifier = Modifier.focusOutline(),
-                    enabled = onMoveUp != null,
-                    onClick = {
-                        expanded = false
-                        onMoveUp?.invoke()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.move_down)) },
-                    shape = groupedMenuItemShapes(2, 4).shape,
-                    modifier = Modifier.focusOutline(),
-                    enabled = onMoveDown != null,
-                    onClick = {
-                        expanded = false
-                        onMoveDown?.invoke()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.move_to_bottom)) },
-                    shape = groupedMenuItemShapes(3, 4).shape,
-                    modifier = Modifier.focusOutline(),
-                    enabled = onMoveToBottom != null,
-                    onClick = {
-                        expanded = false
-                        onMoveToBottom?.invoke()
-                    },
-                )
-            }
-        }
+        MenuSheet(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            title = stringResource(Res.string.playlist_reorder),
+            icon = MegaPlayerIcons.Outlined.SwapVert,
+            groups =
+                listOf(
+                    listOf(
+                        moveAction(MegaPlayerIcons.Outlined.VerticalAlignTop, Res.string.move_to_top, onMoveToTop),
+                        moveAction(MegaPlayerIcons.Outlined.KeyboardArrowUp, Res.string.move_up, onMoveUp),
+                        moveAction(MegaPlayerIcons.Outlined.KeyboardArrowDown, Res.string.move_down, onMoveDown),
+                        moveAction(MegaPlayerIcons.Outlined.VerticalAlignBottom, Res.string.move_to_bottom, onMoveToBottom),
+                    ),
+                ),
+        )
     }
 }
+
+@Composable
+private fun moveAction(
+    icon: ImageVector,
+    title: StringResource,
+    onMove: (() -> Unit)?,
+) = PlayerMenuAction(icon, stringResource(title), enabled = onMove != null) { onMove?.invoke() }

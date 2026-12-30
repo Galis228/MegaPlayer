@@ -30,8 +30,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,12 +42,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -71,7 +67,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
@@ -94,6 +89,7 @@ import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import com.megaplayer.android.R
 import com.megaplayer.android.youtube.SPONSORS_ONLY_MESSAGE
+import com.megaplayer.android.youtube.YouTubeCaptions
 import com.megaplayer.android.youtube.YouTubeChapter
 import com.megaplayer.android.youtube.YouTubeSponsorBlock
 import com.megaplayer.android.youtube.YouTubeStoryboards
@@ -108,14 +104,23 @@ import com.megaplayer.shared.playback.PlaybackFailureClassifier
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.VideoResizeMode
 import com.megaplayer.shared.ui.components.FilledIconButton
+import com.megaplayer.shared.ui.components.GroupSheetContent
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.ModalBottomSheet
+import com.megaplayer.shared.ui.components.PlayerMenuAction
+import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
+import com.megaplayer.shared.ui.components.PlayerMenuPrimaryActions
+import com.megaplayer.shared.ui.components.SheetChoice
+import com.megaplayer.shared.ui.components.SheetChoiceRow
 import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
+import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private enum class Sheet { None, Speed, Quality, Audio, Subtitles, Sleep, Settings, Queue, Chapters }
+private enum class Sheet { None, Speed, Quality, Audio, Subtitles, Sleep, Settings, Repeat, Scale, SeekStep, Queue, Chapters }
 
 /** What the player needs from the window it is shown in. */
 internal interface VideoScreenHost {
@@ -817,23 +822,16 @@ internal fun PlayerScreen(
                         sheet = Sheet.None
                         poke()
                     },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    sheetState = rememberWholeSheetState(),
                     sheetMaxWidth = 420.dp,
-                    dragHandle = {
-                        Box(
-                            Modifier
-                                .padding(vertical = 10.dp)
-                                .size(width = 32.dp, height = 4.dp)
-                                .background(MaterialTheme.colorScheme.outline, CircleShape),
-                        )
-                    },
                 ) {
+                    val openedOn = remember { sheet }
+                    NavigationBackHandler(enabled = openedOn == Sheet.Settings && sheet != Sheet.Settings) { sheet = Sheet.Settings }
                     when (sheet) {
                         Sheet.Speed -> {
                             SpeedOptions(speed) {
                                 player.setPlaybackSpeed(it)
                                 speed = it
-                                sheet = Sheet.None
                             }
                         }
 
@@ -850,7 +848,7 @@ internal fun PlayerScreen(
                             val options =
                                 groups.flatMapIndexed { gi, group ->
                                     (0 until group.length).map { ti ->
-                                        trackLabel(group.getTrackFormat(ti), "Дорожка ${gi + 1}") to (gi to ti)
+                                        SheetChoice(gi to ti, trackLabel(group.getTrackFormat(ti), "Дорожка ${gi + 1}"))
                                     }
                                 }
                             val selected =
@@ -858,17 +856,19 @@ internal fun PlayerScreen(
                                     .flatMapIndexed { gi, group ->
                                         (0 until group.length).filter { group.isTrackSelected(it) }.map { gi to it }
                                     }.firstOrNull()
-                            if (options.isEmpty()) {
-                                Text("Нет аудиодорожек", Modifier.padding(24.dp))
-                            } else {
-                                OptionList("Аудиодорожка", options, selected) { (gi, ti) ->
-                                    player.trackSelectionParameters =
-                                        player.trackSelectionParameters
-                                            .buildUpon()
-                                            .setOverrideForType(TrackSelectionOverride(groups[gi].mediaTrackGroup, ti))
-                                            .build()
-                                    sheet = Sheet.None
-                                }
+                            OptionPage(
+                                title = "Аудиодорожка",
+                                icon = MegaPlayerIcons.Outlined.GraphicEq,
+                                supportingText = if (options.isEmpty()) "В этом видео нет звука" else null,
+                                options = options,
+                                selected = selected,
+                            ) { (gi, ti) ->
+                                player.trackSelectionParameters =
+                                    player.trackSelectionParameters
+                                        .buildUpon()
+                                        .setOverrideForType(TrackSelectionOverride(groups[gi].mediaTrackGroup, ti))
+                                        .build()
+                                sheet = Sheet.None
                             }
                         }
 
@@ -880,10 +880,10 @@ internal fun PlayerScreen(
                             val groups = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
                             val disabled = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
                             val options =
-                                listOf("Выключены" to (-1 to -1)) +
+                                listOf(SheetChoice(-1 to -1, "Выключены")) +
                                     groups.flatMapIndexed { gi, group ->
                                         (0 until group.length).map { ti ->
-                                            trackLabel(group.getTrackFormat(ti), "Субтитры ${gi + 1}") to (gi to ti)
+                                            SheetChoice(gi to ti, trackLabel(group.getTrackFormat(ti), "Субтитры ${gi + 1}"))
                                         }
                                     }
                             val selected =
@@ -895,13 +895,20 @@ internal fun PlayerScreen(
                                             (0 until group.length).filter { group.isTrackSelected(it) }.map { gi to it }
                                         }.firstOrNull() ?: (-1 to -1)
                                 }
-                            OptionList("Субтитры", options, selected, footer = {
-                                TextButton(onClick = {
-                                    sheet = Sheet.None
-                                    host.onPickSubtitle()
-                                }, modifier = Modifier.padding(horizontal = 8.dp)) { Text("Загрузить файл субтитров…") }
-                                CaptionSettingsLink { sheet = Sheet.None }
-                            }) { (gi, ti) ->
+                            OptionPage(
+                                title = "Субтитры",
+                                icon = MegaPlayerIcons.Outlined.ClosedCaption,
+                                options = options,
+                                selected = selected,
+                                footer =
+                                    listOf(
+                                        PlayerMenuAction(MegaPlayerIcons.Outlined.UploadFile, "Загрузить файл субтитров") {
+                                            sheet = Sheet.None
+                                            host.onPickSubtitle()
+                                        },
+                                        captionSettingsAction { sheet = Sheet.None },
+                                    ),
+                            ) { (gi, ti) ->
                                 val builder = player.trackSelectionParameters.buildUpon()
                                 if (gi < 0) {
                                     builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
@@ -916,54 +923,14 @@ internal fun PlayerScreen(
                         }
 
                         Sheet.Sleep -> {
-                            OptionList(
-                                "Таймер сна",
-                                listOf(
-                                    "Выключен" to 0,
-                                    "15 минут" to 15,
-                                    "30 минут" to 30,
-                                    "45 минут" to 45,
-                                    "1 час" to 60,
-                                    "До конца видео" to -1,
-                                ),
-                                selected = null,
-                            ) {
+                            SleepOptions(sleepLabel, VideoSleepTimer.untilEnd) {
                                 VideoSleepTimer.set(player, it)
                                 sheet = Sheet.None
                             }
                         }
 
                         Sheet.Queue -> {
-                            Text(
-                                "Очередь",
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                            )
-                            LazyColumn(Modifier.fillMaxHeight(0.6f)) {
-                                items((0 until player.mediaItemCount).toList()) { i ->
-                                    val item = player.getMediaItemAt(i)
-                                    val current = i == player.currentMediaItemIndex
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier =
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .clickable {
-                                                    player.seekTo(i, ResumeStore.startPosition(context, item.localConfiguration!!.uri))
-                                                    player.play()
-                                                    sheet = Sheet.None
-                                                }.padding(horizontal = 24.dp, vertical = 12.dp),
-                                    ) {
-                                        Text(
-                                            "${i + 1}. " + item.mediaMetadata.title,
-                                            color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                            fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                }
-                            }
+                            QueuePage(player) { sheet = Sheet.None }
                         }
 
                         Sheet.Chapters -> {
@@ -976,38 +943,68 @@ internal fun PlayerScreen(
                         }
 
                         Sheet.Settings -> {
-                            if (youTube != null) {
-                                val chosen = YouTubeStreams.maxHeight(context)
-                                SheetRow("Качество", chosen?.let { "${it}p" } ?: "Авто") { sheet = Sheet.Quality }
-                                SheetRow("Скорость", "$speed×") { sheet = Sheet.Speed }
-                                SheetRow("Субтитры", captionsTitle(videoId)) { sheet = Sheet.Subtitles }
-                                if (!compact) SheetRow("Масштаб", resizeName(resizeMode), onClick = ::nextResizeMode)
-                                SwitchRow(
-                                    "Пропускать рекламу в роликах",
-                                    "Вставки отмечают зрители SponsorBlock",
-                                    Settings.shared.youtubeSponsorBlock,
-                                ) { Settings.shared.youtubeSponsorBlock = it }
-                            }
-                            SettingsSheet(
-                                onSleep = { sheet = Sheet.Sleep },
+                            SettingsPage(
+                                youTube = youTube != null,
+                                captionsOn =
+                                    if (videoId != null) {
+                                        YouTubeCaptions.choice(context, videoId) != null
+                                    } else {
+                                        tracks.isTypeSelected(C.TRACK_TYPE_TEXT)
+                                    },
+                                speed = speed,
                                 sleepLabel = sleepLabel,
-                                onRepeat = {
-                                    player.repeatMode =
-                                        when (player.repeatMode) {
-                                            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ONE
-                                            Player.REPEAT_MODE_ONE -> Player.REPEAT_MODE_ALL
-                                            else -> Player.REPEAT_MODE_OFF
-                                        }
-                                },
                                 repeatMode = player.repeatMode,
-                            )
+                                resizeMode = resizeMode.takeIf { !compact },
+                            ) { sheet = it }
+                        }
+
+                        Sheet.Repeat -> {
+                            OptionPage(
+                                title = "Повтор",
+                                icon = MegaPlayerIcons.Outlined.Repeat,
+                                options =
+                                    listOf(Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ONE, Player.REPEAT_MODE_ALL)
+                                        .map { SheetChoice(it, repeatName(it)) },
+                                selected = player.repeatMode,
+                            ) {
+                                player.repeatMode = it
+                                sheet = Sheet.Settings
+                            }
+                        }
+
+                        Sheet.Scale -> {
+                            OptionPage(
+                                title = "Масштаб",
+                                icon = MegaPlayerIcons.Outlined.AspectRatio,
+                                options =
+                                    listOf(
+                                        AspectRatioFrameLayout.RESIZE_MODE_FIT to "Видно всё, по краям могут быть полосы",
+                                        AspectRatioFrameLayout.RESIZE_MODE_ZOOM to "Без полос, края обрезаны",
+                                        AspectRatioFrameLayout.RESIZE_MODE_FILL to "Без полос, картинка искажена",
+                                    ).map { (mode, text) -> SheetChoice(mode, resizeName(mode), text) },
+                                selected = resizeMode,
+                            ) {
+                                resizeMode = it
+                                sheet = Sheet.Settings
+                            }
+                        }
+
+                        Sheet.SeekStep -> {
+                            OptionPage(
+                                title = "Шаг перемотки",
+                                icon = MegaPlayerIcons.Outlined.FastForward,
+                                options = listOf(5, 10, 15, 30).map { SheetChoice(it, "$it секунд") },
+                                selected = step,
+                            ) {
+                                Settings.shared.videoSeekStepSeconds = it
+                                sheet = Sheet.Settings
+                            }
                         }
 
                         Sheet.None -> {
                             Unit
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
                 }
             }
 
@@ -1056,126 +1053,113 @@ internal fun PlayerScreen(
 }
 
 @Composable
-private fun SettingsSheet(
-    onSleep: () -> Unit,
+private fun SettingsPage(
+    youTube: Boolean,
+    captionsOn: Boolean,
+    speed: Float,
     sleepLabel: String?,
-    onRepeat: () -> Unit,
     repeatMode: Int,
+    /** Null where the picture has only one size. */
+    resizeMode: Int?,
+    onOpen: (Sheet) -> Unit,
+) = GroupSheetContent(
+    title = "Настройки видео",
+    icon = MegaPlayerIcons.Outlined.Tune,
+    supportingText =
+        listOfNotNull(qualityTitle().takeIf { youTube }, speedText(speed), sleepLabel?.let { "сон: $it" }).joinToString(" · "),
 ) {
-    val context = LocalContext.current
-    var autoPip by remember { mutableStateOf(Settings.shared.videoAutoPip) }
-    var background by remember { mutableStateOf(Settings.shared.videoBackgroundPlay) }
-    var step by remember { mutableIntStateOf(Settings.shared.videoSeekStepSeconds) }
-    var repeat by remember { mutableIntStateOf(repeatMode) }
-    Column {
-        SheetRow("Таймер сна", sleepLabel ?: "Выключен", onClick = onSleep)
-        SheetRow(
-            "Повтор",
-            when (repeat) {
-                Player.REPEAT_MODE_ONE -> "Это видео"
-                Player.REPEAT_MODE_ALL -> "Вся очередь"
-                else -> "Выключен"
+    val settings = Settings.shared
+    PlayerMenuPrimaryActions(
+        listOf(
+            if (youTube) {
+                PlayerMenuAction(MegaPlayerIcons.Outlined.HighQuality, "Качество") { onOpen(Sheet.Quality) }
+            } else {
+                PlayerMenuAction(MegaPlayerIcons.Outlined.GraphicEq, "Дорожка") { onOpen(Sheet.Audio) }
             },
-        ) {
-            onRepeat()
-            repeat =
-                when (repeat) {
-                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ONE
-                    Player.REPEAT_MODE_ONE -> Player.REPEAT_MODE_ALL
-                    else -> Player.REPEAT_MODE_OFF
+            PlayerMenuAction(MegaPlayerIcons.Outlined.Speed, "Скорость", selected = speed != 1f) { onOpen(Sheet.Speed) },
+            PlayerMenuAction(MegaPlayerIcons.Outlined.ClosedCaption, "Субтитры", selected = captionsOn) { onOpen(Sheet.Subtitles) },
+            PlayerMenuAction(MegaPlayerIcons.Outlined.Bedtime, "Таймер", selected = sleepLabel != null) { onOpen(Sheet.Sleep) },
+        ),
+    )
+    PlayerMenuActionGroup(
+        listOfNotNull(
+            PlayerMenuAction(
+                MegaPlayerIcons.Outlined.Bolt,
+                "Пропускать рекламу в роликах",
+                description = "Вставки отмечают зрители SponsorBlock",
+                selected = settings.youtubeSponsorBlock,
+            ) { settings.youtubeSponsorBlock = !settings.youtubeSponsorBlock }.takeIf { youTube },
+            PlayerMenuAction(
+                MegaPlayerIcons.Outlined.Headphones,
+                "Звук в фоне",
+                description = "Видео звучит при выключенном экране",
+                selected = settings.videoBackgroundPlay,
+            ) { settings.videoBackgroundPlay = !settings.videoBackgroundPlay },
+            PlayerMenuAction(
+                MegaPlayerIcons.Outlined.PictureInPicture,
+                "Маленькое окно при выходе",
+                description = "Когда видео идёт, а вы уходите на рабочий стол",
+                selected = settings.videoAutoPip,
+            ) { settings.videoAutoPip = !settings.videoAutoPip }.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.O },
+        ),
+    )
+    PlayerMenuActionGroup(
+        listOfNotNull(
+            PlayerMenuAction(MegaPlayerIcons.Outlined.Repeat, "Повтор", value = repeatName(repeatMode), opensMenu = true) {
+                onOpen(Sheet.Repeat)
+            },
+            resizeMode?.let {
+                PlayerMenuAction(MegaPlayerIcons.Outlined.AspectRatio, "Масштаб", value = resizeName(it), opensMenu = true) {
+                    onOpen(Sheet.Scale)
                 }
-        }
-        SheetRow("Шаг перемотки", "$step с") {
-            step =
-                when (step) {
-                    5 -> 10
-                    10 -> 15
-                    15 -> 30
-                    else -> 5
-                }
-            Settings.shared.videoSeekStepSeconds = step
-        }
-        SwitchRow("Звук в фоне", "Видео продолжает звучать при выключенном экране", background) {
-            background = it
-            Settings.shared.videoBackgroundPlay = it
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            SwitchRow("Авто «картинка в картинке»", "При выходе на рабочий стол во время просмотра", autoPip) {
-                autoPip = it
-                Settings.shared.videoAutoPip = it
-            }
-        }
-    }
+            },
+            PlayerMenuAction(
+                MegaPlayerIcons.Outlined.FastForward,
+                "Шаг перемотки",
+                value = "${settings.videoSeekStepSeconds} с",
+                opensMenu = true,
+            ) { onOpen(Sheet.SeekStep) },
+        ),
+    )
 }
 
+private fun repeatName(mode: Int): String =
+    when (mode) {
+        Player.REPEAT_MODE_ONE -> "Это видео"
+        Player.REPEAT_MODE_ALL -> "Вся очередь"
+        else -> "Выключен"
+    }
+
+@UnstableApi
 @Composable
-internal fun SheetRow(
-    title: String,
-    value: String,
-    onClick: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(horizontal = 20.dp, vertical = 11.dp),
+private fun QueuePage(
+    player: ExoPlayer,
+    onChosen: () -> Unit,
+) = GroupSheetContent("Очередь", icon = MegaPlayerIcons.AutoMirrored.Outlined.QueueMusic, scrolls = false) {
+    val context = LocalContext.current
+    val current = player.currentMediaItemIndex
+    val count = player.mediaItemCount
+    LazyColumn(
+        state = rememberLazyListState(initialFirstVisibleItemIndex = (current - 1).coerceAtLeast(0)),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
     ) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun SwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .toggleable(checked, role = Role.Switch, onValueChange = onChange)
-                .padding(horizontal = 20.dp, vertical = 6.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.scale(0.75f))
-    }
-}
-
-@Composable
-internal fun <T> OptionList(
-    title: String,
-    options: List<Pair<String, T>>,
-    selected: T?,
-    footer: (@Composable () -> Unit)? = null,
-    onSelect: (T) -> Unit,
-) {
-    Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
-    LazyColumn(Modifier.fillMaxWidth()) {
-        items(options) { (label, value) ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+        items(count) { i ->
+            val item = player.getMediaItemAt(i)
+            SheetChoiceRow(
+                option = SheetChoice(i, "${i + 1}. " + item.mediaMetadata.title),
+                chosen = i == current,
+                index = i,
+                count = count,
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(value == selected, role = Role.RadioButton) { onSelect(value) }
-                        .padding(horizontal = 20.dp, vertical = 9.dp),
-            ) {
-                RadioButton(selected = value == selected, onClick = null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(14.dp))
-                Text(label, style = MaterialTheme.typography.bodyMedium)
-            }
+                    Modifier.selectable(i == current) {
+                        player.seekTo(i, ResumeStore.startPosition(context, item.localConfiguration!!.uri))
+                        player.play()
+                        onChosen()
+                    },
+            ) {}
         }
     }
-    footer?.invoke()
 }
 
 private fun trackLabel(

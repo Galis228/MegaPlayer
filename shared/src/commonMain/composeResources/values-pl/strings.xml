@@ -132,7 +132,6 @@
     <string name="delete">Usuń</string>
     <string name="remove_from_queue">Usuń z kolejki</string>
     <string name="search_online">Szukaj online</string>
-    <string name="search_online_short">Online</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Data dodania</string>
     <string name="sort_by_name">Nazwa</string>
@@ -280,7 +279,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Domyślna rozdzielczość teledysków</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatyczna</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Rozdzielczość wideo</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Zmienia rozdzielczość tego teledysku</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Aktualnie odtwarzane</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Pamięć podręczna teledysków</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Wyczyść pamięć podręczną teledysków</string>
@@ -836,7 +834,6 @@
         <item quantity="other">%1$d profilów</item>
     </plurals>
     <string name="eq_disabled">Wyłączony</string>
-    <string name="no_profiles">Brak profili korektora</string>
     <string name="import_profile">Importuj profil</string>
     <string name="edit_in_metroeq">Edytuj w MetroEQ</string>
     <string name="system_equalizer">Korektor systemowy</string>
@@ -2219,7 +2216,6 @@
     <string name="lyrics_share_text_size">Rozmiar tekstu: %1$d%</string>
     <string name="lyrics_share_content_scale">Skala zawartości: %1$d%</string>
     <string name="lyrics_share_auto_fit">Przywróć autodopasowanie</string>
-    <string name="lyrics_share_scroll_options">Przewiń poniżej podglądu, aby dostosować obraz.</string>
     <string name="connected_devices">Połączone urządzenia</string>
     <string name="available_devices">Dostępne urządzenia</string>
     <string name="no_device_connected">Brak połączonych urządzeń</string>

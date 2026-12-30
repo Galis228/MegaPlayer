@@ -39,6 +39,8 @@ internal fun SettingsPageResetButton(
                 onReset()
             },
             onDismiss = { confirming = false },
+            icon = MegaPlayerIcons.Outlined.RestartAlt,
+            destructive = true,
         )
     }
 }

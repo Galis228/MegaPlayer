@@ -8,65 +8,36 @@
 package com.megaplayer.shared.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalToggleButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ScrollField
-import androidx.compose.material3.ScrollFieldDefaults
-import androidx.compose.material3.ScrollFieldState
-import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButtonShapes
-import androidx.compose.material3.rememberScrollFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.cancel
 import com.megaplayer.shared.generated.resources.close
-import com.megaplayer.shared.generated.resources.reset
+import com.megaplayer.shared.generated.resources.minutes
 import com.megaplayer.shared.generated.resources.sleep_timer
 import com.megaplayer.shared.generated.resources.sleep_timer_cancel
 import com.megaplayer.shared.generated.resources.sleep_timer_end_current_song
@@ -76,25 +47,26 @@ import com.megaplayer.shared.generated.resources.sleep_timer_fade
 import com.megaplayer.shared.generated.resources.sleep_timer_fade_description
 import com.megaplayer.shared.generated.resources.sleep_timer_fade_out_enabled
 import com.megaplayer.shared.generated.resources.sleep_timer_finish_song
-import com.megaplayer.shared.generated.resources.sleep_timer_finish_song_description
 import com.megaplayer.shared.generated.resources.sleep_timer_hour
 import com.megaplayer.shared.generated.resources.sleep_timer_minute
 import com.megaplayer.shared.generated.resources.sleep_timer_remaining
-import com.megaplayer.shared.generated.resources.sleep_timer_separator
 import com.megaplayer.shared.generated.resources.start
+import com.megaplayer.shared.generated.resources.tempo_pitch_decrease
+import com.megaplayer.shared.generated.resources.tempo_pitch_increase
 import com.megaplayer.shared.playback.SleepTimerState
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.theme.morphSafe
-import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.utils.formatDuration
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private enum class SleepTimerQuickStop { EndOfSong, EndOfPlaylist }
-
 private const val MILLIS_PER_MINUTE = 60_000L
+private const val MINUTES_PER_TURN = 60
+private const val MAX_TIMER_MINUTES = 23 * 60 + 59
+
+// The answers that are not a number of minutes, next to the minutes in one row of chips.
+private const val END_OF_SONG = -1
+private const val END_OF_PLAYLIST = -2
 
 @Composable
 fun SleepTimerDialog(
@@ -104,7 +76,6 @@ fun SleepTimerDialog(
     onStopAfterCurrentSong: (fadeOut: Boolean) -> Unit,
     onStopAtEndOfPlaylist: (fadeOut: Boolean) -> Unit,
     onCancelTimer: () -> Unit,
-    allowEndOfSong: Boolean = true,
 ) {
     val popupSession = LocalPopupSession.current
     var displayedState by remember { mutableStateOf(state) }
@@ -112,311 +83,168 @@ fun SleepTimerDialog(
         displayedState = state
     }
     val defaults = remember { Settings.shared.sleepTimerDefaults }
-    val scope = rememberCoroutineScope()
-    val hours = rememberScrollFieldState(itemCount = 24, index = defaults.durationMinutes / 60)
-    val minutes = rememberScrollFieldState(itemCount = 60, index = defaults.durationMinutes % 60)
-    val wheelMinutes = hours.selectedOption * 60 + minutes.selectedOption
-    var quickStopIndex by rememberSaveable { mutableIntStateOf(-1) }
-    val quickStop = SleepTimerQuickStop.entries.getOrNull(quickStopIndex).takeIf { allowEndOfSong }
+    var minutes by rememberSaveable { mutableIntStateOf(defaults.durationMinutes) }
+    var choice by rememberSaveable { mutableIntStateOf(defaults.durationMinutes) }
     var finishCurrentSong by rememberSaveable { mutableStateOf(defaults.finishCurrentSong) }
     var fadeOut by rememberSaveable { mutableStateOf(defaults.fadeOut) }
     val fadeOutSelected = fadeOut && state.isFadeOutAvailable
-    val canStart = quickStop != null || wheelMinutes > 0
-    val canReset = quickStop != null || wheelMinutes != defaults.durationMinutes
+    val quickStop = choice == END_OF_SONG || choice == END_OF_PLAYLIST
 
-    LaunchedEffect(hours, minutes) {
-        // Turning a wheel means the user wants a timer again, not the selected quick stop.
-        snapshotFlow { hours.selectedOption * 60 + minutes.selectedOption }.drop(1).collect { quickStopIndex = -1 }
+    fun setMinutes(value: Int) {
+        minutes = value
+        choice = value
     }
 
-    SleepTimerDialogWindow(onDismiss) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Icon(MegaPlayerIcons.Outlined.Bedtime, contentDescription = null, tint = AlertDialogDefaults.iconContentColor)
+    TileSheet(onDismiss, stringResource(Res.string.sleep_timer), MegaPlayerIcons.Outlined.Bedtime) {
+        if (displayedState.isActive) {
+            ActiveTimerSummary(displayedState, state.isFadeOutAvailable)
+            SheetButtons(
+                confirmText = stringResource(Res.string.sleep_timer_cancel),
+                onConfirm = {
+                    onCancelTimer()
+                    onDismiss()
+                },
+                dismissText = stringResource(Res.string.close),
+                onDismiss = onDismiss,
+            )
+            return@TileSheet
+        }
+        TimerDial(minutes, active = !quickStop, onChange = ::setMinutes)
+        SheetChips(
+            options =
+                listOf(15, 30, 45, 60).map { it to pluralStringResource(Res.plurals.minutes, it, it) } +
+                    listOf(
+                        END_OF_SONG to stringResource(Res.string.sleep_timer_end_of_song),
+                        END_OF_PLAYLIST to stringResource(Res.string.sleep_timer_end_of_playlist),
+                    ),
+            selected = choice,
+        ) { if (it > 0) setMinutes(it) else choice = it }
+        TileGrid(
+            listOf(
+                PlayerMenuAction(
+                    icon = MegaPlayerIcons.Outlined.MusicNote,
+                    title = stringResource(Res.string.sleep_timer_finish_song),
+                    enabled = !quickStop,
+                    selected = finishCurrentSong,
+                    onClick = { finishCurrentSong = !finishCurrentSong },
+                ),
+                PlayerMenuAction(
+                    icon = MegaPlayerIcons.AutoMirrored.Outlined.VolumeDown,
+                    title = stringResource(Res.string.sleep_timer_fade),
+                    description = stringResource(Res.string.sleep_timer_fade_description),
+                    enabled = state.isFadeOutAvailable,
+                    selected = fadeOutSelected,
+                    onClick = { fadeOut = !fadeOut },
+                ),
+            ),
+        )
+        SheetButtons(
+            confirmText = stringResource(Res.string.start),
+            confirmIcon = MegaPlayerIcons.Filled.PlayArrow,
+            onConfirm = {
+                when (choice) {
+                    END_OF_SONG -> onStopAfterCurrentSong(fadeOutSelected)
+                    END_OF_PLAYLIST -> onStopAtEndOfPlaylist(fadeOutSelected)
+                    else -> onStart(minutes * MILLIS_PER_MINUTE, fadeOutSelected, finishCurrentSong)
+                }
+                onDismiss()
+            },
+            dismissText = stringResource(Res.string.cancel),
+            onDismiss = onDismiss,
+        )
+    }
+}
+
+/** One step of the dial: exact for short timers, coarse for long ones, always to a round number. */
+internal fun stepTimerMinutes(
+    minutes: Int,
+    forward: Boolean,
+): Int {
+    val from = if (forward) minutes else minutes - 1
+    val step =
+        when {
+            from < 10 -> 1
+            from < 60 -> 5
+            else -> 15
+        }
+    val stepped = if (forward) (minutes / step + 1) * step else from / step * step
+    return stepped.coerceIn(1, MAX_TIMER_MINUTES)
+}
+
+@Composable
+private fun TimerDial(
+    minutes: Int,
+    active: Boolean,
+    onChange: (Int) -> Unit,
+) {
+    val alpha by animateFloatAsState(if (active) 1f else 0.38f, MaterialTheme.motionScheme.fastEffectsSpec())
+    val turn by animateFloatAsState(
+        (minutes.toFloat() / MINUTES_PER_TURN).coerceAtMost(1f),
+        MaterialTheme.motionScheme.defaultSpatialSpec(),
+    )
+    val label = stringResource(Res.string.sleep_timer_minute)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DialButton(MegaPlayerIcons.Filled.Remove, stringResource(Res.string.tempo_pitch_decrease, label), minutes > 1) {
+            onChange(stepTimerMinutes(minutes, forward = false))
+        }
+        Box(Modifier.graphicsLayer { this.alpha = alpha }, contentAlignment = Alignment.Center) {
+            WavyCircularProgressIndicator(progress = { turn.coerceIn(0f, 1f) }, modifier = Modifier.size(156.dp), animate = active)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    stringResource(Res.string.sleep_timer),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = AlertDialogDefaults.titleContentColor,
-                    textAlign = TextAlign.Center,
-                )
-                Column(
-                    modifier = Modifier.weight(1f, fill = false).verticalScrollWithDrag(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    if (displayedState.isActive) {
-                        ActiveTimerSummary(displayedState, state.isFadeOutAvailable)
+                    if (minutes < MINUTES_PER_TURN) {
+                        minutes.toString()
                     } else {
-                        val wheelAlpha by animateFloatAsState(
-                            if (quickStop == null) 1f else 0.38f,
-                            MaterialTheme.motionScheme.fastEffectsSpec(),
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = wheelAlpha },
-                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            DurationField(hours, stringResource(Res.string.sleep_timer_hour), Modifier.weight(1f))
-                            Text(
-                                stringResource(Res.string.sleep_timer_separator),
-                                style = MaterialTheme.typography.displayMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            DurationField(minutes, stringResource(Res.string.sleep_timer_minute), Modifier.weight(1f))
-                        }
-                        if (allowEndOfSong) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().selectableGroup(),
-                                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-                            ) {
-                                QuickStopButton(
-                                    icon = MegaPlayerIcons.Outlined.MusicNote,
-                                    text = stringResource(Res.string.sleep_timer_end_of_song),
-                                    checked = quickStop == SleepTimerQuickStop.EndOfSong,
-                                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes().morphSafe(),
-                                    onClick = { quickStopIndex = quickStop.toggled(SleepTimerQuickStop.EndOfSong) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                QuickStopButton(
-                                    icon = MegaPlayerIcons.AutoMirrored.Outlined.QueueMusic,
-                                    text = stringResource(Res.string.sleep_timer_end_of_playlist),
-                                    checked = quickStop == SleepTimerQuickStop.EndOfPlaylist,
-                                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes().morphSafe(),
-                                    onClick = { quickStopIndex = quickStop.toggled(SleepTimerQuickStop.EndOfPlaylist) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                        }
-                        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                            SleepTimerOption(
-                                index = 0,
-                                count = 2,
-                                title = stringResource(Res.string.sleep_timer_finish_song),
-                                description = stringResource(Res.string.sleep_timer_finish_song_description),
-                                checked = finishCurrentSong && allowEndOfSong,
-                                enabled = allowEndOfSong && quickStop == null,
-                                onCheckedChange = { finishCurrentSong = it },
-                            )
-                            SleepTimerOption(
-                                index = 1,
-                                count = 2,
-                                title = stringResource(Res.string.sleep_timer_fade),
-                                description = stringResource(Res.string.sleep_timer_fade_description),
-                                checked = fadeOutSelected,
-                                enabled = state.isFadeOutAvailable,
-                                onCheckedChange = { fadeOut = it },
-                            )
-                        }
-                    }
-                }
-                // Long translations wrap Cancel and Start onto their own line instead of squeezing their labels.
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (!displayedState.isActive) {
-                        OutlinedButton(
-                            onClick = {
-                                quickStopIndex = -1
-                                scope.launch { hours.animateScrollToOption(defaults.durationMinutes / 60) }
-                                scope.launch { minutes.animateScrollToOption(defaults.durationMinutes % 60) }
-                            },
-                            enabled = canReset,
-                            modifier = Modifier.focusOutline(CircleShape),
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(stringResource(Res.string.reset), maxLines = 1, softWrap = false)
-                        }
-                    }
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    ) {
-                        OutlinedButton(
-                            onClick = onDismiss,
-                            modifier = Modifier.focusOutline(CircleShape),
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(
-                                stringResource(if (displayedState.isActive) Res.string.close else Res.string.cancel),
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                        }
-                        Button(
-                            onClick = {
-                                if (displayedState.isActive) {
-                                    onCancelTimer()
-                                } else {
-                                    when (quickStop) {
-                                        SleepTimerQuickStop.EndOfSong -> {
-                                            onStopAfterCurrentSong(fadeOutSelected)
-                                        }
-
-                                        SleepTimerQuickStop.EndOfPlaylist -> {
-                                            onStopAtEndOfPlaylist(fadeOutSelected)
-                                        }
-
-                                        null -> {
-                                            if (wheelMinutes > 0) {
-                                                onStart(
-                                                    wheelMinutes * MILLIS_PER_MINUTE,
-                                                    fadeOutSelected,
-                                                    finishCurrentSong && allowEndOfSong,
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                                onDismiss()
-                            },
-                            enabled = displayedState.isActive || canStart,
-                            modifier = Modifier.focusOutline(CircleShape),
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(
-                                stringResource(if (displayedState.isActive) Res.string.sleep_timer_cancel else Res.string.start),
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                        }
-                    }
-                }
+                        "${minutes / MINUTES_PER_TURN}:${(minutes % MINUTES_PER_TURN).toString().padStart(2, '0')}"
+                    },
+                    style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    if (minutes < MINUTES_PER_TURN) label else stringResource(Res.string.sleep_timer_hour),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+        }
+        DialButton(MegaPlayerIcons.Filled.Add, stringResource(Res.string.tempo_pitch_increase, label), minutes < MAX_TIMER_MINUTES) {
+            onChange(stepTimerMinutes(minutes, forward = true))
         }
     }
 }
 
-private fun SleepTimerQuickStop?.toggled(option: SleepTimerQuickStop): Int = if (this == option) -1 else option.ordinal
+@Composable
+private fun DialButton(
+    icon: ImageVector,
+    description: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    FilledTonalIconButton(onClick, IconButtonDefaults.shapes(), Modifier.size(56.dp), enabled = enabled) {
+        Icon(icon, contentDescription = description)
+    }
+}
 
 @Composable
 private fun ActiveTimerSummary(
     state: SleepTimerState,
     isFadeOutAvailable: Boolean,
 ) {
-    Text(
-        when {
-            state.stopAtEndOfPlaylist && !state.stopAfterCurrentSong -> {
-                stringResource(Res.string.sleep_timer_end_of_playlist)
-            }
-
-            state.stopAfterCurrentSong && !state.stopAtEndOfPlaylist -> {
-                stringResource(Res.string.sleep_timer_end_current_song)
-            }
-
-            else -> {
-                stringResource(Res.string.sleep_timer_remaining, formatSleepTimerRemaining(state.remainingMs))
-            }
-        },
-        style = MaterialTheme.typography.bodyLarge,
-        textAlign = TextAlign.Center,
-    )
-    if (state.finishCurrentSong) Text(stringResource(Res.string.sleep_timer_finish_song), textAlign = TextAlign.Center)
-    if (state.fadeOut && isFadeOutAvailable) Text(stringResource(Res.string.sleep_timer_fade_out_enabled), textAlign = TextAlign.Center)
-}
-
-@Composable
-private fun DurationField(
-    state: ScrollFieldState,
-    label: String,
-    modifier: Modifier,
-) {
-    val shape = ScrollFieldDefaults.shape
-    ScrollField(
-        state = state,
-        contentDescription = label,
-        // ScrollField is a VerticalPager without its own height; the dialog's scrolling column would give it infinite height.
-        modifier =
-            modifier
-                .height(ScrollFieldDefaults.ScrollFieldHeight)
-                .focusOutline(shape),
-    )
-}
-
-@Composable
-private fun QuickStopButton(
-    icon: ImageVector,
-    text: String,
-    checked: Boolean,
-    shapes: ToggleButtonShapes,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    FilledTonalToggleButton(
-        checked = checked,
-        onCheckedChange = { onClick() },
-        shapes = shapes,
-        modifier = modifier.focusOutline(shapes.shape),
-    ) {
-        Icon(
-            if (checked) MegaPlayerIcons.Filled.Check else icon,
-            contentDescription = null,
-            modifier = Modifier.size(ButtonDefaults.IconSize),
+    SheetCard {
+        Text(
+            when {
+                state.stopAtEndOfPlaylist && !state.stopAfterCurrentSong -> stringResource(Res.string.sleep_timer_end_of_playlist)
+                state.stopAfterCurrentSong && !state.stopAtEndOfPlaylist -> stringResource(Res.string.sleep_timer_end_current_song)
+                else -> stringResource(Res.string.sleep_timer_remaining, formatSleepTimerRemaining(state.remainingMs))
+            },
+            style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
         )
-        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
-private fun SleepTimerOption(
-    index: Int,
-    count: Int,
-    title: String,
-    description: String,
-    checked: Boolean,
-    enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    val shapes = ListItemDefaults.segmentedShapes(index, count)
-    SegmentedListItem(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        shapes = shapes,
-        modifier = Modifier.fillMaxWidth().focusOutline(shapes.shape),
-        enabled = enabled,
-        supportingContent = { Text(description) },
-        trailingContent = { Checkbox(checked = checked, onCheckedChange = null, enabled = enabled) },
-    ) {
-        Text(title)
-    }
-}
-
-@Composable
-private fun SleepTimerDialogWindow(
-    onDismiss: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        val backProgress = rememberSheetBackProgress(LocalPopupSession.current?.state?.acceptsInput != false) { onDismiss() }
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                Modifier.widthIn(max = 560.dp).fillMaxWidth().graphicsLayer {
-                    scaleX = 1f - 0.1f * backProgress.value
-                    scaleY = scaleX
-                },
-            ) { content() }
+        if (state.finishCurrentSong) Text(stringResource(Res.string.sleep_timer_finish_song), Modifier.padding(top = 6.dp))
+        if (state.fadeOut && isFadeOutAvailable) {
+            Text(stringResource(Res.string.sleep_timer_fade_out_enabled), Modifier.padding(top = 6.dp))
         }
     }
 }

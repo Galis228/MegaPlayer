@@ -220,7 +220,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">डिफल्ट म्युजिक भिडियो रिजोल्युसन</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">स्वचालित</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">भिडियो रिजोल्युसन</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">यस म्युजिक भिडियोको रिजोल्युसन परिवर्तन गर्नुहोस्</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">हाल चलिरहेको</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">म्युजिक भिडियो क्यास</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">म्युजिक भिडियो क्यास खाली गर्नुहोस्</string>
@@ -615,7 +614,6 @@
         <item quantity="other">%1$d प्रोफाइलहरू</item>
     </plurals>
     <string name="eq_disabled">अक्षम</string>
-    <string name="no_profiles">कुनै इक्वलाइजर प्रोफाइलहरू छैनन्</string>
     <string name="import_profile">प्रोफाइल आयात</string>
     <string name="system_equalizer">सिस्टम इक्वलाइजर</string>
     <string name="eq_wizard">AutoEQ विजार्ड</string>

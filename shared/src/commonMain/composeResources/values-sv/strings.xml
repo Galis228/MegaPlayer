@@ -106,7 +106,6 @@
     <string name="delete">Radera</string>
     <string name="remove_from_queue">Ta bort från kön</string>
     <string name="search_online">Sök på nätet</string>
-    <string name="search_online_short">Online</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Datum tillagt</string>
     <string name="sort_by_name">Namn</string>
@@ -242,7 +241,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Standardupplösning för musikvideor</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatisk (rekommenderad)</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Videoupplösning</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Ändra upplösningen för den här musikvideon</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Spelas just nu</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache för musikvideor</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Rensa cache för musikvideor</string>

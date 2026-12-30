@@ -12,9 +12,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,20 +21,20 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,7 +49,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -203,11 +200,15 @@ import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.tidalimport.TidalImportManager
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.Button
-import com.megaplayer.shared.ui.components.ExpressiveFilterChip
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.SheetButtons
+import com.megaplayer.shared.ui.components.SheetChips
+import com.megaplayer.shared.ui.components.SheetChoice
+import com.megaplayer.shared.ui.components.SheetChoices
+import com.megaplayer.shared.ui.components.SheetLabel
 import com.megaplayer.shared.ui.components.TextButton
-import com.megaplayer.shared.ui.components.focusOutline
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.CsvColumnMappingDialog
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import kotlinx.coroutines.CoroutineScope
@@ -791,6 +792,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     PopupVisibility(visible = showBackupWarning) {
         AlertDialog(
             onDismissRequest = { showBackupWarning = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.Key, contentDescription = null) },
             title = { Text(stringResource(Res.string.backup_sensitive_title)) },
             text = {
                 Text(
@@ -837,6 +839,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     PopupContent(restoreUri) { uri ->
         AlertDialog(
             onDismissRequest = { restoreUri = null },
+            icon = { Icon(MegaPlayerIcons.Outlined.SettingsBackupRestore, contentDescription = null) },
+            destructive = true,
             title = { Text(stringResource(Res.string.restore_confirm_title)) },
             text = { Text(stringResource(Res.string.restore_confirm_message)) },
             confirmButton = {
@@ -876,17 +880,13 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 if (automaticBackups.isEmpty()) {
                     Text(stringResource(Res.string.automatic_backup_restore_empty))
                 } else {
-                    LazyColumn {
-                        items(automaticBackups, key = File::getName) { backup ->
-                            TextButton(
-                                onClick = {
-                                    automaticBackupToRestore = backup
-                                    showAutomaticBackupPicker = false
-                                },
-                            ) {
-                                Text(backup.name)
-                            }
-                        }
+                    SheetChoices(
+                        options = automaticBackups.map { SheetChoice(it, it.name) },
+                        selected = null,
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                    ) {
+                        automaticBackupToRestore = it
+                        showAutomaticBackupPicker = false
                     }
                 }
             },
@@ -911,6 +911,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     PopupContent(automaticBackupToRestore) { backup ->
         AlertDialog(
             onDismissRequest = { automaticBackupToRestore = null },
+            icon = { Icon(MegaPlayerIcons.Outlined.SettingsBackupRestore, contentDescription = null) },
+            destructive = true,
             title = { Text(stringResource(Res.string.restore_confirm_title)) },
             text = { Text(stringResource(Res.string.restore_confirm_message)) },
             confirmButton = {
@@ -942,6 +944,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     PopupContent(restoreError) { message ->
         AlertDialog(
             onDismissRequest = { restoreError = null },
+            icon = { Icon(MegaPlayerIcons.Outlined.Warning, contentDescription = null) },
             title = { Text(stringResource(Res.string.restore_failed)) },
             text = { Text(message) },
             confirmButton = {
@@ -1190,108 +1193,62 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         )
                     }
                     item {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ExpressiveFilterChip(
-                                selected = selectedDestinationPlaylist == null && destinationType == DestinationType.LOCAL,
-                                onClick = {
-                                    selectedDestinationPlaylist = null
-                                    destinationType = DestinationType.LOCAL
-                                },
-                                label = { Text(stringResource(Res.string.local_playlist)) },
-                            )
-                            ExpressiveFilterChip(
-                                selected = selectedDestinationPlaylist == null && destinationType == DestinationType.FAVORITES,
-                                onClick = {
-                                    selectedDestinationPlaylist = null
-                                    destinationType = DestinationType.FAVORITES
-                                },
-                                label = { Text(stringResource(Res.string.import_destination_favorites)) },
-                            )
-                            if (canManagePlaylists) {
-                                ExpressiveFilterChip(
-                                    selected = selectedDestinationPlaylist == null && destinationType == DestinationType.SYNCED,
-                                    onClick = {
-                                        selectedDestinationPlaylist = null
-                                        destinationType = DestinationType.SYNCED
-                                    },
-                                    label = { Text(stringResource(Res.string.youtube_music)) },
-                                )
-                            }
+                        SheetChips(
+                            options =
+                                listOfNotNull(
+                                    DestinationType.LOCAL to stringResource(Res.string.local_playlist),
+                                    DestinationType.FAVORITES to stringResource(Res.string.import_destination_favorites),
+                                    (DestinationType.SYNCED to stringResource(Res.string.youtube_music)).takeIf { canManagePlaylists },
+                                ),
+                            selected = destinationType.takeIf { selectedDestinationPlaylist == null },
+                        ) {
+                            selectedDestinationPlaylist = null
+                            destinationType = it
                         }
                     }
                     if (editablePlaylists.isNotEmpty()) {
                         item {
-                            Text(
-                                stringResource(Res.string.or_choose_existing_playlist),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            SheetLabel(stringResource(Res.string.or_choose_existing_playlist))
                         }
-                        items(editablePlaylists) { playlist ->
-                            Row(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .selectable(
-                                            selected = selectedDestinationPlaylist?.id == playlist.id,
-                                            onClick = { selectedDestinationPlaylist = playlist },
-                                            role = Role.RadioButton,
-                                        ),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(
-                                    selected = selectedDestinationPlaylist?.id == playlist.id,
-                                    onClick = null,
-                                )
-                                Text(playlist.name, modifier = Modifier.padding(start = 8.dp))
+                        item {
+                            SheetChoices(editablePlaylists.map { SheetChoice(it, it.name) }, selectedDestinationPlaylist) {
+                                selectedDestinationPlaylist = it
                             }
                         }
                     }
                 }
-                HorizontalDivider()
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(onClick = onBack, modifier = Modifier.focusOutline(CircleShape), shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(Res.string.back))
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Button(
-                        modifier = Modifier.focusOutline(CircleShape),
-                        enabled =
-
-                            selectedDestinationPlaylist != null ||
-                                destinationType == DestinationType.FAVORITES ||
-                                customPlaylistTitle.text.isNotBlank(),
-                        onClick = {
-                            val destination =
-                                when {
-                                    selectedDestinationPlaylist != null -> {
-                                        PlaylistImportManager.Destination.EXISTING(selectedDestinationPlaylist!!)
-                                    }
-
-                                    destinationType == DestinationType.FAVORITES -> {
-                                        PlaylistImportManager.Destination.Favorites
-                                    }
-
-                                    destinationType == DestinationType.SYNCED -> {
-                                        PlaylistImportManager.Destination.NewSynced
-                                    }
-
-                                    else -> {
-                                        PlaylistImportManager.Destination.NewLocal
-                                    }
+                SheetButtons(
+                    confirmText = stringResource(Res.string.import_action_start),
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                    confirmEnabled =
+                        selectedDestinationPlaylist != null ||
+                            destinationType == DestinationType.FAVORITES ||
+                            customPlaylistTitle.text.isNotBlank(),
+                    dismissText = stringResource(Res.string.back),
+                    onDismiss = onBack,
+                    onConfirm = {
+                        val destination =
+                            when {
+                                selectedDestinationPlaylist != null -> {
+                                    PlaylistImportManager.Destination.EXISTING(selectedDestinationPlaylist!!)
                                 }
-                            showDestinationPicker = false
-                            startUnifiedImport(data, destination)
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(Res.string.import_action_start))
-                    }
-                }
+
+                                destinationType == DestinationType.FAVORITES -> {
+                                    PlaylistImportManager.Destination.Favorites
+                                }
+
+                                destinationType == DestinationType.SYNCED -> {
+                                    PlaylistImportManager.Destination.NewSynced
+                                }
+
+                                else -> {
+                                    PlaylistImportManager.Destination.NewLocal
+                                }
+                            }
+                        showDestinationPicker = false
+                        startUnifiedImport(data, destination)
+                    },
+                )
             }
         }
     }
@@ -1347,6 +1304,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 pendingImportData = null
                 clearRetainedPreparationResult()
             },
+            icon = { Icon(MegaPlayerIcons.Outlined.ContentCopy, contentDescription = null) },
             title = { Text(stringResource(Res.string.import_duplicate_playlist_title)) },
             text = {
                 Text(
@@ -1596,31 +1554,28 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             },
             title = { Text(preparation.source) },
             text = {
-                LazyColumn {
-                    item { Text(stringResource(Res.string.import_choose_single_playlist)) }
-                    items(preparation.playlists, key = { it.id }) { playlist ->
-                        TextButton(
-                            modifier = Modifier.fillMaxWidth(),
-                            onClick = {
-                                reportPreparationStartFailure(
-                                    AndroidPlaylistImportTransfer
-                                        .prepareForeground(
-                                            context = context,
-                                            playlistTitle = playlist.title,
-                                            source = preparation.source,
-                                            type = PlaylistImportPreparationType.IMPORT_DATA,
-                                            replaceRetainedResult = true,
-                                        ) { update ->
-                                            playlist
-                                                .load { loaded, total ->
-                                                    update(ImportProgressState.LoadingTracks(preparation.source, loaded, total))
-                                                }.copy(provider = preparation.provider)
-                                        },
-                                )
-                                accountPlaylists = null
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(playlist.title) }
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(Res.string.import_choose_single_playlist))
+                    SheetChoices(preparation.playlists.map { SheetChoice(it, it.title) }, selected = null) { playlist ->
+                        reportPreparationStartFailure(
+                            AndroidPlaylistImportTransfer
+                                .prepareForeground(
+                                    context = context,
+                                    playlistTitle = playlist.title,
+                                    source = preparation.source,
+                                    type = PlaylistImportPreparationType.IMPORT_DATA,
+                                    replaceRetainedResult = true,
+                                ) { update ->
+                                    playlist
+                                        .load { loaded, total ->
+                                            update(ImportProgressState.LoadingTracks(preparation.source, loaded, total))
+                                        }.copy(provider = preparation.provider)
+                                },
+                        )
+                        accountPlaylists = null
                     }
                 }
             },

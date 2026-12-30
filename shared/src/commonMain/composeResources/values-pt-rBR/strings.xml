@@ -110,7 +110,6 @@
     <string name="delete">Apagar</string>
     <string name="remove_from_queue">Remover da fila</string>
     <string name="search_online">Pesquisar online</string>
-    <string name="search_online_short">Online</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Quando adicionado</string>
     <string name="sort_by_name">Nome</string>
@@ -252,7 +251,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Resolução padrão dos videoclipes</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automática</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Resolução do vídeo</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Muda a resolução para esse videoclipe</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Reproduzindo</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache do videoclipe</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Limpar o cache de videoclipe</string>
@@ -798,7 +796,6 @@
         <item quantity="other">%1$d perfis</item>
     </plurals>
     <string name="eq_disabled">Desativado</string>
-    <string name="no_profiles">Sem perfis de equalizador</string>
     <string name="import_profile">Importar perfil</string>
     <string name="edit_in_metroeq">Editar no MetroEQ</string>
     <string name="system_equalizer">Equalizador do sistema</string>
@@ -1916,7 +1913,6 @@
     <string name="lyrics_share_text_size">Tamanho do texto: %1$d%</string>
     <string name="lyrics_share_content_scale">Escala de conteúdo: %1$d%</string>
     <string name="lyrics_share_auto_fit">Redefinir para ajuste automático</string>
-    <string name="lyrics_share_scroll_options">Vá para abaixo da prévia para personalizar sua imagem.</string>
     <string name="connected_devices">Dispositivos conectados</string>
     <string name="available_devices">Dispositivos disponíveis</string>
     <string name="no_device_connected">Nenhum dispositivo conectado</string>

@@ -22,10 +22,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,7 +48,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.ModalBottomSheet
+import com.megaplayer.shared.ui.components.SheetIcon
+import com.megaplayer.shared.ui.components.SheetTitle
 import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -269,12 +271,13 @@ internal fun CommentsSheet(
     onDismiss: () -> Unit,
     shorts: Boolean = false,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.75f).imePadding()) {
-            Text(
-                commentsTitle(count),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp),
+            SheetTitle(
+                "Комментарии",
+                Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp),
+                supportingText = count,
+                leading = { SheetIcon(MegaPlayerIcons.Outlined.Forum) },
             )
             CommentsList(videoId, token, onChannel, Modifier.weight(1f), shorts)
         }

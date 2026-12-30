@@ -47,7 +47,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
@@ -564,6 +563,7 @@ fun MegaPlayerApp(
         PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice.collectAsState().value) {
             AlertDialog(
                 onDismissRequest = YouTubeSessionState::dismissExpiredSessionNotice,
+                icon = { Icon(MegaPlayerIcons.AutoMirrored.Outlined.Login, contentDescription = null) },
                 title = { Text(stringResource(Res.string.youtube_session_expired_title)) },
                 text = { Text(stringResource(Res.string.youtube_session_expired_message)) },
                 confirmButton = {
@@ -688,6 +688,7 @@ fun MegaPlayerApp(
         PopupContent(updatePrompt) { release ->
             AlertDialog(
                 onDismissRequest = { updatePrompt = null },
+                icon = { Icon(MegaPlayerIcons.Outlined.Update, contentDescription = null) },
                 title = { Text(stringResource(Res.string.updates_available_title, release.version)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -2027,6 +2028,7 @@ fun MegaPlayerApp(
                                 playerConnection.clearPendingContinuePlayback(consumePersistedState = true)
                                 showContinuePlaybackPrompt = false
                             },
+                            icon = { Icon(MegaPlayerIcons.Outlined.PlayArrow, contentDescription = null) },
                             title = { Text(stringResource(Res.string.continue_playback_title)) },
                             text = {
                                 Text(
@@ -2498,20 +2500,17 @@ private fun SettingsEntry(
             onOpenPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
             onOpenStatistics = { navigator.navigate(Screen.Statistics) },
         )
-        // The menu opens at its parent, so this places it below the top bar.
-        Box(Modifier.statusBarsPadding().padding(start = 16.dp, top = 56.dp)) {
-            if (showAccountMenu) {
-                AccountMenu(
-                    onClose = { showAccountMenu = false },
-                    onNavigateToLogin = { navigator.navigate(Screen.Login) },
-                    onNavigateToTokenLogin = { navigator.navigate(Screen.TokenLogin) },
-                    onNavigateToSwitchChannel = { navigator.navigate(Screen.SwitchChannel) },
-                    onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
-                    onNavigateToSettings = {},
-                    onNavigateToVideos = { context.startActivitySafely(Intent(context, VideoLibraryActivity::class.java)) },
-                    onLogout = onSignOut,
-                )
-            }
+        if (showAccountMenu) {
+            AccountMenu(
+                onClose = { showAccountMenu = false },
+                onNavigateToLogin = { navigator.navigate(Screen.Login) },
+                onNavigateToTokenLogin = { navigator.navigate(Screen.TokenLogin) },
+                onNavigateToSwitchChannel = { navigator.navigate(Screen.SwitchChannel) },
+                onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
+                onNavigateToSettings = {},
+                onNavigateToVideos = { context.startActivitySafely(Intent(context, VideoLibraryActivity::class.java)) },
+                onLogout = onSignOut,
+            )
         }
     }
 }

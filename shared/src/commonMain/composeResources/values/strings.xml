@@ -237,7 +237,6 @@
     <!-- Translators: Button in the manual lyrics search dialog that opens a web search for the song's lyrics. -->
     <string name="search_online">Search online</string>
     <!-- Translators: Short form of Search online, used when the full label does not fit beside Cancel and Search in the manual lyrics search dialog. Keep it to one short word if possible. -->
-    <string name="search_online_short">Online</string>
 
     <!-- Sort menu -->
     <!-- Translators: Label for sort by create date in the Home and browse screens and Library. -->
@@ -369,7 +368,6 @@
     <string name="sleep_timer_remaining">Remaining: %1$s</string>
     <!-- Translators: Imperative action label for cancel in the sleep timer. -->
     <string name="sleep_timer_cancel">Cancel timer</string>
-    <string name="sleep_timer_separator" translatable="false">:</string>
     <string name="sleep_timer_hour">Hour</string>
     <string name="sleep_timer_minute">Minute</string>
     <!-- Translators: Sleep timer chip that pauses playback after the last song of the playlist or queue the user started. -->
@@ -579,7 +577,6 @@
     <!-- Translators: Label for resolution in the music video playback. -->
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Video resolution</string>
     <!-- Translators: Supporting text beneath the resolution option in the music video playback. -->
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Change the resolution for this music video</string>
     <!-- Translators: Label for resolution current in the music video playback. -->
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Currently playing</string>
     <!-- Translators: Label for cache in the music video playback. -->
@@ -1547,7 +1544,6 @@
     <!-- Translators: Equalizer dialog option that turns equalization off. -->
     <string name="eq_disabled">Disabled</string>
     <!-- Translators: Empty-state message in the equalizer dialog when no profiles are saved. -->
-    <string name="no_profiles">No equalizer profiles</string>
     <!-- Translators: Button in the equalizer dialog that opens the profile import options. -->
     <string name="import_profile">Import profile</string>
     <string name="edit_in_metroeq">Edit in MetroEQ</string>
@@ -4581,7 +4577,6 @@
     <string name="lyrics_share_text_size">Text size: %1$d%</string>
     <string name="lyrics_share_content_scale">Content scale: %1$d%</string>
     <string name="lyrics_share_auto_fit">Reset to auto-fit</string>
-    <string name="lyrics_share_scroll_options">Scroll below the preview to customize your image.</string>
     <string name="playlist_order_original">Playlist order</string>
     <string name="album_order_original">Album order</string>
     <string name="show_player_collapse_button">Show player collapse button</string>

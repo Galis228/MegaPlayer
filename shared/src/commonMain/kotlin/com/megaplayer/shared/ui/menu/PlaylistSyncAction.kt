@@ -2,6 +2,7 @@ package com.megaplayer.shared.ui.menu
 
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +45,7 @@ internal fun rememberPlaylistSyncAction(
     PopupVisibility(failed) {
         AlertDialog(
             onDismissRequest = { failed = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.Warning, contentDescription = null) },
             title = { Text(label) },
             text = { Text(stringResource(Res.string.error_occurred)) },
             confirmButton = {

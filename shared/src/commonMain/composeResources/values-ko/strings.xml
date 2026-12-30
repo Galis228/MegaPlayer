@@ -117,7 +117,6 @@
     <string name="delete">삭제</string>
     <string name="remove_from_queue">대기열에서 제거</string>
     <string name="search_online">온라인 검색</string>
-    <string name="search_online_short">온라인</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">추가된 날짜</string>
     <string name="sort_by_name">이름</string>
@@ -247,7 +246,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">뮤직비디오 기본 해상도</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">자동</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">동영상 해상도</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">이 뮤직비디오의 해상도 변경</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">현재 재생 중</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">뮤직비디오 캐시</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">뮤직비디오 캐시 지우기</string>
@@ -769,7 +767,6 @@
         <item quantity="other">프로필 %1$d개</item>
     </plurals>
     <string name="eq_disabled">사용 안 함</string>
-    <string name="no_profiles">이퀄라이저 프로필 없음</string>
     <string name="import_profile">프로필 가져오기</string>
     <string name="edit_in_metroeq">MetroEQ에서 편집</string>
     <string name="system_equalizer">시스템 이퀄라이저</string>
@@ -2070,7 +2067,6 @@
     <string name="lyrics_share_text_size">글자 크기: %1$d%</string>
     <string name="lyrics_share_content_scale">콘텐츠 배율: %1$d%</string>
     <string name="lyrics_share_auto_fit">자동 맞춤으로 초기화</string>
-    <string name="lyrics_share_scroll_options">미리보기 아래로 스크롤해 이미지를 꾸미세요.</string>
     <string name="connected_devices">연결된 기기</string>
     <string name="available_devices">사용 가능한 기기</string>
     <string name="no_device_connected">연결된 기기 없음</string>

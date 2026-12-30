@@ -215,7 +215,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Resolusi default video musik</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Otomatis</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Resolusi video</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Ubah resolusi video musik ini</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Sedang diputar</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache video musik</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Hapus cache musik video</string>
@@ -619,7 +618,6 @@
         <item quantity="other">%1$d profil</item>
     </plurals>
     <string name="eq_disabled">Dinonaktifkan</string>
-    <string name="no_profiles">Tidak ada profil equalizer</string>
     <string name="import_profile">Impor profil</string>
     <string name="edit_in_metroeq">Edit di MetroEQ</string>
     <string name="system_equalizer">Equalizer sistem</string>
@@ -1622,7 +1620,6 @@
     <string name="lyrics_share_text_size">Ukuran teks: %1$d%</string>
     <string name="lyrics_share_content_scale">Skala konten: %1$d%</string>
     <string name="lyrics_share_auto_fit">Atur ulang ke auto-fit</string>
-    <string name="lyrics_share_scroll_options">Gulir ke bawah area pratinjau untuk menyesuaikan gambar Anda.</string>
     <string name="connected_devices">Perangkat terhubung</string>
     <string name="available_devices">Perangkat tersedia</string>
     <string name="no_device_connected">Tidak ada perangkat terhubung</string>

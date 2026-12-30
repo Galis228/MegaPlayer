@@ -212,6 +212,8 @@ private fun Ingredient(
             ExpressiveSelectionMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
+                title = stringResource(label),
+                icon = MegaPlayerIcons.Outlined.Tune,
                 options = names.keys.toList(),
                 selectedOption = current,
                 onOptionSelected = onSelect,

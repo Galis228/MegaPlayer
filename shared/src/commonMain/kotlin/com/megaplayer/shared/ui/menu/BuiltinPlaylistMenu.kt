@@ -4,14 +4,10 @@ package com.megaplayer.shared.ui.menu
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,30 +19,13 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.more_options
 import com.megaplayer.shared.model.BuiltinPlaylist
 import com.megaplayer.shared.model.PlaylistItem
-import com.megaplayer.shared.ui.components.DropdownMenuPopup
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.MenuSheet
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.localizedBuiltinPlaylist
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import org.jetbrains.compose.resources.stringResource
-
-@Composable
-fun SpeedDialPinMenuItem(
-    playlist: PlaylistItem,
-    database: MusicDatabase,
-    count: Int = 1,
-    onDismiss: () -> Unit,
-) {
-    val pin = rememberSpeedDialToggle(playlist, database)
-    val action = pinAction(pin.isPinned, onDismiss, pin.toggle) ?: return
-    DropdownMenuItem(
-        text = { Text(action.title) },
-        shape = groupedMenuItemShapes(0, count).shape,
-        leadingIcon = { Icon(action.icon, null) },
-        onClick = action.onClick,
-    )
-}
 
 @Composable
 fun BuiltinPlaylistMenuButton(
@@ -55,6 +34,8 @@ fun BuiltinPlaylistMenuButton(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val playlist = builtin.playlist(stringResource(builtin.title))
+    val pin = rememberSpeedDialToggle(playlist, database)
+    val action = pinAction(pin.isPinned, { expanded = false }, pin.toggle) ?: return
     Box {
         IconButton(
             modifier = Modifier.focusOutline(CircleShape).navigationPopupSource(),
@@ -63,11 +44,13 @@ fun BuiltinPlaylistMenuButton(
         ) {
             Icon(MegaPlayerIcons.Default.MoreVert, stringResource(Res.string.more_options))
         }
-        DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                SpeedDialPinMenuItem(playlist, database) { expanded = false }
-            }
-        }
+        MenuSheet(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            title = playlist.title,
+            icon = MegaPlayerIcons.Outlined.LibraryMusic,
+            groups = listOf(listOf(action)),
+        )
     }
 }
 

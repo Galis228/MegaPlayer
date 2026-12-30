@@ -193,7 +193,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Zadana rezolucija glazbenih spotova</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatska (preporučena)</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Rezolucija videozapisa</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Promijeni rezoluciju videozapisa</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Trenutačna kvaliteta</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Predmemorija glazbenih videozapisa</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Očisti predmemoriju glazbenih videozapisa</string>

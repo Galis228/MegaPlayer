@@ -1,32 +1,24 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.megaplayer.shared.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.cancel
-import com.megaplayer.shared.generated.resources.close
 import com.megaplayer.shared.generated.resources.offline_lyrics_desc
 import com.megaplayer.shared.generated.resources.offline_lyrics_download
 import com.megaplayer.shared.generated.resources.offline_lyrics_failed
@@ -43,7 +35,7 @@ import com.megaplayer.shared.generated.resources.offline_mode_wifi_only_desc
 import com.megaplayer.shared.repository.OfflineLyricsDownload
 import com.megaplayer.shared.settings.OfflineMode
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -66,53 +58,15 @@ private fun OfflineMode.description(): StringResource? =
 @Composable
 internal fun OfflineModeDialog(onDismiss: () -> Unit) {
     val settings = Settings.shared
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.offline_mode)) },
-        text = {
-            Column(
-                Modifier.verticalScrollWithDrag(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Column(Modifier.selectableGroup()) {
-                    OfflineMode.entries
-                        .forEach { mode ->
-                            OfflineModeRow(mode, selected = settings.offlineMode == mode) { settings.offlineMode = mode }
-                        }
-                }
-                OfflineLyricsSection()
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.close)) }
-        },
-    )
-}
-
-@Composable
-private fun OfflineModeRow(
-    mode: OfflineMode,
-    selected: Boolean,
-    onSelect: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                stringResource(mode.label()),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            mode.description()?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
-        }
+    GroupSheet(onDismiss, title = stringResource(Res.string.offline_mode), icon = MegaPlayerIcons.Outlined.CloudOff) {
+        SheetChoices(
+            options =
+                OfflineMode.entries.map { mode ->
+                    SheetChoice(mode, stringResource(mode.label()), mode.description()?.let { stringResource(it) })
+                },
+            selected = settings.offlineMode,
+        ) { settings.offlineMode = it }
+        SheetCard { OfflineLyricsSection() }
     }
 }
 
@@ -172,6 +126,7 @@ fun signInBlockedByOfflineMode(onDismiss: () -> Unit): Boolean {
     if (blocked) {
         AlertDialog(
             onDismissRequest = onDismiss,
+            icon = { Icon(MegaPlayerIcons.Outlined.CloudOff, contentDescription = null) },
             title = { Text(stringResource(Res.string.offline_mode)) },
             text = { Text(stringResource(Res.string.offline_mode_sign_in)) },
             confirmButton = {

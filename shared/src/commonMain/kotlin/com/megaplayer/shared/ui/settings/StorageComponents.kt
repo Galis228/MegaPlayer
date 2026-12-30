@@ -258,6 +258,8 @@ fun StorageConfirmationDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+        destructive = true,
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = { Button(onClick = onConfirm, shapes = ButtonDefaults.shapes()) { Text(confirmLabel) } },

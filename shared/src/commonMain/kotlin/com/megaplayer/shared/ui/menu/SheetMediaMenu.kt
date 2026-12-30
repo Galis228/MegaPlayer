@@ -13,13 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,16 +35,11 @@ import com.megaplayer.shared.generated.resources.explicit
 import com.megaplayer.shared.generated.resources.show_less
 import com.megaplayer.shared.generated.resources.show_more
 import com.megaplayer.shared.ui.components.AutoPlaylistThumbnail
-import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
 import com.megaplayer.shared.ui.components.ExpandableText
-import com.megaplayer.shared.ui.components.FilledIconButton
-import com.megaplayer.shared.ui.components.FilledTonalIconButton
 import com.megaplayer.shared.ui.components.MenuBottomSheet
 import com.megaplayer.shared.ui.components.ModalSheetState
 import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
-import com.megaplayer.shared.ui.components.PlayerMenuActionPair
 import com.megaplayer.shared.ui.components.PlayerMenuPrimaryActions
-import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.components.isAutoPlaylistIcon
 import com.megaplayer.shared.ui.components.playbackMarquee
@@ -81,18 +73,6 @@ fun MediaMenuSheetContent(model: MediaMenuModel) {
         isExplicit = model.isExplicit,
         artistId = model.artistId,
         modifier = Modifier.padding(top = 12.dp),
-        actions =
-            model.headerActions.map { action ->
-                MediaMenuHeaderAction(
-                    icon = action.icon,
-                    contentDescription = action.title,
-                    onClick = action.onClick,
-                    isPrimary = action.prominent,
-                    isToggle = action.selected != null,
-                    isChecked = action.selected == true,
-                    isLoading = action.isLoading,
-                )
-            },
     )
     model.description?.takeIf(String::isNotBlank)?.let { description ->
         ExpandableText(
@@ -102,9 +82,10 @@ fun MediaMenuSheetContent(model: MediaMenuModel) {
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
         )
     }
-    // More than four tiles cannot fit their labels on a phone, so the rest lead the list instead.
-    val tiles = model.primaryActions.take(MAX_SHEET_TILES)
-    val spilledTiles = model.primaryActions.drop(MAX_SHEET_TILES)
+    // More than four tiles cannot fit their labels on a phone. What leads to another menu has its place in the list anyway.
+    val buttons = model.headerActions.sortedByDescending { it.prominent } + model.primaryActions
+    val tiles =
+        if (buttons.size > MAX_SHEET_TILES) buttons.sortedBy { it.opensMenu }.take(MAX_SHEET_TILES) else buttons
     if (tiles.isEmpty()) {
         Spacer(Modifier.height(12.dp))
     }
@@ -112,13 +93,8 @@ fun MediaMenuSheetContent(model: MediaMenuModel) {
         actions = tiles,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
     )
-    (listOf(spilledTiles) + model.actionGroups).filter { it.isNotEmpty() }.forEach { actions ->
-        val groupModifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
-        if (actions.size == 2 && actions.all { it.description == null && it.selected == null }) {
-            PlayerMenuActionPair(actions = actions, modifier = groupModifier)
-        } else {
-            PlayerMenuActionGroup(actions = actions, modifier = groupModifier)
-        }
+    (listOf(buttons - tiles.toSet()) + model.actionGroups).filter { it.isNotEmpty() }.forEach { actions ->
+        PlayerMenuActionGroup(actions = actions, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
     }
 }
 
@@ -134,7 +110,6 @@ fun ExpressiveMediaMenuHeader(
     fallbackIcon: ImageVector? = null,
     isExplicit: Boolean = false,
     artistId: String? = null,
-    actions: List<MediaMenuHeaderAction> = emptyList(),
     subtitleLinks: AnnotatedString? = null,
 ) {
     Row(
@@ -146,7 +121,7 @@ fun ExpressiveMediaMenuHeader(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (thumbnail.isAutoPlaylistIcon()) {
-            AutoPlaylistThumbnail(thumbnail, Modifier.size(64.dp), RoundedCornerShape(8.dp))
+            AutoPlaylistThumbnail(thumbnail, Modifier.size(64.dp), RoundedCornerShape(14.dp))
         } else if (thumbnail != null) {
             AsyncImage(
                 url = thumbnail,
@@ -154,7 +129,7 @@ fun ExpressiveMediaMenuHeader(
                 modifier =
                     Modifier
                         .squareArtworkSlot(if (artistId != null) 80.dp else 64.dp, thumbnailAspectRatio)
-                        .clip(if (artistId != null) artistArtworkShape(artistId) else RoundedCornerShape(8.dp)),
+                        .clip(if (artistId != null) artistArtworkShape(artistId) else RoundedCornerShape(14.dp)),
                 contentScale = ContentScale.Crop,
             )
         } else if (fallbackIcon != null) {
@@ -221,75 +196,6 @@ fun ExpressiveMediaMenuHeader(
                 }
             }
         }
-
-        if (actions.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                actions.forEach { action ->
-                    when {
-                        action.isToggle -> {
-                            FilledTonalIconToggleButton(
-                                checked = action.isChecked,
-                                onCheckedChange = { action.onClick() },
-                                modifier = Modifier.size(56.dp).focusOutline(CircleShape),
-                                shapes = IconButtonDefaults.toggleableShapes(),
-                                colors =
-                                    IconButtonDefaults.filledTonalIconToggleButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        checkedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    ),
-                            ) {
-                                if (action.isLoading) {
-                                    ContainedLoadingIndicator(Modifier.size(28.dp), label = action.contentDescription)
-                                } else {
-                                    Icon(
-                                        imageVector = action.icon,
-                                        contentDescription = action.contentDescription,
-                                        modifier = Modifier.size(28.dp),
-                                    )
-                                }
-                            }
-                        }
-
-                        action.isPrimary -> {
-                            FilledIconButton(
-                                onClick = action.onClick,
-                                modifier = Modifier.size(56.dp).focusOutline(RoundedCornerShape(16.dp)),
-                                shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(16.dp)),
-                            ) {
-                                if (action.isLoading) {
-                                    ContainedLoadingIndicator(Modifier.size(32.dp), label = action.contentDescription)
-                                } else {
-                                    Icon(
-                                        imageVector = action.icon,
-                                        contentDescription = action.contentDescription,
-                                        modifier = Modifier.size(32.dp),
-                                    )
-                                }
-                            }
-                        }
-
-                        else -> {
-                            FilledTonalIconButton(
-                                onClick = action.onClick,
-                                modifier = Modifier.size(56.dp).focusOutline(RoundedCornerShape(16.dp)),
-                                shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(16.dp)),
-                            ) {
-                                if (action.isLoading) {
-                                    ContainedLoadingIndicator(Modifier.size(28.dp), label = action.contentDescription)
-                                } else {
-                                    Icon(
-                                        imageVector = action.icon,
-                                        contentDescription = action.contentDescription,
-                                        modifier = Modifier.size(28.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -302,14 +208,3 @@ internal fun MediaMenuExplicitBadge() {
         modifier = Modifier.size(16.dp),
     )
 }
-
-data class MediaMenuHeaderAction(
-    val icon: ImageVector,
-    val contentDescription: String,
-    val onClick: () -> Unit,
-    val tint: Color? = null,
-    val isPrimary: Boolean = false,
-    val isToggle: Boolean = false,
-    val isChecked: Boolean = false,
-    val isLoading: Boolean = false,
-)

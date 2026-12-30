@@ -36,7 +36,12 @@ fun songPrimaryActions(
             action(MegaPlayerIcons.Outlined.Sensors, stringResource(Res.string.start_radio), onDismiss, it).copy(enabled = playbackEnabled)
         },
         onAddToPlaylist?.let {
-            PlayerMenuAction(MegaPlayerIcons.AutoMirrored.Outlined.PlaylistAdd, stringResource(Res.string.add_to_playlist), onClick = it)
+            PlayerMenuAction(
+                MegaPlayerIcons.AutoMirrored.Outlined.PlaylistAdd,
+                stringResource(Res.string.add_to_playlist),
+                opensMenu = true,
+                onClick = it,
+            )
         },
         onShare?.let {
             action(MegaPlayerIcons.Outlined.Share, stringResource(Res.string.share), onDismiss, it, onLongClick = onAltShare)
@@ -74,7 +79,7 @@ fun blockArtistMenuAction(
     description: String? = null,
 ): PlayerMenuAction? =
     onBlockArtist?.let {
-        action(MegaPlayerIcons.Outlined.Block, stringResource(Res.string.block_artist), onDismiss, it, description)
+        action(MegaPlayerIcons.Outlined.Block, stringResource(Res.string.block_artist), onDismiss, it, description, destructive = true)
     }
 
 @Composable
@@ -91,6 +96,7 @@ fun albumNavigationMenuAction(
             onDismiss,
             it,
             description,
+            opensMenu = true,
         )
     }
 
@@ -110,6 +116,7 @@ fun equalizerMenuAction(
         MegaPlayerIcons.Outlined.BarChart,
         stringResource(Res.string.equalizer),
         if (showDescription) stringResource(Res.string.adjust_audio_equalizer) else null,
+        opensMenu = true,
         onClick = onOpen,
     )
 
@@ -121,5 +128,6 @@ fun tempoPitchMenuAction(
     PlayerMenuAction(
         MegaPlayerIcons.Outlined.Tune,
         stringResource(if (varispeed) Res.string.playback_speed else Res.string.tempo_and_pitch),
+        opensMenu = true,
         onClick = onOpen,
     )

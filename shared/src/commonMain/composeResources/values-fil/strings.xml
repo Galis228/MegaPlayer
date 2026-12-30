@@ -182,7 +182,6 @@
     <string name="music_video_quality" tools:ignore="MissingTranslation">Kalidad ng music video</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Default resolution ng mga music video</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Resolution ng video</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Baguhin ang resolution ng music video na ito</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Kasalukuyang pinalalabas</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache ng music video</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Burahin ang music video cache</string>

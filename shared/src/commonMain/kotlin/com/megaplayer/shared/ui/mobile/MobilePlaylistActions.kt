@@ -1,18 +1,15 @@
 @file:Suppress("FunctionName")
 
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.megaplayer.shared.ui.mobile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -27,9 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.auth.AuthManager
 import com.megaplayer.shared.db.MusicDatabase
@@ -56,12 +51,12 @@ import com.megaplayer.shared.ui.components.ModalBottomSheet
 import com.megaplayer.shared.ui.components.PlaylistChooser
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.SheetChips
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.rememberModalSheetState
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MobilePlaylistActions(
     workflow: MobilePlaylistWorkflow,
@@ -147,7 +142,6 @@ internal fun MobilePlaylistActions(
                 playlists = editablePlaylists,
                 playtimes = playtimes + readOnlyPlaytimes,
                 membership = membership + readOnlyMembership,
-                onDismiss = { workflow.dismissSong() },
                 onChoosePlaylist = { workflow.togglePlaylist(it.playlist) },
                 selectedIds = workflow.selectedIds,
                 failedIds = workflow.failedIds,
@@ -155,7 +149,6 @@ internal fun MobilePlaylistActions(
                 onCreatePlaylist = { workflow.showCreate() },
                 busy = workflow.busy,
                 failed = workflow.failed,
-                sheet = true,
                 modifier = Modifier.fillMaxHeight(),
                 readOnlyPlaylists = readOnlyPlaylists,
                 removableIds = workflow.removableIds,
@@ -180,30 +173,16 @@ internal fun MobilePlaylistActions(
                         enabled = !workflow.busy,
                     )
                     if (workflow.remoteCreationAvailable) {
-                        Row(
-                            modifier =
-                                Modifier.fillMaxWidth().toggleable(
-                                    value = workflow.createLocally,
-                                    role = Role.Checkbox,
-                                    enabled = !workflow.busy,
-                                    onValueChange = { workflow.createLocally = it },
+                        SheetChips(
+                            options =
+                                listOf(
+                                    false to stringResource(Res.string.android_auto_youtube_playlist),
+                                    true to stringResource(Res.string.local_playlist),
                                 ),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(
-                                checked = workflow.createLocally,
-                                onCheckedChange = null,
-                                enabled = !workflow.busy,
-                            )
-                            Text(stringResource(Res.string.local_playlist))
-                        }
-                    }
-                    if (!workflow.remoteCreationAvailable || !workflow.createLocally) {
-                        Text(
-                            stringResource(
-                                if (workflow.createLocally) Res.string.local_playlist else Res.string.android_auto_youtube_playlist,
-                            ),
-                        )
+                            selected = workflow.createLocally,
+                        ) { if (!workflow.busy) workflow.createLocally = it }
+                    } else {
+                        Text(stringResource(Res.string.local_playlist))
                     }
                     if (workflow.busy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
                     if (workflow.failed) {

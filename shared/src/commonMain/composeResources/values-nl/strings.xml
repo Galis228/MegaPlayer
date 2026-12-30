@@ -106,7 +106,6 @@
     <string name="delete">Verwijderen</string>
     <string name="remove_from_queue">Uit wachtrij verwijderen</string>
     <string name="search_online">Zoek online</string>
-    <string name="search_online_short">Online</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Datum toegevoegd</string>
     <string name="sort_by_name">Naam</string>
@@ -242,7 +241,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Standaardresolutie voor muziekvideo's</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatisch (aanbevolen)</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Video resolutie</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Verander de resolutie van deze muziekvideo</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Nu aan het afspelen</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Muziekvideo cache</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Cache van muziekvideo's wissen</string>

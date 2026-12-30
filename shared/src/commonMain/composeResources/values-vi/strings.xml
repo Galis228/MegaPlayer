@@ -226,7 +226,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Độ phân giải mặc định cho video nhạc</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Tự động</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Độ phân giải video</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Đổi độ phân giải cho video nhạc này</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Đang phát</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Bộ nhớ đệm video nhạc</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Xóa bộ nhớ đệm video nhạc</string>
@@ -715,7 +714,6 @@
         <item quantity="other">%1$d cấu hình</item>
     </plurals>
     <string name="eq_disabled">Đã tắt</string>
-    <string name="no_profiles">Không có cấu hình bộ chỉnh âm</string>
     <string name="import_profile">Nhập cấu hình</string>
     <string name="edit_in_metroeq">Chỉnh sửa trong MetroEQ</string>
     <string name="system_equalizer">Bộ chỉnh âm hệ thống</string>
@@ -1812,7 +1810,6 @@
     <string name="lyrics_share_text_size">Cỡ chữ: %1$d%</string>
     <string name="lyrics_share_content_scale">Tỷ lệ nội dung: %1$d%</string>
     <string name="lyrics_share_auto_fit">Đặt lại tự động vừa khít</string>
-    <string name="lyrics_share_scroll_options">Cuộn xuống dưới phần xem trước để tùy chỉnh ảnh của bạn.</string>
     <string name="connected_devices">Thiết bị đã kết nối</string>
     <string name="available_devices">Thiết bị khả dụng</string>
     <string name="no_device_connected">Chưa kết nối thiết bị nào</string>

@@ -7,30 +7,22 @@
 
 package com.megaplayer.shared.ui.equalizer
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,47 +31,41 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import com.megaplayer.shared.equalizer.EqualizerPreset
 import com.megaplayer.shared.equalizer.EqualizerProfile
 import com.megaplayer.shared.equalizer.EqualizerProfiles
+import com.megaplayer.shared.equalizer.bandsByFrequency
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.cancel
-import com.megaplayer.shared.generated.resources.close
 import com.megaplayer.shared.generated.resources.delete
 import com.megaplayer.shared.generated.resources.edit_in_metroeq
 import com.megaplayer.shared.generated.resources.eq_disabled
 import com.megaplayer.shared.generated.resources.eq_wizard
 import com.megaplayer.shared.generated.resources.equalizer
 import com.megaplayer.shared.generated.resources.equalizer_invalid_profile
-import com.megaplayer.shared.generated.resources.equalizer_profile_count
 import com.megaplayer.shared.generated.resources.equalizer_stream_unavailable
 import com.megaplayer.shared.generated.resources.import_from_file
-import com.megaplayer.shared.generated.resources.import_profile
-import com.megaplayer.shared.generated.resources.metroeq
 import com.megaplayer.shared.generated.resources.metroeq_delete_profile_confirm
 import com.megaplayer.shared.generated.resources.metroeq_discard_changes
+import com.megaplayer.shared.generated.resources.metroeq_presets
+import com.megaplayer.shared.generated.resources.metroeq_profiles
 import com.megaplayer.shared.generated.resources.metroeq_switch_profile_confirm
 import com.megaplayer.shared.generated.resources.metroeq_unsaved_changes
-import com.megaplayer.shared.generated.resources.more_options
-import com.megaplayer.shared.generated.resources.no_profiles
 import com.megaplayer.shared.generated.resources.save
 import com.megaplayer.shared.generated.resources.system_equalizer
 import com.megaplayer.shared.ui.components.AlertDialog
-import com.megaplayer.shared.ui.components.BasicAlertDialog
-import com.megaplayer.shared.ui.components.Button
-import com.megaplayer.shared.ui.components.DropdownMenu
-import com.megaplayer.shared.ui.components.FilledTonalButton
-import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.SheetCard
+import com.megaplayer.shared.ui.components.SheetChips
 import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.components.TileGrid
+import com.megaplayer.shared.ui.components.TileSheet
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.utils.DragScrollableColumn
-import com.megaplayer.shared.ui.utils.toPolygonShape
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -151,145 +137,84 @@ private fun EqualizerProfileDialog(
         if (EqualizerProfiles.hasUnsavedChanges) pendingProfileChange = action else action()
     }
 
-    BasicAlertDialog(
+    val active = EqualizerProfiles.activeProfile
+    val activePreset = EqualizerPreset.entries.firstOrNull { it.profileId == activeId }
+    val presets = EqualizerPreset.entries.map { it to presetName(it) }
+    val offLabel = stringResource(Res.string.eq_disabled)
+    val savedActive = profiles.firstOrNull { it.id == activeId }
+    TileSheet(
         onDismissRequest = onDismiss,
-        modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth(),
+        title = stringResource(Res.string.equalizer),
+        icon = MegaPlayerIcons.Outlined.BarChart,
+        supportingText = if (enabled) activePreset?.let { presetName(it) } ?: active?.name else offLabel,
     ) {
-        Surface(
-            shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            modifier = Modifier.heightIn(max = 600.dp),
-        ) {
-            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Row(verticalAlignment = Alignment.Top) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(Res.string.equalizer), style = MaterialTheme.typography.headlineSmall)
-                        Text(
-                            pluralStringResource(Res.plurals.equalizer_profile_count, profiles.size, profiles.size),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                    IconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
-                        Icon(MegaPlayerIcons.Default.Close, stringResource(Res.string.close))
-                    }
+        if (!isAudioProcessingAvailable) EqualizerWarning(stringResource(Res.string.equalizer_stream_unavailable))
+        if (importError) EqualizerWarning(stringResource(Res.string.equalizer_invalid_profile))
+        BandBars(active.takeIf { enabled })
+        SheetChips(
+            options = listOf(OFF to offLabel) + presets.map { (preset, name) -> preset.profileId to name },
+            selected = if (enabled) activePreset?.profileId else OFF,
+            title = stringResource(Res.string.metroeq_presets),
+        ) { id ->
+            when (id) {
+                OFF -> {
+                    EqualizerProfiles.setEnabled(false)
                 }
-                if (!isAudioProcessingAvailable) {
-                    Text(
-                        stringResource(Res.string.equalizer_stream_unavailable),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                    )
+
+                activeId -> {
+                    EqualizerProfiles.setEnabled(true)
                 }
-                DragScrollableColumn(Modifier.weight(1f, fill = false).selectableGroup()) {
-                    if (profiles.isEmpty()) {
-                        item {
-                            Column(
-                                Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(16.dp),
-                            ) {
-                                Box(
-                                    Modifier.size(120.dp).background(
-                                        MaterialTheme.colorScheme.secondaryContainer,
-                                        MaterialShapes.Cookie12Sided.toPolygonShape(),
-                                    ),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        MegaPlayerIcons.Outlined.BarChart,
-                                        null,
-                                        Modifier.size(36.dp),
-                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    )
-                                }
-                                Text(
-                                    stringResource(Res.string.no_profiles),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                        }
-                    } else {
-                        item {
-                            EqualizerProfileRow(
-                                name = stringResource(Res.string.eq_disabled),
-                                selected = !enabled,
-                                onSelect = { EqualizerProfiles.setEnabled(false) },
-                            )
-                        }
-                        items(profiles, key = { it.id }) { profile ->
-                            EqualizerProfileRow(
-                                name = profile.name,
-                                selected = enabled && activeId == profile.id,
-                                onSelect = {
-                                    if (activeId == profile.id) {
-                                        EqualizerProfiles.setEnabled(true)
-                                    } else {
-                                        changeProfile { EqualizerProfiles.setActive(profile.id) }
-                                    }
-                                },
-                                onEdit = {
-                                    if (activeId == profile.id) {
-                                        onOpenMetroEq(false)
-                                    } else {
-                                        changeProfile {
-                                            EqualizerProfiles.setActive(profile.id)
-                                            onOpenMetroEq(false)
-                                        }
-                                    }
-                                },
-                                onDelete = { deletingProfile = profile },
-                            )
-                        }
-                    }
-                }
-                if (importError) {
-                    Text(
-                        stringResource(Res.string.equalizer_invalid_profile),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-                FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilledTonalButton(onClick = { onOpenMetroEq(false) }, shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(Res.string.metroeq))
-                    }
-                    onOpenSystemEqualizer?.let { open ->
-                        FilledTonalButton(onClick = open, shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(Res.string.system_equalizer))
-                        }
-                    }
-                    Box {
-                        Button(onClick = { importing = true }, shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(Res.string.import_profile))
-                        }
-                        DropdownMenu(expanded = importing, onDismissRequest = { importing = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.eq_wizard)) },
-                                onClick = {
-                                    importing = false
-                                    changeProfile { onOpenMetroEq(true) }
-                                },
-                            )
-                            pickFile?.let { pick ->
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(Res.string.import_from_file)) },
-                                    onClick = {
-                                        importing = false
-                                        changeProfile { pick() }
-                                    },
-                                )
-                            }
-                        }
-                    }
+
+                else -> {
+                    val (preset, name) = presets.first { it.first.profileId == id }
+                    changeProfile { EqualizerProfiles.activatePreset(preset, name) }
                 }
             }
         }
+        if (profiles.isNotEmpty()) {
+            SheetChips(
+                options = profiles.map { it.id to it.name },
+                selected = savedActive?.id.takeIf { enabled },
+                title = stringResource(Res.string.metroeq_profiles),
+            ) { id ->
+                if (id == activeId) EqualizerProfiles.setEnabled(true) else changeProfile { EqualizerProfiles.setActive(id) }
+            }
+        }
+        TileGrid(
+            listOfNotNull(
+                PlayerMenuAction(
+                    icon = MegaPlayerIcons.Outlined.Tune,
+                    title = stringResource(Res.string.edit_in_metroeq),
+                    opensMenu = true,
+                    onClick = { onOpenMetroEq(false) },
+                ),
+                PlayerMenuAction(
+                    icon = MegaPlayerIcons.Outlined.Search,
+                    title = stringResource(Res.string.eq_wizard),
+                    opensMenu = true,
+                    onClick = { changeProfile { onOpenMetroEq(true) } },
+                ),
+                pickFile?.let { pick ->
+                    PlayerMenuAction(
+                        icon = MegaPlayerIcons.Outlined.UploadFile,
+                        title = stringResource(Res.string.import_from_file),
+                        onClick = { changeProfile(pick) },
+                    )
+                },
+                onOpenSystemEqualizer?.let {
+                    PlayerMenuAction(MegaPlayerIcons.Outlined.Settings, stringResource(Res.string.system_equalizer), onClick = it)
+                },
+                savedActive?.let { profile ->
+                    PlayerMenuAction(
+                        icon = MegaPlayerIcons.Outlined.Delete,
+                        title = stringResource(Res.string.delete),
+                        description = profile.name,
+                        destructive = true,
+                        onClick = { deletingProfile = profile },
+                    )
+                },
+            ),
+        )
     }
     PopupContent(pendingProfileChange) { action ->
         ConfirmEqualizerProfileChange(action = action, onDismiss = { pendingProfileChange = null })
@@ -297,7 +222,9 @@ private fun EqualizerProfileDialog(
     PopupContent(deletingProfile) { profile ->
         AlertDialog(
             onDismissRequest = { deletingProfile = null },
+            icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
             text = { Text(stringResource(Res.string.metroeq_delete_profile_confirm, profile.name)) },
+            destructive = true,
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -316,49 +243,57 @@ private fun EqualizerProfileDialog(
     }
 }
 
+/** Not an id of any profile. */
+private const val OFF = ""
+
 @Composable
-private fun EqualizerProfileRow(
-    name: String,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    onEdit: (() -> Unit)? = null,
-    onDelete: (() -> Unit)? = null,
-) {
-    Row(
-        Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onSelect).padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(12.dp))
-        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        if (onEdit != null && onDelete != null) {
-            Box {
-                var expanded by remember { mutableStateOf(false) }
-                IconButton(onClick = { expanded = true }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MegaPlayerIcons.Default.MoreVert, stringResource(Res.string.more_options))
-                }
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    Text(name, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge)
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.edit_in_metroeq)) },
-                        leadingIcon = { Icon(MegaPlayerIcons.Outlined.Tune, null) },
-                        onClick = {
-                            expanded = false
-                            onEdit()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.delete)) },
-                        leadingIcon = { Icon(MegaPlayerIcons.Outlined.Delete, null) },
-                        onClick = {
-                            expanded = false
-                            onDelete()
-                        },
+private fun EqualizerWarning(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.padding(horizontal = 8.dp),
+    )
+}
+
+/** The sound of [profile] at a glance; flat and pale when the equalizer is off. */
+@Composable
+private fun BandBars(profile: EqualizerProfile?) {
+    val colors = MaterialTheme.colorScheme
+    val gains = profile?.bandsByFrequency?.map { it.value.gain } ?: List(SHOWN_BANDS) { 0.0 }
+    val shown = if (gains.size <= SHOWN_BANDS) gains else List(SHOWN_BANDS) { gains[it * gains.size / SHOWN_BANDS] }
+    SheetCard(Modifier.clearAndSetSemantics {}) {
+        Row(
+            Modifier.fillMaxWidth().height(96.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            shown.forEach { gain ->
+                val level by animateFloatAsState(
+                    (0.5 + gain / (2 * SHOWN_GAIN_DB)).toFloat().coerceIn(0.08f, 1f),
+                    MaterialTheme.motionScheme.defaultSpatialSpec(),
+                )
+                Box(
+                    Modifier
+                        .width(18.dp)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(colors.surfaceContainerHighest),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .fillMaxHeight(level.coerceIn(0f, 1f))
+                            .background(if (profile == null) colors.outlineVariant else colors.primary, CircleShape),
                     )
                 }
             }
         }
     }
 }
+
+private const val SHOWN_BANDS = 10
+private const val SHOWN_GAIN_DB = 12.0
 
 @Composable
 internal fun ConfirmEqualizerProfileChange(
@@ -380,13 +315,11 @@ internal fun ConfirmEqualizerProfileChange(
             ) { Text(stringResource(Res.string.save)) }
         },
         dismissButton = {
-            Row {
-                TextButton(onClick = {
-                    onDismiss()
-                    action()
-                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.metroeq_discard_changes)) }
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
-            }
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+            TextButton(onClick = {
+                onDismiss()
+                action()
+            }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.metroeq_discard_changes)) }
         },
     )
 }

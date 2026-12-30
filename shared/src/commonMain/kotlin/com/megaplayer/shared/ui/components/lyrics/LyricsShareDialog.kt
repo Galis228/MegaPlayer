@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0 | See git history for contributors
  */
 
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.megaplayer.shared.ui.components.lyrics
 
@@ -14,28 +14,22 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +41,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
@@ -57,7 +52,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -65,7 +59,6 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.app_name
 import com.megaplayer.shared.generated.resources.background_color
 import com.megaplayer.shared.generated.resources.blurred_artwork
-import com.megaplayer.shared.generated.resources.cancel
 import com.megaplayer.shared.generated.resources.customize_colors
 import com.megaplayer.shared.generated.resources.gradient
 import com.megaplayer.shared.generated.resources.logo
@@ -74,7 +67,6 @@ import com.megaplayer.shared.generated.resources.lyrics_share_auto_fit
 import com.megaplayer.shared.generated.resources.lyrics_share_color
 import com.megaplayer.shared.generated.resources.lyrics_share_content_scale
 import com.megaplayer.shared.generated.resources.lyrics_share_failed
-import com.megaplayer.shared.generated.resources.lyrics_share_scroll_options
 import com.megaplayer.shared.generated.resources.lyrics_share_square_image
 import com.megaplayer.shared.generated.resources.lyrics_share_story_image
 import com.megaplayer.shared.generated.resources.lyrics_share_story_style
@@ -88,15 +80,20 @@ import com.megaplayer.shared.generated.resources.share
 import com.megaplayer.shared.generated.resources.share_as_text
 import com.megaplayer.shared.generated.resources.text_color
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
-import com.megaplayer.shared.ui.components.Dialog
-import com.megaplayer.shared.ui.components.ExpressiveFilterChip
-import com.megaplayer.shared.ui.components.LazyListScrollbar
-import com.megaplayer.shared.ui.components.TextButton
-import com.megaplayer.shared.ui.utils.DragScrollableColumn
+import com.megaplayer.shared.ui.components.GroupSheetContent
+import com.megaplayer.shared.ui.components.ModalBottomSheet
+import com.megaplayer.shared.ui.components.PlayerMenuAction
+import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
+import com.megaplayer.shared.ui.components.SheetButtons
+import com.megaplayer.shared.ui.components.SheetChips
+import com.megaplayer.shared.ui.components.SheetLabel
+import com.megaplayer.shared.ui.components.SheetSlider
+import com.megaplayer.shared.ui.components.rememberWholeSheetState
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.utils.carouselScroll
 import com.megaplayer.shared.ui.utils.toImageBitmap
+import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.utils.ShareUrls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -250,229 +247,157 @@ fun LyricsShareDialog(
             }
         }
     }
-    val scrollState = rememberLazyListState()
-    Dialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = !busy, dismissOnClickOutside = !busy),
-    ) {
-        Surface(
-            modifier =
-                Modifier
-                    .padding(horizontal = 24.dp, vertical = 16.dp)
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
-                    .heightIn(max = 880.dp)
-                    .fillMaxHeight(0.9f),
-            shape = RoundedCornerShape(24.dp),
-            color = if (useStoryLayout) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState { !busy || it != SheetValue.Hidden }) {
+        // The picture and its settings scroll; the buttons stay in place.
+        GroupSheetContent(
+            title = stringResource(if (useStoryLayout) Res.string.lyrics_share_story_style else Res.string.customize_colors),
+            icon = MegaPlayerIcons.Outlined.Image,
+            scrolls = false,
         ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    stringResource(if (useStoryLayout) Res.string.lyrics_share_story_style else Res.string.customize_colors),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                Text(stringResource(Res.string.lyrics_share_scroll_options), style = MaterialTheme.typography.bodySmall)
-                Box(Modifier.weight(1f)) {
-                    DragScrollableColumn(
-                        state = scrollState,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.fillMaxSize().padding(end = 16.dp),
+            Column(
+                modifier = Modifier.weight(1f, fill = false).verticalScrollWithDrag(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier
+                            .widthIn(max = if (useStoryLayout) 220.dp else 360.dp)
+                            .fillMaxWidth()
+                            .aspectRatio(if (useStoryLayout) 9f / 16f else 1f)
+                            .clip(RoundedCornerShape(28.dp)),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        item {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                ExpressiveFilterChip(
-                                    selected = !useStoryLayout,
-                                    enabled = !busy,
-                                    onClick = { useStoryLayout = false },
-                                    label = { Text(stringResource(Res.string.lyrics_share_square_image)) },
-                                )
-                                ExpressiveFilterChip(
-                                    selected = useStoryLayout,
-                                    enabled = !busy,
-                                    onClick = { useStoryLayout = true },
-                                    label = { Text(stringResource(Res.string.lyrics_share_story_image)) },
-                                )
-                            }
-                        }
-                        item {
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Box(
-                                    Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(if (useStoryLayout) 9f / 16f else 1f),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    bitmap?.let { Image(it, stringResource(Res.string.preview), Modifier.fillMaxWidth()) }
-                                    if (bitmap == null && !failed) ContainedLoadingIndicator()
-                                }
-                            }
-                        }
-                        if (artworkFailed) item { Text(stringResource(Res.string.lyrics_share_artwork_failed)) }
-                        item {
-                            Text(stringResource(Res.string.lyrics_share_text_size, (style.textScale * 100).roundToInt()))
-                            val textScaleState = rememberSliderState(value = style.textScale, trackRange = 0.5f..2f)
-                            textScaleState.value = style.textScale
-                            Slider(
-                                modifier = Modifier,
-                                state = textScaleState,
-                                onValueChange = { style = style.copy(textScale = it) },
-                                enabled = !busy,
-                            )
-                            Text(stringResource(Res.string.lyrics_share_content_scale, (style.contentScale * 100).roundToInt()))
-                            val contentScaleState = rememberSliderState(value = style.contentScale, trackRange = 0.6f..1.35f)
-                            contentScaleState.value = style.contentScale
-                            Slider(
-                                modifier = Modifier,
-                                state = contentScaleState,
-                                onValueChange = { style = style.copy(contentScale = it) },
-                                enabled = !busy,
-                            )
-                            TextButton(
-                                enabled = !busy,
-                                onClick = { style = style.copy(textScale = 1f, contentScale = 1f) },
-                                shapes = ButtonDefaults.shapes(),
-                            ) {
-                                Text(stringResource(Res.string.lyrics_share_auto_fit))
-                            }
-                        }
-                        if (!useStoryLayout) {
-                            item {
-                                Text(stringResource(Res.string.player_background_style))
-                                val backgroundScrollState = rememberScrollState()
-                                Row(
-                                    Modifier.fillMaxWidth().carouselScroll(backgroundScrollState).horizontalScroll(backgroundScrollState),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    LyricsImageBackground.entries.forEach { background ->
-                                        ExpressiveFilterChip(
-                                            selected = style.background == background,
-                                            enabled = !busy && (background == LyricsImageBackground.SOLID || artwork != null),
-                                            onClick = { style = style.copy(background = background) },
-                                            label = {
-                                                Text(
-                                                    stringResource(
-                                                        when (background) {
-                                                            LyricsImageBackground.SOLID -> Res.string.settings_solid
-                                                            LyricsImageBackground.BLUR -> Res.string.blurred_artwork
-                                                            LyricsImageBackground.GRADIENT -> Res.string.gradient
-                                                        },
-                                                    ),
-                                                    maxLines = 1,
-                                                )
+                        bitmap?.let { Image(it, stringResource(Res.string.preview), Modifier.fillMaxWidth()) }
+                        if (bitmap == null && !failed) ContainedLoadingIndicator()
+                    }
+                }
+                SheetChips(
+                    options =
+                        listOf(
+                            false to stringResource(Res.string.lyrics_share_square_image),
+                            true to stringResource(Res.string.lyrics_share_story_image),
+                        ),
+                    selected = useStoryLayout,
+                ) { if (!busy) useStoryLayout = it }
+                if (artworkFailed) Text(stringResource(Res.string.lyrics_share_artwork_failed))
+                if (!useStoryLayout) {
+                    SheetChips(
+                        options =
+                            LyricsImageBackground.entries
+                                .filter { it == LyricsImageBackground.SOLID || artwork != null }
+                                .map { background ->
+                                    background to
+                                        stringResource(
+                                            when (background) {
+                                                LyricsImageBackground.SOLID -> Res.string.settings_solid
+                                                LyricsImageBackground.BLUR -> Res.string.blurred_artwork
+                                                LyricsImageBackground.GRADIENT -> Res.string.gradient
                                             },
+                                        )
+                                },
+                        selected = style.background,
+                        title = stringResource(Res.string.player_background_style),
+                    ) { if (!busy) style = style.copy(background = it) }
+                    LyricsColorSwatches(
+                        stringResource(Res.string.background_color),
+                        (palette + listOf(Color(0xFF242424), Color(0xFF121212), Color.White, Color.Black, Color(0xFFF5F5F5))).distinct(),
+                        style.backgroundColor,
+                        !busy,
+                    ) { style = style.copy(backgroundColor = it) }
+                    LyricsColorSwatches(
+                        stringResource(Res.string.text_color),
+                        (palette + listOf(Color.White, Color.Black, Color(0xFF1DB954))).distinct(),
+                        style.textColor,
+                        !busy,
+                    ) { style = style.copy(textColor = it) }
+                    LyricsColorSwatches(
+                        stringResource(Res.string.secondary_text_color),
+                        (
+                            palette.map { it.copy(alpha = 0.7f) } +
+                                listOf(Color.White.copy(alpha = 0.7f), Color.Black.copy(alpha = 0.7f), Color(0xFF1DB954))
+                        ).distinct(),
+                        style.secondaryColor,
+                        !busy,
+                    ) { style = style.copy(secondaryColor = it) }
+                }
+                SheetSlider(
+                    title = stringResource(Res.string.lyrics_share_text_size, (style.textScale * 100).roundToInt()),
+                    valueText = "",
+                    value = style.textScale,
+                    range = 0.5f..2f,
+                    icon = MegaPlayerIcons.Outlined.FormatSize,
+                    enabled = !busy,
+                ) { style = style.copy(textScale = it) }
+                SheetSlider(
+                    title = stringResource(Res.string.lyrics_share_content_scale, (style.contentScale * 100).roundToInt()),
+                    valueText = "",
+                    value = style.contentScale,
+                    range = 0.6f..1.35f,
+                    icon = MegaPlayerIcons.Outlined.AspectRatio,
+                    enabled = !busy,
+                ) { style = style.copy(contentScale = it) }
+                PlayerMenuActionGroup(
+                    listOf(
+                        PlayerMenuAction(
+                            MegaPlayerIcons.Outlined.RestartAlt,
+                            stringResource(Res.string.lyrics_share_auto_fit),
+                            enabled = !busy,
+                        ) { style = style.copy(textScale = 1f, contentScale = 1f) },
+                    ),
+                )
+            }
+            if (failed) Text(stringResource(Res.string.lyrics_share_failed), color = MaterialTheme.colorScheme.error)
+            if (busy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+            SheetButtons(
+                confirmText = if (storyMode && !useStoryLayout) stringResource(Res.string.share) else exportLabel,
+                confirmIcon = MegaPlayerIcons.Outlined.Share,
+                confirmEnabled = bitmap != null && !busy,
+                dismissText = stringResource(Res.string.share_as_text),
+                dismissEnabled = !busy,
+                onDismiss = {
+                    onShareText(shareText)
+                    onDismiss()
+                },
+                onConfirm = {
+                    busy = true
+                    failed = false
+                    scope.launch {
+                        try {
+                            val image =
+                                withContext(Dispatchers.Default) {
+                                    renderMutex.withLock {
+                                        renderLyricsImage(
+                                            text,
+                                            title,
+                                            artist,
+                                            appName,
+                                            artwork,
+                                            blurredArtwork,
+                                            palette,
+                                            style,
+                                            measurer,
+                                            logo,
+                                            direction,
+                                            story = useStoryLayout,
+                                            storyBackgroundColor = storyBackgroundColor,
+                                            storyCardColor = storyCardColor,
+                                            storyTextColor = storyTextColor,
+                                            storySecondaryColor = storySecondaryColor,
+                                            shareUrl = shareUrl,
                                         )
                                     }
                                 }
-                            }
-                        }
-                        if (!useStoryLayout) {
-                            item {
-                                LyricsColorSwatches(
-                                    stringResource(Res.string.background_color),
-                                    (
-                                        palette +
-                                            listOf(
-                                                Color(0xFF242424),
-                                                Color(0xFF121212),
-                                                Color.White,
-                                                Color.Black,
-                                                Color(0xFFF5F5F5),
-                                            )
-                                    ).distinct(),
-                                    style.backgroundColor,
-                                    !busy,
-                                ) { style = style.copy(backgroundColor = it) }
-                            }
-                        }
-                        if (!useStoryLayout) {
-                            item {
-                                LyricsColorSwatches(
-                                    stringResource(Res.string.text_color),
-                                    (palette + listOf(Color.White, Color.Black, Color(0xFF1DB954))).distinct(),
-                                    style.textColor,
-                                    !busy,
-                                ) { style = style.copy(textColor = it) }
-                            }
-                        }
-                        if (!useStoryLayout) {
-                            item {
-                                LyricsColorSwatches(
-                                    stringResource(Res.string.secondary_text_color),
-                                    (
-                                        palette.map { it.copy(alpha = 0.7f) } +
-                                            listOf(Color.White.copy(alpha = 0.7f), Color.Black.copy(alpha = 0.7f), Color(0xFF1DB954))
-                                    ).distinct(),
-                                    style.secondaryColor,
-                                    !busy,
-                                ) { style = style.copy(secondaryColor = it) }
-                            }
+                            if (onExport(image)) onDismiss()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            failed = true
+                        } finally {
+                            busy = false
                         }
                     }
-                    LazyListScrollbar(scrollState, Modifier.align(Alignment.CenterEnd))
-                }
-                if (failed) Text(stringResource(Res.string.lyrics_share_failed), color = MaterialTheme.colorScheme.error)
-                if (busy) LoadingIndicator(Modifier.size(24.dp))
-                FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        enabled = !busy,
-                        onClick = onDismiss,
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.cancel)) }
-                    Button(
-                        enabled = !busy,
-                        onClick = {
-                            onShareText(shareText)
-                            onDismiss()
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.share_as_text)) }
-                    Button(
-                        enabled = bitmap != null && !busy,
-                        onClick = {
-                            busy = true
-                            failed = false
-                            scope.launch {
-                                try {
-                                    val image =
-                                        withContext(Dispatchers.Default) {
-                                            renderMutex.withLock {
-                                                renderLyricsImage(
-                                                    text,
-                                                    title,
-                                                    artist,
-                                                    appName,
-                                                    artwork,
-                                                    blurredArtwork,
-                                                    palette,
-                                                    style,
-                                                    measurer,
-                                                    logo,
-                                                    direction,
-                                                    story = useStoryLayout,
-                                                    storyBackgroundColor = storyBackgroundColor,
-                                                    storyCardColor = storyCardColor,
-                                                    storyTextColor = storyTextColor,
-                                                    storySecondaryColor = storySecondaryColor,
-                                                    shareUrl = shareUrl,
-                                                )
-                                            }
-                                        }
-                                    if (onExport(image)) onDismiss()
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (_: Exception) {
-                                    failed = true
-                                } finally {
-                                    busy = false
-                                }
-                            }
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(if (storyMode && !useStoryLayout) stringResource(Res.string.share) else exportLabel) }
-                }
-            }
+                },
+            )
         }
     }
 }
@@ -485,7 +410,7 @@ private fun LyricsColorSwatches(
     enabled: Boolean,
     onSelect: (Color) -> Unit,
 ) {
-    Text(label, style = MaterialTheme.typography.titleSmall)
+    SheetLabel(label)
     val scrollState = rememberScrollState()
     Row(Modifier.fillMaxWidth().carouselScroll(scrollState).horizontalScroll(scrollState)) {
         colors.forEach { color ->
@@ -496,7 +421,7 @@ private fun LyricsColorSwatches(
                     .semantics { contentDescription = description }
                     .selectable(selected = color == selected, enabled = enabled, role = Role.RadioButton, onClick = { onSelect(color) })
                     .padding(3.dp)
-                    .background(color, RoundedCornerShape(8.dp))
+                    .background(color, CircleShape)
                     .border(
                         2.dp,
                         if (color ==
@@ -506,7 +431,7 @@ private fun LyricsColorSwatches(
                         } else {
                             MaterialTheme.colorScheme.outline
                         },
-                        RoundedCornerShape(8.dp),
+                        CircleShape,
                     ),
             )
         }

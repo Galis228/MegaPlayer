@@ -143,7 +143,6 @@ import com.megaplayer.shared.state.AlbumLikeState
 import com.megaplayer.shared.ui.components.AiBadge
 import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.CollapsingTopAppBar
-import com.megaplayer.shared.ui.components.DropdownMenu
 import com.megaplayer.shared.ui.components.ExpressiveFilterChip
 import com.megaplayer.shared.ui.components.FilledIconButton
 import com.megaplayer.shared.ui.components.FilledTonalButton
@@ -151,6 +150,8 @@ import com.megaplayer.shared.ui.components.HeaderPlaybackButtons
 import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.LikedBadge
 import com.megaplayer.shared.ui.components.LoadingScreen
+import com.megaplayer.shared.ui.components.MenuSheet
+import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.RefreshIndicator
 import com.megaplayer.shared.ui.components.ScrollingFabState
 import com.megaplayer.shared.ui.components.focusOutline
@@ -594,37 +595,28 @@ private fun PeriodButtons(
                 )
                 Icon(MegaPlayerIcons.Outlined.KeyboardArrowDown, null)
             })
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                StatisticsPeriodMode.entries.forEach { mode ->
-                    DropdownMenuItem(
-                        modifier = Modifier.focusOutline(RoundedCornerShape(4.dp)),
-                        text = {
-                            Text(
-                                stringResource(
-                                    if (mode ==
-                                        StatisticsPeriodMode.CALENDAR
-                                    ) {
-                                        Res.string.statistics_calendar_mode
-                                    } else {
-                                        Res.string.statistics_continuous_mode
-                                    },
-                                ),
-                            )
-                        },
-                        onClick = {
-                            expanded = false
-                            onModeSelected(mode)
-                        },
-                    )
-                }
-                DropdownMenuItem(modifier = Modifier.focusOutline(RoundedCornerShape(4.dp)), text = {
-                    Text(stringResource(Res.string.statistics_choose_dates))
-                }, onClick = {
-                    expanded = false
-                    showDates =
-                        true
-                })
-            }
+            MenuSheet(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                title = stringResource(Res.string.statistics),
+                icon = MegaPlayerIcons.Outlined.CalendarMonth,
+                groups =
+                    listOf(
+                        listOf(
+                            PlayerMenuAction(MegaPlayerIcons.Outlined.CalendarMonth, stringResource(Res.string.statistics_calendar_mode)) {
+                                onModeSelected(StatisticsPeriodMode.CALENDAR)
+                            },
+                            PlayerMenuAction(MegaPlayerIcons.Outlined.Schedule, stringResource(Res.string.statistics_continuous_mode)) {
+                                onModeSelected(StatisticsPeriodMode.CONTINUOUS)
+                            },
+                            PlayerMenuAction(
+                                MegaPlayerIcons.Outlined.Tune,
+                                stringResource(Res.string.statistics_choose_dates),
+                                opensMenu = true,
+                            ) { showDates = true },
+                        ),
+                    ),
+            )
         }
         val labels = StatisticsPeriod.entries.map { periodLabel(it) }
         ButtonGroup(

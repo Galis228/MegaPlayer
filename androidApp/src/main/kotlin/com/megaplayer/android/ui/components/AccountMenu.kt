@@ -2,14 +2,11 @@ package com.megaplayer.android.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.megaplayer.shared.auth.AuthManager
-import com.megaplayer.shared.ui.components.AccountPopupDialog
-import com.megaplayer.shared.ui.components.focusOutline
+import com.megaplayer.shared.ui.components.AccountSheet
 
 @Composable
 fun AccountMenu(
@@ -24,8 +21,7 @@ fun AccountMenu(
 ) {
     val context = LocalContext.current
     val authManager = remember(context) { AuthManager() }
-    var logoutAfterClose by remember { mutableStateOf(false) }
-    AccountPopupDialog(
+    AccountSheet(
         isSignedIn = authManager.isLoggedIn,
         accountName = authManager.accountName.takeIf { it.isNotBlank() },
         accountSubtitle =
@@ -33,20 +29,13 @@ fun AccountMenu(
                 .ifBlank { authManager.accountEmail }
                 .takeIf { it.isNotBlank() },
         accountImageUrl = authManager.accountThumbnail.takeIf { it.isNotBlank() },
-        onDismiss = {
-            onClose()
-            if (logoutAfterClose) onLogout()
-        },
+        onDismiss = onClose,
         onSignIn = onNavigateToLogin,
         onTokenLogin = onNavigateToTokenLogin,
         onSwitchChannel = onNavigateToSwitchChannel,
         onNavigateToStatistics = onNavigateToStatistics,
         onNavigateToSettings = onNavigateToSettings,
         onNavigateToVideos = onNavigateToVideos,
-        onLogout = { onSuccess ->
-            logoutAfterClose = true
-            onSuccess()
-        },
-        focusModifier = { shape -> Modifier.focusOutline(shape) },
+        onLogout = onLogout,
     )
 }

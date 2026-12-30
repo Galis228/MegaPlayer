@@ -7,6 +7,15 @@
     <!-- Bottom navigation -->
     <string name="home">Главная</string>
     <string name="offline_mode">Офлайн-режим</string>
+    <string name="offline_mode_off">Выключен</string>
+    <string name="offline_mode_wifi_only">Только Wi-Fi</string>
+    <string name="offline_mode_wifi_only_desc">Когда телефон на мобильной сети, MegaPlayer работает офлайн.</string>
+    <string name="offline_mode_no_internet">Без интернета</string>
+    <string name="offline_mode_no_internet_desc">Играет только скачанное и сохранённое. Устройства в домашней сети доступны.</string>
+    <string name="offline_mode_sign_in">Для входа нужен интернет. Отключите офлайн-режим, чтобы продолжить.</string>
+    <string name="playback_error_offline_mode">Эта песня не сохранена на телефоне. Отключите офлайн-режим, чтобы её включить.</string>
+    <string name="offline_mode_turn_off">Отключить</string>
+    <string name="home_offline_mode_empty">На Главной пока нечего слушать офлайн. Скачанные и сохранённые песни лежат в библиотеке.</string>
     <string name="songs">Песни</string>
     <string name="artists">Исполнители</string>
     <string name="verified_artists">Подтверждённые исполнители</string>
@@ -114,7 +123,6 @@
     <string name="delete">Удалить</string>
     <string name="remove_from_queue">Удалить из очереди</string>
     <string name="search_online">Поиск в интернете</string>
-    <string name="search_online_short">Онлайн</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Недавно добавленные</string>
     <string name="sort_by_name">Имя</string>
@@ -263,7 +271,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Разрешение клипов по умолчанию</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Авто</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Разрешение видео</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Изменить разрешение этого клипа</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Текущее разрешение</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Кэш клипов</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Очистить кэш клипов</string>
@@ -820,7 +827,6 @@
         <item quantity="other">%1$d профилей</item>
     </plurals>
     <string name="eq_disabled">Отключён</string>
-    <string name="no_profiles">Профилей эквалайзера нет</string>
     <string name="import_profile">Импортировать профиль</string>
     <string name="edit_in_metroeq">Изменить в MetroEQ</string>
     <string name="system_equalizer">Системный эквалайзер</string>
@@ -2204,7 +2210,6 @@
     <string name="lyrics_share_text_size">Размер текста: %1$d%</string>
     <string name="lyrics_share_content_scale">Масштаб содержимого: %1$d%</string>
     <string name="lyrics_share_auto_fit">Вернуть автоматический размер</string>
-    <string name="lyrics_share_scroll_options">Пролистайте страницу ниже области предпросмотра, чтобы настроить изображение.</string>
     <string name="connected_devices">Подключённые устройства</string>
     <string name="available_devices">Доступные устройства</string>
     <string name="no_device_connected">Нет подключённых устройств</string>

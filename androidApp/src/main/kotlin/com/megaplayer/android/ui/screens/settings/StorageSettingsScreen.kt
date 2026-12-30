@@ -25,8 +25,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -42,7 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource as androidStringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -122,7 +121,6 @@ import com.megaplayer.shared.ui.settings.StorageSummary
 import com.megaplayer.shared.ui.settings.StorageUsageRow
 import com.megaplayer.shared.ui.settings.settingsPageSubtitle
 import com.megaplayer.shared.ui.utils.rememberFileSizeFormatter
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -130,6 +128,8 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import timber.log.Timber
+import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource as androidStringResource
 
 @OptIn(
     ExperimentalCoilApi::class,
@@ -472,6 +472,8 @@ fun StorageSettingsScreen(
     PopupVisibility(visible = clearMusicVideoCacheDialog) {
         AlertDialog(
             onDismissRequest = { clearMusicVideoCacheDialog = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+            destructive = true,
             title = { Text(stringResource(Res.string.clear_music_video_cache)) },
             text = { Text(stringResource(Res.string.clear_music_video_cache_dialog)) },
             confirmButton = {
@@ -487,10 +489,7 @@ fun StorageSettingsScreen(
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text(
-                        stringResource(Res.string.clear_music_video_cache),
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    Text(stringResource(Res.string.clear_music_video_cache))
                 }
             },
             dismissButton = {
@@ -507,6 +506,8 @@ fun StorageSettingsScreen(
                 showCacheWarningDialog = false
                 cacheSliderRevision++
             },
+            icon = { Icon(MegaPlayerIcons.Outlined.Storage, contentDescription = null) },
+            destructive = true,
             title = { Text(stringResource(Res.string.cache_size_warning_title)) },
             text = {
                 Text(
@@ -538,10 +539,7 @@ fun StorageSettingsScreen(
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text(
-                        stringResource(Res.string.continue_action),
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    Text(stringResource(Res.string.continue_action))
                 }
             },
             dismissButton = {
@@ -594,6 +592,7 @@ fun StorageSettingsScreen(
     PopupVisibility(visible = showCacheDirectory) {
         AlertDialog(
             onDismissRequest = { showCacheDirectory = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.FolderOpen, contentDescription = null) },
             title = { Text(stringResource(Res.string.song_cache_directory)) },
             text = { SelectionContainer { Text(audioCacheManager.cacheDirectoryLabel()) } },
             confirmButton = {

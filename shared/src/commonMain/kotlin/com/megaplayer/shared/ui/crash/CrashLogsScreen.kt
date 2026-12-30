@@ -30,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -68,6 +67,7 @@ import com.megaplayer.shared.generated.resources.crash_share_logs
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.CollapsingTopAppBar
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
@@ -192,6 +192,8 @@ fun CrashLogsScreen(
     PopupVisibility(confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+            destructive = true,
             title = { Text(stringResource(Res.string.crash_clear_title)) },
             text = { Text(stringResource(Res.string.crash_clear_description)) },
             confirmButton = {

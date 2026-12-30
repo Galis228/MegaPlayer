@@ -106,7 +106,6 @@
     <string name="delete">Deleet</string>
     <string name="remove_from_queue">Take outta kyoo</string>
     <string name="search_online">Serch online</string>
-    <string name="search_online_short">Online</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">When added</string>
     <string name="sort_by_name">Naem</string>
@@ -242,7 +241,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Default resolution fer moosic vidz</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Auto</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Vid resolution</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Change resolution fer dis moosic vid</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Playin rite nao</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Moosic vid cache</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Cleer moosic vid cache</string>
@@ -779,7 +777,6 @@
         <item quantity="other">%1$d profilez</item>
     </plurals>
     <string name="eq_disabled">Off</string>
-    <string name="no_profiles">No equalizr profilez</string>
     <string name="import_profile">Import profile</string>
     <string name="edit_in_metroeq">Edit in MetroEQ</string>
     <string name="system_equalizer">System equalizr</string>
@@ -1966,7 +1963,6 @@
     <string name="lyrics_share_text_size">Text size: %1$d%</string>
     <string name="lyrics_share_content_scale">Content scale: %1$d%</string>
     <string name="lyrics_share_auto_fit">Reset to auto-fit</string>
-    <string name="lyrics_share_scroll_options">Scroll below teh preview to customize ur pic.</string>
     <string name="connected_devices">Connekted devicez</string>
     <string name="available_devices">Available devicez</string>
     <string name="no_device_connected">No device connekted</string>

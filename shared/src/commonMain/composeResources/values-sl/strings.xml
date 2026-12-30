@@ -214,7 +214,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Privzeta ločljivost glasbenih videoposnetkov</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Samodejno (priporočljivo)</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Ločljivost videa</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Spremeni ločljivost za ta glasbeni videospot</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Trenutno predvajanje</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Predpomnilnik glasbenega videoposnetka</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Izbriši predpomnilnik glasbenega videoposnetka</string>

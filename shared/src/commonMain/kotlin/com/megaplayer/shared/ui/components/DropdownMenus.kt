@@ -9,10 +9,9 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.DropdownMenuPopupPositionProvider
+import androidx.compose.material3.DropdownMenu as MaterialDropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorPosition
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
@@ -27,8 +26,6 @@ import androidx.compose.ui.window.PopupProperties
 import com.megaplayer.shared.settings.PopupAnimation
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.theme.currentAppearanceLocals
-import androidx.compose.material3.DropdownMenu as MaterialDropdownMenu
-import androidx.compose.material3.DropdownMenuPopup as MaterialDropdownMenuPopup
 
 @Composable
 fun DropdownMenu(
@@ -59,30 +56,6 @@ fun DropdownMenu(
             tonalElevation = tonalElevation,
             shadowElevation = shadowElevation,
             border = border,
-        ) {
-            CompositionLocalProvider(*appearanceLocals) { menuMotion { content() } }
-        }
-    }
-}
-
-@Composable
-fun DropdownMenuPopup(
-    expanded: Boolean,
-    onDismissRequest: () -> Unit,
-    modifier: Modifier = Modifier,
-    popupPositionProvider: DropdownMenuPopupPositionProvider =
-        MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Below),
-    properties: PopupProperties = MenuDefaults.DefaultMenuProperties,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val appearanceLocals = currentAppearanceLocals()
-    MenuMotion { menuMotion ->
-        MaterialDropdownMenuPopup(
-            expanded = expanded,
-            onDismissRequest = onDismissRequest,
-            modifier = modifier,
-            popupPositionProvider = popupPositionProvider,
-            properties = properties,
         ) {
             CompositionLocalProvider(*appearanceLocals) { menuMotion { content() } }
         }

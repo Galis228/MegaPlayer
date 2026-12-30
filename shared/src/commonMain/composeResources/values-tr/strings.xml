@@ -224,7 +224,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Müzik videolarının varsayılan çözünürlüğü</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Otomatik</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Video çözünürlüğü</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Bu müzik videosunun çözünürlüğünü değiştirin</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Şu anda oynatılan</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Müzik videosu önbelleği</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Müzik videosu önbelleğini temizle</string>
@@ -653,7 +652,6 @@
         <item quantity="other">%1$d profil</item>
     </plurals>
     <string name="eq_disabled">Devre dışı</string>
-    <string name="no_profiles">Ekolayzer profili yok</string>
     <string name="import_profile">Profili aktar</string>
     <string name="edit_in_metroeq">MetroEQ'da Düzenle</string>
     <string name="system_equalizer">Sistem ekolayzeri</string>
@@ -1738,7 +1736,6 @@
     <string name="lyrics_share_text_size">Metin boyutu: %%1$d</string>
     <string name="lyrics_share_content_scale">İçerik ölçeği: %%1$d</string>
     <string name="lyrics_share_auto_fit">Otomatik sığdırmaya sıfırla</string>
-    <string name="lyrics_share_scroll_options">Görselinizi özelleştirmek için önizlemenin altına kaydırın.</string>
     <string name="connected_devices">Bağlı cihazlar</string>
     <string name="available_devices">Kullanılabilir cihazlar</string>
     <string name="no_device_connected">Bağlı cihaz yok</string>

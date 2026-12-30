@@ -20,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -96,9 +95,10 @@ import com.megaplayer.shared.repository.LyricsEditorAutosave
 import com.megaplayer.shared.repository.LyricsRepository
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.BasicAlertDialog
-import com.megaplayer.shared.ui.components.DropdownMenu
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.MenuSheet
 import com.megaplayer.shared.ui.components.OutlinedButton
+import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -342,50 +342,55 @@ fun LyricsEditorScreen(
                                 stringResource(Res.string.lyrics_editor_more),
                             )
                         }
-                        DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
-                            DropdownMenuItem(text = {
-                                Text(
-                                    stringResource(Res.string.lyrics_editor_shift_all_earlier),
-                                )
-                            }, enabled = current.isValid, onClick = {
-                                more =
-                                    false
-                                update { editor.shift(-500, all = true) }
-                            })
-                            DropdownMenuItem(text = {
-                                Text(
-                                    stringResource(Res.string.lyrics_editor_shift_all_later),
-                                )
-                            }, enabled = current.isValid, onClick = {
-                                more =
-                                    false
-                                update { editor.shift(500, all = true) }
-                            })
-                            DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_sync)) }, onClick = {
-                                more = false
-                                update { editor.timestamp(playback.currentPositionMs()) }
-                            })
-                            DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_revert)) }, onClick = {
-                                more = false
-                                reverting =
-                                    true
-                            })
-                            DropdownMenuItem(text = {
-                                Text(
-                                    stringResource(Res.string.lyrics_editor_export),
-                                )
-                            }, enabled = current.isValid, onClick = {
-                                more =
-                                    false
-                                syncInput()
-                                exporting = true
-                            })
-                            DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_import)) }, onClick = {
-                                more = false
-                                importError = false
-                                importing = true
-                            })
-                        }
+                        MenuSheet(
+                            expanded = more,
+                            onDismissRequest = { more = false },
+                            title = stringResource(Res.string.lyrics_editor_more),
+                            icon = MegaPlayerIcons.Outlined.Lyrics,
+                            groups =
+                                listOf(
+                                    listOf(
+                                        PlayerMenuAction(
+                                            MegaPlayerIcons.Outlined.Replay,
+                                            stringResource(Res.string.lyrics_editor_shift_all_earlier),
+                                            enabled = current.isValid,
+                                        ) { update { editor.shift(-500, all = true) } },
+                                        PlayerMenuAction(
+                                            MegaPlayerIcons.Outlined.FastForward,
+                                            stringResource(Res.string.lyrics_editor_shift_all_later),
+                                            enabled = current.isValid,
+                                        ) { update { editor.shift(500, all = true) } },
+                                        PlayerMenuAction(
+                                            MegaPlayerIcons.Outlined.Timer,
+                                            stringResource(Res.string.lyrics_editor_sync),
+                                        ) { update { editor.timestamp(playback.currentPositionMs()) } },
+                                    ),
+                                    listOf(
+                                        PlayerMenuAction(
+                                            MegaPlayerIcons.Outlined.UploadFile,
+                                            stringResource(Res.string.lyrics_editor_import),
+                                            opensMenu = true,
+                                        ) {
+                                            importError = false
+                                            importing = true
+                                        },
+                                        PlayerMenuAction(
+                                            MegaPlayerIcons.Outlined.Download,
+                                            stringResource(Res.string.lyrics_editor_export),
+                                            enabled = current.isValid,
+                                            opensMenu = true,
+                                        ) {
+                                            syncInput()
+                                            exporting = true
+                                        },
+                                        PlayerMenuAction(
+                                            MegaPlayerIcons.Outlined.Undo,
+                                            stringResource(Res.string.lyrics_editor_revert),
+                                            destructive = true,
+                                        ) { reverting = true },
+                                    ),
+                                ),
+                        )
                     }
                 }
             },
@@ -486,6 +491,8 @@ fun LyricsEditorScreen(
     PopupVisibility(visible = reverting) {
         AlertDialog(
             onDismissRequest = { reverting = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.Undo, contentDescription = null) },
+            destructive = true,
             title = { Text(stringResource(Res.string.lyrics_editor_revert)) },
             text = { Text(stringResource(Res.string.lyrics_editor_revert_message)) },
             confirmButton = {

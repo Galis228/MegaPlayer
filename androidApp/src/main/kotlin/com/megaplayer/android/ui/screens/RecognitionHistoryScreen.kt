@@ -6,7 +6,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -88,6 +87,8 @@ fun RecognitionHistoryScreen(onNavigateBack: () -> Unit) {
     PopupVisibility(visible = confirmClearHistory) {
         AlertDialog(
             onDismissRequest = { confirmClearHistory = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+            destructive = true,
             title = { Text(stringResource(Res.string.clear_recognition_history_question)) },
             text = { Text(stringResource(Res.string.clear_recognition_history_description)) },
             confirmButton = {
@@ -98,7 +99,7 @@ fun RecognitionHistoryScreen(onNavigateBack: () -> Unit) {
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text(stringResource(Res.string.clear), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.clear))
                 }
             },
             dismissButton = {

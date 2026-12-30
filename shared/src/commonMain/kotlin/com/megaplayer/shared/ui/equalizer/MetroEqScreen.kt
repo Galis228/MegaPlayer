@@ -31,10 +31,8 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
@@ -151,15 +149,21 @@ import com.megaplayer.shared.generated.resources.settings_filter_q_summary
 import com.megaplayer.shared.generated.resources.wizard_multiple_variants
 import com.megaplayer.shared.generated.resources.wizard_no_models
 import com.megaplayer.shared.ui.components.AlertDialog
+import com.megaplayer.shared.ui.components.ChoiceSheet
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
-import com.megaplayer.shared.ui.components.DropdownMenu
 import com.megaplayer.shared.ui.components.ExpressiveFilterChip
 import com.megaplayer.shared.ui.components.ExpressiveSwitch
 import com.megaplayer.shared.ui.components.FilledTonalButton
+import com.megaplayer.shared.ui.components.GroupSheet
 import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.LocalVisualWorkActive
+import com.megaplayer.shared.ui.components.MenuSheet
+import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.SheetChoice
+import com.megaplayer.shared.ui.components.SheetChoices
+import com.megaplayer.shared.ui.components.SheetLabel
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.NavigationBackHandler
@@ -276,6 +280,7 @@ private fun ProfilesPage(
     val activeId = activeProfile?.id
     val preset = EqualizerPreset.entries.firstOrNull { it.profileId == activeId }
     val currentTitle = if (preset != null) presetName(preset) else activeProfile?.name
+    val presetNames = EqualizerPreset.entries.associateWith { presetName(it) }
     val customProfileName = stringResource(Res.string.metroeq_custom_profile)
     val equalizerLabel = stringResource(Res.string.equalizer)
     val savedProfile = profiles.any { it.id == activeId }
@@ -328,39 +333,23 @@ private fun ProfilesPage(
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
-                    DropdownMenu(expanded = selectingProfile, onDismissRequest = { selectingProfile = false }) {
-                        Text(
-                            stringResource(Res.string.metroeq_presets),
-                            modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        EqualizerPreset.entries.forEach { choice ->
-                            val title = presetName(choice)
-                            DropdownMenuItem(
-                                text = { Text(title) },
-                                onClick = {
+                    PopupVisibility(selectingProfile) {
+                        GroupSheet(
+                            onDismissRequest = { selectingProfile = false },
+                            title = stringResource(Res.string.equalizer),
+                            icon = MegaPlayerIcons.Outlined.BarChart,
+                        ) {
+                            SheetLabel(stringResource(Res.string.metroeq_presets))
+                            SheetChoices(EqualizerPreset.entries.map { SheetChoice(it, presetName(it)) }, preset) { choice ->
+                                selectingProfile = false
+                                changeProfile { EqualizerProfiles.activatePreset(choice, presetNames.getValue(choice)) }
+                            }
+                            if (profiles.isNotEmpty()) {
+                                SheetLabel(stringResource(Res.string.metroeq_profiles))
+                                SheetChoices(profiles.map { SheetChoice(it.id, it.name) }, activeId) { id ->
                                     selectingProfile = false
-                                    changeProfile { EqualizerProfiles.activatePreset(choice, title) }
-                                },
-                            )
-                        }
-                        if (profiles.isNotEmpty()) {
-                            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                            Text(
-                                stringResource(Res.string.metroeq_profiles),
-                                modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 4.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                            profiles.forEach { profile ->
-                                DropdownMenuItem(
-                                    text = { Text(profile.name) },
-                                    onClick = {
-                                        selectingProfile = false
-                                        changeProfile { EqualizerProfiles.setActive(profile.id) }
-                                    },
-                                )
+                                    changeProfile { EqualizerProfiles.setActive(id) }
+                                }
                             }
                         }
                     }
@@ -443,60 +432,64 @@ private fun ProfilesPage(
                     ) {
                         Icon(MegaPlayerIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_options))
                     }
-                    DropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.metroeq_save_as)) },
-                            onClick = {
-                                actionsExpanded = false
-                                requestSave(true)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.equalizer_create_custom)) },
-                            onClick = {
-                                actionsExpanded = false
-                                changeProfile { EqualizerProfiles.createCustom(customProfileName) }
-                            },
-                        )
-                        if (activeProfile != null) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.reset)) },
-                                onClick = {
-                                    actionsExpanded = false
-                                    EqualizerProfiles.resetAllBands()
-                                },
-                            )
-                        }
-                        onSearchAutoEq?.let { search ->
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.eq_wizard)) },
-                                onClick = {
-                                    actionsExpanded = false
-                                    changeProfile { search() }
-                                },
-                            )
-                        }
-                        onImportFile?.let { import ->
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.import_from_file)) },
-                                onClick = {
-                                    actionsExpanded = false
-                                    changeProfile { import() }
-                                },
-                            )
-                        }
-                        if (activeProfile != null && savedProfile) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.rename)) },
-                                onClick = {
-                                    actionsExpanded = false
-                                    saveAs = false
-                                    profileName.setTextAndPlaceCursorAtEnd(activeProfile.name)
-                                    namingProfile = true
-                                },
-                            )
-                        }
-                    }
+                    MenuSheet(
+                        expanded = actionsExpanded,
+                        onDismissRequest = { actionsExpanded = false },
+                        title = currentTitle ?: equalizerLabel,
+                        icon = MegaPlayerIcons.Outlined.BarChart,
+                        groups =
+                            listOf(
+                                listOfNotNull(
+                                    PlayerMenuAction(
+                                        icon = MegaPlayerIcons.Outlined.Save,
+                                        title = stringResource(Res.string.metroeq_save_as),
+                                        opensMenu = true,
+                                        onClick = { requestSave(true) },
+                                    ),
+                                    activeProfile?.takeIf { savedProfile }?.let { profile ->
+                                        PlayerMenuAction(
+                                            icon = MegaPlayerIcons.Outlined.Edit,
+                                            title = stringResource(Res.string.rename),
+                                            opensMenu = true,
+                                            onClick = {
+                                                saveAs = false
+                                                profileName.setTextAndPlaceCursorAtEnd(profile.name)
+                                                namingProfile = true
+                                            },
+                                        )
+                                    },
+                                    activeProfile?.let {
+                                        PlayerMenuAction(
+                                            icon = MegaPlayerIcons.Outlined.RestartAlt,
+                                            title = stringResource(Res.string.reset),
+                                            onClick = EqualizerProfiles::resetAllBands,
+                                        )
+                                    },
+                                ),
+                                listOfNotNull(
+                                    PlayerMenuAction(
+                                        icon = MegaPlayerIcons.Outlined.Tune,
+                                        title = stringResource(Res.string.equalizer_create_custom),
+                                        onClick = { changeProfile { EqualizerProfiles.createCustom(customProfileName) } },
+                                    ),
+                                    onSearchAutoEq?.let { search ->
+                                        PlayerMenuAction(
+                                            icon = MegaPlayerIcons.Outlined.Search,
+                                            title = stringResource(Res.string.eq_wizard),
+                                            opensMenu = true,
+                                            onClick = { changeProfile { search() } },
+                                        )
+                                    },
+                                    onImportFile?.let { import ->
+                                        PlayerMenuAction(
+                                            icon = MegaPlayerIcons.Outlined.UploadFile,
+                                            title = stringResource(Res.string.import_from_file),
+                                            onClick = { changeProfile { import() } },
+                                        )
+                                    },
+                                ),
+                            ),
+                    )
                 }
             }
         }
@@ -544,9 +537,11 @@ private fun ProfilesPage(
     if (confirmingProfileDelete && activeProfile != null) {
         AlertDialog(
             onDismissRequest = { confirmingProfileDelete = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
             text = {
                 Text(stringResource(Res.string.metroeq_delete_profile_confirm, activeProfile.name))
             },
+            destructive = true,
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -572,7 +567,7 @@ private data class MeterReadout(
 )
 
 @Composable
-private fun presetName(preset: EqualizerPreset): String =
+internal fun presetName(preset: EqualizerPreset): String =
     stringResource(
         when (preset) {
             EqualizerPreset.FLAT -> Res.string.metroeq_preset_flat
@@ -934,27 +929,24 @@ private fun EqualizerGraph(
                             style = MaterialTheme.typography.titleSmall,
                         )
                     }
-                    DropdownMenu(expanded = choosingBand, onDismissRequest = { choosingBand = false }) {
-                        profile.bandsByFrequency.forEach { (index, item) ->
-                            if (editableBand(index)) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            stringResource(
-                                                Res.string.equalizer_band_gain,
-                                                item.frequency.toInt().toString(),
-                                                item.gain.toString(),
-                                            ),
-                                        )
-                                    },
-                                    onClick = {
-                                        selectedBand = index
-                                        choosingBand = false
-                                    },
+                    ChoiceSheet(
+                        expanded = choosingBand,
+                        onDismissRequest = { choosingBand = false },
+                        title = stringResource(Res.string.equalizer),
+                        icon = MegaPlayerIcons.Outlined.BarChart,
+                        options =
+                            profile.bandsByFrequency.filter { (index, _) -> editableBand(index) }.map { (index, item) ->
+                                SheetChoice(
+                                    index,
+                                    stringResource(
+                                        Res.string.equalizer_band_gain,
+                                        item.frequency.toInt().toString(),
+                                        item.gain.toString(),
+                                    ),
                                 )
-                            }
-                        }
-                    }
+                            },
+                        selected = selectedBand,
+                    ) { selectedBand = it }
                 }
                 if (editableBand(selectedBand)) {
                     TextButton(onClick = { editingQ = true }, shapes = ButtonDefaults.shapes()) {

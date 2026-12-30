@@ -152,6 +152,7 @@ fun DevtoolsSettingsScreen(
         PopupVisibility(visible = showDisableConfirmation) {
             AlertDialog(
                 onDismissRequest = { showDisableConfirmation = false },
+                icon = { Icon(MegaPlayerIcons.Outlined.Adb, contentDescription = null) },
                 title = { Text(stringResource(Res.string.devtools_disable_title)) },
                 text = { Text(stringResource(Res.string.devtools_disable_message)) },
                 confirmButton = {

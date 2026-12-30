@@ -803,4 +803,18 @@ object MegaPlayerIconsOutlined {
             pathData = "M280-200v-80h284q63 0 109.5-40T720-420q0-60-46.5-100T564-560H312l104 104-56 56-200-200 200-200 56 56-104 104h252q97 0 166.5 63T800-420q0 94-69.5 157T564-200H280Z",
         )
     }
+
+    val VerticalAlignTop: ImageVector by lazy {
+        materialSymbol(
+            name = "Outlined.VerticalAlignTop",
+            pathData = "M160-760v-80h640v80H160Zm280 640v-408L336-424l-56-56 200-200 200 200-56 56-104-104v408h-80Z",
+        )
+    }
+
+    val VerticalAlignBottom: ImageVector by lazy {
+        materialSymbol(
+            name = "Outlined.VerticalAlignBottom",
+            pathData = "M160-120v-80h640v80H160Zm320-160L280-480l56-56 104 104v-408h80v408l104-104 56 56-200 200Z",
+        )
+    }
 }

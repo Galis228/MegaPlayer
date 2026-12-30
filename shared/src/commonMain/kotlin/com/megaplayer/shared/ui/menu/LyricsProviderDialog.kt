@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.megaplayer.shared.ui.menu
 
@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -38,7 +36,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.brand_better_lyrics
 import com.megaplayer.shared.generated.resources.brand_kugou
@@ -50,7 +47,6 @@ import com.megaplayer.shared.generated.resources.brand_paxsenix
 import com.megaplayer.shared.generated.resources.brand_simpmusic
 import com.megaplayer.shared.generated.resources.brand_unison
 import com.megaplayer.shared.generated.resources.choose_lyrics
-import com.megaplayer.shared.generated.resources.close
 import com.megaplayer.shared.generated.resources.collapse
 import com.megaplayer.shared.generated.resources.collapsed
 import com.megaplayer.shared.generated.resources.expand
@@ -72,13 +68,12 @@ import com.megaplayer.shared.model.LyricsProviderResult
 import com.megaplayer.shared.model.LyricsTimingKind
 import com.megaplayer.shared.model.supportedTimingKinds
 import com.megaplayer.shared.repository.LyricsProviderSearch
-import com.megaplayer.shared.ui.components.AlertDialog
+import com.megaplayer.shared.ui.components.GroupSheet
 import com.megaplayer.shared.ui.components.GroupedListItem
 import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.loadingShimmer
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
 
@@ -94,67 +89,50 @@ fun LyricsProviderDialog(
         search?.cancel()
         onDismiss()
     }
-    AlertDialog(
-        onDismissRequest = dismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier.padding(horizontal = 24.dp).widthIn(max = 720.dp).fillMaxWidth(),
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(Res.string.choose_lyrics),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = dismiss, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MegaPlayerIcons.Default.Close, stringResource(Res.string.close))
-                }
-            }
-        },
-        text = {
-            if (search != null) {
-                val groups by search.groups.collectAsState()
-                val visibleGroups = groups.filter { it.hasResults }
-                Column(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScrollWithDrag(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    if (visibleGroups.isEmpty()) {
-                        if (groups.any { it.loading }) {
-                            ProviderLoadingRows()
-                        } else {
-                            Text(noResultsText, Modifier.padding(16.dp))
-                        }
+    GroupSheet(dismiss, title = stringResource(Res.string.choose_lyrics), icon = MegaPlayerIcons.Outlined.LibraryMusic) {
+        if (search != null) {
+            val groups by search.groups.collectAsState()
+            val visibleGroups = groups.filter { it.hasResults }
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                if (visibleGroups.isEmpty()) {
+                    if (groups.any { it.loading }) {
+                        ProviderLoadingRows()
+                    } else {
+                        Text(noResultsText, Modifier.padding(16.dp))
                     }
-                    visibleGroups.forEachIndexed { index, group ->
-                        key(group.provider) {
-                            GroupedListItem(index, visibleGroups.size) {
-                                Column {
-                                    Row(
-                                        modifier =
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .focusOutline()
-                                                .clickable { search.toggle(group.provider) }
-                                                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Column(Modifier.weight(1f)) {
-                                            Text(lyricsProviderName(group.provider), style = MaterialTheme.typography.titleMedium)
-                                            Text(
-                                                providerCapabilities(group.provider, group.results.orEmpty()),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                        ExpandButton(group.expanded) { search.toggle(group.provider) }
+                }
+                visibleGroups.forEachIndexed { index, group ->
+                    key(group.provider) {
+                        GroupedListItem(index, visibleGroups.size) {
+                            Column {
+                                Row(
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .focusOutline()
+                                            .clickable { search.toggle(group.provider) }
+                                            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(lyricsProviderName(group.provider), style = MaterialTheme.typography.titleMedium)
+                                        Text(
+                                            providerCapabilities(group.provider, group.results.orEmpty()),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
                                     }
-                                    AnimatedVisibility(group.expanded) {
-                                        Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)) {
-                                            val results = group.results.orEmpty()
-                                            results.forEachIndexed { resultIndex, result ->
-                                                LyricsResultCard(result, resultIndex, results.size) {
-                                                    search.select(result, onSelect)
-                                                }
+                                    ExpandButton(group.expanded) { search.toggle(group.provider) }
+                                }
+                                AnimatedVisibility(group.expanded) {
+                                    Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)) {
+                                        val results = group.results.orEmpty()
+                                        results.forEachIndexed { resultIndex, result ->
+                                            LyricsResultCard(result, resultIndex, results.size) {
+                                                search.select(result, onSelect)
                                             }
                                         }
                                     }
@@ -162,25 +140,24 @@ fun LyricsProviderDialog(
                             }
                         }
                     }
-                    val searched = groups.count { !it.loading }
-                    if (visibleGroups.isNotEmpty() && searched < groups.size) {
-                        val loadingLabel = stringResource(Res.string.lyrics_providers_loading)
-                        LinearWavyProgressIndicator(
-                            progress = { searched.toFloat() / groups.size },
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                                    .semantics { contentDescription = loadingLabel },
-                        )
-                    }
                 }
-            } else {
-                ProviderLoadingRows()
+                val searched = groups.count { !it.loading }
+                if (visibleGroups.isNotEmpty() && searched < groups.size) {
+                    val loadingLabel = stringResource(Res.string.lyrics_providers_loading)
+                    LinearWavyProgressIndicator(
+                        progress = { searched.toFloat() / groups.size },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                                .semantics { contentDescription = loadingLabel },
+                    )
+                }
             }
-        },
-        confirmButton = {},
-    )
+        } else {
+            ProviderLoadingRows()
+        }
+    }
 }
 
 @Composable

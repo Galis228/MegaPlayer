@@ -22,24 +22,18 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -64,7 +58,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -133,8 +126,8 @@ import com.megaplayer.shared.state.SongLikeState
 import com.megaplayer.shared.state.UploadNotificationState
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.ChipShelf
-import com.megaplayer.shared.ui.components.FabMenuPopup
 import com.megaplayer.shared.ui.components.LibraryItemContainer
+import com.megaplayer.shared.ui.components.MenuSheet
 import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PlaylistDeleteConfirmation
 import com.megaplayer.shared.ui.components.PlaylistEditDialog
@@ -142,6 +135,7 @@ import com.megaplayer.shared.ui.components.PlaylistEditor
 import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.RefreshIndicator
 import com.megaplayer.shared.ui.components.ScrollingAddButton
+import com.megaplayer.shared.ui.components.SheetChips
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isLikedAsState
@@ -149,11 +143,9 @@ import com.megaplayer.shared.ui.components.rememberScrollingFabState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.MediaMenuModel
 import com.megaplayer.shared.ui.menu.MediaMenuSheetContent
-import com.megaplayer.shared.ui.menu.groupedMenuItemShapes
 import com.megaplayer.shared.ui.menu.loadMediaItemSongs
 import com.megaplayer.shared.ui.menu.toggleAlbumInLibrary
 import com.megaplayer.shared.ui.navigation.LocalRootContentActive
-import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.screens.LibraryAutoPlaylist
 import com.megaplayer.shared.ui.screens.LibraryContent
 import com.megaplayer.shared.ui.screens.LibraryFilter
@@ -854,33 +846,28 @@ fun LibraryScreen(
                     .align(Alignment.BottomEnd)
                     .padding(end = 16.dp, bottom = floatingActionsBottomInset.value + 16.dp),
         ) {
-            FabMenuPopup(
+            MenuSheet(
                 expanded = rootActive && showNewPlaylistMenu,
                 onDismissRequest = { showNewPlaylistMenu = false },
-            ) {
-                DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                    DropdownMenuItem(
-                        modifier = Modifier.focusOutline(groupedMenuItemShapes(0, 2).shape).navigationPopupSource(),
-                        text = { Text(stringResource(Res.string.create_playlist)) },
-                        shape = groupedMenuItemShapes(0, 2).shape,
-                        onClick = {
-                            showNewPlaylistMenu = false
-                            remoteCreationAvailable = GlobalYouTubeRepository.instance.canManagePlaylists()
-                            createLocally = !remoteCreationAvailable
-                            showCreateDialog = true
-                        },
-                    )
-                    DropdownMenuItem(
-                        modifier = Modifier.focusOutline(groupedMenuItemShapes(1, 2).shape),
-                        text = { Text(stringResource(Res.string.import_playlist)) },
-                        shape = groupedMenuItemShapes(1, 2).shape,
-                        onClick = {
-                            showNewPlaylistMenu = false
-                            onNavigateToPlaylistImport()
-                        },
-                    )
-                }
-            }
+                title = stringResource(Res.string.new_playlist),
+                icon = MegaPlayerIcons.Outlined.LibraryMusic,
+                groups =
+                    listOf(
+                        listOf(
+                            PlayerMenuAction(MegaPlayerIcons.Default.Add, stringResource(Res.string.create_playlist)) {
+                                remoteCreationAvailable = GlobalYouTubeRepository.instance.canManagePlaylists()
+                                createLocally = !remoteCreationAvailable
+                                showCreateDialog = true
+                            },
+                            PlayerMenuAction(
+                                MegaPlayerIcons.Outlined.Download,
+                                stringResource(Res.string.import_playlist),
+                                opensMenu = true,
+                                onClick = onNavigateToPlaylistImport,
+                            ),
+                        ),
+                    ),
+            )
         }
     }
 
@@ -892,25 +879,16 @@ fun LibraryScreen(
             onDismiss = { showCreateDialog = false },
             destination = {
                 if (remoteCreationAvailable) {
-                    Row(
-                        modifier =
-                            Modifier.fillMaxWidth().toggleable(
-                                value = createLocally,
-                                role = Role.Checkbox,
-                                onValueChange = { createLocally = it },
+                    SheetChips(
+                        options =
+                            listOf(
+                                false to stringResource(Res.string.android_auto_youtube_playlist),
+                                true to stringResource(Res.string.local_playlist),
                             ),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(checked = createLocally, onCheckedChange = null)
-                        Text(stringResource(Res.string.local_playlist))
-                    }
-                }
-                if (!remoteCreationAvailable || !createLocally) {
-                    Text(
-                        stringResource(
-                            if (createLocally) Res.string.local_playlist else Res.string.android_auto_youtube_playlist,
-                        ),
-                    )
+                        selected = createLocally,
+                    ) { createLocally = it }
+                } else {
+                    Text(stringResource(Res.string.local_playlist))
                 }
             },
         ) {
@@ -936,6 +914,8 @@ fun LibraryScreen(
         val deletesPlaylist = playlist.isLocal || playlist.isEditable
         AlertDialog(
             onDismissRequest = { deleteConfirmation.dismiss(request) },
+            icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+            destructive = true,
             title = {
                 Text(
                     if (deletesPlaylist) stringResource(Res.string.delete_playlist_question) else playlist.title,

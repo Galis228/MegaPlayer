@@ -119,9 +119,9 @@ import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.segmentedGroupShape
 import com.megaplayer.shared.utils.isPullToRefreshSupported
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun SharedSettingsScreen(
@@ -1387,6 +1387,7 @@ private fun SettingsItemRow(
             ExpressiveSelectionMenu(
                 expanded = choiceMenuExpanded,
                 onDismissRequest = { choiceMenuExpanded = false },
+                title = item.title,
                 options = item.choices,
                 selectedOption = item.choices.find { it.id == item.selectedChoiceId },
                 optionLabel = { it.label },

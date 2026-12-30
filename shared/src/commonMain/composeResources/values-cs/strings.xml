@@ -114,7 +114,6 @@
     <string name="delete">Odstranit</string>
     <string name="remove_from_queue">Odebrat z fronty</string>
     <string name="search_online">Hledat online</string>
-    <string name="search_online_short">Online</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Datum přidání</string>
     <string name="sort_by_name">Název</string>
@@ -262,7 +261,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Výchozí rozlišení videoklipů</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatická</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Rozlišení videa</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Změnit rozlišení pro tento videoklip</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Právě hraje</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Mezipaměť videoklipů</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Vyčistit mezipaměť videoklipů</string>
@@ -816,7 +814,6 @@
         <item quantity="other">%1$d profilů</item>
     </plurals>
     <string name="eq_disabled">Vypnutý</string>
-    <string name="no_profiles">Žádné ekvalizační profily</string>
     <string name="import_profile">Importovat profil</string>
     <string name="edit_in_metroeq">Upravit v MetroEQ</string>
     <string name="system_equalizer">Systémový ekvalizér</string>
@@ -2082,7 +2079,6 @@
     <string name="lyrics_share_text_size">Velikost textu: %1$d %</string>
     <string name="lyrics_share_content_scale">Velikost obsahu: %1$d %</string>
     <string name="lyrics_share_auto_fit">Obnovit do automatického přizpůsobení</string>
-    <string name="lyrics_share_scroll_options">Posuňte zobrazení pod náhled pro přizpůsobení obrázku.</string>
     <string name="connected_devices">Připojená zařízení</string>
     <string name="available_devices">Dostupná zařízení</string>
     <string name="no_device_connected">Žádné připojené zařízení</string>

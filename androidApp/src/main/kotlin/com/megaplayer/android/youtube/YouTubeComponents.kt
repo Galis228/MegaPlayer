@@ -30,7 +30,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -53,6 +52,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -72,9 +72,13 @@ import com.megaplayer.android.youtube.download.DownloadSheet
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.Button
-import com.megaplayer.shared.ui.components.DropdownMenu
 import com.megaplayer.shared.ui.components.FilledTonalButton
+import com.megaplayer.shared.ui.components.GroupSheet
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.PlayerMenuAction
+import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
+import com.megaplayer.shared.ui.components.PlayerMenuPrimaryActions
+import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.listAppearance
 import com.megaplayer.shared.ui.components.pressEffect
@@ -307,30 +311,54 @@ private fun VideoMenu(
     var open by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
 
-    @Composable
     fun entry(
+        icon: ImageVector,
         title: String,
+        destructive: Boolean = false,
         onClick: () -> Unit,
-    ) = DropdownMenuItem(text = { Text(title) }, onClick = {
+    ) = PlayerMenuAction(icon, title, destructive = destructive) {
         open = false
         onClick()
-    })
+    }
     Box(modifier) {
         IconButton(onClick = { open = true }) {
             Icon(MegaPlayerIcons.Filled.MoreVert, "Действия с видео", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            entry("В «Посмотреть позже»") { YouTubeAccount.addToWatchLater(context, video.id) }
-            entry("Скачать") { saving = true }
-            entry("Поделиться") { context.shareText(shareUrl(video.id)) }
-            video.channelId?.let { id -> entry("На канал") { actions.onChannel(id, video.channel) } }
-            if (onHide != null) {
-                entry("Не интересует") {
-                    onHide()
-                    video.dismissToken?.let { YouTubeAccount.notInterested(context, it) }
-                }
+        PopupVisibility(open) {
+            GroupSheet(
+                onDismissRequest = { open = false },
+                title = video.title,
+                supportingText = video.channel,
+                leading = { Thumbnail(video.thumbnail, "", RoundedCornerShape(12.dp), Modifier.width(92.dp)) },
+            ) {
+                PlayerMenuPrimaryActions(
+                    listOf(
+                        entry(MegaPlayerIcons.Outlined.Schedule, "Позже") { YouTubeAccount.addToWatchLater(context, video.id) },
+                        entry(MegaPlayerIcons.Outlined.Download, "Скачать") { saving = true },
+                        entry(MegaPlayerIcons.Outlined.Share, "Поделиться") { context.shareText(shareUrl(video.id)) },
+                    ),
+                )
+                PlayerMenuActionGroup(
+                    listOfNotNull(
+                        video.channelId?.let { id ->
+                            entry(MegaPlayerIcons.Outlined.AccountCircle, "На канал") { actions.onChannel(id, video.channel) }
+                        },
+                    ),
+                )
+                PlayerMenuActionGroup(
+                    listOfNotNull(
+                        onHide?.let { hide ->
+                            entry(MegaPlayerIcons.Outlined.Block, "Не интересует") {
+                                hide()
+                                video.dismissToken?.let { YouTubeAccount.notInterested(context, it) }
+                            }
+                        },
+                        actions.onForget?.let { forget ->
+                            entry(MegaPlayerIcons.Outlined.History, "Убрать из истории", destructive = true) { forget(video) }
+                        },
+                    ),
+                )
             }
-            actions.onForget?.let { forget -> entry("Убрать из истории") { forget(video) } }
         }
         if (saving) DownloadSheet(video) { saving = false }
     }
@@ -503,6 +531,8 @@ internal fun SubscribeButton(
     if (asking) {
         AlertDialog(
             onDismissRequest = { asking = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.PersonRemove, contentDescription = null) },
+            destructive = true,
             title = { Text("Отписаться от канала?") },
             text = { Text(channel.name) },
             confirmButton = {

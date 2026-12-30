@@ -2,9 +2,7 @@
 
 package com.megaplayer.shared.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -102,15 +100,7 @@ fun AddSongSheetContent(
             }
     }
 
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        SheetHeader(stringResource(Res.string.add_a_song))
+    GroupSheetContent(title = stringResource(Res.string.add_a_song), icon = MegaPlayerIcons.Outlined.MusicNote, scrolls = false) {
         val searchContent: @Composable () -> Unit = {
             InlineSearchField(
                 query = query,
@@ -152,6 +142,7 @@ fun AddSongSheetContent(
     PopupContent(duplicateSong) { song ->
         AlertDialog(
             onDismissRequest = { duplicateSong = null },
+            icon = { Icon(MegaPlayerIcons.Outlined.ContentCopy, contentDescription = null) },
             title = { Text(stringResource(Res.string.duplicate_song)) },
             text = { Text(stringResource(Res.string.song_already_in_playlist, song.title)) },
             confirmButton = {

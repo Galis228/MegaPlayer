@@ -2,6 +2,7 @@ package com.megaplayer.shared.ui.menu
 
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -54,6 +55,8 @@ fun rememberDeleteUploadAction(
     if (confirming) {
         AlertDialog(
             onDismissRequest = { if (!deleting) confirming = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+            destructive = true,
             title = { Text(stringResource(Res.string.delete_upload_question)) },
             text = { Text(stringResource(if (failed) Res.string.delete_failed else Res.string.action_cannot_be_undone)) },
             confirmButton = {

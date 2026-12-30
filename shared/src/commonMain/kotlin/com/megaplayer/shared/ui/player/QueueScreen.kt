@@ -156,6 +156,7 @@ import com.megaplayer.shared.ui.components.ChipShelf
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
 import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.LocalPlayerAppColorScheme
+import com.megaplayer.shared.ui.components.MenuSheet
 import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.RecoloredTheme
 import com.megaplayer.shared.ui.components.ReorderMenu
@@ -173,7 +174,6 @@ import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.icons.SongStatusIcons
-import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
 import com.megaplayer.shared.ui.menu.cursorContextMenu
 import com.megaplayer.shared.ui.menu.rememberCursorContextMenuState
 import com.megaplayer.shared.ui.navigation.NavigationBackHandler
@@ -977,15 +977,12 @@ private fun QueueBottomToolbar(
                         )
                     }
                 }
-                ExpressiveSelectionMenu(
+                MenuSheet(
                     expanded = selectionMenuOpen,
                     onDismissRequest = { selectionMenuOpen = false },
-                    options = selectionActions,
-                    selectedOption = null,
-                    onOptionSelected = { it.onClick() },
-                    optionLabel = { it.title },
-                    optionIcon = { Icon(it.icon, contentDescription = null) },
-                    optionEnabled = { it.enabled },
+                    title = stringResource(Res.string.more_options),
+                    icon = MegaPlayerIcons.AutoMirrored.Outlined.QueueMusic,
+                    groups = listOf(selectionActions),
                 )
             }
         } else {

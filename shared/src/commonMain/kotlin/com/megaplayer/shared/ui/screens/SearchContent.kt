@@ -623,6 +623,8 @@ private fun ConfirmDeleteDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+        destructive = true,
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = {

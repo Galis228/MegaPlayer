@@ -113,7 +113,6 @@
     <string name="delete">Elimina</string>
     <string name="remove_from_queue">Rimuovi dalla coda</string>
     <string name="search_online">Cerca online</string>
-    <string name="search_online_short">Online</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Data di aggiunta</string>
     <string name="sort_by_name">Nome</string>
@@ -255,7 +254,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Risoluzione predefinita per i video musicali</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatica</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Risoluzione video</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Cambia la risoluzione per questo video musicale</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">In riproduzione</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache video musicali</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Svuota cache video musicali</string>
@@ -802,7 +800,6 @@
         <item quantity="other">%1$d profili</item>
     </plurals>
     <string name="eq_disabled">Disabilitato</string>
-    <string name="no_profiles">Nessun profilo equalizzatore</string>
     <string name="import_profile">Importa profilo</string>
     <string name="edit_in_metroeq">Modifica in MetroEQ</string>
     <string name="system_equalizer">Equalizzatore di sistema</string>
@@ -2061,7 +2058,6 @@
     <string name="lyrics_share_text_size">Dimensione testo: %1$d%</string>
     <string name="lyrics_share_content_scale">Scala contenuti: %1$d%</string>
     <string name="lyrics_share_auto_fit">Ripristina adattamento automatico</string>
-    <string name="lyrics_share_scroll_options">Scorri sotto l'anteprima per personalizzare l'immagine.</string>
     <string name="connected_devices">Dispositivi connessi</string>
     <string name="available_devices">Dispositivi disponibili</string>
     <string name="no_device_connected">Nessun dispositivo connesso</string>

@@ -27,15 +27,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Surface
@@ -91,6 +87,7 @@ import com.megaplayer.shared.generated.resources.search_no_results
 import com.megaplayer.shared.generated.resources.shuffle
 import com.megaplayer.shared.generated.resources.sort_by_create_date
 import com.megaplayer.shared.generated.resources.sort_by_name
+import com.megaplayer.shared.generated.resources.sort_options
 import com.megaplayer.shared.model.ArtistItem
 import com.megaplayer.shared.model.BuiltinPlaylist
 import com.megaplayer.shared.model.matchesNormalizedSongQuery
@@ -101,12 +98,14 @@ import com.megaplayer.shared.ui.components.ExpandableSearchBar
 import com.megaplayer.shared.ui.components.ExpressiveFilterChip
 import com.megaplayer.shared.ui.components.FilledTonalIconButton
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.MenuSheet
+import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.libraryCover
 import com.megaplayer.shared.ui.components.menuAnchorSemantics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.BuiltinPlaylistMenuButton
-import com.megaplayer.shared.ui.menu.groupedMenuItemShapes
+import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.theme.gridCellShape
 import com.megaplayer.shared.utils.formatDuration
@@ -579,12 +578,7 @@ private fun DownloadSortHeader(
                                     ).menuAnchorSemantics(expanded),
                         ) {
                             Text(
-                                text =
-                                    when (sort) {
-                                        DownloadSort.CREATE_DATE -> stringResource(Res.string.sort_by_create_date)
-                                        DownloadSort.NAME -> stringResource(Res.string.sort_by_name)
-                                        DownloadSort.ARTIST -> stringResource(Res.string.artist)
-                                    },
+                                text = sort.label(),
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
@@ -629,28 +623,16 @@ private fun DownloadSortHeader(
                         }
                     },
                 )
-                DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                        DownloadSort.entries.forEachIndexed { index, candidate ->
-                            DropdownMenuItem(
-                                shape = groupedMenuItemShapes(index, DownloadSort.entries.size).shape,
-                                text = {
-                                    Text(
-                                        when (candidate) {
-                                            DownloadSort.CREATE_DATE -> stringResource(Res.string.sort_by_create_date)
-                                            DownloadSort.NAME -> stringResource(Res.string.sort_by_name)
-                                            DownloadSort.ARTIST -> stringResource(Res.string.artist)
-                                        },
-                                    )
-                                },
-                                onClick = {
-                                    onSortSelected(candidate)
-                                    expanded = false
-                                },
-                            )
-                        }
-                    }
-                }
+                ExpressiveSelectionMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    title = stringResource(Res.string.sort_options),
+                    icon = MegaPlayerIcons.Outlined.SwapVert,
+                    options = DownloadSort.entries,
+                    selectedOption = sort,
+                    onOptionSelected = onSortSelected,
+                    optionLabel = { it.label() },
+                )
             }
             if (showSearch) {
                 FilledTonalIconButton(
@@ -753,30 +735,29 @@ private fun PodcastLibraryEpisodeRow(
                 ) {
                     Icon(MegaPlayerIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_options))
                 }
-                DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.play_next)) },
-                            shape = groupedMenuItemShapes(0, if (onDownload == null) 1 else 2).shape,
-                            onClick = {
-                                expanded = false
-                                onPlayNext()
-                            },
-                            leadingIcon = { Icon(MegaPlayerIcons.AutoMirrored.Filled.PlaylistPlay, contentDescription = null) },
-                        )
-                        onDownload?.let { download ->
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.action_download)) },
-                                shape = groupedMenuItemShapes(1, 2).shape,
-                                onClick = {
-                                    expanded = false
-                                    download()
+                MenuSheet(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    title = song.song.title,
+                    icon = MegaPlayerIcons.Outlined.Podcasts,
+                    groups =
+                        listOf(
+                            listOfNotNull(
+                                PlayerMenuAction(
+                                    MegaPlayerIcons.AutoMirrored.Filled.PlaylistPlay,
+                                    stringResource(Res.string.play_next),
+                                    onClick = onPlayNext,
+                                ),
+                                onDownload?.let {
+                                    PlayerMenuAction(
+                                        MegaPlayerIcons.Outlined.Download,
+                                        stringResource(Res.string.action_download),
+                                        onClick = it,
+                                    )
                                 },
-                                leadingIcon = { Icon(MegaPlayerIcons.Outlined.Download, contentDescription = null) },
-                            )
-                        }
-                    }
-                }
+                            ),
+                        ),
+                )
             }
         }
     }
@@ -788,3 +769,13 @@ private fun EmptyPodcastLibrary(text: String) {
         Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+@Composable
+private fun DownloadSort.label(): String =
+    stringResource(
+        when (this) {
+            DownloadSort.CREATE_DATE -> Res.string.sort_by_create_date
+            DownloadSort.NAME -> Res.string.sort_by_name
+            DownloadSort.ARTIST -> Res.string.artist
+        },
+    )

@@ -2,6 +2,7 @@ package com.megaplayer.shared.ui.menu
 
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -41,6 +42,7 @@ internal fun rememberAlbumSaveToAccountAction(albumId: String): PlayerMenuAction
     PopupContent(succeeded) { success ->
         AlertDialog(
             onDismissRequest = { succeeded = null },
+            icon = { Icon(MegaPlayerIcons.Outlined.CloudUpload, contentDescription = null) },
             title = { Text(label) },
             text = { Text(stringResource(if (success) Res.string.album_saved_to_account else Res.string.error_occurred)) },
             confirmButton = {

@@ -168,6 +168,7 @@ fun artistNavigationMenuAction(
         MegaPlayerIcons.Outlined.Person,
         if (artists.size > 1) viewArtistsLabel else viewArtistLabel,
         description = artists.displayNames(),
+        opensMenu = true,
         onClick = {
             if (artists.size == 1) {
                 CollectionPreviews.record(artists.single())
@@ -283,6 +284,7 @@ fun songMediaMenuModel(
             PlayerMenuAction(
                 MegaPlayerIcons.Outlined.Info,
                 stringResource(if (isPlayerMenu) Res.string.song_details else Res.string.details),
+                opensMenu = true,
                 onClick = it,
             )
         }
@@ -314,6 +316,7 @@ fun songMediaMenuModel(
                                 removeLabel ?: removeFromPlaylistLabel,
                                 onDismiss,
                                 it,
+                                destructive = true,
                             )
                         },
                     ),
@@ -333,6 +336,7 @@ fun songMediaMenuModel(
                             MegaPlayerIcons.Outlined.Edit,
                             editLabel,
                             editDesc,
+                            opensMenu = true,
                             onClick = it,
                         )
                     },
@@ -460,6 +464,7 @@ fun albumMediaMenuModel(
                             addToPlaylistLabel,
                             onDismiss,
                             it,
+                            opensMenu = true,
                         )
                     },
                 ),
@@ -478,6 +483,7 @@ fun albumMediaMenuModel(
                                 viewArtistLabel,
                                 onDismiss,
                                 description = artist.displayName,
+                                opensMenu = true,
                                 onClick = {
                                     CollectionPreviews.record(artist)
                                     onGoToArtist(artistId)
@@ -543,9 +549,10 @@ fun artistMediaMenuModel(
                             if (isBlocked) unblockLabel else blockArtistLabel,
                             onDismiss,
                             it,
+                            destructive = !isBlocked,
                         )
                     },
-                    PlayerMenuAction(MegaPlayerIcons.Outlined.Edit, editArtistLabel, onClick = { editingAlias = true }),
+                    PlayerMenuAction(MegaPlayerIcons.Outlined.Edit, editArtistLabel, opensMenu = true, onClick = { editingAlias = true }),
                     onToggleSubscription?.takeIf { hasChannel }?.let {
                         action(
                             if (isSubscribed == true) MegaPlayerIcons.Outlined.NotificationsNone else MegaPlayerIcons.Outlined.AddAlert,
@@ -634,7 +641,7 @@ fun playlistMediaMenuModel(
                         action(MegaPlayerIcons.Outlined.LibraryMusic, selectSongsLabel, onDismiss, it)
                     },
                     onEdit?.let {
-                        action(MegaPlayerIcons.Outlined.Edit, editPlaylistLabel, onDismiss, it)
+                        action(MegaPlayerIcons.Outlined.Edit, editPlaylistLabel, onDismiss, it, opensMenu = true)
                     },
                     if (canCollaborate) {
                         action(MegaPlayerIcons.Outlined.Group, collaborateLabel, onDismiss, { PlaylistCollaboration.manage(playlist) })
@@ -651,6 +658,7 @@ fun playlistMediaMenuModel(
                             },
                             onDismiss,
                             it,
+                            destructive = true,
                         )
                     },
                 ),
@@ -949,12 +957,16 @@ internal fun action(
     selected: Boolean? = null,
     prominent: Boolean = false,
     onLongClick: (() -> Unit)? = null,
+    opensMenu: Boolean = false,
+    destructive: Boolean = false,
 ) = PlayerMenuAction(
     icon = icon,
     title = title,
     description = description,
     selected = selected,
     prominent = prominent,
+    opensMenu = opensMenu,
+    destructive = destructive,
     onClick = {
         onClick()
         onDismiss()

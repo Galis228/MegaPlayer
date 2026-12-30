@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,6 +57,7 @@ import com.megaplayer.shared.playlist.PlaylistInviteOffer
 import com.megaplayer.shared.playlist.joinPlaylist
 import com.megaplayer.shared.playlist.loadInvitedPlaylist
 import com.megaplayer.shared.state.GlobalYouTubeRepository
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.utils.setText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -84,6 +86,13 @@ private fun CollaborationDialog(playlist: PlaylistItem) {
     val collaborators = sharing?.collaborators
     AlertDialog(
         onDismissRequest = { if (!editor.busy || sharing == null) PlaylistCollaboration.dismissPlaylist() },
+        icon = {
+            Icon(
+                if (confirmingStop) MegaPlayerIcons.Outlined.PersonRemove else MegaPlayerIcons.Outlined.Group,
+                contentDescription = null,
+            )
+        },
+        destructive = confirmingStop,
         title = { Text(stringResource(if (confirmingStop) Res.string.collaboration_stop else Res.string.collaborate)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -204,6 +213,7 @@ private fun JoinPlaylistDialog(
     }
     AlertDialog(
         onDismissRequest = { if (!busy || playlist == null) PlaylistCollaboration.dismissOffer(offer) },
+        icon = { Icon(MegaPlayerIcons.Outlined.Group, contentDescription = null) },
         title = { Text(stringResource(Res.string.collaboration_join_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

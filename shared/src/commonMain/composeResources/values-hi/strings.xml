@@ -209,7 +209,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">म्यूजिक वीडियो का डिफ़ॉल्ट रिज़ॉल्यूशन</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">ऑटो</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">वीडियो रिज़ॉल्यूशन</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">इस म्यूजिक वीडियो के लिए रिज़ॉल्यूशन बदलें</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">वर्तमान में चल रहा है</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">म्यूजिक वीडियो कैश</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">म्यूज़िक वीडियो कैश साफ़ करें</string>
@@ -586,7 +585,6 @@
         <item quantity="other">%1$d प्रोफाइलें</item>
     </plurals>
     <string name="eq_disabled">निष्क्रिय</string>
-    <string name="no_profiles">कोई इक्वलाइज़र प्रोफ़ाइलें नहीं है</string>
     <string name="import_profile">प्रोफ़ाइल आयात</string>
     <string name="system_equalizer">सिस्टम इक्वलाइज़र</string>
     <string name="eq_wizard">AutoEQ Wizard</string>

@@ -183,7 +183,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Gaane ki video ke liye default resolution</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Apne aap (Sujhaya gaya)</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Video ki resolution</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Is gaane ki video ke liye resolution ko badle</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Abhi chal raha</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Gaane ke video ki cache</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Gaane ki video ki cache ko hataye</string>

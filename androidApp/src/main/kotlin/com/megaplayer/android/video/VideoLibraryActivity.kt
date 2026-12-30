@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -79,10 +78,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.util.UnstableApi
 import com.megaplayer.android.MainActivity
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.components.DropdownMenu
+import com.megaplayer.shared.ui.components.ChoiceSheet
 import com.megaplayer.shared.ui.components.FilledTonalButton
 import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.RecoloredTheme
+import com.megaplayer.shared.ui.components.SheetChoice
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.Dispatchers
@@ -222,6 +222,14 @@ private fun LibraryScreen(onOpenMusic: () -> Unit) {
                 .take(12)
         }
 
+    ChoiceSheet(
+        expanded = sortMenu,
+        onDismissRequest = { sortMenu = false },
+        title = "Порядок видео",
+        icon = MegaPlayerIcons.Outlined.SwapVert,
+        options = SortMode.entries.map { SheetChoice(it, it.label) },
+        selected = sort,
+    ) { Settings.shared.videoLibrarySort = it.name }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -250,26 +258,7 @@ private fun LibraryScreen(onOpenMusic: () -> Unit) {
                     }) {
                         Icon(if (searching) MegaPlayerIcons.Filled.Close else MegaPlayerIcons.Filled.Search, "Поиск")
                     }
-                    Box {
-                        IconButton(onClick = { sortMenu = true }) { Icon(MegaPlayerIcons.Outlined.Tune, "Сортировка") }
-                        DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
-                            SortMode.entries.forEach { mode ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            mode.label,
-                                            fontWeight = if (mode == sort) FontWeight.SemiBold else FontWeight.Normal,
-                                            color = if (mode == sort) MaterialTheme.colorScheme.primary else Color.Unspecified,
-                                        )
-                                    },
-                                    onClick = {
-                                        Settings.shared.videoLibrarySort = mode.name
-                                        sortMenu = false
-                                    },
-                                )
-                            }
-                        }
-                    }
+                    IconButton(onClick = { sortMenu = true }) { Icon(MegaPlayerIcons.Outlined.Tune, "Сортировка") }
                     IconButton(onClick = onOpenMusic) { Icon(MegaPlayerIcons.Filled.MusicNote, "Музыка") }
                 },
             )

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package com.megaplayer.shared.ui.screens
 
@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -30,15 +29,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -54,7 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
@@ -98,7 +93,6 @@ import com.megaplayer.shared.model.PodcastPage
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
-import com.megaplayer.shared.ui.components.DropdownMenuPopup
 import com.megaplayer.shared.ui.components.EpisodePlayedIndicator
 import com.megaplayer.shared.ui.components.ExpandableSearchBar
 import com.megaplayer.shared.ui.components.ExpandableText
@@ -106,16 +100,17 @@ import com.megaplayer.shared.ui.components.FilledIconButton
 import com.megaplayer.shared.ui.components.FilledTonalButton
 import com.megaplayer.shared.ui.components.FilledTonalIconButton
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.MenuSheet
 import com.megaplayer.shared.ui.components.ModalBottomSheet
+import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.episodeProgressFraction
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.components.loadingShimmer
+import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.menu.groupedMenuItemShapes
 import com.megaplayer.shared.ui.menu.onSecondaryClick
-import com.megaplayer.shared.ui.menu.rememberCursorContextMenuState
 import com.megaplayer.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
@@ -526,7 +521,6 @@ private fun EpisodeRow(
     onShowDetails: () -> Unit,
 ) {
     var showMenu by remember { mutableStateOf(false) }
-    val menuAnchor = rememberCursorContextMenuState()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val serverProgressPercent = if (episode.markedPlayed) 100 else episode.playbackProgressPercent
@@ -585,54 +579,57 @@ private fun EpisodeRow(
                     ) {
                         Icon(MegaPlayerIcons.Default.MoreVert, stringResource(Res.string.episode_actions), Modifier.size(20.dp))
                     }
-                    val menuContent: @Composable ColumnScope.() -> Unit = {
-                        val menuItemCount = (if (onDownload == null) 4 else 5) + if (canTogglePlayed) 1 else 0
-                        var itemIndex = 0
-                        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                            EpisodeAction(
-                                shape = groupedMenuItemShapes(itemIndex++, menuItemCount).shape,
-                                text =
-                                    stringResource(if (episode.saved) Res.string.remove_from_saved_episodes else Res.string.save_episode),
-                            ) {
-                                showMenu = false
-                                onToggleSaved()
-                            }
-                            if (canTogglePlayed) {
-                                EpisodeAction(
-                                    shape = groupedMenuItemShapes(itemIndex++, menuItemCount).shape,
-                                    text =
+                    val available = !episode.isUnavailable
+                    MenuSheet(
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false },
+                        title = episode.title,
+                        icon = MegaPlayerIcons.Outlined.Podcasts,
+                        supportingText = episode.author?.name,
+                        groups =
+                            listOf(
+                                listOfNotNull(
+                                    PlayerMenuAction(
+                                        MegaPlayerIcons.AutoMirrored.Filled.PlaylistPlay,
+                                        stringResource(Res.string.play_next),
+                                        enabled = available,
+                                        onClick = onPlayNext,
+                                    ),
+                                    PlayerMenuAction(
+                                        MegaPlayerIcons.AutoMirrored.Outlined.QueueMusic,
+                                        stringResource(Res.string.add_to_queue),
+                                        enabled = available,
+                                        onClick = onAddToQueue,
+                                    ),
+                                    onDownload?.let {
+                                        PlayerMenuAction(
+                                            MegaPlayerIcons.Outlined.Download,
+                                            stringResource(Res.string.action_download),
+                                            enabled = available,
+                                            onClick = it,
+                                        )
+                                    },
+                                ),
+                                listOfNotNull(
+                                    PlayerMenuAction(
+                                        MegaPlayerIcons.Outlined.LibraryAdd,
                                         stringResource(
-                                            if (isPlayed) Res.string.mark_as_unplayed else Res.string.mark_as_played,
+                                            if (episode.saved) Res.string.remove_from_saved_episodes else Res.string.save_episode,
                                         ),
-                                ) {
-                                    showMenu = false
-                                    onTogglePlayed(!isPlayed)
-                                }
-                            }
-                            EpisodeAction(stringResource(Res.string.play_next), enabled = !episode.isUnavailable) {
-                                showMenu = false
-                                onPlayNext()
-                            }
-                            EpisodeAction(stringResource(Res.string.add_to_queue), enabled = !episode.isUnavailable) {
-                                showMenu = false
-                                onAddToQueue()
-                            }
-                            if (onDownload != null) {
-                                EpisodeAction(stringResource(Res.string.action_download), enabled = !episode.isUnavailable) {
-                                    showMenu = false
-                                    onDownload()
-                                }
-                            }
-                            EpisodeAction(
-                                stringResource(Res.string.share),
-                                shape = groupedMenuItemShapes(menuItemCount - 1, menuItemCount).shape,
-                            ) {
-                                showMenu = false
-                                onShare()
-                            }
-                        }
-                    }
-                    DropdownMenuPopup(expanded = showMenu, onDismissRequest = { showMenu = false }, content = menuContent)
+                                        onClick = onToggleSaved,
+                                    ),
+                                    PlayerMenuAction(
+                                        MegaPlayerIcons.Outlined.CheckCircle,
+                                        stringResource(if (isPlayed) Res.string.mark_as_unplayed else Res.string.mark_as_played),
+                                    ) { onTogglePlayed(!isPlayed) }.takeIf { canTogglePlayed },
+                                    PlayerMenuAction(
+                                        MegaPlayerIcons.Outlined.Share,
+                                        stringResource(Res.string.share),
+                                        onClick = onShare,
+                                    ),
+                                ),
+                            ),
+                    )
                 }
             }
             Column(Modifier.padding(end = 8.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -736,7 +733,6 @@ private fun EpisodeDetailsBody(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EpisodeDetails(
     episode: EpisodeItem,
@@ -758,7 +754,7 @@ private fun EpisodeDetails(
             },
         )
     } else {
-        ModalBottomSheet(onDismissRequest = onDismiss) {
+        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) {
             EpisodeDetailsBody(
                 episode,
                 onPlay,
@@ -768,14 +764,4 @@ private fun EpisodeDetails(
             )
         }
     }
-}
-
-@Composable
-private fun EpisodeAction(
-    text: String,
-    enabled: Boolean = true,
-    shape: Shape = MenuDefaults.middleItemShape,
-    onClick: () -> Unit,
-) {
-    DropdownMenuItem(text = { Text(text) }, onClick = onClick, enabled = enabled, shape = shape)
 }

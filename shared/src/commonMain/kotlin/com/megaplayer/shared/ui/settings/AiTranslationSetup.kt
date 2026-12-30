@@ -393,6 +393,8 @@ private fun SetupLanguagePicker(
         ExpressiveSelectionMenu(
             expanded = open,
             onDismissRequest = { open = false },
+            title = stringResource(Res.string.ai_setup_language),
+            icon = MegaPlayerIcons.Outlined.Language,
             options = available,
             selectedOption = available.firstOrNull { it.id == language },
             optionLabel = { it.label },

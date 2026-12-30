@@ -252,6 +252,8 @@ internal fun AccountHeader(links: YouTubeYouLinks) {
     if (leaving) {
         AlertDialog(
             onDismissRequest = { leaving = false },
+            icon = { Icon(MegaPlayerIcons.Outlined.Logout, contentDescription = null) },
+            destructive = true,
             title = { Text("Выйти из аккаунта?") },
             text = { Text("Вход общий для музыки и YouTube. Скачанное останется на телефоне.") },
             confirmButton = {

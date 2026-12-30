@@ -235,7 +235,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Resolució per defecte dels vídeos musicals</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automàtic</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Resolució de vídeo</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Canvia la resolució d’aquest vídeo musical</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">En reproducció</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Memòria cau de vídeos musicals</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Esborra la memòria cau de vídeos musicals</string>
@@ -653,7 +652,6 @@
         <item quantity="other">%1$d perfils</item>
     </plurals>
     <string name="eq_disabled">Deshabilitat</string>
-    <string name="no_profiles">Sense perfils d’equalitzador</string>
     <string name="import_profile">Importa perfil</string>
     <string name="edit_in_metroeq">Edita a MetroEQ</string>
     <string name="system_equalizer">Equalitzador del sistema</string>
@@ -1721,7 +1719,6 @@
     <string name="lyrics_share_text_size">Mida de text: %1$d%</string>
     <string name="lyrics_share_content_scale">Escala de contingut: %1$d%</string>
     <string name="lyrics_share_auto_fit">Restableix a l’ajust automàtic</string>
-    <string name="lyrics_share_scroll_options">Desplaça’t per sota de la vista prèvia per personalitzar la teva imatge.</string>
     <string name="connected_devices">Dispositius connectats</string>
     <string name="available_devices">Dispositius disponibles</string>
     <string name="no_device_connected">Cap dispositiu connectat</string>

@@ -218,7 +218,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Podrazumevana rezolucija spotova</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatski</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Rezolucija videa</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Promeni rezoluciju ovog spota</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Trenutno se pušta</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Keš spota</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Obriši keš spota</string>

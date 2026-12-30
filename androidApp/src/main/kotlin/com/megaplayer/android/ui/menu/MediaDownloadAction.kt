@@ -5,6 +5,7 @@ package com.megaplayer.android.ui.menu
 import android.widget.Toast
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -38,6 +39,7 @@ import com.megaplayer.shared.storage.loadPlaylistForDownload
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.loadMediaItemSongs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.combine
@@ -202,6 +204,8 @@ internal fun rememberMediaDownloadAction(
             PopupContent(pendingRemovalIds) { ids ->
                 AlertDialog(
                     onDismissRequest = { pendingRemovalIds = null },
+                    icon = { Icon(MegaPlayerIcons.Outlined.Delete, contentDescription = null) },
+                    destructive = true,
                     title = { Text(pluralStringResource(Res.plurals.stored_remove_selected_title, ids.size, ids.size)) },
                     text = { Text(stringResource(Res.string.stored_remove_selected_message)) },
                     confirmButton = {

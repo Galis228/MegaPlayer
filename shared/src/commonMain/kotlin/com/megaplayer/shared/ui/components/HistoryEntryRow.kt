@@ -13,13 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,10 +36,8 @@ import com.megaplayer.shared.generated.resources.delete
 import com.megaplayer.shared.generated.resources.edit
 import com.megaplayer.shared.generated.resources.more_options
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.components.DropdownMenuPopup
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.menu.groupedMenuItemShapes
 import com.megaplayer.shared.ui.menu.onSecondaryClick
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.theme.ComponentShapes
@@ -178,64 +173,28 @@ fun HistoryEntryRow(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    DropdownMenuPopup(
+                    MenuSheet(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false },
-                    ) {
-                        val menuItemCount = listOfNotNull(onEdit, onSongMenu).size + 1
-                        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                            if (onEdit != null) {
-                                DropdownMenuItem(
-                                    text = { Text(editText) },
-                                    shape = groupedMenuItemShapes(0, menuItemCount).shape,
-                                    onClick = {
-                                        menuExpanded = false
-                                        onEdit()
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            MegaPlayerIcons.Outlined.Edit,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp),
+                        title = title,
+                        icon = MegaPlayerIcons.Outlined.History,
+                        supportingText = artists,
+                        groups =
+                            listOf(
+                                listOfNotNull(
+                                    onEdit?.let { PlayerMenuAction(MegaPlayerIcons.Outlined.Edit, editText, onClick = it) },
+                                    onSongMenu?.let {
+                                        PlayerMenuAction(
+                                            MegaPlayerIcons.Outlined.MusicNote,
+                                            stringResource(Res.string.more_options),
+                                            opensMenu = true,
+                                            onClick = it,
                                         )
                                     },
-                                )
-                            }
-                            if (onSongMenu != null) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(Res.string.more_options)) },
-                                    shape = groupedMenuItemShapes(if (onEdit == null) 0 else 1, menuItemCount).shape,
-                                    onClick = {
-                                        menuExpanded = false
-                                        onSongMenu()
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            MegaPlayerIcons.Outlined.MoreVert,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp),
-                                        )
-                                    },
-                                )
-                            }
-                            DropdownMenuItem(
-                                text = { Text(deleteText) },
-                                shape = groupedMenuItemShapes(menuItemCount - 1, menuItemCount).shape,
-                                onClick = {
-                                    menuExpanded = false
-                                    onDelete()
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        MegaPlayerIcons.Outlined.Delete,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.error,
-                                    )
-                                },
-                            )
-                        }
-                    }
+                                    PlayerMenuAction(MegaPlayerIcons.Outlined.Delete, deleteText, destructive = true, onClick = onDelete),
+                                ),
+                            ),
+                    )
                 }
             }
             onSongMenu?.takeUnless { isSelectMode || showInlineMenu }?.let { open ->

@@ -110,7 +110,6 @@
     <string name="delete">Șterge</string>
     <string name="remove_from_queue">Elimină din coadă</string>
     <string name="search_online">Caută online</string>
-    <string name="search_online_short">Online</string>
     <!-- Sort menu -->
     <string name="sort_by_create_date">Data adăugării</string>
     <string name="sort_by_name">Nume</string>
@@ -252,7 +251,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Rezoluția implicită pentru videoclipurile muzicale</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automat</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Rezoluție video</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Schimbă rezoluția acestui videoclip muzical</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Acum se redă</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache-ul videoclipurilor muzicale</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Șterge cache-ul videoclipurilor muzicale</string>
@@ -796,7 +794,6 @@
         <item quantity="other">%1$d de profiluri</item>
     </plurals>
     <string name="eq_disabled">Dezactivat</string>
-    <string name="no_profiles">Niciun profil pentru egalizator</string>
     <string name="import_profile">Importă profil</string>
     <string name="edit_in_metroeq">Editează în MetroEQ</string>
     <string name="system_equalizer">Egalizator de sistem</string>
@@ -2029,7 +2026,6 @@
     <string name="lyrics_share_text_size">Dimensiunea textului: %1$d%</string>
     <string name="lyrics_share_content_scale">Scalarea conținutului: %1$d%</string>
     <string name="lyrics_share_auto_fit">Resetează la potrivirea automată</string>
-    <string name="lyrics_share_scroll_options">Derulează sub previzualizare pentru a-ți personaliza imaginea.</string>
     <string name="connected_devices">Dispozitive conectate</string>
     <string name="available_devices">Dispozitive disponibile</string>
     <string name="no_device_connected">Niciun dispozitiv conectat</string>

@@ -229,7 +229,6 @@
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Resolução padrão dos vídeos musicais</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automático</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Resolução do vídeo</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Mudar a resolução para este vídeo musical</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Agora a reproduzir</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache de vídeos musicais</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Limpar cache de vídeos musicais</string>

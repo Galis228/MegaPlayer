@@ -453,6 +453,7 @@ private fun RestoreRequestDialog(
                     request.onRestored()
                 },
                 onDismiss = onDismiss,
+                icon = MegaPlayerIcons.Outlined.Visibility,
             )
         }
 
@@ -466,6 +467,7 @@ private fun RestoreRequestDialog(
                     request.onRestored()
                 },
                 onDismiss = onDismiss,
+                icon = MegaPlayerIcons.Outlined.Visibility,
             )
         }
 
@@ -479,6 +481,7 @@ private fun RestoreRequestDialog(
                     request.onRestored()
                 },
                 onDismiss = onDismiss,
+                icon = MegaPlayerIcons.Outlined.Visibility,
             )
         }
 
@@ -492,6 +495,7 @@ private fun RestoreRequestDialog(
                     request.onRestored()
                 },
                 onDismiss = onDismiss,
+                icon = MegaPlayerIcons.Outlined.Visibility,
             )
         }
     }
