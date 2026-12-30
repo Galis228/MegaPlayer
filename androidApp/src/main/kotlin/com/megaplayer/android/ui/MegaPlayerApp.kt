@@ -1236,6 +1236,10 @@ fun MegaPlayerApp(
                     }
 
                     val isPlayerExpanded = playerBottomSheetState.isExpanded
+                    val canSwipePages =
+                        (Settings.shared.swipeBetweenTabs || Settings.shared.swipeBetweenSections) &&
+                            !usesDirectionalNavigation && !useDesktopUi && !isPlayerExpanded &&
+                            currentRoute == navigationState.topLevelRoute && shouldShowNavigationBar
                     val swipePage: (Boolean) -> Unit = { forward ->
                         val settings = Settings.shared
                         swipeTarget(
@@ -1789,11 +1793,7 @@ fun MegaPlayerApp(
                                                         Modifier
                                                             .fillMaxSize()
                                                             .navigationSwipe(
-                                                                enabled =
-                                                                    (Settings.shared.swipeBetweenTabs || Settings.shared.swipeBetweenSections) &&
-                                                                        !usesDirectionalNavigation && !useDesktopUi && !isPlayerExpanded &&
-                                                                        currentRoute == navigationState.topLevelRoute &&
-                                                                        shouldShowNavigationBar,
+                                                                enabled = canSwipePages,
                                                                 onSwipe = swipePage,
                                                             ).then(
                                                                 if (!isAndroidTv) {

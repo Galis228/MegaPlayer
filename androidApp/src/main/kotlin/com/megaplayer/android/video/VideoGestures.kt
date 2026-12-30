@@ -318,4 +318,4 @@ internal suspend fun PointerInputScope.detectVideoPinch(
 }
 
 /** 2×, 1,5×, 1,25× */
-internal fun speedLabel(speed: Float): String = speed.toBigDecimal().stripTrailingZeros().toPlainString().replace('.', ',') + "×"
+internal fun speedLabel(speed: Float): String = speed.toString().removeSuffix(".0").replace('.', ',') + "×"

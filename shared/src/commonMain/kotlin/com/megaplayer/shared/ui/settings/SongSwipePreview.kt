@@ -84,7 +84,12 @@ internal fun SongSwipePreview() {
         val before = shown.copyOf()
         shown[0] = chosen
         shown[1] = left
-        val side = if (before[0] != chosen) 1f else if (before[1] != left) -1f else 0f
+        val side =
+            when {
+                before[0] != chosen -> 1f
+                before[1] != left -> -1f
+                else -> 0f
+            }
         if (side == 0f) return@LaunchedEffect
         done = null
         offset.animateTo(allowed(side * with(density) { 150.dp.toPx() }), tween(260))

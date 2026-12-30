@@ -130,7 +130,10 @@ class VideoSheetTest {
         assertTrue(InAppVideo.expanded)
     }
 
-    private fun barTop() = compose.onNodeWithText("Video a").getUnclippedBoundsInRoot().top.value
+    private fun barTop(): Float {
+        val bar = compose.onNodeWithText("Video a").getUnclippedBoundsInRoot()
+        return bar.top.value
+    }
 
     /** Pulls the bar a little way up and has the system take the gesture away. */
     private fun breakOff(meanwhile: () -> Unit = {}) {

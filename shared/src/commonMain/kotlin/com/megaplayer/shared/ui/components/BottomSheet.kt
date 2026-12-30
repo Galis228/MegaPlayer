@@ -709,7 +709,12 @@ class BottomSheetState(
         val mayCollapse = !expanded || limits.mayCollapse()
         val mayDismiss = limits.mayDismiss()
         if (mayExpand && mayCollapse && mayDismiss) return null
-        val lowest = if (!mayCollapse) expandedBound else if (mayDismiss) dismissedBound else collapsedBound
+        val lowest =
+            when {
+                !mayCollapse -> expandedBound
+                mayDismiss -> dismissedBound
+                else -> collapsedBound
+            }
         val highest = if (mayExpand) expandedBound else collapsedBound
         return SheetPull(minOf(lowest, value)..maxOf(highest, value), value, mayExpand, mayCollapse, mayDismiss)
     }

@@ -126,12 +126,26 @@ internal fun GesturePreview(
             label = "gesturePreview",
         ) { tab ->
             when (tab) {
-                PLAYER_GESTURES -> PlayerGesturePreview()
-                LIST_GESTURES -> SongSwipePreview()
-                TAB_GESTURES -> TabGesturePreview()
-                SHORTS_GESTURES -> ShortsGesturePreview()
+                PLAYER_GESTURES -> {
+                    PlayerGesturePreview()
+                }
+
+                LIST_GESTURES -> {
+                    SongSwipePreview()
+                }
+
+                TAB_GESTURES -> {
+                    TabGesturePreview()
+                }
+
+                SHORTS_GESTURES -> {
+                    ShortsGesturePreview()
+                }
+
                 // Left and right on a picture do not depend on the direction of writing.
-                else -> CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { VideoGesturePreview() }
+                else -> {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { VideoGesturePreview() }
+                }
             }
         }
     }
@@ -369,7 +383,11 @@ private fun ShortsGesturePreview() {
     val settings = Settings.shared
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.fillMaxHeight().aspectRatio(9 / 16f).nightScene(shade = 0.35f).padding(vertical = 10.dp),
+            Modifier
+                .fillMaxHeight()
+                .aspectRatio(9 / 16f)
+                .nightScene(shade = 0.35f)
+                .padding(vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceEvenly,
         ) {

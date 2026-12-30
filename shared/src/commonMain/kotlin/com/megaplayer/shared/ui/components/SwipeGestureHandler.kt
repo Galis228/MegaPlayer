@@ -159,7 +159,12 @@ fun SwipeGestureHandler(
     }
     // The offset is absolute, so a positive one uncovers the end action in right-to-left layouts.
     val isStartAction = (direction > 0f) == (LocalLayoutDirection.current == LayoutDirection.Ltr)
-    val shown = if (direction == 0f) null else if (isStartAction) start else end
+    val shown =
+        when {
+            direction == 0f -> null
+            isStartAction -> start
+            else -> end
+        }
     val colorScheme = MaterialTheme.colorScheme
 
     Box(modifier.clip(LocalSwipeRowShape.current)) {
