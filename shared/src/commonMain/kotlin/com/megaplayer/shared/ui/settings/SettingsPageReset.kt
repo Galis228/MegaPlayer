@@ -90,6 +90,7 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
             listOf(
                 ::videoGestureDoubleTapSeek,
                 ::videoGestureDoubleTapPause,
+                ::videoSeekStepSeconds,
                 ::videoSeekAccumulate,
                 ::videoGestureBrightness,
                 ::videoGestureVolume,

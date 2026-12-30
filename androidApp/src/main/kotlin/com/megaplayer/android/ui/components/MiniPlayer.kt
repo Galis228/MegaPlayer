@@ -291,20 +291,26 @@ fun MiniPlayer(
             modifier
                 .fillMaxWidth()
                 .height(if (useDesktopLayout) DesktopMiniPlayerHeight else MiniPlayerHeight)
-                .miniPlayerGestures(
-                    layoutDirection = layoutDirection,
-                    hapticManager = hapticManager,
-                    dragOffset = dragOffset,
-                    onDragStart = {
-                        offsetResetJob?.cancel()
-                        dragOffset.value = Offset.Zero
+                .then(
+                    if (Settings.shared.miniPlayerSwipeTracks) {
+                        Modifier.miniPlayerGestures(
+                            layoutDirection = layoutDirection,
+                            hapticManager = hapticManager,
+                            dragOffset = dragOffset,
+                            onDragStart = {
+                                offsetResetJob?.cancel()
+                                dragOffset.value = Offset.Zero
+                            },
+                            onResetDragOffset = ::resetDragOffset,
+                            swipeThreshold = swipeThreshold,
+                            canSkipNext = canSwipeNext,
+                            canSkipPrevious = canSkipPrevious,
+                            onSkipNext = { playerConnection.skipToNextTrack() },
+                            onSkipPrevious = { playerConnection.skipToPreviousTrack() },
+                        )
+                    } else {
+                        Modifier
                     },
-                    onResetDragOffset = ::resetDragOffset,
-                    swipeThreshold = swipeThreshold,
-                    canSkipNext = canSwipeNext,
-                    canSkipPrevious = canSkipPrevious,
-                    onSkipNext = { playerConnection.skipToNextTrack() },
-                    onSkipPrevious = { playerConnection.skipToPreviousTrack() },
                 ),
     ) {
         MiniPlayerCard(

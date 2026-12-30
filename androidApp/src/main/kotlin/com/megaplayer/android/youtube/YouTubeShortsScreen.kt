@@ -103,6 +103,7 @@ import com.megaplayer.android.video.VideoSeekState
 import com.megaplayer.android.video.captionsTitle
 import com.megaplayer.android.video.formatDuration
 import com.megaplayer.android.video.quickStartLoadControl
+import com.megaplayer.android.video.speedLabel
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.ShortsEndAction
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -200,6 +201,12 @@ private class ShortsPlayback {
 
     /** Paused with a tap, so it does not go on by itself after another page. */
     var pausedByUser by mutableStateOf(false)
+
+    /** Taps that ask for the header instead of a pause. */
+    var headerCalls by mutableIntStateOf(0)
+
+    /** A finger held on the picture plays it faster. */
+    var boosted by mutableStateOf(false)
 
     /** Comments or settings of a video are open, so another video must not take their place. */
     var sheetOpen by mutableStateOf(false)
@@ -361,10 +368,14 @@ private fun HideHeaderWhileWatching(
     val watching = Settings.shared.shortsHideHeader && !spoken && !playback.pausedByUser && !playback.failed
     val page = pager.settledPage
     val lastPage = remember { intArrayOf(page) }
-    LaunchedEffect(header, watching, page) {
+    val calls = playback.headerCalls
+    val lastCalls = remember { intArrayOf(calls) }
+    LaunchedEffect(header, watching, page, calls) {
         val step = page - lastPage[0]
+        val called = calls != lastCalls[0]
         lastPage[0] = page
-        if (!watching || step < 0) header.awayFromVideo = false
+        lastCalls[0] = calls
+        if (!watching || step < 0 || called) header.awayFromVideo = false
         if (!watching) return@LaunchedEffect
         if (step <= 0) delay(HEADER_SHOWN_MS)
         header.awayFromVideo = true
@@ -384,14 +395,44 @@ private fun ShortPage(
 ) {
     val active = pager.settledPage == page
     val bottom = LocalMiniPlayerBottomInset.current
+    val context = LocalContext.current
+    val settings = Settings.shared
+    val heart = remember { LikeHeart() }
     Box(
         Modifier
             .fillMaxSize()
             .clipToBounds()
-            .clickable(interactionSource = null, indication = null, onClickLabel = "Пауза или продолжить") {
-                playback.pausedByUser = player.isPlaying
-                if (player.isPlaying) player.pause() else player.play()
-            },
+            .shortGestures(
+                label = if (settings.shortsTapPause) "Пауза или продолжить" else "Показать шапку",
+                onTap = {
+                    // A pause from elsewhere still has to end with a tap.
+                    if (settings.shortsTapPause || !player.playWhenReady) {
+                        playback.pausedByUser = player.isPlaying
+                        if (player.isPlaying) player.pause() else player.play()
+                    } else {
+                        playback.headerCalls++
+                    }
+                },
+                onDoubleTap = { at ->
+                    if (YouTubeAccount.requireLogin(context)) {
+                        heart.show(at)
+                        val before = YouTubeAccount.rating(short.id, details?.rating)
+                        if (before != YouTubeRating.Like) YouTubeAccount.rate(context, short.id, YouTubeRating.Like, before)
+                    }
+                },
+                onHold = {
+                    val wanted = active && player.isPlaying
+                    if (wanted) {
+                        playback.boosted = true
+                        player.setPlaybackSpeed(settings.videoLongPressSpeed)
+                    }
+                    wanted
+                },
+                onHoldEnd = {
+                    playback.boosted = false
+                    player.setPlaybackSpeed(playback.speed)
+                },
+            ),
     ) {
         if (active) ShortPicture(player, playback)
         if (!active || playback.shownId != short.id) {
@@ -469,6 +510,21 @@ private fun ShortPage(
             actions,
             Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 14.dp, end = 76.dp, bottom = bottom + 28.dp),
         )
+        LikeHeartOverlay(heart)
+        if (active && playback.boosted) {
+            Text(
+                "${speedLabel(settings.videoLongPressSpeed)} ▶▶",
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium,
+                modifier =
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(top = 24.dp)
+                        .background(Color.Black.copy(alpha = 0.6f), CircleShape)
+                        .padding(horizontal = 18.dp, vertical = 8.dp),
+            )
+        }
         if (active) {
             playback.seek.scrub?.let {
                 Text(

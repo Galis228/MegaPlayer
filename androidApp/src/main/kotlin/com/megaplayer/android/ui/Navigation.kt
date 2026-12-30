@@ -77,13 +77,13 @@ val Screen.labelRes: StringResource?
             else -> null
         }
 
-private val musicNavigationItems = listOf(Screen.Home, Screen.Library, Screen.YouTubeYou)
+internal val musicNavigationItems = listOf(Screen.Home, Screen.Library, Screen.YouTubeYou)
 
 /** Without the app header the search is reached from here, and the account stays in the bar on top. */
 private val headerlessNavigationItems = listOf(Screen.Home, Screen.Search, Screen.Library)
 
 /** The menu of the YouTube part; its texts exist in Russian only. */
-private val youTubeNavigationItems = listOf(Screen.Home, Screen.YouTubeSubscriptions, Screen.YouTubeYou)
+internal val youTubeNavigationItems = listOf(Screen.Home, Screen.YouTubeSubscriptions, Screen.YouTubeYou)
 
 /** Pages opened from the tabs of YouTube, which keep the menu as the tabs do. */
 internal val NavKey?.isYouTubePage: Boolean
@@ -221,10 +221,12 @@ fun MegaPlayerNavigationScaffold(
                 suppressSearchClick = false
             } else {
                 hapticManager.perform(HapticEvent.PRESS)
+                val scrollsToTop = Settings.shared.tabReselectScrollTop
                 val shouldScrollToTop =
-                    navigationState.topLevelRoute == screen &&
+                    scrollsToTop &&
+                        navigationState.topLevelRoute == screen &&
                         (screen == Screen.Home || screen == Screen.Library)
-                if (navigationState.currentRoute == screen) YouTubeSection.scrollToTop.tryEmit(screen)
+                if (scrollsToTop && navigationState.currentRoute == screen) YouTubeSection.scrollToTop.tryEmit(screen)
                 navigator.navigate(screen)
                 if (shouldScrollToTop) onScrollToTop(screen)
             }

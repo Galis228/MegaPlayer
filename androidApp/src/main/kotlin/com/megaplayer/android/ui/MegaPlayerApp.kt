@@ -250,6 +250,7 @@ import com.megaplayer.android.youtube.YouTubeYouScreen
 import com.megaplayer.android.youtube.download.YouTubeDownloadsScreen
 import com.megaplayer.android.youtube.rememberYouTubeActions
 import com.megaplayer.android.youtube.startTab
+import com.megaplayer.android.youtube.visibleSections
 import com.megaplayer.shared.auth.AuthManager
 import com.megaplayer.shared.auth.YouTubeSessionState
 import com.megaplayer.shared.constants.WideNavigationRailCollapsedWidth
@@ -314,6 +315,7 @@ import com.megaplayer.shared.ui.components.PlaylistSaveFeedback
 import com.megaplayer.shared.ui.components.PlaylistSnackbarHost
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.SheetDragLimits
 import com.megaplayer.shared.ui.components.UnavailableSongSnackbar
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.lyrics.LyricsTranslationSnackbar
@@ -808,6 +810,14 @@ fun MegaPlayerApp(
                     ?.let(context::startActivitySafely)
             }
         }
+        val playerDragLimits =
+            remember {
+                SheetDragLimits(
+                    mayExpand = { Settings.shared.miniPlayerSwipeExpand },
+                    mayDismiss = { Settings.shared.miniPlayerSwipeDismiss },
+                    mayCollapse = { Settings.shared.playerGestureSwipeDownCollapse },
+                )
+            }
         val shouldShowNavigationBar =
             (useDesktopUi || currentRoute in topLevelRoutes || currentRoute.isYouTubePage) &&
                 !(currentRoute == Screen.Search && searchResultsVisible)
@@ -1138,6 +1148,26 @@ fun MegaPlayerApp(
                     }
 
                     val isPlayerExpanded = playerBottomSheetState.isExpanded
+                    val canSwipePages =
+                        (Settings.shared.swipeBetweenTabs || Settings.shared.swipeBetweenSections) &&
+                            !useDesktopUi && !isPlayerExpanded &&
+                            currentRoute == navigationState.topLevelRoute && shouldShowNavigationBar
+                    val swipePage: (Boolean) -> Unit = { forward ->
+                        val settings = Settings.shared
+                        swipeTarget(
+                            section = section,
+                            tab = navigationState.topLevelRoute,
+                            forward = forward,
+                            betweenTabs = settings.swipeBetweenTabs,
+                            betweenSections = settings.swipeBetweenSections,
+                            sections = visibleSections(),
+                            startTab = { it.startTab },
+                        )?.let { target ->
+                            hapticManager.perform(HapticEvent.PRESS)
+                            if (target.section != section) YouTubeSection.select(context, target.section)
+                            navigator.navigateToRoot(target.tab)
+                        }
+                    }
                     var lyricsVisible by remember { mutableStateOf(false) }
                     val hasActiveImport by remember {
                         PlaylistImportStatusManager.activeImport
@@ -1641,6 +1671,7 @@ fun MegaPlayerApp(
                                                     modifier =
                                                         Modifier
                                                             .fillMaxSize()
+                                                            .navigationSwipe(enabled = canSwipePages, onSwipe = swipePage)
                                                             .focusProperties { canFocus = !isPlayerExpanded }
                                                             .focusGroup()
                                                             .then(
@@ -1826,6 +1857,7 @@ fun MegaPlayerApp(
 
                         BottomSheet(
                             state = playerBottomSheetState,
+                            dragLimits = playerDragLimits,
                             modifier =
                                 Modifier
                                     .fillMaxSize()

@@ -22,16 +22,18 @@ internal class VideoWindow(
 
     val canEnterPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
 
+    /** As the eye sees it, 0..1. */
     var brightness: Float
         get() {
             val value = window.attributes.screenBrightness
-            if (value >= 0f) return value
+            if (value >= 0f) return perceivedBrightness(value)
             return runCatching {
-                SystemSettings.System.getInt(activity.contentResolver, SystemSettings.System.SCREEN_BRIGHTNESS) / 255f
+                val system = SystemSettings.System.getInt(activity.contentResolver, SystemSettings.System.SCREEN_BRIGHTNESS)
+                perceivedBrightness(windowBrightnessOfSystem(system))
             }.getOrDefault(0.5f)
         }
         set(value) {
-            window.attributes = window.attributes.apply { screenBrightness = value.coerceIn(0.01f, 1f) }
+            window.attributes = window.attributes.apply { screenBrightness = windowBrightness(value) }
         }
 
     /** Gives the brightness back to the system. */

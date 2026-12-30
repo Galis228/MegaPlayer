@@ -14,6 +14,7 @@ internal object VideoSettingsMigration {
         with(context.getSharedPreferences("video_settings", Context.MODE_PRIVATE)) {
             move("background_play", { getBoolean(it, false) }) { settings.videoBackgroundPlay = it }
             move("auto_pip", { getBoolean(it, true) }) { settings.videoAutoPip = it }
+            move("seek_step", { getInt(it, 10) }) { settings.videoSeekStepSeconds = it }
             move("library_sort", { getString(it, null) }) { saved -> saved?.let { settings.videoLibrarySort = it } }
         }
         with(context.getSharedPreferences("youtube_settings", Context.MODE_PRIVATE)) {

@@ -859,7 +859,7 @@ private fun SettingsPageList(
             if (fixedPreview) {
                 preview?.invoke(Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(max = previewHeight))
             }
-            page.tabs?.let { SettingsTabChips(it, Modifier.padding(top = if (fixedPreview) 12.dp else 0.dp)) }
+            page.tabs?.let { SettingsPageTabRow(it, Modifier.padding(top = if (fixedPreview) 12.dp else 0.dp)) }
             if (effectiveOnRefresh != null) {
                 SettingsPullToRefreshPageList(
                     effectiveOnRefresh,
@@ -931,16 +931,6 @@ private fun currentSettingsPageStack(pageStack: List<String>): List<String> {
                 ?.name
         }
     return pages.filterIndexed { index, name -> index == 0 || name != pages[index - 1] }
-}
-
-@Composable
-private fun SettingsTabChips(
-    tabs: SettingsPageTabs,
-    modifier: Modifier = Modifier,
-) {
-    Box(modifier.padding(horizontal = 16.dp)) {
-        SettingsChoiceChips(tabs.choices, tabs.selected, enabled = true) { tabs.selected = it }
-    }
 }
 
 @Composable

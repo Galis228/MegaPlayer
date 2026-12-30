@@ -537,7 +537,8 @@ fun LibraryContent(
         val layoutTransition = updateTransition(currentLayout, label = "libraryLayout")
         val isLayoutTransitioning = layoutTransition.currentState != layoutTransition.targetState
         // The pinch sits outside the transition so a gesture survives the grid it started on being replaced.
-        SharedTransitionLayout(Modifier.fillMaxSize().libraryGridPinch(isGridView && !useDesktopUi, useGridItemSize)) {
+        val canPinch = isGridView && !useDesktopUi && Settings.shared.libraryPinchEnabled
+        SharedTransitionLayout(Modifier.fillMaxSize().libraryGridPinch(canPinch, useGridItemSize)) {
             layoutTransition.AnimatedContent(
                 transitionSpec = { fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec()) },
             ) { layout ->
