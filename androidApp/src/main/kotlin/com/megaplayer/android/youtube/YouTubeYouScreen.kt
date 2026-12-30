@@ -172,7 +172,9 @@ fun YouTubeYouScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         items(viewModel.history, key = { it.id }) { video ->
-                            SmallCard(video.title, video.channel, video.thumbnail, video.length, video.watched) { actions.onVideo(video) }
+                            SmallCard(video.title, video.channel, video.thumbnail, video.length, video.watched, video.sponsorsOnly) {
+                                actions.onVideo(video)
+                            }
                         }
                     }
                 }
@@ -282,6 +284,7 @@ internal fun SmallCard(
     picture: String?,
     badge: String,
     watched: Int? = null,
+    sponsorsOnly: Boolean = false,
     onClick: () -> Unit,
 ) {
     Column(Modifier.width(156.dp).clickable(onClick = onClick)) {
@@ -302,6 +305,7 @@ internal fun SmallCard(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        if (sponsorsOnly) SponsorsOnlyLabel()
     }
 }
 

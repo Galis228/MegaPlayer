@@ -144,6 +144,7 @@ internal fun WatchDetails(
                             )
                             Text("  …ещё", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                         }
+                        if (video.sponsorsOnly) SponsorsOnlyLabel()
                     }
                     ChannelRow(video, page?.channel, actions)
                 }

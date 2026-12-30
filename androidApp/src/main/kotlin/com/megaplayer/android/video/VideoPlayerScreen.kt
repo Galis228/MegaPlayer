@@ -98,12 +98,14 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import com.megaplayer.android.R
+import com.megaplayer.android.youtube.SPONSORS_ONLY_MESSAGE
 import com.megaplayer.android.youtube.YouTubeChapter
 import com.megaplayer.android.youtube.YouTubeSponsorBlock
 import com.megaplayer.android.youtube.YouTubeStoryboards
 import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.android.youtube.YouTubeVideo
 import com.megaplayer.android.youtube.download.YouTubeDownloads
+import com.megaplayer.android.youtube.rememberSponsorsOnly
 import com.megaplayer.android.youtube.within
 import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.playback.PlaybackFailureCategory
@@ -1017,6 +1019,7 @@ internal fun PlayerScreen(
                 }
             }
 
+            val sponsorsOnly = rememberSponsorsOnly(youTube?.id, failed = error != null)
             error?.let { code ->
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -1025,10 +1028,14 @@ internal fun PlayerScreen(
                 ) {
                     Column(Modifier.padding(if (compact) 12.dp else 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            if (youTube == null) "Не удалось воспроизвести файл" else "Видео не открылось",
+                            when {
+                                youTube == null -> "Не удалось воспроизвести файл"
+                                sponsorsOnly -> "Только для спонсоров"
+                                else -> "Видео не открылось"
+                            },
                             fontWeight = FontWeight.SemiBold,
                         )
-                        Text(code, style = MaterialTheme.typography.bodySmall)
+                        Text(if (sponsorsOnly) SPONSORS_ONLY_MESSAGE else code, style = MaterialTheme.typography.bodySmall)
                         Row {
                             if (youTube != null) {
                                 TextButton(onClick = {

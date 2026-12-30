@@ -21,6 +21,8 @@ data class YouTubeVideo(
     val age: String = "",
     val length: String = "",
     val isLive: Boolean = false,
+    /** Only paying members of the channel can watch it. */
+    val sponsorsOnly: Boolean = false,
     /** How much of it the account has watched, in percent. */
     @Transient val watched: Int? = null,
     /** Tells YouTube "not interested"; only lists of the account have it. */
@@ -47,6 +49,7 @@ data class YouTubeShort(
     val title: String = "",
     val views: String = "",
     val thumbnail: String? = null,
+    val sponsorsOnly: Boolean = false,
 ) : YouTubeItem
 
 @Serializable
@@ -56,6 +59,42 @@ data class YouTubePlaylist(
     val channel: String = "",
     val thumbnail: String? = null,
     val count: String = "",
+) : YouTubeItem
+
+/** A post of a channel: a text with pictures, a video or a poll. */
+@Serializable
+data class YouTubePost(
+    override val id: String,
+    val author: String,
+    val avatar: String? = null,
+    val text: String = "",
+    val age: String = "",
+    val likes: String = "",
+    val comments: String = "",
+    val images: List<String> = emptyList(),
+    val video: YouTubeVideo? = null,
+    val choices: List<String> = emptyList(),
+    val votes: String = "",
+    @Transient val links: List<YouTubeLink> = emptyList(),
+) : YouTubeItem
+
+/** The video that introduces a channel on its first page. */
+@Serializable
+data class YouTubeTrailer(
+    val video: YouTubeVideo,
+    val description: String = "",
+) : YouTubeItem {
+    override val id: String get() = video.id
+}
+
+/** A titled row on the first page of a channel. It leads to [playlistId] or [tab], when there is more than fits in it. */
+@Serializable
+data class YouTubeShelf(
+    override val id: String,
+    val title: String,
+    val items: List<YouTubeItem>,
+    val playlistId: String? = null,
+    val tab: YouTubeChannelTab? = null,
 ) : YouTubeItem
 
 @Serializable
@@ -180,12 +219,54 @@ data class YouTubeSort(
     val selected: Boolean,
 )
 
+/** [key] is the name YouTube itself uses for the tab in addresses, the same in every language. */
+enum class YouTubeChannelTab(
+    val title: String,
+    val key: String,
+) {
+    Home("Главная", "featured"),
+    Videos("Видео", "videos"),
+    Shorts("Shorts", "shorts"),
+    Streams("Трансляции", "streams"),
+    Playlists("Плейлисты", "playlists"),
+    Posts("Записи", "posts"),
+}
+
 data class YouTubeChannelPage(
     val channel: YouTubeChannel,
     val banner: String?,
     val videoCount: String,
     val sorts: List<YouTubeSort>,
     val videos: YouTubePage,
+    val handle: String = "",
+    val verified: Boolean = false,
+    val description: String = "",
+    /** The first link of the channel and how many more there are. */
+    val links: String = "",
+    /** Loads [YouTubeChannelAbout]. */
+    val aboutToken: String? = null,
+    /** The tabs this channel has, each with what opens it. */
+    val tabs: Map<YouTubeChannelTab, String> = emptyMap(),
+    /** The tab the page came with. */
+    val selected: YouTubeChannelTab? = null,
+)
+
+data class YouTubeChannelAbout(
+    val description: String = "",
+    val links: List<YouTubeChannelLink> = emptyList(),
+    val joined: String = "",
+    val country: String = "",
+    val views: String = "",
+    val subscribers: String = "",
+    val videoCount: String = "",
+    val address: String = "",
+)
+
+data class YouTubeChannelLink(
+    val title: String,
+    /** The address as people read it. */
+    val label: String,
+    val url: String,
 )
 
 data class YouTubePlaylistPage(
