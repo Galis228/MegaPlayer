@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +33,7 @@ import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.captions.CaptionText
 import com.megaplayer.shared.ui.captions.rememberCaptionLook
+import com.megaplayer.shared.ui.components.TextButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 

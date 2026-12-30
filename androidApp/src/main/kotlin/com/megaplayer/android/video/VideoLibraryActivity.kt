@@ -37,19 +37,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
@@ -83,6 +79,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.util.UnstableApi
 import com.megaplayer.android.MainActivity
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.DropdownMenu
+import com.megaplayer.shared.ui.components.FilledTonalButton
+import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.RecoloredTheme
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -103,7 +104,7 @@ class VideoLibraryActivity : ComponentActivity() {
                     dark -> darkColorScheme()
                     else -> lightColorScheme()
                 }
-            MaterialTheme(colorScheme = scheme) {
+            RecoloredTheme(colorScheme = scheme) {
                 LibraryScreen(
                     onOpenMusic = {
                         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))

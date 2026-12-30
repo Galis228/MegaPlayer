@@ -11,7 +11,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -27,6 +26,7 @@ import com.megaplayer.shared.api.lyrics.LyricsTranslationClient
 import com.megaplayer.shared.api.lyrics.lyricsTranslationTargetLanguage
 import com.megaplayer.shared.generated.resources.*
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.TextButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch

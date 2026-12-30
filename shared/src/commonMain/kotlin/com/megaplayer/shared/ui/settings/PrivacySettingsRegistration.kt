@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,6 +43,7 @@ import com.megaplayer.shared.settings.HiddenLibraryItems
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.SongLikeState
 import com.megaplayer.shared.ui.components.CollectionPreviews
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.screens.localizedHiddenLibraryItem
 import org.jetbrains.compose.resources.stringResource
@@ -195,7 +195,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
             group("hiddenHomeItems", stringResource(Res.string.hidden_home_items)) {
                 if (hiddenItems.isEmpty()) {
                     action(
-                        id = "empty",
+                        id = "hiddenHomeItemsEmpty",
                         title = stringResource(Res.string.hidden_home_items_empty),
                         enabled = false,
                         onClick = {},
@@ -234,7 +234,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
             group("hiddenItems", stringResource(Res.string.hidden_playlists)) {
                 if (hiddenItems.isEmpty()) {
                     action(
-                        id = "empty",
+                        id = "hiddenItemsEmpty",
                         title = stringResource(Res.string.hidden_playlists_empty),
                         description = stringResource(Res.string.hidden_playlists_empty_desc),
                         enabled = false,
@@ -290,7 +290,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
             group("blockedArtists", stringResource(Res.string.blocked_artists)) {
                 if (blockedArtists.isEmpty()) {
                     action(
-                        id = "empty",
+                        id = "blockedArtistsEmpty",
                         title = stringResource(Res.string.blocked_artists_empty),
                         description = stringResource(Res.string.blocked_artists_empty_desc),
                         enabled = false,

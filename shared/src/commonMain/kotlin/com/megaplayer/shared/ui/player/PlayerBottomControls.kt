@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +53,7 @@ import com.megaplayer.shared.generated.resources.volume
 import com.megaplayer.shared.model.RepeatMode
 import com.megaplayer.shared.playback.LocalPlayerSession
 import com.megaplayer.shared.playback.SleepTimerState
+import com.megaplayer.shared.ui.components.FilledTonalIconButton
 import com.megaplayer.shared.ui.components.PlayerConnectedButtonGroup
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.formatSleepTimerRemaining
@@ -144,7 +144,7 @@ internal fun PlayerBottomControls(
                         hapticManager.perform(HapticEvent.PRESS)
                         onCollapse()
                     },
-                    shapes = IconButtonDefaults.shapes(shape = CircleShape),
+                    shapes = playerIconButtonShapes(),
                     modifier =
                         Modifier
                             .size(touchTarget)
@@ -234,7 +234,7 @@ internal fun PlayerBottomControls(
                         hapticManager.perform(HapticEvent.PRESS)
                         onShowPlayerMenu()
                     },
-                    shapes = IconButtonDefaults.shapes(shape = CircleShape),
+                    shapes = playerIconButtonShapes(),
                     modifier =
                         Modifier
                             .size(touchTarget)

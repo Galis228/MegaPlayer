@@ -4,7 +4,6 @@ package com.megaplayer.shared.ui.settings
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,6 +14,7 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.settings_page_reset
 import com.megaplayer.shared.generated.resources.settings_page_reset_confirm
 import com.megaplayer.shared.generated.resources.settings_page_reset_description
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import org.jetbrains.compose.resources.stringResource
 

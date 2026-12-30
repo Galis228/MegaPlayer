@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.ui.components.focusOutline
+import com.megaplayer.shared.ui.components.pressEffect
 
 private val FloatingBarHeight = 64.dp
 private val FloatingItemHeight = 48.dp
@@ -170,6 +171,7 @@ private fun <T> FloatingNavigationItem(
         modifier =
             modifier
                 .height(FloatingItemHeight)
+                .pressEffect()
                 .clip(CircleShape)
                 .background(indicator)
                 .focusOutline(CircleShape)

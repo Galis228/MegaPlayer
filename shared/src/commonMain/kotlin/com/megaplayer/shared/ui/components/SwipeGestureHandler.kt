@@ -131,7 +131,7 @@ fun SwipeGestureHandler(
             SwipeAction(
                 onSwipe = {
                     currentOnAction(startAction)
-                    haptics.perform(HapticEvent.CONFIRM)
+                    haptics.performGesture(HapticEvent.CONFIRM)
                 },
                 icon = {},
                 background = Color.Transparent,
@@ -142,7 +142,7 @@ fun SwipeGestureHandler(
             SwipeAction(
                 onSwipe = {
                     currentOnRemove?.invoke() ?: currentOnAction(endAction)
-                    haptics.perform(HapticEvent.CONFIRM)
+                    haptics.performGesture(HapticEvent.CONFIRM)
                 },
                 icon = {},
                 background = Color.Transparent,

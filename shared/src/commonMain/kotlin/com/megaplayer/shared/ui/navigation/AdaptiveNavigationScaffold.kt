@@ -92,6 +92,7 @@ import com.megaplayer.shared.constants.WideNavigationRailCollapsedWidth
 import com.megaplayer.shared.constants.WideNavigationRailExpandedWidth
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.drag_to_reorder_x
+import com.megaplayer.shared.ui.components.pressEffect
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -721,7 +722,7 @@ private fun <T> SlimNavigationBarContent(
                     } else {
                         NavigationItemIconPosition.Start
                     },
-                modifier = itemModifier(item.key),
+                modifier = itemModifier(item.key).pressEffect(),
             )
         }
     }

@@ -35,7 +35,6 @@ import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
@@ -126,6 +125,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
+import androidx.compose.material3.FilledTonalButton as MaterialFilledTonalButton
 
 data class PlayerControlAction(
     val icon: ImageVector,
@@ -279,7 +279,7 @@ fun PlayerControlColors(
     val onAccent = if (darkBackdrop) Color.Black else Color.White
     // Opaque because callers re-alpha container colors.
     val container = accent.copy(alpha = 0.16f).compositeOver(onAccent)
-    MaterialTheme(
+    RecoloredTheme(
         colorScheme =
             if (Settings.shared.monochromePlayerControls) {
                 baseColorScheme.copy(
@@ -360,9 +360,13 @@ fun PlayerPrimaryControls(
     val nextInteractionSource = remember { MutableInteractionSource() }
     val playPauseInteractionSource = remember { MutableInteractionSource() }
 
-    val isPrevPressed by prevInteractionSource.collectIsPressedAsState()
-    val isNextPressed by nextInteractionSource.collectIsPressedAsState()
-    val isPlayPausePressed by playPauseInteractionSource.collectIsPressedAsState()
+    val morphs = Settings.shared.playerButtonMorph
+    val prevPressed by prevInteractionSource.collectIsPressedAsState()
+    val nextPressed by nextInteractionSource.collectIsPressedAsState()
+    val playPausePressed by playPauseInteractionSource.collectIsPressedAsState()
+    val isPrevPressed = morphs && prevPressed
+    val isNextPressed = morphs && nextPressed
+    val isPlayPausePressed = morphs && playPausePressed
 
     val compactFactor = if (buttonHeight < 48.dp) 0.55f else 1f
     val restingPlayWeight = 1.9f * compactFactor
@@ -445,7 +449,7 @@ fun PlayerPrimaryControls(
             PlayerPrimaryControlButton(
                 onClick = { onSkipPrevious?.invoke() },
                 enabled = onSkipPrevious != null,
-                shapes = ButtonDefaults.shapes(shape = sideShape),
+                shapes = if (morphs) ButtonDefaults.shapes(shape = sideShape) else ButtonShapes(sideShape, sideShape),
                 interactionSource = prevInteractionSource,
                 colors =
                     ButtonDefaults.filledTonalButtonColors(
@@ -540,7 +544,7 @@ fun PlayerPrimaryControls(
             PlayerPrimaryControlButton(
                 onClick = { onSkipNext?.invoke() },
                 enabled = onSkipNext != null,
-                shapes = ButtonDefaults.shapes(shape = sideShape),
+                shapes = if (morphs) ButtonDefaults.shapes(shape = sideShape) else ButtonShapes(sideShape, sideShape),
                 interactionSource = nextInteractionSource,
                 colors =
                     ButtonDefaults.filledTonalButtonColors(
@@ -761,15 +765,16 @@ private fun PlayerPrimaryControlButton(
     val rippleAlpha = configuration?.rippleAlpha ?: RippleDefaults.RippleAlpha
     val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
     val rippleColor = rememberUpdatedState(configuration?.color?.takeOrElse { contentColor } ?: contentColor)
+    val showsRipple = configuration != null && currentPressStyle() == null
     val indication = remember(rippleAlpha.pressedAlpha) { PlayerControlRipple(rippleColor, rippleAlpha.pressedAlpha) }
     CompositionLocalProvider(LocalRippleConfiguration provides null) {
-        FilledTonalButton(
+        MaterialFilledTonalButton(
             onClick = onClick,
             shapes = shapes,
             interactionSource = interactionSource,
             colors = colors,
             contentPadding = contentPadding,
-            modifier = modifier,
+            modifier = modifier.pressEffect(enabled),
             enabled = enabled,
         ) {
             // Keep Material hover and focus feedback inside the animated surface clip.
@@ -779,7 +784,7 @@ private fun PlayerPrimaryControlButton(
                         Modifier
                             .fillMaxSize()
                             .indication(interactionSource, ripple(focusRingShape = shapes.shape, enablePressIndication = false))
-                            .then(if (configuration != null) Modifier.indication(interactionSource, indication) else Modifier),
+                            .then(if (showsRipple) Modifier.indication(interactionSource, indication) else Modifier),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                     content = content,

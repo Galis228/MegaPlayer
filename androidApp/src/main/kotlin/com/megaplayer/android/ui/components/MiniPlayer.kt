@@ -34,7 +34,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -123,11 +122,13 @@ import com.megaplayer.shared.state.toggleArtistSubscription
 import com.megaplayer.shared.ui.components.BlurredArtworkBackground
 import com.megaplayer.shared.ui.components.BottomSheetState
 import com.megaplayer.shared.ui.components.CrossfadeArtwork
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.LiveBadge
 import com.megaplayer.shared.ui.components.MiniPlayerActions
 import com.megaplayer.shared.ui.components.PlayerSheetSurface
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isLikedAsState
+import com.megaplayer.shared.ui.components.rememberMiniPlayerPressScale
 import com.megaplayer.shared.ui.components.rememberTrackMarquee
 import com.megaplayer.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.megaplayer.shared.ui.components.sliders.progressAtPixel
@@ -436,11 +437,11 @@ private fun onHorizontalDragEnd(
     if (currentOffset.absoluteValue > swipeThreshold) {
         if (currentOffset > 0 && canSkipPrevious) {
             Timber.tag("Haptics").d("Trigger MiniPlayer swipe previous")
-            hapticManager.perform(HapticEvent.CONFIRM)
+            hapticManager.performGesture(HapticEvent.CONFIRM)
             onSkipPrevious()
         } else if (currentOffset < 0 && canSkipNext) {
             Timber.tag("Haptics").d("Trigger MiniPlayer swipe next")
-            hapticManager.perform(HapticEvent.CONFIRM)
+            hapticManager.performGesture(HapticEvent.CONFIRM)
             onSkipNext()
         }
     }
@@ -516,7 +517,7 @@ internal fun MiniPlayerCard(
 
     val animatedScale =
         animateFloatAsState(
-            targetValue = if (isPressed) 0.98f else 1f,
+            targetValue = if (isPressed) rememberMiniPlayerPressScale() else 1f,
             animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
             label = "miniPlayerScale",
         )

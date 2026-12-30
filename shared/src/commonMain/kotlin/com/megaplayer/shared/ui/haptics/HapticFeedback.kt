@@ -21,12 +21,28 @@ enum class HapticEvent {
     DICE_ROLL,
 }
 
+/** Holding and dragging, as opposed to a plain tap. */
+internal val HapticEvent.isGesture: Boolean
+    get() =
+        when (this) {
+            HapticEvent.DRAG_START, HapticEvent.DRAG_SNAP, HapticEvent.LONG_PRESS, HapticEvent.SEGMENT_TICK -> true
+            else -> false
+        }
+
+private fun hapticsEnabled(gesture: Boolean): Boolean =
+    with(Settings.shared) { enableHapticFeedback && if (gesture) hapticsGestures else hapticsTaps }
+
 class MegaPlayerHaptics(
-    private val enabled: () -> Boolean,
+    private val enabled: (gesture: Boolean) -> Boolean,
     private val platformFeedback: (HapticEvent) -> Unit,
 ) {
     fun perform(event: HapticEvent) {
-        if (enabled()) platformFeedback(event)
+        if (enabled(event.isGesture)) platformFeedback(event)
+    }
+
+    /** For a swipe or a drag that ends with an [event] which taps use as well. */
+    fun performGesture(event: HapticEvent) {
+        if (enabled(true)) platformFeedback(event)
     }
 
     fun toggle(checked: Boolean) = perform(if (checked) HapticEvent.TOGGLE_ON else HapticEvent.TOGGLE_OFF)
@@ -35,7 +51,7 @@ class MegaPlayerHaptics(
 @Composable
 fun rememberMegaPlayerHaptics(): MegaPlayerHaptics {
     val platformFeedback = rememberPlatformHaptics()
-    return remember(platformFeedback) { MegaPlayerHaptics({ Settings.shared.enableHapticFeedback }, platformFeedback) }
+    return remember(platformFeedback) { MegaPlayerHaptics(::hapticsEnabled, platformFeedback) }
 }
 
 @Composable

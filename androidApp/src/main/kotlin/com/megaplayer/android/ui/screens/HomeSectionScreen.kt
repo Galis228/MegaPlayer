@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -47,6 +45,8 @@ import com.megaplayer.shared.model.YTItem
 import com.megaplayer.shared.model.isAvailableOffline
 import com.megaplayer.shared.model.isVideoShelf
 import com.megaplayer.shared.settings.BlockedContent
+import com.megaplayer.shared.ui.components.Button
+import com.megaplayer.shared.ui.components.FilledTonalButton
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.screens.BrowseContent

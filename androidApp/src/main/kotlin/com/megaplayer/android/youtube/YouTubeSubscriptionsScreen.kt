@@ -22,8 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +57,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.megaplayer.android.ui.component.AppHeaderState
 import com.megaplayer.android.ui.component.LocalAppHeaderState
 import com.megaplayer.android.ui.component.tabContentTopPadding
+import com.megaplayer.shared.ui.components.Button
+import com.megaplayer.shared.ui.components.FilledTonalButton
 import com.megaplayer.shared.ui.navigation.Screen
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt

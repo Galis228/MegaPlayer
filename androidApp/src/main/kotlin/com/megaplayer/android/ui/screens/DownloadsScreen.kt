@@ -19,13 +19,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,7 +69,9 @@ import com.megaplayer.shared.generated.resources.remove
 import com.megaplayer.shared.generated.resources.retry
 import com.megaplayer.shared.generated.resources.see_all
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.settings.StorageConfirmationDialog
 import org.jetbrains.compose.resources.pluralStringResource

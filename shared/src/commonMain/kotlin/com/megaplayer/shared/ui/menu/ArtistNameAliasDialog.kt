@@ -9,7 +9,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.megaplayer.shared.generated.resources.Res
@@ -22,6 +21,7 @@ import com.megaplayer.shared.model.ArtistItem
 import com.megaplayer.shared.settings.ArtistNameAliases
 import com.megaplayer.shared.settings.displayTitle
 import com.megaplayer.shared.ui.components.AlertDialog
+import com.megaplayer.shared.ui.components.TextButton
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

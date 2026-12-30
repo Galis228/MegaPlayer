@@ -2,6 +2,7 @@ package com.megaplayer.android.ui.component
 
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -25,7 +26,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -66,6 +66,7 @@ import com.megaplayer.shared.generated.resources.recognize_nearby_music
 import com.megaplayer.shared.generated.resources.search
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.HomeTitle
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -176,7 +177,8 @@ internal fun AppHeader(
         }
     val away by animateFloatAsState(
         if (overVideo && state.awayFromVideo) 1f else 0f,
-        MaterialTheme.motionScheme.defaultEffectsSpec(),
+        // Another section starts with its header in place.
+        if (overVideo) MaterialTheme.motionScheme.defaultEffectsSpec() else snap(),
         label = "headerAway",
     )
     val buttons: @Composable RowScope.() -> Unit = {

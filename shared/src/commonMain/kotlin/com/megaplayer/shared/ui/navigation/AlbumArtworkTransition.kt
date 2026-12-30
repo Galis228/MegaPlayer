@@ -5,7 +5,7 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.animateDp
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.carousel.CarouselItemDrawInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -150,7 +150,7 @@ fun Modifier.albumArtworkTransition(
     val route = LocalNavigationRoute.current
     val restingShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
     if (source == null || scope == null || visibility == null || overlay == null ||
-        !rememberNavigationMotion().enabled
+        !rememberNavigationMotion().sharesElements
     ) {
         return clip(restingShape)
     }
@@ -200,7 +200,7 @@ fun Modifier.albumArtworkTransition(
         onDispose { overlay.radii.remove("$key/$role") }
     }
     val otherRadius = overlay.radii["$key/$other"] ?: cornerRadius
-    val spatialSpec = MotionScheme.expressive().defaultSpatialSpec<Dp>()
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Dp>()
     val radius =
         visibility.transition.animateDp(
             transitionSpec = { spatialSpec },
@@ -208,12 +208,13 @@ fun Modifier.albumArtworkTransition(
         ) { state -> if (state == EnterExitState.Visible) cornerRadius else otherRadius }
     val overlayClip = remember(overlay) { ScrollContainerOverlayClip(overlay) }
     overlayClip.carouselItem = carouselItem
-    overlayClip.cornerRadius = { radius.value }
+    overlayClip.cornerRadius = { radius.value.coerceAtLeast(0.dp) }
     return then(placementModifier)
         .onPlaced { overlayClip.element = it }
         .expressiveNavigationElement(key, restingShape, overlayClip)
         .graphicsLayer {
-            val currentRadius = radius.value
+            // A springy corner swings below zero, which no shape accepts.
+            val currentRadius = radius.value.coerceAtLeast(0.dp)
             shape = if (currentRadius == cornerRadius) restingShape else RoundedCornerShape(currentRadius)
             this.clip = true
         }

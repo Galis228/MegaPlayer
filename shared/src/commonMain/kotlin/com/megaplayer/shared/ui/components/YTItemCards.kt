@@ -34,7 +34,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -341,6 +340,7 @@ fun SongListItem(
     Row(
         modifier =
             modifier
+                .listAppearance()
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .alpha(if (enabled) 1f else 0.38f)
@@ -571,6 +571,7 @@ fun YTGridItem(
     Column(
         modifier =
             modifier
+                .listAppearance()
                 .alpha(if (itemEnabled) 1f else 0.38f)
                 .clip(cellShape)
                 .focusOutline(cellShape)
@@ -851,6 +852,7 @@ fun YTListItem(
     Row(
         modifier =
             modifier
+                .listAppearance()
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .alpha(if (itemEnabled) 1f else 0.38f)
@@ -1159,7 +1161,7 @@ fun GridCard(
 ) {
     val isArtist = artistId != null
     Column(
-        Modifier.fillMaxWidth(),
+        Modifier.listAppearance().fillMaxWidth(),
         horizontalAlignment = if (isArtist) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
@@ -1224,7 +1226,7 @@ fun ListCard(
     subtitleBadge: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        Modifier.listAppearance().fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(

@@ -47,21 +47,18 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -163,7 +160,10 @@ import com.megaplayer.shared.generated.resources.wrapped_year
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.GlobalYouTubeRepository
+import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
+import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.lyrics.words.FixedMotionDurationScale
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.playback.PlaybackController
@@ -179,6 +179,7 @@ import com.megaplayer.shared.ui.statistics.StatisticsShareDialog
 import com.megaplayer.shared.ui.statistics.epochRange
 import com.megaplayer.shared.ui.statistics.rememberStatisticsFormatter
 import com.megaplayer.shared.ui.statistics.statisticsDateRangeLabel
+import com.megaplayer.shared.ui.theme.rememberAppMotionScheme
 import com.megaplayer.shared.youtube.playback.PlaybackEventKind
 import com.megaplayer.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
@@ -191,6 +192,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
@@ -368,7 +370,7 @@ fun WrappedScreen(
         }
     }
     NavigationBackHandler(onBack = onBack)
-    MaterialTheme(motionScheme = MotionScheme.expressive(), typography = wrappedTypography()) {
+    MaterialTheme(motionScheme = rememberAppMotionScheme(), typography = wrappedTypography()) {
         val title = stringResource(Res.string.wrapped)
         Surface(Modifier.fillMaxSize().semantics { paneTitle = title }) {
             val result = snapshot
@@ -694,7 +696,7 @@ private fun WrappedReport(
         // Chapters advance on their own like stories. Holding still pauses one; scrolling through it runs 4x slower.
         if (!motionEnabled || (held && !scrolling) || pager.isScrollInProgress) return@LaunchedEffect
         val remaining = ((1f - progress.value) * WRAPPED_CHAPTER_MILLIS * if (reading) 4 else 1).toInt()
-        progress.animateTo(1f, tween(remaining, easing = LinearEasing))
+        withContext(FixedMotionDurationScale) { progress.animateTo(1f, tween(remaining, easing = LinearEasing)) }
         if (pager.settledPage < chapters.lastIndex) moveTo(pager.settledPage + 1)
     }
     val density = LocalDensity.current

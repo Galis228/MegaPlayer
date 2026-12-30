@@ -27,9 +27,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconButtonShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
@@ -72,6 +75,7 @@ import coil3.request.SuccessResult
 import coil3.size.Scale
 import com.megaplayer.shared.api.artwork.YouTubeCanvasClip
 import com.megaplayer.shared.settings.PlayerBackgroundStyle
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.ArtworkCropRect
 import com.megaplayer.shared.ui.components.BlurredArtworkBackground
 import com.megaplayer.shared.ui.components.LiquidBackground
@@ -116,8 +120,9 @@ internal fun PlayerBackgroundArtwork(
     val prepared = LocalPlayerTrackArtwork.current
     val transitionState = remember { SeekableTransitionState(thumbnailUrl) }
     val transition = rememberTransition(transitionState)
-    LaunchedEffect(thumbnailUrl, artworkCrossfade.nextArtworkUrl, artworkCrossfade.progress, snapTransition) {
-        if (snapTransition) {
+    val snaps = snapTransition || !Settings.shared.artworkTransition
+    LaunchedEffect(thumbnailUrl, artworkCrossfade.nextArtworkUrl, artworkCrossfade.progress, snaps) {
+        if (snaps) {
             transitionState.snapTo(thumbnailUrl)
             return@LaunchedEffect
         }
@@ -836,7 +841,7 @@ private data class StaticShape(
 @Composable
 internal fun staticConnectedLeadingButtonShapes(): ToggleButtonShapes {
     val shape = ButtonGroupDefaults.connectedLeadingButtonShape.asStaticShape()
-    val pressShape = ButtonGroupDefaults.connectedLeadingButtonPressShape.asStaticShape()
+    val pressShape = if (Settings.shared.playerButtonMorph) ButtonGroupDefaults.connectedLeadingButtonPressShape.asStaticShape() else shape
     return ButtonGroupDefaults.connectedLeadingButtonShapes(
         shape = shape,
         pressedShape = pressShape,
@@ -848,10 +853,16 @@ internal fun staticConnectedLeadingButtonShapes(): ToggleButtonShapes {
 @Composable
 internal fun staticConnectedTrailingButtonShapes(): ToggleButtonShapes {
     val shape = ButtonGroupDefaults.connectedTrailingButtonShape.asStaticShape()
-    val pressShape = ButtonGroupDefaults.connectedTrailingButtonPressShape.asStaticShape()
+    val pressShape = if (Settings.shared.playerButtonMorph) ButtonGroupDefaults.connectedTrailingButtonPressShape.asStaticShape() else shape
     return ButtonGroupDefaults.connectedTrailingButtonShapes(
         shape = shape,
         pressedShape = pressShape,
         checkedShape = shape,
     )
 }
+
+/** The small round buttons of the player, which turn squarer under a finger when the player's buttons change shape. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun playerIconButtonShapes(): IconButtonShapes =
+    if (Settings.shared.playerButtonMorph) IconButtonDefaults.shapes(shape = CircleShape) else IconButtonShapes(CircleShape, CircleShape)

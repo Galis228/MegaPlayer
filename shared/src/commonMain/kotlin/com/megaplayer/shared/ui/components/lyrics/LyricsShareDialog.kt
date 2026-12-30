@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
@@ -36,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -90,10 +88,12 @@ import com.megaplayer.shared.generated.resources.share
 import com.megaplayer.shared.generated.resources.share_as_text
 import com.megaplayer.shared.generated.resources.text_color
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
 import com.megaplayer.shared.ui.components.Dialog
 import com.megaplayer.shared.ui.components.ExpressiveFilterChip
 import com.megaplayer.shared.ui.components.LazyListScrollbar
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.carouselScroll
 import com.megaplayer.shared.ui.utils.toImageBitmap

@@ -14,7 +14,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -36,6 +35,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.megaplayer.android.extensions.findActivity
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.PressFeedbackProvider
 import com.megaplayer.shared.ui.haptics.MegaPlayerHapticsProvider
 import com.megaplayer.shared.ui.theme.DefaultThemeColor
 import com.megaplayer.shared.ui.theme.LocalPlayerDarkThemeColorScheme
@@ -44,6 +44,7 @@ import com.megaplayer.shared.ui.theme.ThemeColorExtractor
 import com.megaplayer.shared.ui.theme.animateColorScheme
 import com.megaplayer.shared.ui.theme.orIfIllegible
 import com.megaplayer.shared.ui.theme.pureBlack
+import com.megaplayer.shared.ui.theme.rememberAppMotionScheme
 import com.megaplayer.shared.ui.theme.rememberDynamicColorScheme
 import com.megaplayer.shared.ui.theme.shouldUseSystemDynamicColors
 import com.megaplayer.shared.ui.theme.themeColorScheme
@@ -83,7 +84,7 @@ fun MegaPlayerTheme(
             }
         }
 
-    val motionScheme = remember { MotionScheme.expressive() }
+    val motionScheme = rememberAppMotionScheme()
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
     val animatedPlayerColorScheme = animateColorScheme(playerDarkColorScheme, motionScheme)
     val background = colorScheme.surface.toArgb()
@@ -99,7 +100,7 @@ fun MegaPlayerTheme(
             shapes = MegaPlayerShapes,
             motionScheme = motionScheme,
         ) {
-            MegaPlayerHapticsProvider(content = content)
+            MegaPlayerHapticsProvider { PressFeedbackProvider(content) }
         }
     }
 }

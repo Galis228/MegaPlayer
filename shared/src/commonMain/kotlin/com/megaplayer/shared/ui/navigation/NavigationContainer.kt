@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
+import com.megaplayer.shared.ui.components.LocalListAppearance
+import com.megaplayer.shared.ui.components.rememberListAppearance
 
 class NavigationContainerState {
     val input = NavigationInputState()
@@ -124,6 +126,7 @@ fun NavigationDestination(
     CompositionLocalProvider(
         LocalNavVisibilityScope provides visibility,
         LocalNavigationRoute provides route,
+        LocalListAppearance provides rememberListAppearance(),
         LocalAlbumArtworkSource provides (route as? Screen.Album)?.artworkSource,
     ) {
         // Pages are transparent at rest; an opaque page while it animates keeps the other page from showing through

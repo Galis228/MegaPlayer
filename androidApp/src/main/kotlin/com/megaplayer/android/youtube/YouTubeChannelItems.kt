@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.megaplayer.android.utils.startActivitySafely
+import com.megaplayer.shared.ui.components.listAppearance
 import com.megaplayer.shared.ui.components.loadingShimmer
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 
@@ -75,7 +76,7 @@ private fun TrailerCard(
     actions: YouTubeActions,
 ) {
     val video = trailer.video
-    Column(Modifier.clickable { actions.onVideo(video) }.padding(12.dp)) {
+    Column(Modifier.listAppearance().clickable { actions.onVideo(video) }.padding(12.dp)) {
         Thumbnail(video.thumbnail, video.length, RoundedCornerShape(12.dp), Modifier.fillMaxWidth())
         Text(
             video.title,
@@ -184,6 +185,7 @@ private fun ShelfEntry(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier =
                     modifier
+                        .listAppearance()
                         .width(112.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .clickable { actions.onChannel(item.id, item.name) }
@@ -225,7 +227,7 @@ private fun ShelfCard(
     progress: Float? = null,
     onClick: () -> Unit,
 ) {
-    Column(modifier.width(168.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick)) {
+    Column(modifier.listAppearance().width(168.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick)) {
         Thumbnail(thumbnail, badge, RoundedCornerShape(10.dp), Modifier.fillMaxWidth(), live = live, progress = progress)
         Text(
             title,
@@ -250,6 +252,7 @@ private fun ShelfPost(
     val video = post.video
     Row(
         modifier
+            .listAppearance()
             .width(300.dp)
             .height(128.dp)
             .clip(RoundedCornerShape(12.dp))
@@ -285,7 +288,7 @@ private fun PostCard(
     post: YouTubePost,
     actions: YouTubeActions,
 ) {
-    Column {
+    Column(Modifier.listAppearance()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp).padding(top = 14.dp)) {
             Avatar(post.author, post.avatar, Modifier.size(36.dp))
             Column(Modifier.padding(start = 12.dp)) {

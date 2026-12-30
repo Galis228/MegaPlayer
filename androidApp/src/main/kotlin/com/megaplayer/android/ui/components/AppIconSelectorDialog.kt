@@ -32,14 +32,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,7 +63,9 @@ import com.megaplayer.shared.generated.resources.appearance_app_icon
 import com.megaplayer.shared.generated.resources.apply
 import com.megaplayer.shared.generated.resources.cancel
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.Dialog
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.settings.AppIcon
 import com.megaplayer.shared.utils.isArabRegion
 import org.jetbrains.compose.resources.stringResource

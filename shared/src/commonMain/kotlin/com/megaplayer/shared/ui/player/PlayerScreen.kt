@@ -70,7 +70,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonGroup
@@ -78,7 +77,6 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
@@ -213,6 +211,7 @@ import com.megaplayer.shared.ui.components.BottomSheet
 import com.megaplayer.shared.ui.components.BottomSheetState
 import com.megaplayer.shared.ui.components.COLLAPSED_ANCHOR
 import com.megaplayer.shared.ui.components.CrossfadeArtwork
+import com.megaplayer.shared.ui.components.FilledIconButton
 import com.megaplayer.shared.ui.components.LiquidBackground
 import com.megaplayer.shared.ui.components.LoadingScreen
 import com.megaplayer.shared.ui.components.LocalPlayerAdaptiveBackdrop
@@ -224,6 +223,7 @@ import com.megaplayer.shared.ui.components.PlayerControlColors
 import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PlayerPrimaryControls
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.RecoloredTheme
 import com.megaplayer.shared.ui.components.SheetCollapseBackHandler
 import com.megaplayer.shared.ui.components.SleepTimerDialog
 import com.megaplayer.shared.ui.components.SwipeSongPreview
@@ -2530,7 +2530,7 @@ fun PlayerScreen(
                                                                 hapticManager.perform(HapticEvent.PRESS)
                                                                 onTopCollapse()
                                                             },
-                                                            shapes = IconButtonDefaults.shapes(shape = CircleShape),
+                                                            shapes = playerIconButtonShapes(),
                                                             colors =
                                                                 IconButtonDefaults.filledIconButtonColors(
                                                                     containerColor =
@@ -3326,7 +3326,7 @@ fun PlayerScreen(
                                     }
                                 },
                             ) {
-                                MaterialTheme(colorScheme = playerAppColorScheme) {
+                                RecoloredTheme(colorScheme = playerAppColorScheme) {
                                     val queueBackdropIsDark =
                                         rememberUpdatedState(playerAppColorScheme.surfaceContainerLow.luminance() < 0.5f)
                                     CompositionLocalProvider(
@@ -3435,7 +3435,7 @@ fun PlayerScreen(
                                     playerSafeDrawing().only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
                                 ),
                         ) {
-                            MaterialTheme(colorScheme = playerAppColorScheme) {
+                            RecoloredTheme(colorScheme = playerAppColorScheme) {
                                 CompositionLocalProvider(LocalPlayerAppColorScheme provides playerAppColorScheme) {
                                     BottomSheet(
                                         state = queueSheetState,
@@ -3478,7 +3478,7 @@ fun PlayerScreen(
                         }
                     }
 
-                    MaterialTheme(colorScheme = playerAppColorScheme) {
+                    RecoloredTheme(colorScheme = playerAppColorScheme) {
                         CompositionLocalProvider(LocalPlayerAppColorScheme provides playerAppColorScheme) {
                             PopupVisibility(visible = showPlayerMenu) {
                                 platform.PlayerMenu(

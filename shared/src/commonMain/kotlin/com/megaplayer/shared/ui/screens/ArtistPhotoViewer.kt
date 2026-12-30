@@ -44,10 +44,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -124,6 +121,9 @@ import com.megaplayer.shared.generated.resources.saved
 import com.megaplayer.shared.generated.resources.share
 import com.megaplayer.shared.ui.components.BlurredArtworkBackground
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
+import com.megaplayer.shared.ui.components.FilledTonalButton
+import com.megaplayer.shared.ui.components.FilledTonalIconButton
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.images.ImageLoadingPlaceholder
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.LocalNavSharedTransitionScope
@@ -182,7 +182,7 @@ internal fun isNavTransitionRunning(): Boolean {
 @Composable
 internal fun Modifier.artistPhotoNavOverlayContent(): Modifier {
     val motion = rememberNavigationMotion()
-    if (!motion.enabled || LocalNavigationContainerState.current?.change?.pattern != NavigationPattern.Expressive) return this
+    if (!motion.sharesElements || LocalNavigationContainerState.current?.change?.pattern != NavigationPattern.Expressive) return this
     val transitions = LocalNavSharedTransitionScope.current ?: return this
     val visibility = LocalNavVisibilityScope.current ?: return this
     return with(transitions) {

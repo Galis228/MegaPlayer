@@ -30,19 +30,13 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -76,6 +70,14 @@ import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.youtube.download.DownloadSheet
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.AlertDialog
+import com.megaplayer.shared.ui.components.Button
+import com.megaplayer.shared.ui.components.DropdownMenu
+import com.megaplayer.shared.ui.components.FilledTonalButton
+import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.components.listAppearance
+import com.megaplayer.shared.ui.components.pressEffect
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -125,11 +127,10 @@ fun SectionSwitch(
                             .weight(1f)
                             .height(48.dp)
                             .clip(shape)
-                            .background(color)
                             .selectable(selected = current, role = Role.Tab) {
                                 if (!current) haptics.perform(HapticEvent.TOGGLE_ON)
                                 onSelect(section)
-                            },
+                            }.background(color, shape),
                 ) {
                     Text(
                         section.title,
@@ -189,6 +190,7 @@ internal fun PillChips(
                 modifier =
                     Modifier
                         .height(48.dp)
+                        .pressEffect()
                         .selectable(
                             selected = index == selected,
                             interactionSource = null,
@@ -344,7 +346,7 @@ internal fun VideoCard(
     modifier: Modifier = Modifier,
     onHide: (() -> Unit)? = null,
 ) {
-    Column(modifier.clickable { actions.onVideo(video) }.padding(bottom = 18.dp)) {
+    Column(modifier.listAppearance().clickable { actions.onVideo(video) }.padding(bottom = 18.dp)) {
         Thumbnail(
             video.thumbnail,
             video.length,
@@ -398,6 +400,7 @@ internal fun VideoRow(
 ) {
     Row(
         modifier
+            .listAppearance()
             .fillMaxWidth()
             .clickable { actions.onVideo(video) }
             .padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
@@ -444,6 +447,7 @@ private fun PlaylistRow(
 ) {
     Row(
         Modifier
+            .listAppearance()
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -462,6 +466,7 @@ private fun ChannelCard(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             Modifier
+                .listAppearance()
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -521,10 +526,11 @@ internal fun ShortCard(
 ) {
     Box(
         modifier
+            .listAppearance()
             .aspectRatio(ratio)
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)),
     ) {
         AsyncImage(short.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Column(

@@ -29,14 +29,12 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -78,6 +76,8 @@ import coil3.compose.AsyncImage
 import com.megaplayer.android.LocalMiniPlayerBottomInset
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.utils.startActivitySafely
+import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.loadingShimmer
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.CancellationException

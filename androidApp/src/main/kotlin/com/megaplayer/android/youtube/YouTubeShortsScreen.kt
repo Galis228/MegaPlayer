@@ -36,7 +36,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -106,6 +105,7 @@ import com.megaplayer.android.video.quickStartLoadControl
 import com.megaplayer.android.video.speedLabel
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.ShortsEndAction
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -232,8 +232,9 @@ fun YouTubeShortsScreen(actions: YouTubeActions) {
             viewModel.start(null)
         }
     }
-    BackHandler { actions.onSection(AppSection.YouTube) }
-    DarkStatusBarEffect()
+    val leaving = LocalSectionLeaving.current
+    BackHandler(enabled = !leaving) { actions.onSection(AppSection.YouTube) }
+    if (!leaving) DarkStatusBarEffect()
     OverVideoTheme { ShortsContent(viewModel, actions) }
 }
 
@@ -329,8 +330,9 @@ private fun ShortsFeed(
         }
     }
     // Also stops the sound under a page opened from here.
-    LifecycleResumeEffect(player) {
-        if (!playback.pausedByUser) player.play()
+    val leaving = LocalSectionLeaving.current
+    LifecycleResumeEffect(player, leaving) {
+        if (!playback.pausedByUser && !leaving) player.play()
         onPauseOrDispose { player.pause() }
     }
     LaunchedEffect(playback.playing) {
@@ -340,7 +342,7 @@ private fun ShortsFeed(
             delay(100)
         }
     }
-    HideHeaderWhileWatching(pager, playback)
+    if (!leaving) HideHeaderWhileWatching(pager, playback)
     val view = LocalView.current
     DisposableEffect(view, playback.playing) {
         view.keepScreenOn = playback.playing

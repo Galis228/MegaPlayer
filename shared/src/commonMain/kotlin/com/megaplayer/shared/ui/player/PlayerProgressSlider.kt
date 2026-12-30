@@ -199,7 +199,7 @@ internal fun PlayerProgressSlider(
                 if (isDraggingSliderState.value && canSeek && !isLive && duration > 0L) {
                     val value = sliderValueState.floatValue
                     Logger.d("Haptics", "Trigger PlayerScreen slider release value=$value")
-                    hapticManager.perform(HapticEvent.CONFIRM)
+                    hapticManager.performGesture(HapticEvent.CONFIRM)
                     val seek =
                         PendingSeekPosition(
                             targetMs = (value.coerceIn(0f, 1f).toDouble() * duration).toLong(),

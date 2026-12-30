@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.megaplayer.shared.ui.components.RecoloredTheme
 import com.megaplayer.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 
 internal val YouTubeRed = Color(0xFFFF0033)
@@ -70,7 +71,7 @@ internal fun OverVideoTheme(
 ) {
     val app = MaterialTheme.colorScheme
     val scheme = if (!enabled || app.surface.luminance() < 0.5f) app else LocalPlayerDarkThemeColorScheme.current ?: YouTubeColorScheme
-    MaterialTheme(colorScheme = scheme) {
+    RecoloredTheme(colorScheme = scheme) {
         CompositionLocalProvider(LocalContentColor provides scheme.onSurface, content = content)
     }
 }

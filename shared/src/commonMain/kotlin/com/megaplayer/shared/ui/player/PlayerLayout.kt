@@ -52,7 +52,6 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
@@ -150,6 +149,7 @@ import com.megaplayer.shared.settings.PlayerBackgroundStyle
 import com.megaplayer.shared.settings.PlayerType
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.CrossfadeArtwork
+import com.megaplayer.shared.ui.components.FilledIconButton
 import com.megaplayer.shared.ui.components.PlayerConnectedButtonGroup
 import com.megaplayer.shared.ui.components.PlayerGroupToggleButton
 import com.megaplayer.shared.ui.components.PlayerLikeShareButtons
@@ -946,7 +946,7 @@ internal fun LandscapePlayerContent(
                     hapticManager.perform(HapticEvent.PRESS)
                     onShowPlayerMenu()
                 },
-                shapes = IconButtonDefaults.shapes(shape = CircleShape),
+                shapes = playerIconButtonShapes(),
                 colors =
                     IconButtonDefaults.filledIconButtonColors(
                         containerColor = playerInactiveControlContainerColor(),
@@ -1716,7 +1716,7 @@ private fun LyricsHeaderButton(
             hapticManager.perform(HapticEvent.PRESS)
             onClick()
         },
-        shapes = IconButtonDefaults.shapes(shape = CircleShape),
+        shapes = playerIconButtonShapes(),
         colors =
             IconButtonDefaults.filledIconButtonColors(
                 containerColor = playerInactiveControlContainerColor(),

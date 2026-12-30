@@ -18,15 +18,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,7 +45,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.AlertDialog
+import com.megaplayer.shared.ui.components.FilledTonalButton
 import com.megaplayer.shared.ui.components.SeeAllButton
+import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.components.listAppearance
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Screen
 import kotlinx.coroutines.CancellationException
@@ -285,7 +286,7 @@ internal fun SmallCard(
     sponsorsOnly: Boolean = false,
     onClick: () -> Unit,
 ) {
-    Column(Modifier.width(156.dp).clickable(onClick = onClick)) {
+    Column(Modifier.listAppearance().width(156.dp).clickable(onClick = onClick)) {
         Thumbnail(picture, badge, RoundedCornerShape(10.dp), Modifier.fillMaxWidth(), progress = watched?.let { it / 100f })
         Text(
             title,

@@ -1,6 +1,7 @@
 package com.megaplayer.shared.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +36,9 @@ import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import com.megaplayer.shared.settings.AnimationStrength
+import com.megaplayer.shared.settings.PopupAnimation
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.navigation.LocalNavigationContainerState
 import com.megaplayer.shared.ui.navigation.NavigationPopupOrigin
 import com.megaplayer.shared.ui.navigation.blockInput
@@ -48,10 +52,21 @@ import androidx.compose.ui.window.Popup as PlatformPopup
 internal class PopupSession {
     val state = PopupTransitionState()
     val alpha = Animatable(0f)
-    val scale = Animatable(0.95f)
+    val hiddenScale = popupHiddenScale(Settings.shared.popupAnimation, Settings.shared.animationStrength)
+    val scale = Animatable(hiddenScale)
     val sheetVisible = mutableStateOf(false)
     var origin: NavigationPopupOrigin? = null
 }
+
+internal fun popupHiddenScale(
+    animation: PopupAnimation,
+    strength: AnimationStrength,
+): Float =
+    when {
+        animation != PopupAnimation.SCALE_FADE -> 1f
+        strength == AnimationStrength.EXTRA -> 0.88f
+        else -> 0.95f
+    }
 
 internal val LocalPopupSession = staticCompositionLocalOf<PopupSession?> { null }
 
@@ -74,13 +89,14 @@ private fun rememberPopupSession(visible: Boolean): PopupSession {
     val session = remember { PopupSession() }
     val containers = LocalNavigationContainerState.current
     if (session.state.request(visible) && visible) session.origin = containers?.takePopupSource()
-    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val animated = Settings.shared.popupAnimation != PopupAnimation.NONE
+    val effects = if (animated) MaterialTheme.motionScheme.fastEffectsSpec<Float>() else snap()
     val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     LaunchedEffect(visible) {
         session.state.animate {
             coroutineScope {
                 launch { session.alpha.animateTo(if (visible) 1f else 0f, effects) }
-                launch { session.scale.animateTo(if (visible) 1f else 0.95f, spatial) }
+                launch { session.scale.animateTo(if (visible) 1f else session.hiddenScale, spatial) }
             }
         }
     }

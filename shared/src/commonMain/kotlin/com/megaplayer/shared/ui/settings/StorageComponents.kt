@@ -17,15 +17,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -56,6 +53,9 @@ import com.megaplayer.shared.generated.resources.size_used
 import com.megaplayer.shared.generated.resources.storage_in_total
 import com.megaplayer.shared.storage.storageUsageFraction
 import com.megaplayer.shared.ui.components.AlertDialog
+import com.megaplayer.shared.ui.components.Button
+import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.OutlinedButton
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.utils.rememberFileSizeFormatter

@@ -37,7 +37,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -63,6 +62,7 @@ import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.android.youtube.download.offlineItems
 import com.megaplayer.android.youtube.download.savedPage
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 
 /** What is written under the video being watched. */

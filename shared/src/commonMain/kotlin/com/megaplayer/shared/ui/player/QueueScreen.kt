@@ -54,7 +54,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -155,8 +154,10 @@ import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.AiBadge
 import com.megaplayer.shared.ui.components.ChipShelf
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.LocalPlayerAppColorScheme
 import com.megaplayer.shared.ui.components.PlayerMenuAction
+import com.megaplayer.shared.ui.components.RecoloredTheme
 import com.megaplayer.shared.ui.components.ReorderMenu
 import com.megaplayer.shared.ui.components.SwipeActionBackground
 import com.megaplayer.shared.ui.components.aiLabeledIds
@@ -1845,7 +1846,7 @@ fun QueueScreen(
         val song = viewModel.getQueueSong(menuEntryKey)
         if (track != null && song != null) {
             val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
-            MaterialTheme(colorScheme = appColorScheme) {
+            RecoloredTheme(colorScheme = appColorScheme) {
                 platform.QueueMenu(
                     song = song.copy(thumbnail = track.thumbnailUrl ?: song.thumbnail),
                     isLiked = track.isLiked,

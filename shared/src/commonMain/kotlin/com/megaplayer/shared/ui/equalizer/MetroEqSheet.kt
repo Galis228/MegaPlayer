@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import com.megaplayer.shared.generated.resources.back
 import com.megaplayer.shared.generated.resources.equalizer
 import com.megaplayer.shared.generated.resources.playback_speed
 import com.megaplayer.shared.generated.resources.tempo_and_pitch
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.ModalBottomSheet
 import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
 import com.megaplayer.shared.ui.components.SheetCloseButton

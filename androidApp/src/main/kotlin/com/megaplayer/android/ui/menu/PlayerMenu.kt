@@ -35,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -104,6 +103,7 @@ import com.megaplayer.shared.ui.components.PlayerMenuPrimaryActions
 import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.SleepTimerDialog
 import com.megaplayer.shared.ui.components.TempoPitchControls
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.isDislikedAsState
 import com.megaplayer.shared.ui.components.rememberModalSheetState
 import com.megaplayer.shared.ui.equalizer.EqualizerDialog

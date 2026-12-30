@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +40,7 @@ import com.megaplayer.shared.generated.resources.copy
 import com.megaplayer.shared.generated.resources.devtools_playback_log_count
 import com.megaplayer.shared.generated.resources.devtools_playback_log_title
 import com.megaplayer.shared.generated.resources.share
+import com.megaplayer.shared.ui.components.FilledTonalIconButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.youtube.playback.PlaybackEventLog

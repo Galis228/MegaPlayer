@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -55,6 +54,7 @@ import com.megaplayer.shared.state.SongLikeState
 import com.megaplayer.shared.ui.components.CollectionPreviews
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
 import com.megaplayer.shared.ui.components.PopupContent
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.isLikedAsState
 import com.megaplayer.shared.ui.screens.ArtistScreen
 import com.megaplayer.shared.utils.ShareUrls

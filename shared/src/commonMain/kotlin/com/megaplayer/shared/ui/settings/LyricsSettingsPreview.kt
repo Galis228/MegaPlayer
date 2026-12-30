@@ -15,7 +15,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -53,6 +52,7 @@ import com.megaplayer.shared.repository.LYRICS_PREVIEW_VIDEO_ID
 import com.megaplayer.shared.repository.LyricsRepository
 import com.megaplayer.shared.repository.isLocalLyricsProvider
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.lyrics.LyricsView
 import com.megaplayer.shared.ui.components.withPlaybackAnimationFrame
 import com.megaplayer.shared.viewmodels.PlayerViewModel

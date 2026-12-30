@@ -58,6 +58,7 @@ import coil3.compose.rememberConstraintsSizeResolver
 import coil3.decode.DataSource
 import coil3.request.ImageRequest
 import coil3.size.Scale
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.player.LocalPlayerTrackArtwork
 import com.megaplayer.shared.ui.player.ShareMiniPlayerArtwork
@@ -81,7 +82,7 @@ fun CrossfadeArtwork(
     mix: Boolean = false,
 ) {
     val covers = if (mix && nextUrl != null) rememberMixCovers(progress) else null
-    val crossfadeProgress = { if (nextUrl == null) 0f else progress().coerceIn(0f, 1f) }
+    val crossfadeProgress = { artworkBlend(nextUrl, progress()) }
     Box(modifier, contentAlignment = Alignment.Center) {
         LoadingArtwork(
             url = currentUrl,
@@ -108,6 +109,17 @@ fun CrossfadeArtwork(
         }
     }
 }
+
+private fun artworkBlend(
+    nextUrl: String?,
+    progress: Float,
+): Float =
+    when {
+        nextUrl == null -> 0f
+        Settings.shared.artworkTransition -> progress.coerceIn(0f, 1f)
+        progress < 0.5f -> 0f
+        else -> 1f
+    }
 
 /**
  * Places the two covers of a Mix blend: the outgoing one shrinks into the bottom left while the incoming one appears in
@@ -167,7 +179,8 @@ private fun rememberMixCovers(progress: () -> Float): MixCovers {
     val covers = remember { MixCovers(Animatable(if (progress() < 0.1f) 0f else 1f)) }
     LaunchedEffect(covers, reducedMotion) {
         snapshotFlow { if (latest() < 0.9f) 1f else 2f }.collectLatest { target ->
-            covers.stage.animateTo(target, if (reducedMotion) snap() else tween(MIX_MOVE_MS, easing = FastOutSlowInEasing))
+            val still = reducedMotion || !Settings.shared.artworkTransition
+            covers.stage.animateTo(target, if (still) snap() else tween(MIX_MOVE_MS, easing = FastOutSlowInEasing))
         }
     }
     return covers
@@ -239,7 +252,7 @@ private fun LoadingArtwork(
     val imageAlpha by animateFloatAsState(
         targetValue = if (loaded) 1f else 0f,
         animationSpec =
-            if (!animate || (state as? AsyncImagePainter.State.Success)?.result?.dataSource ==
+            if (!animate || !Settings.shared.artworkTransition || (state as? AsyncImagePainter.State.Success)?.result?.dataSource ==
                 DataSource.MEMORY_CACHE
             ) {
                 snap()

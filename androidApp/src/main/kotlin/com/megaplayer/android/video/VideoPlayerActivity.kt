@@ -12,7 +12,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.runtime.getValue
@@ -25,6 +24,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.RecoloredTheme
 
 /** The player for videos from the phone. The ones from YouTube play in [VideoSheet], inside the app. */
 @UnstableApi
@@ -105,7 +105,7 @@ class VideoPlayerActivity : ComponentActivity() {
         setContent {
             val context = LocalContext.current
             val dynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-            MaterialTheme(colorScheme = if (dynamic) dynamicDarkColorScheme(context) else darkColorScheme()) {
+            RecoloredTheme(colorScheme = if (dynamic) dynamicDarkColorScheme(context) else darkColorScheme()) {
                 BackHandler(onBack = host::onBack)
                 PlayerScreen(player, host, youTube = null, compact = false, pictureOnly = inPip)
             }
