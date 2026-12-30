@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -98,6 +97,7 @@ import com.megaplayer.android.youtube.shareUrl
 import com.megaplayer.android.youtube.toMediaItem
 import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.theme.AppMotionDurationScale
 import kotlinx.coroutines.CancellationException

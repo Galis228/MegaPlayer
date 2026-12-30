@@ -34,7 +34,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -123,6 +122,7 @@ import com.megaplayer.shared.state.toggleArtistSubscription
 import com.megaplayer.shared.ui.components.BlurredArtworkBackground
 import com.megaplayer.shared.ui.components.BottomSheetState
 import com.megaplayer.shared.ui.components.CrossfadeArtwork
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.LiveBadge
 import com.megaplayer.shared.ui.components.MiniPlayerActions
 import com.megaplayer.shared.ui.components.PlayerSheetSurface
@@ -347,7 +347,7 @@ fun MiniPlayer(
                 playerConnection.skipToNext()
             },
             onClose = {
-                hapticManager.performGesture(HapticEvent.CONFIRM)
+                hapticManager.perform(HapticEvent.CONFIRM)
                 onClose()
             },
             isMuted = isMuted,
