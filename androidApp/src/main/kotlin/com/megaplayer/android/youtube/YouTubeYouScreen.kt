@@ -18,14 +18,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -37,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,7 +46,9 @@ import com.megaplayer.android.ui.component.tabContentTopPadding
 import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.components.AlertDialog
+import com.megaplayer.shared.ui.components.FilledTonalButton
 import com.megaplayer.shared.ui.components.SeeAllButton
+import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.listAppearance
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.Screen
@@ -147,7 +146,6 @@ fun YouTubeYouScreen(
         viewModel.update()
         onPauseOrDispose { }
     }
-    val context = LocalContext.current
     val listState = rememberLazyListState()
     LaunchedEffect(listState) {
         YouTubeSection.scrollToTop.collect { if (it == Screen.YouTubeYou) listState.animateScrollToItem(0) }
@@ -173,7 +171,9 @@ fun YouTubeYouScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         items(viewModel.history, key = { it.id }) { video ->
-                            SmallCard(video.title, video.channel, video.thumbnail, video.length, video.watched) { actions.onVideo(video) }
+                            SmallCard(video.title, video.channel, video.thumbnail, video.length, video.watched, video.sponsorsOnly) {
+                                actions.onVideo(video)
+                            }
                         }
                     }
                 }
@@ -200,7 +200,7 @@ fun YouTubeYouScreen(
                         Line(YouTubeIcons.ThumbUpOutlined, "Понравившиеся") { actions.onPlaylist(YouTubePlaylist("LL", "Понравившиеся")) }
                     }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    SponsorBlockLine(YouTubeSponsorBlock.enabled(context)) { YouTubeSponsorBlock.setEnabled(context, it) }
+                    SponsorBlockLine(Settings.shared.youtubeSponsorBlock) { Settings.shared.youtubeSponsorBlock = it }
                     DeviceVideosAndSettings(links)
                 }
             }
@@ -283,6 +283,7 @@ internal fun SmallCard(
     picture: String?,
     badge: String,
     watched: Int? = null,
+    sponsorsOnly: Boolean = false,
     onClick: () -> Unit,
 ) {
     Column(Modifier.listAppearance().width(156.dp).clickable(onClick = onClick)) {
@@ -303,6 +304,7 @@ internal fun SmallCard(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        if (sponsorsOnly) SponsorsOnlyLabel()
     }
 }
 

@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import androidx.core.content.edit
+import com.megaplayer.shared.settings.Settings
 
 data class VideoItem(
     val id: Long,
@@ -119,8 +120,14 @@ object ResumeStore {
         }
     }
 
-    /** Where to start a file: the saved spot, or the beginning if barely started or already watched. */
+    /** Where to start a file: the saved spot, or the beginning if that is chosen in the settings. */
     fun startPosition(
+        context: Context,
+        uri: Uri,
+    ): Long = if (Settings.shared.videoResume) savedPosition(context, uri) else 0L
+
+    /** The saved spot, or the beginning if barely started or already watched. */
+    fun savedPosition(
         context: Context,
         uri: Uri,
     ): Long =
@@ -145,27 +152,6 @@ object VideoSettings {
     private const val PREFS = "video_settings"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
-    fun backgroundPlay(context: Context) = prefs(context).getBoolean("background_play", false)
-
-    fun setBackgroundPlay(
-        context: Context,
-        value: Boolean,
-    ) = prefs(context).edit { putBoolean("background_play", value) }
-
-    fun autoPip(context: Context) = prefs(context).getBoolean("auto_pip", true)
-
-    fun setAutoPip(
-        context: Context,
-        value: Boolean,
-    ) = prefs(context).edit { putBoolean("auto_pip", value) }
-
-    fun librarySort(context: Context): String? = prefs(context).getString("library_sort", null)
-
-    fun setLibrarySort(
-        context: Context,
-        value: String,
-    ) = prefs(context).edit { putString("library_sort", value) }
 
     fun seekStepSec(context: Context) = prefs(context).getInt("seek_step", 10)
 

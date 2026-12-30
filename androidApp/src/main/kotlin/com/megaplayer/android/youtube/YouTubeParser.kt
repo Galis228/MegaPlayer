@@ -8,6 +8,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import java.net.URLDecoder
+import kotlin.io.encoding.Base64
 
 /**
  * Reads the web version of YouTube. Lists are found by the names of their entries instead of full paths,
@@ -381,6 +382,7 @@ internal object YouTubeParser {
             title = text["primaryText"]["content"].string().orEmpty(),
             views = text["secondaryText"]["content"].string().orEmpty(),
             thumbnail = entry["thumbnailViewModel"].first("sources").image() ?: entry["thumbnail"]["sources"].image() ?: thumbnailUrl(id),
+            sponsorsOnly = isSponsorsOnly(entry),
         )
     }
 
@@ -398,29 +400,236 @@ internal object YouTubeParser {
     ): YouTubeChannelPage {
         val header = root["header"]
         val pageHeader = header.first("pageHeaderViewModel")
+        // Older answers have the first of these headers, the channels made by YouTube itself still have the second.
+        val old = header["c4TabbedHeaderRenderer"] ?: header.first("topicChannelDetailsRenderer")
         val metadata = root["metadata"]["channelMetadataRenderer"]
-        val facts = metadataRows(pageHeader["metadata"]).flatten().filterNot { it.startsWith("@") }
-        val sorts =
-            root["contents"].all("chipViewModel").mapNotNull { chip ->
-                val token = chip["tapCommand"].first("continuationCommand")["token"].string() ?: return@mapNotNull null
-                YouTubeSort(chip["text"].string().orEmpty(), token, chip["selected"].boolean())
+        val rows = metadataRows(pageHeader["metadata"]).flatten()
+        val facts =
+            rows.filterNot { it.startsWith("@") }.ifEmpty {
+                listOf((old["subscriberCountText"] ?: old["subtitle"]).text(), old["videosCountText"].text()).filter(String::isNotBlank)
             }
+        val handle =
+            rows.firstOrNull { it.startsWith("@") }
+                ?: old["channelHandleText"].text().ifBlank { null }
+                ?: metadata["vanityChannelUrl"]
+                    .string()
+                    ?.substringAfterLast('/')
+                    ?.takeIf { it.startsWith("@") }
         val channel =
             YouTubeChannel(
                 id = channelId,
                 name = metadata["title"].string() ?: header["pageHeaderRenderer"]["pageTitle"].string().orEmpty(),
-                avatar = pageHeader["image"].first("sources").image() ?: metadata["avatar"]["thumbnails"].image(),
+                avatar =
+                    pageHeader["image"].first("sources").image()
+                        ?: old["avatar"]["thumbnails"].image()
+                        ?: metadata["avatar"]["thumbnails"].image(),
                 subscribers = facts.firstOrNull().orEmpty(),
                 subscribed = subscribed(root),
             )
         return YouTubeChannelPage(
             channel = channel,
-            banner = pageHeader["banner"].first("sources").image(),
+            banner = pageHeader["banner"].first("sources").image() ?: old["banner"]["thumbnails"].image(),
             videoCount = facts.getOrNull(1).orEmpty(),
-            sorts = sorts,
+            sorts = sorts(root),
             videos = page(root["contents"]).withChannel(channel),
+            handle = handle.orEmpty(),
+            verified =
+                pageHeader["title"].all("imageName").any { it.string() in VERIFIED_ICONS } ||
+                    old["badges"].all("style").any { it.string()?.contains("VERIFIED") == true },
+            description =
+                metadata["description"].string()?.trim()?.ifBlank { null }
+                    ?: pageHeader["description"]
+                        .first("description")["content"]
+                        .string()
+                        .orEmpty()
+                        .trim(),
+            links =
+                pageHeader["attribution"]["attributionViewModel"].let { links ->
+                    listOf(links["text"], links["suffix"]).mapNotNull { it["content"].string()?.trim()?.ifBlank { null } }.joinToString(" ")
+                },
+            aboutToken =
+                listOf(pageHeader["description"], pageHeader["attribution"]).firstNotNullOfOrNull {
+                    it.first("showEngagementPanelEndpoint").first("continuationCommand")["token"].string()
+                },
+            tabs = tabs(root),
+            selected = root["contents"].all("tabRenderer").firstOrNull { it["selected"].boolean() }?.let { channelTab(it["endpoint"]) },
         )
     }
+
+    private fun tabs(root: JsonObject): Map<YouTubeChannelTab, String> =
+        root["contents"]
+            .all("tabRenderer")
+            .mapNotNull { tab ->
+                val params = tab["endpoint"]["browseEndpoint"]["params"].string() ?: return@mapNotNull null
+                channelTab(tab["endpoint"])?.let { it to URLDecoder.decode(params, "UTF-8") }
+            }.toMap()
+
+    /** The tab that [endpoint] of a channel opens. Its parameters begin with the name of the tab, whatever the language is. */
+    private fun channelTab(endpoint: JsonElement?): YouTubeChannelTab? {
+        val params = endpoint["browseEndpoint"]["params"].string() ?: return null
+        val bytes =
+            runCatching {
+                Base64.UrlSafe.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(URLDecoder.decode(params, "UTF-8"))
+            }.getOrNull() ?: return null
+        // Field 2 of a protobuf message: its number, the length and the text.
+        if (bytes.size < 2 || bytes[0] != TAB_FIELD || bytes[1] !in 1..bytes.size - 2) return null
+        val key = bytes.decodeToString(2, 2 + bytes[1])
+        return if (key == "community") YouTubeChannelTab.Posts else YouTubeChannelTab.entries.firstOrNull { it.key == key }
+    }
+
+    /** The orders offered above a list of a channel. */
+    fun sorts(root: JsonObject): List<YouTubeSort> {
+        val new =
+            root["contents"].all("chipViewModel").mapNotNull { chip ->
+                val token = chip["tapCommand"].first("continuationCommand")["token"].string() ?: return@mapNotNull null
+                YouTubeSort(chip["text"].string().orEmpty(), token, chip["selected"].boolean())
+            }
+        return new.ifEmpty {
+            root["contents"].all("chipCloudChipRenderer").mapNotNull { chip ->
+                val token = chip["navigationEndpoint"].first("continuationCommand")["token"].string() ?: return@mapNotNull null
+                YouTubeSort(chip["text"].text(), token, chip["isSelected"].boolean())
+            }
+        }
+    }
+
+    /** The first page of a channel or its posts: the trailer, titled shelves and posts in their order. */
+    fun channelItems(
+        root: JsonElement?,
+        channel: YouTubeChannel,
+    ): YouTubePage {
+        val items = mutableListOf<YouTubeItem>()
+        var continuation: String? = null
+        walk(root) { key, value ->
+            val item =
+                when (key) {
+                    "channelVideoPlayerRenderer" -> trailer(value)
+                    "channelFeaturedContentRenderer", "shelfRenderer", "richShelfRenderer", "reelShelfRenderer" -> shelf(value, channel)
+                    "backstagePostRenderer", "postRenderer" -> post(value)
+                    "gridChannelRenderer", "channelRenderer" -> channel(value)
+                    "videoRenderer", "compactVideoRenderer", "gridVideoRenderer" -> video(value)
+                    "lockupViewModel" -> lockup(value) ?: shortLockup(value)
+                    "shortsLockupViewModel" -> short(value)
+                    "continuationItemRenderer" -> null.also { continuation = continuationToken(value) ?: continuation }
+                    else -> return@walk true
+                }
+            item?.let(items::add)
+            false
+        }
+        return YouTubePage(items.distinctBy { it::class to it.id }, continuation).withChannel(channel)
+    }
+
+    private fun trailer(entry: JsonElement): YouTubeTrailer? {
+        val id = entry["videoId"].string() ?: return null
+        return YouTubeTrailer(
+            video =
+                YouTubeVideo(
+                    id = id,
+                    title = entry["title"].text(),
+                    thumbnail = thumbnailUrl(id),
+                    views = entry["viewCountText"].text(),
+                    age = entry["publishedTimeText"].text(),
+                ),
+            description = entry["description"].text().trim(),
+        )
+    }
+
+    private fun shelf(
+        entry: JsonElement,
+        channel: YouTubeChannel,
+    ): YouTubeShelf? {
+        val items = channelItems(entry["content"] ?: entry["contents"] ?: entry["items"], channel).items
+        if (items.isEmpty()) return null
+        val title = entry["title"].text()
+        val endpoint =
+            entry["endpoint"] ?: (entry["title"]["runs"] as? JsonArray)?.firstNotNullOfOrNull { it["navigationEndpoint"] }
+        val target = endpoint["browseEndpoint"]["browseId"].string()
+        return YouTubeShelf(
+            // Two shelves of one channel may have the same title.
+            id = "$title:${items.first().id}",
+            title = title,
+            items = items,
+            playlistId = target?.takeIf { it.startsWith("VL") }?.removePrefix("VL"),
+            tab = if (target == channel.id) channelTab(endpoint) else null,
+        )
+    }
+
+    /** Some shelves have short videos among the ordinary ones, written in the same way. */
+    private fun shortLockup(entry: JsonElement): YouTubeShort? {
+        if (entry["contentType"].string() != "LOCKUP_CONTENT_TYPE_SHORT") return null
+        val id = entry["contentId"].string() ?: return null
+        val metadata = entry["metadata"]["lockupMetadataViewModel"]
+        return YouTubeShort(
+            id = id,
+            title = metadata["title"]["content"].string().orEmpty(),
+            views =
+                metadataRows(metadata["metadata"])
+                    .lastOrNull()
+                    ?.firstOrNull()
+                    .orEmpty(),
+            thumbnail = entry["contentImage"].first("sources").image() ?: thumbnailUrl(id),
+            sponsorsOnly = isSponsorsOnly(entry),
+        )
+    }
+
+    private fun post(entry: JsonElement): YouTubePost? {
+        val attachment = entry["backstageAttachment"]
+        val poll = attachment["pollRenderer"]
+        var text = ""
+        val links = mutableListOf<YouTubeLink>()
+        (entry["contentText"]["runs"] as? JsonArray).orEmpty().forEach { run ->
+            val part = run["text"].string().orEmpty()
+            val target = linkTarget(run["navigationEndpoint"], null)
+            if (target != null && part.isNotEmpty()) links += YouTubeLink(text.length, text.length + part.length, target)
+            text += part
+        }
+        return YouTubePost(
+            id = entry["postId"].string() ?: return null,
+            author = entry["authorText"].text(),
+            avatar = entry["authorThumbnail"]["thumbnails"].image(),
+            text = text.ifEmpty { entry["contentText"].text() },
+            links = links,
+            age = entry["publishedTimeText"].text(),
+            likes = entry["voteCount"].text(),
+            comments = entry["actionButtons"].first("replyButton").first("buttonRenderer")["text"].text(),
+            images = attachment.all("backstageImageRenderer").mapNotNull { it["image"]["thumbnails"].image() },
+            video = attachment["videoRenderer"]?.let(::video) ?: attachment["lockupViewModel"]?.let(::lockup) as? YouTubeVideo,
+            choices = (poll["choices"] as? JsonArray).orEmpty().map { it["text"].text() }.filter(String::isNotBlank),
+            votes = poll["totalVotes"].text(),
+        )
+    }
+
+    fun channelAbout(root: JsonObject): YouTubeChannelAbout {
+        val about = root.first("aboutChannelViewModel") ?: return oldAbout(root.first("channelAboutFullMetadataRenderer"))
+        return YouTubeChannelAbout(
+            description = about["description"].string().orEmpty().trim(),
+            links =
+                about["links"].all("channelExternalLinkViewModel").mapNotNull { entry ->
+                    val label = entry["link"]["content"].string().orEmpty()
+                    val url = entry["link"].first("urlEndpoint")["url"].string() ?: return@mapNotNull null
+                    YouTubeChannelLink(entry["title"]["content"].string().orEmpty().ifBlank { label }, label, directUrl(url))
+                },
+            joined = about["joinedDateText"]["content"].string().orEmpty(),
+            country = about["country"].string().orEmpty(),
+            views = about["viewCountText"].string().orEmpty(),
+            subscribers = about["subscriberCountText"].string().orEmpty(),
+            videoCount = about["videoCountText"].string().orEmpty(),
+            address = about["canonicalChannelUrl"].string().orEmpty(),
+        )
+    }
+
+    private fun oldAbout(about: JsonElement?): YouTubeChannelAbout =
+        YouTubeChannelAbout(
+            description = about["description"].text().trim(),
+            links =
+                (about["primaryLinks"] as? JsonArray).orEmpty().mapNotNull { entry ->
+                    val url = directUrl(entry["navigationEndpoint"]["urlEndpoint"]["url"].string() ?: return@mapNotNull null)
+                    YouTubeChannelLink(entry["title"].text().ifBlank { url }, url, url)
+                },
+            joined = about["joinedDateText"].text(),
+            country = about["country"].text(),
+            views = about["viewCountText"].text(),
+            address = about["canonicalChannelUrl"].string().orEmpty(),
+        )
 
     fun playlistPage(root: JsonObject): YouTubePlaylistPage =
         YouTubePlaylistPage(
@@ -433,7 +642,9 @@ internal object YouTubeParser {
     private fun video(entry: JsonElement): YouTubeVideo? {
         val id = entry["videoId"].string() ?: return null
         // Premieres and planned streams cannot be watched yet.
-        if (entry["upcomingEventData"] != null || entry["isPlayable"]?.let { !it.boolean() } == true) return null
+        val sponsorsOnly = isSponsorsOnly(entry)
+        if (entry["upcomingEventData"] != null) return null
+        if (!sponsorsOnly && entry["isPlayable"]?.let { !it.boolean() } == true) return null
         val owner = entry["ownerText"] ?: entry["shortBylineText"] ?: entry["longBylineText"]
         val live = entry["badges"].all("metadataBadgeRenderer").any { it["style"].string()?.contains("LIVE_NOW") == true }
         return YouTubeVideo(
@@ -447,10 +658,20 @@ internal object YouTubeParser {
             age = entry["publishedTimeText"].text(),
             length = entry["lengthText"].text(),
             isLive = live,
+            sponsorsOnly = sponsorsOnly,
             watched = watched(entry.first("thumbnailOverlayResumePlaybackRenderer")["percentDurationWatched"]),
             dismissToken = dismissToken(entry),
         )
     }
+
+    /** Told by the style of the badge, because its text depends on the language. */
+    private fun isSponsorsOnly(entry: JsonElement): Boolean =
+        entry.all("badgeViewModel").any { it["badgeStyle"].string() == "BADGE_MEMBERS_ONLY" } ||
+            entry.all("metadataBadgeRenderer").any { it["style"].string() == "BADGE_STYLE_TYPE_MEMBERS_ONLY" }
+
+    /** Whether the answer of the player refuses the video because it is only for paying members of the channel. */
+    fun refusedForSponsors(root: JsonObject): Boolean =
+        root["playabilityStatus"]["errorScreen"].first("offerId").string() == "sponsors_only_video"
 
     private fun watched(percent: JsonElement?): Int? = (percent as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 }
 
@@ -500,6 +721,7 @@ internal object YouTubeParser {
                     age = facts.getOrNull(1).orEmpty(),
                     length = length.orEmpty(),
                     isLive = live,
+                    sponsorsOnly = isSponsorsOnly(entry),
                     watched = watched(entry["contentImage"].first("thumbnailOverlayProgressBarViewModel")["startPercent"]),
                     dismissToken = dismissToken(entry),
                 )
@@ -596,6 +818,8 @@ internal object YouTubeParser {
     }
 
     private const val MAX_IMAGE_WIDTH = 1300
+    private const val TAB_FIELD: Byte = 0x12
+    private val VERIFIED_ICONS = setOf("CHECK_CIRCLE_FILLED", "AUDIO_BADGE")
     private val CHAPTER_MARKERS = listOf("DESCRIPTION_CHAPTERS", "AUTO_CHAPTERS")
     private val CHAPTER_PANELS =
         listOf("engagement-panel-macro-markers-description-chapters", "engagement-panel-macro-markers-auto-chapters")
@@ -609,10 +833,12 @@ internal fun YouTubePage.withChannel(channel: YouTubeChannel): YouTubePage =
     copy(
         items =
             items.map { item ->
-                if (item is YouTubeVideo && item.channel.isBlank()) {
-                    item.copy(channel = channel.name, channelId = channel.id, channelAvatar = channel.avatar)
-                } else {
-                    item
+                when {
+                    item is YouTubeVideo && item.channel.isBlank() -> item.of(channel)
+                    item is YouTubeTrailer -> item.copy(video = item.video.of(channel))
+                    else -> item
                 }
             },
     )
+
+private fun YouTubeVideo.of(channel: YouTubeChannel) = copy(channel = channel.name, channelId = channel.id, channelAvatar = channel.avatar)

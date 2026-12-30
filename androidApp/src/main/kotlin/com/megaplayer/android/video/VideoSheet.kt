@@ -182,7 +182,7 @@ private fun VideoSheetContent(
     fun updatePip() {
         val picture = pictureAt?.takeIf { it.isAttached }?.boundsInWindow()
         val source = picture?.let { Rect(it.left.roundToInt(), it.top.roundToInt(), it.right.roundToInt(), it.bottom.roundToInt()) }
-        videoWindow.updatePip(player, auto = InAppVideo.visible && VideoSettings.autoPip(activity) && player.isPlaying, source)
+        videoWindow.updatePip(player, auto = InAppVideo.visible && Settings.shared.videoAutoPip && player.isPlaying, source)
     }
 
     DisposableEffect(player) {
@@ -523,7 +523,7 @@ private fun WindowEffects(
         // Newer versions of Android do this by themselves.
         val leaving =
             Runnable {
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && VideoSettings.autoPip(activity) && player.isPlaying) {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && Settings.shared.videoAutoPip && player.isPlaying) {
                     videoWindow.enterPip(player)
                 }
             }
