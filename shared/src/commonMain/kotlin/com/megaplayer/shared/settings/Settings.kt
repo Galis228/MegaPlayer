@@ -87,7 +87,6 @@ import com.megaplayer.shared.constants.EqualizerProfilesJsonKey
 import com.megaplayer.shared.constants.ExplicitOnlyKey
 import com.megaplayer.shared.constants.ExpressiveMiniPlayerArtworkPlaybackKey
 import com.megaplayer.shared.constants.ExpressiveMiniPlayerCookieArtworkKey
-import com.megaplayer.shared.constants.ExpressiveMiniPlayerShapeMotionKey
 import com.megaplayer.shared.constants.FloatingNavBarKey
 import com.megaplayer.shared.constants.FloatingTopBarKey
 import com.megaplayer.shared.constants.ForceBottomNavBarKey
@@ -399,7 +398,6 @@ class Settings(
     var showExpressiveMiniPlayerProgress by preference(ShowExpressiveMiniPlayerProgressKey, false)
     var expressiveMiniPlayerArtworkPlayback by preference(ExpressiveMiniPlayerArtworkPlaybackKey, false)
     var expressiveMiniPlayerCookieArtwork by preference(ExpressiveMiniPlayerCookieArtworkKey, true)
-    var expressiveMiniPlayerShapeMotion by preference(ExpressiveMiniPlayerShapeMotionKey, true)
 
     var miniplayerFocusMode by preference(false)
     var miniPlayerBackgroundStyle by preference("DEFAULT")

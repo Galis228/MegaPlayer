@@ -25,10 +25,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -451,7 +449,7 @@ private fun PlayerGesturePreview() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.size(40.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(colors.primary))
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).background(colors.primary))
             Tag("← →", settings.miniPlayerSwipeTracks)
             Tag(stringResource(Res.string.gestures_zone_open), settings.miniPlayerSwipeExpand)
             Tag(stringResource(Res.string.gestures_zone_dismiss), settings.miniPlayerSwipeDismiss)

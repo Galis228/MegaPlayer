@@ -1,6 +1,6 @@
 # Agent guide
 
-MegaPlayer is a YouTube Music client for Android and iOS.
+MegaPlayer is an Android player for YouTube Music, YouTube with Shorts, and videos stored on the phone.
 
 ## One task per PR
 
@@ -29,7 +29,6 @@ Do not propose or implement these additions:
 - Music alarms.
 - New-music notifications.
 - Multiple queues.
-- Listen Together profile pictures taken directly from local storage without uploading them.
 - Tizen TV support.
 - A web/browser client.
 - Audio visualizers.
@@ -62,14 +61,13 @@ Explain this policy and ask for a maintainer decision before coding a rejected f
 - **No inline fully qualified class names.** Always use proper `import` statements. Never write `com.megaplayer.shared.viewmodels.UserPlaylist` inline; import it and use `UserPlaylist`.
 - **No foreign strings in resource files.** Each `values-XX/strings.xml` must contain only text in language XX. The base `values/strings.xml` must contain only English. Never mix languages across resource files (e.g. no Italian in `values/strings.xml`, no English in `values-it/strings.xml`).
 - **Content language must respect user settings.** When `contentLanguage` or `contentCountry` is set to `SYSTEM`, use the JVM system locale. When set to a specific code, use that code. Never silently fall back to English.
-- **Shared strings:** Android and iOS string resources live only in `shared/src/commonMain/composeResources/values*/strings.xml`. Shared Compose code uses `com.megaplayer.shared.generated.resources.Res`; Android gets a generated subset containing only the keys it references (see `docs/strings.md`).
+- **Shared strings:** String resources live only in `shared/src/commonMain/composeResources/values*/strings.xml`. Shared Compose code uses `com.megaplayer.shared.generated.resources.Res`; Android gets a generated subset containing only the keys it references (see `docs/strings.md`).
 
 ## Modules
 
 | Module | Work here for |
 | --- | --- |
 | `androidApp` | Android UI, lifecycle and playback integration. |
-| `iosApp` | Swift/Xcode host. Shared iOS Kotlin is in `shared/src/iosMain/`. |
 | `shared` | Reusable logic and UI in `commonMain` and JVM HTTP/SABR in `jvmSharedMain`. |
 | `listenTogetherProto` | JVM protobuf generation. Models and codecs live in `shared`. |
 | `metroproto` | Upstream protobuf schema submodule. Do not modify it here. |
@@ -88,7 +86,6 @@ Use [development.md](docs/development.md) for setup and the code map. Before bui
 - Define preference keys in `PreferenceKeys.kt`; access them through `Settings.shared.<name>`.
 - Take UI icons from `MegaPlayerIcons` and `MegaPlayerIconsBrand` in `shared/src/commonMain/kotlin/com/megaplayer/shared/ui/icons/`. Add a missing Material Symbol there with `materialSymbol` instead of adding a vector drawable XML or another icon library. This covers UI icons only: keep drawables that Android needs as resource IDs (notifications, widgets, launcher icons) and artwork such as logos and playlist covers.
 - On Android, use `stringResource()`, `colorResource()` and `painterResource()`, not `LocalContext.current` for lookups. Use `LocalResources.current` for direct access. Add `ExperimentalMaterial3Api` or `ExperimentalMaterial3ExpressiveApi` opt-ins when required.
-- Keep Listen Together's upstream schema, JVM generation, shared models and both codecs synchronized, including `PortableMessageCodec`. Follow [listen-together.md](docs/listen-together.md#protocol). Do not replace shared models with generated JVM types.
 
 ## Strings and locale
 

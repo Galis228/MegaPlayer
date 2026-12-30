@@ -51,7 +51,6 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
                 ::artworkTransition,
                 ::colorTransition,
                 ::titleMarquee,
-                ::expressiveMiniPlayerShapeMotion,
                 ::videoFullscreenDurationMs,
                 ::subscribeConfetti,
             )

@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,7 +53,6 @@ import com.megaplayer.shared.settings.PlayerType
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.utils.rememberFileSizeFormatter
-import com.megaplayer.shared.ui.utils.toPolygonShape
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -155,7 +153,7 @@ internal fun AppearancePreview(modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                PreviewArtwork(44.dp, MaterialShapes.Cookie9Sided.toPolygonShape())
+                PreviewArtwork(44.dp, RoundedCornerShape(8.dp))
                 Text(
                     stringResource(Res.string.settings_preview_long_title),
                     style = MaterialTheme.typography.bodyLarge,

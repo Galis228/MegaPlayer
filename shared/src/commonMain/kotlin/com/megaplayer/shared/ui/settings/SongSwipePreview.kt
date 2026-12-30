@@ -145,7 +145,8 @@ private fun PulledAction(
     action: (Float) -> SongSwipeAction,
     modifier: Modifier = Modifier,
 ) {
-    val threshold = with(LocalDensity.current) { Settings.shared.songSwipeThresholdDp.dp.toPx() }
+    val thresholdDp = Settings.shared.songSwipeThresholdDp.dp
+    val threshold = with(LocalDensity.current) { thresholdDp.toPx() }
     val side by remember { derivedStateOf { sign(offset.value) } }
     val reached by remember(threshold) { derivedStateOf { abs(offset.value) > threshold } }
     val roomy = with(LocalDensity.current) { 110.dp.toPx() }

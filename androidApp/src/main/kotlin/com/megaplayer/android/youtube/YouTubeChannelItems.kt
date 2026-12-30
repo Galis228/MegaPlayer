@@ -227,7 +227,13 @@ private fun ShelfCard(
     progress: Float? = null,
     onClick: () -> Unit,
 ) {
-    Column(modifier.listAppearance().width(168.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick)) {
+    Column(
+        modifier
+            .listAppearance()
+            .width(168.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick),
+    ) {
         Thumbnail(thumbnail, badge, RoundedCornerShape(10.dp), Modifier.fillMaxWidth(), live = live, progress = progress)
         Text(
             title,

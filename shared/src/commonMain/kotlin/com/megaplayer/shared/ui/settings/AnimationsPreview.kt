@@ -8,9 +8,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -41,11 +39,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -118,7 +114,6 @@ import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.NavigationPattern
 import com.megaplayer.shared.ui.navigation.rememberNavigationMotion
 import com.megaplayer.shared.ui.theme.isMotionReduced
-import com.megaplayer.shared.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -136,7 +131,7 @@ private enum class MotionSample(
     LIST(Res.string.motion_sample_list, { listOf(listAppearance, listStaggerMs) }),
     PLAYER(Res.string.appearance_player, { listOf(playerExpandAnimation) }),
     POPUP(Res.string.motion_sample_popup, { listOf(popupAnimation) }),
-    ART(Res.string.motion_sample_art, { listOf(artworkTransition, colorTransition, titleMarquee, expressiveMiniPlayerShapeMotion) }),
+    ART(Res.string.motion_sample_art, { listOf(artworkTransition, colorTransition, titleMarquee) }),
     VIDEO(Res.string.video, { listOf(videoFullscreenDurationMs) }),
     SUBSCRIBE(Res.string.motion_sample_subscribe, { listOf(subscribeConfetti) }),
 }
@@ -662,9 +657,6 @@ private fun ArtSample() {
         if (settings.colorTransition) tween(900) else snap(),
         label = "sampleColor",
     )
-    val turn = remember { Animatable(0f) }
-    val turns = settings.expressiveMiniPlayerShapeMotion && !rememberReducedMotion()
-    LaunchedEffect(turns) { if (turns) turn.animateTo(360f, infiniteRepeatable(tween(9000, easing = LinearEasing))) }
     Row(
         Modifier.fillMaxSize().background(container).padding(18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -687,13 +679,6 @@ private fun ArtSample() {
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
-            )
-            Box(
-                Modifier
-                    .padding(top = 14.dp)
-                    .size(48.dp)
-                    .graphicsLayer { rotationZ = turn.value }
-                    .background(colors.primary, MaterialShapes.Cookie9Sided.toShape()),
             )
         }
     }

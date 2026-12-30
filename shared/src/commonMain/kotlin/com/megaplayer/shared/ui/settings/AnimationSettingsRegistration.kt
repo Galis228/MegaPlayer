@@ -14,7 +14,6 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.appearance_enable_haptic_feedback
 import com.megaplayer.shared.generated.resources.appearance_enable_haptic_feedback_description
 import com.megaplayer.shared.generated.resources.appearance_player
-import com.megaplayer.shared.generated.resources.mini_player_shape_motion
 import com.megaplayer.shared.generated.resources.motion_artwork
 import com.megaplayer.shared.generated.resources.motion_colors
 import com.megaplayer.shared.generated.resources.motion_confetti
@@ -397,11 +396,6 @@ internal fun SettingsUiRegistryBuilder.registerAnimationSettings(host: SharedSet
                 title = stringResource(Res.string.motion_marquee),
                 checked = settings.titleMarquee,
             ) { settings.titleMarquee = it }
-            switch(
-                id = "expressiveMiniPlayerShapeMotion",
-                title = stringResource(Res.string.mini_player_shape_motion),
-                checked = settings.expressiveMiniPlayerShapeMotion,
-            ) { settings.expressiveMiniPlayerShapeMotion = it }
         }
         group("motionVideo", stringResource(Res.string.video)) {
             slider(
