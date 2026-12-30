@@ -50,10 +50,32 @@ class YouTubeCaptionsTest {
     @Test
     fun keepsTheChosenLanguage() {
         val tracks = listOf(heard, manual, russian)
-        assertEquals(heard, YouTubeCaptions.pick(tracks, YouTubeCaptions.Choice("a.en", "en")))
-        assertEquals(manual, YouTubeCaptions.pick(tracks, YouTubeCaptions.Choice(".en-GB", "en-GB")))
-        assertNull(YouTubeCaptions.pick(tracks, YouTubeCaptions.Choice(".de", "de")))
-        assertNull(YouTubeCaptions.pick(tracks, null))
+        assertEquals(heard, YouTubeCaptions.pick(tracks, YouTubeCaptions.Choice("a.en", "en"), "NONE", true))
+        assertEquals(manual, YouTubeCaptions.pick(tracks, YouTubeCaptions.Choice(".en-GB", "en-GB"), "NONE", true))
+        assertNull(YouTubeCaptions.pick(tracks, YouTubeCaptions.Choice(".de", "de"), "NONE", true))
+        assertNull(YouTubeCaptions.pick(tracks, null, "ANY", true))
+    }
+
+    @Test
+    fun fallsBackAndLeavesOutAutomaticOnes() {
+        val german = YouTubeCaptions.Choice("", "de")
+        val tracks = listOf(heard, russian)
+        assertEquals(russian, YouTubeCaptions.pick(tracks, german, "ANY", true))
+        assertEquals(heard, YouTubeCaptions.pick(tracks, german, "en", true))
+        assertNull(YouTubeCaptions.pick(tracks, german, "en", false))
+        assertNull(YouTubeCaptions.pick(tracks, YouTubeCaptions.Choice("a.en", "en"), "NONE", false))
+        // Picked by hand in the menu.
+        assertEquals(heard, YouTubeCaptions.pick(tracks, YouTubeCaptions.Choice("a.en", "en", picked = true), "NONE", false))
+    }
+
+    @Test
+    fun decidesWhetherAVideoShowsCaptions() {
+        val last = YouTubeCaptions.Choice(".en", "en")
+        assertNull(YouTubeCaptions.choice(null, "en", false, "LAST", "ru"))
+        assertEquals(last, YouTubeCaptions.choice(last, "en", false, "LAST", "ru"))
+        assertEquals("en", YouTubeCaptions.choice(null, "en", true, "LAST", "ru")?.language)
+        assertEquals("ru", YouTubeCaptions.choice(null, null, true, "LAST", "ru")?.language)
+        assertEquals("uk", YouTubeCaptions.choice(last, "en", true, "uk", "ru")?.language)
     }
 
     @Test

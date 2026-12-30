@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.utils.Logger
 import com.megaplayer.shared.youtube.lyrics.InnerTubeLyricsApi
@@ -23,6 +24,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.io.IOException
+import java.util.Locale
 
 /** Subtitles that a video offers: written by people or, when [automatic], heard by YouTube. */
 data class YouTubeCaptionTrack(
@@ -44,6 +46,10 @@ object YouTubeCaptions {
     private const val PREFS = "youtube_settings"
     private const val TRACK = "captions_track"
     private const val LANGUAGE = "captions_language"
+    private const val LAST_LANGUAGE = "captions_last_language"
+    private const val LAST = "LAST"
+    private const val NONE = "NONE"
+    private const val ANY = "ANY"
     private const val KEPT = 20
 
     /** Shown together at most: the lines YouTube hears overlap each other. */
@@ -56,6 +62,14 @@ object YouTubeCaptions {
     data class Choice(
         val trackId: String,
         val language: String,
+        /** Picked in the menu for the video that plays, so the rules of the settings do not matter. */
+        val picked: Boolean = false,
+    )
+
+    /** The last pick in the menu: until another one it is what the video shows, whatever the settings say. */
+    private data class Picked(
+        val videoId: String,
+        val choice: Choice?,
     )
 
     val tracks = mutableStateMapOf<String, List<YouTubeCaptionTrack>>()
@@ -66,26 +80,65 @@ object YouTubeCaptions {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var loaded = false
     private var state by mutableStateOf<Choice?>(null)
+    private var lastLanguage by mutableStateOf<String?>(null)
+    private var picked by mutableStateOf<Picked?>(null)
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** Null while subtitles are off. */
-    fun choice(context: Context): Choice? {
-        if (!loaded) {
-            loaded = true
-            val prefs = prefs(context)
-            state = prefs.getString(LANGUAGE, null)?.let { Choice(prefs.getString(TRACK, null).orEmpty(), it) }
+    private fun read(context: Context) {
+        if (loaded) return
+        loaded = true
+        val prefs = prefs(context)
+        state = prefs.getString(LANGUAGE, null)?.let { Choice(prefs.getString(TRACK, null).orEmpty(), it) }
+        lastLanguage = prefs.getString(LAST_LANGUAGE, null) ?: state?.language
+    }
+
+    /** What [videoId] should show; null while subtitles are off. */
+    fun choice(
+        context: Context,
+        videoId: String?,
+    ): Choice? {
+        read(context)
+        picked?.takeIf { it.videoId == videoId }?.let { return it.choice }
+        val settings = Settings.shared
+        return choice(state, lastLanguage, settings.captionsDefaultOn, settings.captionsPreferredLanguage, systemLanguage())
+    }
+
+    internal fun choice(
+        remembered: Choice?,
+        lastLanguage: String?,
+        defaultOn: Boolean,
+        preferred: String,
+        systemLanguage: String,
+    ): Choice? =
+        when {
+            !defaultOn && remembered == null -> null
+            preferred != LAST -> Choice("", preferred)
+            else -> remembered ?: Choice("", lastLanguage ?: systemLanguage)
         }
-        return state
+
+    private fun systemLanguage() = Locale.getDefault().toLanguageTag()
+
+    /** The languages for subtitles inside a file on the phone, best first; empty leaves the choice to the file. */
+    fun fileLanguages(context: Context): List<String> {
+        val settings = Settings.shared
+        if (!settings.captionsDefaultOn) return emptyList()
+        read(context)
+        val first = settings.captionsPreferredLanguage.takeIf { it != LAST } ?: lastLanguage ?: systemLanguage()
+        return listOfNotNull(first, settings.captionsFallbackLanguage.takeIf { it != NONE && it != ANY })
     }
 
     fun choose(
         context: Context,
+        videoId: String,
         track: YouTubeCaptionTrack?,
     ) {
-        loaded = true
+        read(context)
         state = track?.let { Choice(it.id, it.language) }
+        picked = Picked(videoId, state?.copy(picked = true))
+        if (track != null) lastLanguage = track.language
         prefs(context).edit {
+            putString(LAST_LANGUAGE, lastLanguage)
             putString(TRACK, track?.id)
             putString(LANGUAGE, track?.language)
         }
@@ -201,11 +254,23 @@ object YouTubeCaptions {
     internal fun pick(
         tracks: List<YouTubeCaptionTrack>,
         choice: Choice?,
+        fallback: String = Settings.shared.captionsFallbackLanguage,
+        allowAutomatic: Boolean = Settings.shared.captionsAllowAutomatic,
     ): YouTubeCaptionTrack? {
         if (choice == null) return null
-        val language = choice.language.substringBefore('-')
-        return tracks.firstOrNull { it.id == choice.trackId }
-            ?: tracks.filter { it.language.substringBefore('-') == language }.minByOrNull { if (it.automatic) 1 else 0 }
+        val usable = tracks.filter { allowAutomatic || !it.automatic }
+
+        fun best(language: String): YouTubeCaptionTrack? =
+            usable
+                .filter { it.language.substringBefore('-') == language.substringBefore('-') }
+                .minByOrNull { (if (it.automatic) 2 else 0) + if (it.language == language) 0 else 1 }
+        return (if (choice.picked) tracks else usable).firstOrNull { it.id == choice.trackId }
+            ?: best(choice.language)
+            ?: when (fallback) {
+                NONE -> null
+                ANY -> usable.minByOrNull { if (it.automatic) 1 else 0 }
+                else -> best(fallback)
+            }
     }
 
     /** What is said at [positionMs]; empty in a pause. */

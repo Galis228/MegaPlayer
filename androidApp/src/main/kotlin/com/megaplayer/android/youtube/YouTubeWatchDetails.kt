@@ -62,6 +62,7 @@ import com.megaplayer.android.youtube.download.DownloadPill
 import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.android.youtube.download.offlineItems
 import com.megaplayer.android.youtube.download.savedPage
+import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 
 /** What is written under the video being watched. */
@@ -167,7 +168,7 @@ internal fun WatchDetails(
                     if (onPip != null) Pill(MegaPlayerIcons.Filled.PictureInPicture, "В окошке", onClick = onPip)
                 }
             }
-            if (page?.commentsToken != null) {
+            if (page?.commentsToken != null && Settings.shared.youtubeShowComments) {
                 item(key = "comments") {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
