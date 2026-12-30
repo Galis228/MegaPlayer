@@ -61,16 +61,17 @@ internal fun Modifier.navigationSwipe(
     onSwipe: (forward: Boolean) -> Unit,
 ): Modifier {
     val swiped by rememberUpdatedState(onSwipe)
-    val leftToRight = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val layoutDirection = LocalLayoutDirection.current
     val edges = WindowInsets.systemGestures
     if (!enabled) return this
-    return pointerInput(leftToRight, edges) {
-        detectPageSwipes(edges) { toTheLeft -> swiped(toTheLeft == leftToRight) }
+    return pointerInput(layoutDirection, edges) {
+        detectPageSwipes(edges, layoutDirection) { toTheLeft -> swiped(toTheLeft == (layoutDirection == LayoutDirection.Ltr)) }
     }
 }
 
 private suspend fun PointerInputScope.detectPageSwipes(
     edges: WindowInsets,
+    layoutDirection: LayoutDirection,
     onSwipe: (toTheLeft: Boolean) -> Unit,
 ) = awaitEachGesture {
     // Cards take the press for themselves, but not the movement.

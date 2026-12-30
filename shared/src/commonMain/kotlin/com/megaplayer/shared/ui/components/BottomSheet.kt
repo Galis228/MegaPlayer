@@ -299,7 +299,7 @@ fun BottomSheet(
                         velocityTracker.resetTracking()
                         when {
                             pull != null && !pull.mayCollapse -> state.expandSoft()
-                            pull != null && !pull.mayExpand && velocity > 0f -> state.collapseSoft()
+                            pull?.mayExpand == false && (velocity > 0f || state.value >= state.collapsedBound) -> state.collapseSoft()
                             else -> state.performFling(velocity, onDismiss)
                         }
                     } else {
