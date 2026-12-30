@@ -179,7 +179,8 @@ private fun rememberMixCovers(progress: () -> Float): MixCovers {
     val covers = remember { MixCovers(Animatable(if (progress() < 0.1f) 0f else 1f)) }
     LaunchedEffect(covers, reducedMotion) {
         snapshotFlow { if (latest() < 0.9f) 1f else 2f }.collectLatest { target ->
-            covers.stage.animateTo(target, if (reducedMotion || !Settings.shared.artworkTransition) snap() else tween(MIX_MOVE_MS, easing = FastOutSlowInEasing))
+            val still = reducedMotion || !Settings.shared.artworkTransition
+            covers.stage.animateTo(target, if (still) snap() else tween(MIX_MOVE_MS, easing = FastOutSlowInEasing))
         }
     }
     return covers

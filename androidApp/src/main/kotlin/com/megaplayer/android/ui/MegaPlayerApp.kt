@@ -1734,11 +1734,12 @@ fun MegaPlayerApp(
                                                                 onBackCancelled = { input.cancelBack() },
                                                                 onBackCompleted = onBack,
                                                             )
-                                                            // Until the display has drawn the new section, this is the one that was open before.
+                                                            // The section that was open before, until the display has drawn the new one.
                                                             val shownSection = remember { arrayOf(section) }
+                                                            val shownBackState = if (navigationMotion.followsBack) backState else still
                                                             NavDisplay(
                                                                 sceneState = sceneState,
-                                                                navigationEventState = if (navigationMotion.followsBack) backState else still,
+                                                                navigationEventState = shownBackState,
                                                                 modifier =
                                                                     if (useDesktopUi) {
                                                                         Modifier
@@ -1751,7 +1752,8 @@ fun MegaPlayerApp(
                                                                 transitionSpec = {
                                                                     val source = initialState.route
                                                                     val destination = targetState.route
-                                                                    navigationMotion.placeTransition(source, destination, shownSection[0], section)
+                                                                    navigationMotion
+                                                                        .placeTransition(source, destination, shownSection[0], section)
                                                                         ?: navigationMotion.transition(
                                                                             navigationState.containers.pagePattern(source, destination),
                                                                             origin = navigationState.containers.pageOrigin(destination),
@@ -1760,7 +1762,8 @@ fun MegaPlayerApp(
                                                                 popTransitionSpec = {
                                                                     val source = targetState.route
                                                                     val destination = initialState.route
-                                                                    navigationMotion.placeTransition(destination, source, shownSection[0], section)
+                                                                    navigationMotion
+                                                                        .placeTransition(destination, source, shownSection[0], section)
                                                                         ?: navigationMotion.transition(
                                                                             navigationState.containers.pagePattern(source, destination),
                                                                             isPop = true,

@@ -113,7 +113,7 @@ val VideoMiniPlayerHeight = 60.dp
  * Always ends at [target]. A late movement of the finger can break the animation off, and then nothing would start it
  * again, so the sheet would stay halfway.
  */
-private suspend fun Animatable<Float, AnimationVector1D>.settleTo(
+internal suspend fun Animatable<Float, AnimationVector1D>.settleTo(
     target: Float,
     velocity: Float,
     held: () -> Boolean,
@@ -222,7 +222,8 @@ private fun VideoSheetContent(
         // Moves all of it down out of sight, when the video appears and when the bar is swiped away.
         val hidden = remember { Animatable(if (expanded) fullHeight else barHeight) }
         val fullscreenMs = Settings.shared.videoFullscreenDurationMs
-        val animatedFull = animateFloatAsState(if (showsFull) 1f else 0f, tween(fullscreenMs, easing = FastOutSlowInEasing), label = "fullscreen")
+        val fullscreenSpec = tween<Float>(fullscreenMs, easing = FastOutSlowInEasing)
+        val animatedFull = animateFloatAsState(if (showsFull) 1f else 0f, fullscreenSpec, label = "fullscreen")
         val full = { if (inPip) 1f else animatedFull.value }
         val shown = { if (inPip) 1f else progress.value }
         val barTop = { fullHeight - barHeight - with(density) { collapsedBottom().toPx() } }
@@ -275,6 +276,8 @@ private fun VideoSheetContent(
         val dragState =
             rememberDraggableState { delta ->
                 scope.launch {
+                    // A movement that comes after the finger is gone would stop the sheet halfway.
+                    if (!dragging) return@launch
                     val moved = progress.value - delta / barTop()
                     when {
                         // The bar can also be pushed down out of the screen.

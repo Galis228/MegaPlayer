@@ -160,9 +160,11 @@ internal fun PressedControl(
 /** The mini player answers with a slight shrink even when the rest of the app only ripples. */
 @Composable
 fun rememberMiniPlayerPressScale(): Float {
+    val width = LocalWindowInfo.current.containerSize.width
+    val widestShrink = with(LocalDensity.current) { WidestShrink.toPx() }
     val style = currentPressStyle()
     return when {
-        style != null -> style.scale(1f, LocalWindowInfo.current.containerSize.width.toFloat(), with(LocalDensity.current) { WidestShrink.toPx() })
+        style != null -> style.scale(1f, width.toFloat(), widestShrink)
         Settings.shared.pressEffect == PressEffect.NONE || isMotionReduced() -> 1f
         else -> 0.98f
     }
@@ -231,7 +233,12 @@ private class PressIndicationNode(
         } else {
             scale(style.scale(pressed, size.width, WidestShrink.toPx())) { this@draw.drawContent() }
         }
-        val overlay = if (focused > 0) 0.1f else if (hovered > 0) 0.08f else 0f
+        val overlay =
+            when {
+                focused > 0 -> 0.1f
+                hovered > 0 -> 0.08f
+                else -> 0f
+            }
         if (overlay > 0f) drawRect(currentValueOf(LocalContentColor), alpha = overlay)
     }
 }
@@ -279,7 +286,7 @@ private class PressEffectNode(
         while (true) {
             val changes = awaitPointerEvent(PointerEventPass.Final).changes
             if (changes.all { !it.pressed }) return true
-            if (changes.any { it.isConsumed && it.positionChangedIgnoreConsumed() || !bounds.contains(it.position) }) return false
+            if (changes.any { (it.isConsumed && it.positionChangedIgnoreConsumed()) || !bounds.contains(it.position) }) return false
         }
     }
 

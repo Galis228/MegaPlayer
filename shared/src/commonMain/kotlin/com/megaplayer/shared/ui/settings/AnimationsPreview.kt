@@ -68,6 +68,7 @@ import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -160,7 +161,12 @@ internal fun AnimationsPreview(modifier: Modifier = Modifier) {
     }
     Column(modifier.fillMaxWidth()) {
         Surface(
-            modifier = Modifier.weight(1f, fill = false).fillMaxWidth().height(StageHeight).clearAndSetSemantics {},
+            modifier =
+                Modifier
+                    .weight(1f, fill = false)
+                    .fillMaxWidth()
+                    .height(StageHeight)
+                    .clearAndSetSemantics {},
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -298,7 +304,7 @@ private fun PageSample() {
                         repeat(3) { column ->
                             val chosen = row == 1 && column == 1
                             val shape = RoundedCornerShape(16.dp)
-                            val fill = if (chosen) artBrush() else Brush.linearGradient(List(2) { MaterialTheme.colorScheme.surfaceContainerHighest })
+                            val fill = if (chosen) artBrush() else SolidColor(MaterialTheme.colorScheme.surfaceContainerHighest)
                             Box(
                                 Modifier
                                     .weight(1f)

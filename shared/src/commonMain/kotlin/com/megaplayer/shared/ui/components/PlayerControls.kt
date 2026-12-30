@@ -765,6 +765,7 @@ private fun PlayerPrimaryControlButton(
     val rippleAlpha = configuration?.rippleAlpha ?: RippleDefaults.RippleAlpha
     val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
     val rippleColor = rememberUpdatedState(configuration?.color?.takeOrElse { contentColor } ?: contentColor)
+    val showsRipple = configuration != null && currentPressStyle() == null
     val indication = remember(rippleAlpha.pressedAlpha) { PlayerControlRipple(rippleColor, rippleAlpha.pressedAlpha) }
     CompositionLocalProvider(LocalRippleConfiguration provides null) {
         MaterialFilledTonalButton(
@@ -783,7 +784,7 @@ private fun PlayerPrimaryControlButton(
                         Modifier
                             .fillMaxSize()
                             .indication(interactionSource, ripple(focusRingShape = shapes.shape, enablePressIndication = false))
-                            .then(if (configuration != null && currentPressStyle() == null) Modifier.indication(interactionSource, indication) else Modifier),
+                            .then(if (showsRipple) Modifier.indication(interactionSource, indication) else Modifier),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                     content = content,
