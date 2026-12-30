@@ -11,9 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.megaplayer.shared.backup.AutoBackupFrequency
 import com.megaplayer.shared.equalizer.EqualizerProfiles
 import com.megaplayer.shared.generated.resources.*
-import com.megaplayer.shared.settings.AutoBackupFrequency
 import com.megaplayer.shared.settings.GridItemSize
 import com.megaplayer.shared.settings.MobileAudioQuality
 import com.megaplayer.shared.settings.OfflineMode

@@ -1,6 +1,6 @@
 package com.megaplayer.shared.ui.settings
 
-import com.megaplayer.shared.content.BlockedContent
+import com.megaplayer.shared.settings.BlockedContent
 import com.megaplayer.shared.settings.OfflineMode
 import com.megaplayer.shared.settings.Settings
 import kotlin.reflect.KMutableProperty0
