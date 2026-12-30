@@ -71,8 +71,7 @@ internal fun levelAfterDrag(
     movedY: Float,
     height: Int,
     sensitivityPercent: Float,
-    lowest: Float = 0f,
-): Float = (start - movedY / (height * 0.8f) * sensitivityPercent / 100f).coerceIn(lowest, 1f)
+): Float = (start - movedY / (height * 0.8f) * sensitivityPercent / 100f).coerceIn(0f, 1f)
 
 /** A full-width swipe covers [spanSeconds], or the whole video if it is shorter. */
 internal fun swipeSeekTarget(

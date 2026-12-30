@@ -116,6 +116,7 @@ private enum class Sheet { None, Speed, Quality, Audio, Subtitles, Sleep, Settin
 
 /** What the player needs from the window it is shown in. */
 internal interface VideoScreenHost {
+    /** As the eye sees it: 0 is the dimmest the screen can do, 1 the brightest. */
     var brightness: Float
 
     fun onFullscreen()
@@ -496,7 +497,7 @@ internal fun PlayerScreen(
                                     }
 
                                     DragMode.Brightness -> {
-                                        dragValue = levelAfterDrag(startValue, total.y, size.height, sensitivity, lowest = 0.01f)
+                                        dragValue = levelAfterDrag(startValue, total.y, size.height, sensitivity)
                                         currentHost.brightness = dragValue
                                     }
 

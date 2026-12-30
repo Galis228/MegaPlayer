@@ -44,7 +44,7 @@ class VideoGesturesTest {
     fun level_dependsOnSensitivity() {
         assertEquals(0.75f, levelAfterDrag(0.5f, -200f, 1000, 100f), 0.001f)
         assertEquals(1f, levelAfterDrag(0.5f, -200f, 1000, 200f), 0.001f)
-        assertEquals(0.01f, levelAfterDrag(0.1f, 900f, 1000, 100f, lowest = 0.01f), 0.001f)
+        assertEquals(0f, levelAfterDrag(0.1f, 900f, 1000, 100f), 0.001f)
     }
 
     @Test
