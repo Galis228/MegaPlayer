@@ -10,9 +10,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,8 +40,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.*
@@ -62,13 +65,19 @@ internal fun SettingsPreviewFrame(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val density = LocalDensity.current
     Surface(
         modifier = modifier.fillMaxWidth().height(height).clearAndSetSemantics {},
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        content = content,
-    )
+    ) {
+        // The frame keeps its height, so its texts cannot follow the largest fonts.
+        CompositionLocalProvider(
+            LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.15f)),
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -371,15 +380,15 @@ internal fun LibraryPreview(modifier: Modifier = Modifier) {
             Res.string.settings_preview_playlist_home,
         ).take(columns * 2)
     SettingsPreviewFrame(190.dp, modifier) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             names.chunked(columns).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEachIndexed { index, name ->
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(
                                 Modifier
                                     .fillMaxWidth(if (settings.gridItemSize == GridItemSize.BIG) 1f else 0.72f)
-                                    .aspectRatio(if (columns <= 3) 1.6f else 1f)
+                                    .weight(1f)
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(if (index % 2 == 0) colors.primaryContainer else colors.tertiaryContainer),
                                 contentAlignment = Alignment.Center,
@@ -415,7 +424,7 @@ internal fun CachePreview(modifier: Modifier = Modifier) {
     // A negative limit means no limit at all, so there is no total to show.
     val unlimited = limits.any { it.second < 0 }
     val total = limits.sumOf { it.second.coerceAtLeast(0).toLong() }
-    SettingsPreviewFrame(140.dp, modifier) {
+    SettingsPreviewFrame(150.dp, modifier) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Text(
                 if (unlimited) {
@@ -440,10 +449,9 @@ internal fun CachePreview(modifier: Modifier = Modifier) {
                     Box(Modifier.weight((if (limit < 0) largest * 2 else limit).toFloat()).fillMaxHeight().background(color))
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 limits.forEach { (label, _, color) ->
                     Row(
-                        Modifier.weight(1f, fill = false),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {

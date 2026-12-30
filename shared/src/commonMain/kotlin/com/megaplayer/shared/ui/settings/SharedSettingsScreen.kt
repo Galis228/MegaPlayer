@@ -441,7 +441,8 @@ private fun CompactSettingsDetail(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        // Without the collapsing bar its behavior would take every scroll for itself.
+        modifier = if (page.preview == null) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier,
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             val navigationIcon: @Composable () -> Unit = {
@@ -1242,6 +1243,12 @@ private fun SettingsItemRow(
     )
     val interactive = item.enabled && item.control != SettingsControl.CUSTOM
     var choiceMenuExpanded by remember(item.id) { mutableStateOf(false) }
+    // Beside the title a long value would squeeze it into a narrow column.
+    val valueBelow =
+        item.control != SettingsControl.SWITCH &&
+            item.control != SettingsControl.MAIN_SWITCH &&
+            item.valueLabel != null &&
+            (item.valueLabel.length > 20 || LocalDensity.current.fontScale >= 1.3f)
     var choiceMenuOffset by remember(item.id) { mutableStateOf(IntOffset.Zero) }
     Box(modifier = Modifier.fillMaxWidth().trackPressPosition { choiceMenuOffset = it.round() }) {
         Row(
@@ -1304,6 +1311,13 @@ private fun SettingsItemRow(
                         color = descriptionColor.copy(alpha = if (item.enabled) 1f else 0.38f),
                     )
                 }
+                item.valueLabel?.takeIf { valueBelow }?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (item.enabled) valueColor else titleColor.copy(alpha = 0.38f),
+                    )
+                }
             }
             Spacer(Modifier.width(16.dp))
             when (item.control) {
@@ -1312,7 +1326,7 @@ private fun SettingsItemRow(
                 }
 
                 SettingsControl.CHOICE, SettingsControl.SLIDER, SettingsControl.TEXT -> {
-                    item.valueLabel?.let {
+                    item.valueLabel?.takeUnless { valueBelow }?.let {
                         Text(
                             it,
                             style = MaterialTheme.typography.labelLarge,
@@ -1344,7 +1358,7 @@ private fun SettingsItemRow(
                 }
 
                 SettingsControl.NAVIGATION -> {
-                    item.valueLabel?.let {
+                    item.valueLabel?.takeUnless { valueBelow }?.let {
                         Text(
                             it,
                             style = MaterialTheme.typography.labelLarge,
@@ -1358,7 +1372,7 @@ private fun SettingsItemRow(
                 }
 
                 SettingsControl.ACTION -> {
-                    item.valueLabel?.let {
+                    item.valueLabel?.takeUnless { valueBelow }?.let {
                         Text(
                             it,
                             style = MaterialTheme.typography.labelLarge,

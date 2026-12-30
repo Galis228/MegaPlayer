@@ -112,7 +112,7 @@ internal fun GesturePreview(
     val density = LocalDensity.current
     val description = stringResource(Res.string.gestures_preview)
     // The model keeps its size, so its texts cannot follow the largest fonts.
-    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.15f))) {
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1f))) {
         Crossfade(
             targetState = tabs.selected,
             animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
