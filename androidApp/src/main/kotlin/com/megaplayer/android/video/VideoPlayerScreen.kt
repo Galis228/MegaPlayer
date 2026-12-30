@@ -83,6 +83,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -171,6 +172,14 @@ internal fun PlayerScreen(
     var hasPrev by remember { mutableStateOf(player.hasPreviousMediaItem()) }
     var error by remember { mutableStateOf<String?>(null) }
     var buffering by remember { mutableStateOf(player.playbackState == Player.STATE_BUFFERING) }
+
+    val rules = remember(player) { VideoPlayerHolder.rules }
+    LifecycleStartEffect(rules, pictureOnly) {
+        val viewer = Any()
+        rules?.setSeen(viewer, !pictureOnly)
+        onStopOrDispose { rules?.setSeen(viewer, false) }
+    }
+    val countdown = rules?.countdown?.left
 
     var controlsVisible by remember { mutableStateOf(true) }
     var locked by remember { mutableStateOf(false) }
@@ -353,6 +362,14 @@ internal fun PlayerScreen(
         }
     }
 
+    LaunchedEffect(countdown != null) {
+        if (countdown != null) {
+            sheet = Sheet.None
+        } else if (rules?.finished == true) {
+            controlsVisible = true
+        }
+    }
+
     LaunchedEffect(flash) {
         if (flash != null) {
             delay(700)
@@ -394,7 +411,7 @@ internal fun PlayerScreen(
             },
             update = { view ->
                 view.resizeMode = resizeMode
-                view.keepScreenOn = isPlaying
+                view.keepScreenOn = isPlaying || countdown != null
                 if (view.player !== player) view.player = player
             },
             onRelease = { view ->
@@ -728,7 +745,7 @@ internal fun PlayerScreen(
                                     player.togglePlayback()
                                 },
                                 modifier = Modifier.size(56.dp),
-                            ) { PlayIcon(isPlaying, buffering) }
+                            ) { PlayIcon(isPlaying, buffering, finished = VideoPlayerHolder.rules?.finished == true) }
                             CenterButton(MegaPlayerIcons.Outlined.FastForward, "Вперёд на $step с") {
                                 poke()
                                 player.seekTo(player.currentPosition + step * 1000L)
@@ -1010,6 +1027,11 @@ internal fun PlayerScreen(
                 }
             }
 
+            val next = rules?.next
+            if (countdown != null && next != null) {
+                VideoCountdownOverlay(countdown, next, compact, onCancel = rules.countdown::cancel, onNow = rules::goOn)
+            }
+
             error?.let { code ->
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -1270,13 +1292,23 @@ internal fun Player.togglePlayback() {
 private fun PlayIcon(
     isPlaying: Boolean,
     buffering: Boolean,
+    finished: Boolean,
 ) {
-    if (buffering) {
+    if (buffering && !finished) {
         LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(24.dp))
     } else {
         Icon(
-            if (isPlaying) MegaPlayerIcons.Rounded.Pause else MegaPlayerIcons.Rounded.PlayArrow,
-            contentDescription = if (isPlaying) "Пауза" else "Играть",
+            when {
+                isPlaying -> MegaPlayerIcons.Rounded.Pause
+                finished -> MegaPlayerIcons.Outlined.Replay
+                else -> MegaPlayerIcons.Rounded.PlayArrow
+            },
+            contentDescription =
+                when {
+                    isPlaying -> "Пауза"
+                    finished -> "Смотреть снова"
+                    else -> "Играть"
+                },
             modifier = Modifier.size(28.dp),
         )
     }
@@ -1389,7 +1421,7 @@ private fun BoxScope.CompactControls(
                     player.togglePlayback()
                 },
                 modifier = Modifier.size(48.dp),
-            ) { PlayIcon(isPlaying, buffering) }
+            ) { PlayIcon(isPlaying, buffering, finished = VideoPlayerHolder.rules?.finished == true) }
             CenterButton(MegaPlayerIcons.Rounded.SkipNext, "Следующее", enabled = hasNext) {
                 onTouched()
                 player.seekToNextMediaItem()

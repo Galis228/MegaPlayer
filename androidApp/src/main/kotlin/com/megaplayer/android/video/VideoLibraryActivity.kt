@@ -442,6 +442,28 @@ private fun VideoRow(
     }
 }
 
+/** A frame of the video at [uri] on the phone; null if it cannot be read. */
+internal suspend fun videoThumbnail(
+    context: Context,
+    uri: Uri,
+): Bitmap? =
+    withContext(Dispatchers.IO) {
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                context.contentResolver.loadThumbnail(uri, Size(384, 216), null)
+            } else {
+                MediaMetadataRetriever().run {
+                    try {
+                        setDataSource(context, uri)
+                        getFrameAtTime(1_000_000)
+                    } finally {
+                        release()
+                    }
+                }
+            }
+        }.getOrNull()
+    }
+
 private val thumbCache = LruCache<Long, Bitmap>(120)
 
 @Composable
@@ -453,23 +475,7 @@ private fun Thumbnail(
     val context = LocalContext.current
     val bitmap by produceState(thumbCache.get(video.id), video.id) {
         if (value == null) {
-            value =
-                withContext(Dispatchers.IO) {
-                    runCatching {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            context.contentResolver.loadThumbnail(video.uri, Size(384, 216), null)
-                        } else {
-                            MediaMetadataRetriever().run {
-                                try {
-                                    setDataSource(context, video.uri)
-                                    getFrameAtTime(1_000_000)
-                                } finally {
-                                    release()
-                                }
-                            }
-                        }
-                    }.getOrNull()?.also { thumbCache.put(video.id, it) }
-                }
+            value = videoThumbnail(context, video.uri)?.also { thumbCache.put(video.id, it) }
         }
     }
     Box(modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {

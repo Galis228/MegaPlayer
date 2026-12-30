@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.audio_quality_auto
+import com.megaplayer.shared.generated.resources.settings_video_preview_countdown
 import com.megaplayer.shared.generated.resources.settings_video_preview_next
 import com.megaplayer.shared.generated.resources.settings_video_preview_nothing
 import com.megaplayer.shared.generated.resources.settings_video_preview_quality
@@ -191,9 +192,19 @@ internal fun VideoSettingsPreview(modifier: Modifier = Modifier) {
             }
         }
         Text(
-            stringResource(
-                if (settings.videoAutoplayNext) Res.string.settings_video_preview_next else Res.string.settings_video_preview_stop,
-            ),
+            when {
+                !settings.videoAutoplayNext -> {
+                    stringResource(Res.string.settings_video_preview_stop)
+                }
+
+                settings.videoNextCountdownSeconds > 0 -> {
+                    stringResource(Res.string.settings_video_preview_countdown, settings.videoNextCountdownSeconds.toString())
+                }
+
+                else -> {
+                    stringResource(Res.string.settings_video_preview_next)
+                }
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

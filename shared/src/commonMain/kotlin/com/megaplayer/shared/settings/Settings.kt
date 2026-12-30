@@ -1122,6 +1122,9 @@ class Settings(
     var videoQualityWifi by preference(0)
     var videoQualityMobile by preference(0)
     var videoAutoplayNext by preference(true)
+
+    // Before the next video starts by itself; 0 starts it at once.
+    var videoNextCountdownSeconds by preference(5)
     var videoBackgroundPlay by preference(false)
     var videoAutoPip by preference(true)
     var videoDefaultSpeed by preference(1.0f)

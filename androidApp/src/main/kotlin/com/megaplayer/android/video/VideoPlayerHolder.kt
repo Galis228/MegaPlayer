@@ -26,7 +26,8 @@ object VideoPlayerHolder {
     private var player: ExoPlayer? = null
 
     @UnstableApi
-    private var rules: VideoPlayerRules? = null
+    internal var rules: VideoPlayerRules? = null
+        private set
 
     @UnstableApi
     fun get(context: Context): ExoPlayer =
@@ -54,9 +55,10 @@ object VideoPlayerHolder {
                 it.setSeekParameters(SeekParameters.CLOSEST_SYNC)
                 it.addListener(QueueProgressListener(context.applicationContext, it))
                 it.addListener(YouTubePlaybackListener(context.applicationContext, it))
-                it.addListener(VideoSleepTimer.EndListener(it))
                 player = it
+                // Before the sleep timer, which forgets at the end of a video that it was waiting for it.
                 rules = VideoPlayerRules(it).apply { start() }
+                it.addListener(VideoSleepTimer.EndListener())
             }
 
     fun peek(): ExoPlayer? = player

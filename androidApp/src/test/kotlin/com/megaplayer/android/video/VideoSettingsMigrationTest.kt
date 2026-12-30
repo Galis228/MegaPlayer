@@ -3,8 +3,6 @@ package com.megaplayer.android.video
 import android.app.Application
 import android.content.Context
 import androidx.core.content.edit
-import androidx.media3.common.Player
-import androidx.media3.common.util.UnstableApi
 import com.megaplayer.android.youtube.AppSection
 import com.megaplayer.android.youtube.YouTubeQualityChoice
 import com.megaplayer.android.youtube.YouTubeSection
@@ -23,7 +21,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-@UnstableApi
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
 class VideoSettingsMigrationTest {
@@ -82,14 +79,6 @@ class VideoSettingsMigrationTest {
         YouTubeQualityChoice.choose(mobile = false, height = null)
         assertNull(YouTubeQualityChoice.maxHeight(mobile = false))
         assertEquals(360, YouTubeQualityChoice.maxHeight(mobile = true))
-    }
-
-    @Test
-    fun theNextVideoWaitsOnlyWhenAsked() {
-        assertFalse(VideoPlayerRules.stopsAtEnd(sleeps = false, autoplay = true, Player.REPEAT_MODE_OFF))
-        assertTrue(VideoPlayerRules.stopsAtEnd(sleeps = false, autoplay = false, Player.REPEAT_MODE_OFF))
-        assertFalse(VideoPlayerRules.stopsAtEnd(sleeps = false, autoplay = false, Player.REPEAT_MODE_ALL))
-        assertTrue(VideoPlayerRules.stopsAtEnd(sleeps = true, autoplay = true, Player.REPEAT_MODE_ONE))
     }
 
     @Test

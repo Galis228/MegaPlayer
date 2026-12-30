@@ -65,6 +65,19 @@ internal fun SettingsUiRegistryBuilder.registerVideoSettings(host: SharedSetting
                 title = stringResource(Res.string.settings_video_autoplay),
                 checked = settings.videoAutoplayNext,
             ) { settings.videoAutoplayNext = it }
+            valueChoice(
+                id = "videoNextCountdownSeconds",
+                title = stringResource(Res.string.settings_video_countdown),
+                description = stringResource(Res.string.settings_video_countdown_desc),
+                choices =
+                    listOf(SettingsChoice("0", stringResource(Res.string.settings_video_countdown_off))) +
+                        listOf(
+                            5,
+                            10,
+                        ).map { SettingsChoice(it.toString(), stringResource(Res.string.settings_seconds_short, it.toString())) },
+                selected = settings.videoNextCountdownSeconds.toString(),
+                enabled = settings.videoAutoplayNext,
+            ) { settings.videoNextCountdownSeconds = it.toInt() }
             inlineSlider(
                 id = "videoDefaultSpeed",
                 title = stringResource(Res.string.settings_video_speed),

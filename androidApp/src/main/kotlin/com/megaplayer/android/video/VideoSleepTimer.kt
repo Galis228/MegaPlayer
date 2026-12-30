@@ -41,7 +41,7 @@ internal object VideoSleepTimer {
 
             minutes < 0 -> {
                 untilEnd = true
-                VideoPlayerRules.applyTo(player)
+                VideoPlayerHolder.rules?.update()
                 label = "до конца видео"
             }
 
@@ -75,13 +75,11 @@ internal object VideoSleepTimer {
         label = null
         player?.volume = 1f
         untilEnd = false
-        player?.let(VideoPlayerRules::applyTo)
+        VideoPlayerHolder.rules?.update()
     }
 
     /** "Until the end of the video" fires once; later videos play on as usual. */
-    class EndListener(
-        private val player: ExoPlayer,
-    ) : Player.Listener {
+    class EndListener : Player.Listener {
         override fun onPlayWhenReadyChanged(
             playWhenReady: Boolean,
             reason: Int,
@@ -96,7 +94,7 @@ internal object VideoSleepTimer {
         private fun onEndReached() {
             if (!untilEnd) return
             untilEnd = false
-            VideoPlayerRules.applyTo(player)
+            VideoPlayerHolder.rules?.update()
             label = null
         }
     }

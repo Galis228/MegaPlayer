@@ -5494,6 +5494,10 @@
     <string name="settings_video_quality_auto_mobile">Auto, up to 720p</string>
     <string name="settings_video_quality_mobile_desc">Also used on metered Wi-Fi, such as a hotspot</string>
     <string name="settings_video_autoplay">Autoplay the next video</string>
+    <string name="settings_video_countdown">Countdown before the next video</string>
+    <string name="settings_video_countdown_desc">Without the picture on the screen the next video starts at once</string>
+    <string name="settings_video_countdown_off">Off</string>
+    <string name="settings_video_preview_countdown">The next video will start in %1$s s</string>
     <string name="settings_video_speed">Default speed</string>
     <string name="settings_video_remember_speed">Remember the speed of each video</string>
     <string name="settings_video_resume">Continue where you left off</string>
