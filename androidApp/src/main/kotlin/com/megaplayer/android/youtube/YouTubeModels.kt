@@ -21,6 +21,8 @@ data class YouTubeVideo(
     val age: String = "",
     val length: String = "",
     val isLive: Boolean = false,
+    /** Only paying members of the channel can watch it. */
+    val sponsorsOnly: Boolean = false,
     /** How much of it the account has watched, in percent. */
     @Transient val watched: Int? = null,
     /** Tells YouTube "not interested"; only lists of the account have it. */
@@ -47,6 +49,7 @@ data class YouTubeShort(
     val title: String = "",
     val views: String = "",
     val thumbnail: String? = null,
+    val sponsorsOnly: Boolean = false,
 ) : YouTubeItem
 
 @Serializable

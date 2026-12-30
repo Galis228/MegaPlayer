@@ -85,6 +85,7 @@ private fun TrailerCard(
             modifier = Modifier.padding(top = 10.dp),
         )
         Detail(video.meta)
+        if (video.sponsorsOnly) SponsorsOnlyLabel()
         Detail(
             trailer.description
                 .lines()
@@ -158,9 +159,16 @@ private fun ShelfEntry(
 ) {
     when (item) {
         is YouTubeVideo -> {
-            ShelfCard(item.thumbnail, item.length, item.title, item.meta, modifier, item.isLive, item.watched?.let { it / 100f }) {
-                actions.onVideo(item)
-            }
+            ShelfCard(
+                item.thumbnail,
+                item.length,
+                item.title,
+                item.meta,
+                modifier,
+                live = item.isLive,
+                sponsorsOnly = item.sponsorsOnly,
+                progress = item.watched?.let { it / 100f },
+            ) { actions.onVideo(item) }
         }
 
         is YouTubePlaylist -> {
@@ -213,6 +221,7 @@ private fun ShelfCard(
     details: String,
     modifier: Modifier,
     live: Boolean = false,
+    sponsorsOnly: Boolean = false,
     progress: Float? = null,
     onClick: () -> Unit,
 ) {
@@ -226,6 +235,7 @@ private fun ShelfCard(
             modifier = Modifier.padding(top = 8.dp),
         )
         Detail(details, maxLines = 2)
+        if (sponsorsOnly) SponsorsOnlyLabel()
     }
 }
 

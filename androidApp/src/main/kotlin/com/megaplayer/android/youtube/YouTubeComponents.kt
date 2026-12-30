@@ -379,6 +379,7 @@ internal fun VideoCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 3.dp),
                 )
+                if (video.sponsorsOnly) SponsorsOnlyLabel()
             }
             VideoMenu(video, actions, onHide, Modifier.width(44.dp))
         }
@@ -411,7 +412,7 @@ internal fun VideoRow(
             live = video.isLive,
             progress = progress,
         )
-        RowText(video.title, listOf(if (showChannel) video.channel else "", note ?: video.meta), Modifier.weight(1f))
+        RowText(video.title, listOf(if (showChannel) video.channel else "", note ?: video.meta), Modifier.weight(1f), video.sponsorsOnly)
         VideoMenu(video, actions, onHide, Modifier.width(44.dp))
     }
 }
@@ -421,6 +422,7 @@ private fun RowText(
     title: String,
     details: List<String>,
     modifier: Modifier,
+    sponsorsOnly: Boolean = false,
 ) {
     Column(modifier.padding(start = 12.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -433,6 +435,7 @@ private fun RowText(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        if (sponsorsOnly) SponsorsOnlyLabel()
     }
 }
 
@@ -541,6 +544,7 @@ internal fun ShortCard(
                 overflow = TextOverflow.Ellipsis,
             )
             if (short.views.isNotBlank()) Text(short.views, color = Color.White, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            if (short.sponsorsOnly) SponsorsOnlyLabel(color = GreenOnDark)
         }
     }
 }

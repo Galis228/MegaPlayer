@@ -221,6 +221,33 @@ class YouTubeParserTest {
     }
 
     @Test
+    fun videosForSponsorsAreMarked() {
+        val (paid, free) = YouTubeParser.page(sample("sponsors")["contents"]).items.map { it as YouTubeVideo }
+
+        assertTrue(paid.sponsorsOnly)
+        assertTrue(paid.meta.isNotBlank() && "спонсоров" !in paid.meta)
+        assertFalse(free.sponsorsOnly)
+    }
+
+    /** Written by hand from what other parsers read: the saved answers have only the new shape. */
+    @Test
+    fun oldEntryForSponsorsIsMarkedAndKept() {
+        val entry =
+            """{"videoRenderer": {"videoId": "a", "title": {"simpleText": "A"}, "isPlayable": false,
+                "badges": [{"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_MEMBERS_ONLY", "label": "Members only"}}]}}"""
+
+        val video = YouTubeParser.page(Json.parseToJsonElement(entry)).items.single() as YouTubeVideo
+
+        assertTrue(video.sponsorsOnly)
+    }
+
+    @Test
+    fun playerTellsWhenAVideoIsForSponsors() {
+        assertTrue(YouTubeParser.refusedForSponsors(sample("sponsors_player")))
+        assertFalse(YouTubeParser.refusedForSponsors(sample("sponsors")))
+    }
+
+    @Test
     fun playlistPageListsItsVideos() {
         val page = YouTubeParser.playlistPage(sample("playlist"))
 

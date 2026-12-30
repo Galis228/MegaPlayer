@@ -356,11 +356,16 @@ private fun ShortPage(
         if (active) {
             when {
                 playback.failed -> {
+                    val sponsorsOnly = rememberSponsorsOnly(short.id, failed = true)
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.align(Alignment.Center).padding(horizontal = 72.dp),
                     ) {
-                        Text("Видео не открылось", color = Color.White, textAlign = TextAlign.Center)
+                        Text(
+                            if (sponsorsOnly) SPONSORS_ONLY_MESSAGE else "Видео не открылось",
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                        )
                         TextButton(onClick = {
                             playback.failed = false
                             player.prepare()
@@ -668,7 +673,7 @@ private fun ShortInfo(
     }
 }
 
-private fun YouTubeShort.toVideo() = YouTubeVideo(id = id, title = title, thumbnail = thumbnail)
+private fun YouTubeShort.toVideo() = YouTubeVideo(id = id, title = title, thumbnail = thumbnail, sponsorsOnly = sponsorsOnly)
 
 @OptIn(UnstableApi::class)
 private fun createShortsPlayer(context: Context): ExoPlayer =

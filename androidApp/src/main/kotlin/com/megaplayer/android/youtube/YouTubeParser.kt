@@ -382,6 +382,7 @@ internal object YouTubeParser {
             title = text["primaryText"]["content"].string().orEmpty(),
             views = text["secondaryText"]["content"].string().orEmpty(),
             thumbnail = entry["thumbnailViewModel"].first("sources").image() ?: entry["thumbnail"]["sources"].image() ?: thumbnailUrl(id),
+            sponsorsOnly = isSponsorsOnly(entry),
         )
     }
 
@@ -566,6 +567,7 @@ internal object YouTubeParser {
                     ?.firstOrNull()
                     .orEmpty(),
             thumbnail = entry["contentImage"].first("sources").image() ?: thumbnailUrl(id),
+            sponsorsOnly = isSponsorsOnly(entry),
         )
     }
 
@@ -640,7 +642,9 @@ internal object YouTubeParser {
     private fun video(entry: JsonElement): YouTubeVideo? {
         val id = entry["videoId"].string() ?: return null
         // Premieres and planned streams cannot be watched yet.
-        if (entry["upcomingEventData"] != null || entry["isPlayable"]?.let { !it.boolean() } == true) return null
+        val sponsorsOnly = isSponsorsOnly(entry)
+        if (entry["upcomingEventData"] != null) return null
+        if (!sponsorsOnly && entry["isPlayable"]?.let { !it.boolean() } == true) return null
         val owner = entry["ownerText"] ?: entry["shortBylineText"] ?: entry["longBylineText"]
         val live = entry["badges"].all("metadataBadgeRenderer").any { it["style"].string()?.contains("LIVE_NOW") == true }
         return YouTubeVideo(
@@ -654,10 +658,20 @@ internal object YouTubeParser {
             age = entry["publishedTimeText"].text(),
             length = entry["lengthText"].text(),
             isLive = live,
+            sponsorsOnly = sponsorsOnly,
             watched = watched(entry.first("thumbnailOverlayResumePlaybackRenderer")["percentDurationWatched"]),
             dismissToken = dismissToken(entry),
         )
     }
+
+    /** Told by the style of the badge, because its text depends on the language. */
+    private fun isSponsorsOnly(entry: JsonElement): Boolean =
+        entry.all("badgeViewModel").any { it["badgeStyle"].string() == "BADGE_MEMBERS_ONLY" } ||
+            entry.all("metadataBadgeRenderer").any { it["style"].string() == "BADGE_STYLE_TYPE_MEMBERS_ONLY" }
+
+    /** Whether the answer of the player refuses the video because it is only for paying members of the channel. */
+    fun refusedForSponsors(root: JsonObject): Boolean =
+        root["playabilityStatus"]["errorScreen"].first("offerId").string() == "sponsors_only_video"
 
     private fun watched(percent: JsonElement?): Int? = (percent as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 }
 
@@ -707,6 +721,7 @@ internal object YouTubeParser {
                     age = facts.getOrNull(1).orEmpty(),
                     length = length.orEmpty(),
                     isLive = live,
+                    sponsorsOnly = isSponsorsOnly(entry),
                     watched = watched(entry["contentImage"].first("thumbnailOverlayProgressBarViewModel")["startPercent"]),
                     dismissToken = dismissToken(entry),
                 )
