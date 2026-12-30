@@ -244,7 +244,8 @@ private inline fun <reified E : Enum<E>> SettingsGroupRegistryBuilder.enumChoice
 ) { onSelected(enumValueOf<E>(it)) }
 
 @Composable
-private fun speedLabel(speed: Float): String = stringResource(Res.string.motion_speed_value, ((speed * 10).roundToInt() / 10f).toString())
+private fun motionSpeedLabel(speed: Float): String =
+    stringResource(Res.string.motion_speed_value, ((speed * 10).roundToInt() / 10f).toString())
 
 @Composable
 private fun PresetChips(onChanged: () -> Unit) {
@@ -279,7 +280,7 @@ internal fun SettingsUiRegistryBuilder.registerAnimationSettings(host: SharedSet
                 stringResource(
                     Res.string.motion_overview,
                     stringResource(settings.animationStrength.title),
-                    speedLabel(settings.animationSpeed),
+                    motionSpeedLabel(settings.animationSpeed),
                 )
             },
         icon = MegaPlayerIcons.Outlined.Star,
@@ -294,11 +295,11 @@ internal fun SettingsUiRegistryBuilder.registerAnimationSettings(host: SharedSet
             slider(
                 id = "animationSpeed",
                 title = stringResource(Res.string.motion_speed),
-                valueLabel = speedLabel(settings.animationSpeed),
+                valueLabel = motionSpeedLabel(settings.animationSpeed),
                 value = settings.animationSpeed,
                 range = 0.5f..2f,
                 steps = 14,
-                valueFormatter = { speedLabel(it) },
+                valueFormatter = { motionSpeedLabel(it) },
             ) { settings.animationSpeed = (it * 10).roundToInt() / 10f }
             enumChoice("reduceMotionMode", Res.string.motion_reduce, settings.reduceMotionMode, { it.title }) {
                 settings.reduceMotionMode = it

@@ -42,7 +42,7 @@ class VideoSheetSettleTest {
         if (interruptedAt != null) {
             advanceTimeBy(80)
             assertTrue(progress.isRunning)
-            progress.snapTo(interruptedAt)
+            launch { progress.snapTo(interruptedAt) }
         }
         advanceUntilIdle()
         end(progress.value)
@@ -55,8 +55,7 @@ class VideoSheetSettleTest {
     fun interruptedCollapseStillClosesFully() = settles(from = 1f, to = 0f, interruptedAt = 0.5f) { assertEquals(0f, it) }
 
     @Test
-    fun aFingerThatHoldsTheSheetKeepsIt() =
-        settles(from = 0f, to = 1f, held = true, interruptedAt = 0.5f) { assertEquals(0.5f, it) }
+    fun aFingerThatHoldsTheSheetKeepsIt() = settles(from = 0f, to = 1f, held = true, interruptedAt = 0.5f) { assertEquals(0.5f, it) }
 
     @Test
     fun withoutAnimationsTheSheetReachesItsEnd() = settles(from = 0f, to = 1f, durationScale = 0f) { assertEquals(1f, it) }
