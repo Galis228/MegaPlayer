@@ -33,7 +33,6 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.add_to_favorites
 import com.megaplayer.shared.generated.resources.remove_from_favorites
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -61,7 +60,7 @@ fun PlaylistHeaderActions(
             ToggleButton(
                 checked = isFavorite,
                 onCheckedChange = { onFavorite() },
-                modifier = Modifier.height(buttonHeight).width(48.dp).tvFocusHighlight(CircleShape),
+                modifier = Modifier.height(buttonHeight).width(48.dp).focusOutline(CircleShape),
                 shapes = ToggleButtonDefaults.shapesFor(buttonHeight).withStaticCorners(),
                 contentPadding = PaddingValues(0.dp),
             ) {
@@ -120,7 +119,7 @@ internal fun HeaderPlaybackButtons(
                             .weight(1f)
                             .animateWidth(interactionSource, 12.dp)
                             .height(buttonHeight)
-                            .tvFocusHighlight(shapes.shape)
+                            .focusOutline(shapes.shape)
                     val buttonShapes = ButtonDefaults.shapes(shape = shapes.shape, pressedShape = shapes.pressedShape)
                     val content: @Composable RowScope.() -> Unit = {
                         Icon(icons[index], null, Modifier.size(20.dp))

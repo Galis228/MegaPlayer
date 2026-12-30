@@ -149,7 +149,7 @@ internal fun DescriptionPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            val color = linkColor
+            val color = textLinkColor
             val text =
                 remember(description, color) {
                     linkedText(description.text, description.links, color) { target, label ->

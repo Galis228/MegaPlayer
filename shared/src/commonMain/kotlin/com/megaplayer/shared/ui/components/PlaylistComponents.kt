@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -49,7 +50,6 @@ import com.megaplayer.shared.generated.resources.edit_playlist
 import com.megaplayer.shared.model.PlaylistItem
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.tv.PointerSelectionContainer
 import com.megaplayer.shared.utils.highResolutionArtworkUrl
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -219,7 +219,7 @@ private fun PlaylistTitleAndDescription(
         ) {
             Column {
                 Spacer(Modifier.height(8.dp))
-                PointerSelectionContainer(modifier = Modifier) {
+                SelectionContainer {
                     Text(
                         description.orEmpty(),
                         style = MaterialTheme.typography.bodyMedium,

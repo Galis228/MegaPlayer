@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.times
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.loading
 import com.megaplayer.shared.generated.resources.repeat
@@ -52,7 +51,6 @@ import com.megaplayer.shared.model.RepeatMode
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 data class VintagePlayerControlsText(
@@ -151,7 +149,7 @@ fun VintagePlayerControls(
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             checkedContentColor = MaterialTheme.colorScheme.primary,
                         ),
-                    modifier = Modifier.tvFocusHighlight(CircleShape),
+                    modifier = Modifier.focusOutline(CircleShape),
                     shapes = IconButtonDefaults.toggleableShapes(),
                 ) {
                     Icon(
@@ -169,7 +167,7 @@ fun VintagePlayerControls(
                 modifier =
                     primaryButtonModifier
                         .size(buttonSize)
-                        .tvFocusHighlight(CircleShape)
+                        .focusOutline(CircleShape)
                         .episodeLongPress(enabled && onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
                 shapes = IconButtonDefaults.shapes(),
             ) {
@@ -189,7 +187,7 @@ fun VintagePlayerControls(
                     primaryButtonModifier
                         .size(playButtonSize)
                         .scale(scale.value)
-                        .tvFocusHighlight(CircleShape)
+                        .focusOutline(CircleShape)
                         .then(
                             if (playPauseFocusRequester != null) Modifier.focusRequester(playPauseFocusRequester) else Modifier,
                         ),
@@ -224,7 +222,7 @@ fun VintagePlayerControls(
                 modifier =
                     primaryButtonModifier
                         .size(buttonSize)
-                        .tvFocusHighlight(CircleShape)
+                        .focusOutline(CircleShape)
                         .episodeLongPress(enabled && onSkipNext != null, forward = true, action = onLongSkipNext),
                 shapes = IconButtonDefaults.shapes(),
             ) {
@@ -249,7 +247,7 @@ fun VintagePlayerControls(
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
                         ),
-                    modifier = Modifier.tvFocusHighlight(CircleShape).semantics { stateDescription = repeatDescription },
+                    modifier = Modifier.focusOutline(CircleShape).semantics { stateDescription = repeatDescription },
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(

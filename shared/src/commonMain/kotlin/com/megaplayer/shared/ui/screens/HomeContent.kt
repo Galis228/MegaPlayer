@@ -101,7 +101,6 @@ import com.megaplayer.shared.model.isVideoShelf
 import com.megaplayer.shared.settings.LibraryFilterType
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.displayName
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
 import com.megaplayer.shared.ui.components.GenreCard
 import com.megaplayer.shared.ui.components.SectionTitle
@@ -119,7 +118,6 @@ import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.theme.LocalYouTubeLook
 import com.megaplayer.shared.ui.theme.shelfEdgePadding
 import com.megaplayer.shared.ui.theme.songRowEdgePadding
-import com.megaplayer.shared.ui.tv.tvCarouselItem
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.carouselScroll
 import com.megaplayer.shared.ui.utils.rememberGalleryFlingBehavior
@@ -825,7 +823,6 @@ private fun HomeCarouselShelf(
             isPlaying,
             carouselItemDrawInfo,
             Modifier.maskClip(carouselArtworkShape(item)),
-            Modifier.tvCarouselItem(state, index, carouselItemDrawInfo),
         )
     }
 }
@@ -867,7 +864,7 @@ private fun CarouselItem(
             carouselItemDrawInfo = carouselItemDrawInfo,
             contentPadding = 0.dp,
             largeText = isWide,
-            clickableMetadata = isWide && !LocalIsTv.current,
+            clickableMetadata = isWide,
         )
     }
 }
@@ -996,7 +993,7 @@ private fun GridShelfItem(
             isCurrent = playback.isCurrent,
             isPlaying = playback.isPlaying,
             enabled = enabled,
-            clickableMetadata = isWide && !LocalIsTv.current,
+            clickableMetadata = isWide,
         )
     }
 }
@@ -1206,7 +1203,7 @@ private fun HomeListItem(
         isCurrent = playback.isCurrent,
         isPlaying = playback.isPlaying,
         enabled = enabled,
-        clickableMetadata = isWide && !LocalIsTv.current,
+        clickableMetadata = isWide,
     )
 }
 

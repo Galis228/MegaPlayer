@@ -25,7 +25,6 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.add_to_queue
 import com.megaplayer.shared.generated.resources.play_next
 import com.megaplayer.shared.generated.resources.remove_from_playlist
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -56,8 +55,7 @@ fun SwipeGestureHandler(
     enableSwipeRight: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    // A remote cannot swipe, and changing containers when selection starts would drop the row's focus.
-    if (!enabled || LocalIsTv.current) {
+    if (!enabled) {
         Box(modifier) { content() }
         return
     }

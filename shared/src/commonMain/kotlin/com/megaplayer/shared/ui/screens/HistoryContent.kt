@@ -93,7 +93,6 @@ import com.megaplayer.shared.model.SortDirection
 import com.megaplayer.shared.model.groupHistory
 import com.megaplayer.shared.model.historyEntryTimeText
 import com.megaplayer.shared.model.toggleDisplayedHistorySelection
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.CollapsingTopAppBar
@@ -109,6 +108,7 @@ import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.RefreshIndicator
 import com.megaplayer.shared.ui.components.TextButton
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isAiLabeled
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.MediaMenuSheet
@@ -118,7 +118,6 @@ import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.selection.SelectionTopBar
 import com.megaplayer.shared.ui.theme.MdSpacing
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.utils.isPullToRefreshSupported
 import kotlinx.coroutines.delay
@@ -251,7 +250,7 @@ fun HistoryContent(
                 navigationIcon = {
                     IconButton(
                         onClick = onNavigateBack,
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                        modifier = Modifier.focusOutline(CircleShape),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
@@ -423,7 +422,7 @@ fun HistoryContent(
             }
         }
 
-        if (isPullToRefreshSupported && canRefresh && !LocalIsTv.current) {
+        if (isPullToRefreshSupported && canRefresh) {
             var userRefreshing by remember { mutableStateOf(false) }
             val isLoadingNow by rememberUpdatedState(isLoading)
             LaunchedEffect(userRefreshing) {

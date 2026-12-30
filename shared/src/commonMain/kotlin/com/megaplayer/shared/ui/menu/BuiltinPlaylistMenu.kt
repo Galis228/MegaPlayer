@@ -25,10 +25,10 @@ import com.megaplayer.shared.model.BuiltinPlaylist
 import com.megaplayer.shared.model.PlaylistItem
 import com.megaplayer.shared.ui.components.DropdownMenuPopup
 import com.megaplayer.shared.ui.components.IconButton
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.localizedBuiltinPlaylist
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -57,7 +57,7 @@ fun BuiltinPlaylistMenuButton(
     val playlist = builtin.playlist(stringResource(builtin.title))
     Box {
         IconButton(
-            modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
+            modifier = Modifier.focusOutline(CircleShape).navigationPopupSource(),
             onClick = { expanded = true },
             shapes = IconButtonDefaults.shapes(),
         ) {

@@ -27,7 +27,6 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.toBitmap
-import com.megaplayer.shared.ui.components.libraryCover
 import com.megaplayer.shared.utils.artworkCacheCandidates
 import com.megaplayer.shared.utils.canonicalArtworkUrl
 import com.megaplayer.shared.utils.sizedArtworkUrl
@@ -39,19 +38,15 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import okio.ByteString.Companion.encodeUtf8
 import org.jetbrains.compose.resources.ExperimentalResourceApi
-import org.jetbrains.compose.resources.getDrawableResourceBytes
-import org.jetbrains.compose.resources.getSystemResourceEnvironment
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CopyOnWriteArrayList
 
 private const val CURRENT_ARTWORK_TARGET_PX = 512
 private const val CURRENT_ARTWORK_UPGRADE_TIMEOUT_MS = 4_000L
 private const val CURRENT_ARTWORK_RETRY_INTERVAL_MS = 30_000L
-private const val SQUARE_ARTWORK_PARAMETER = "square"
 
 internal fun mediaArtworkUri(
     context: Context,
@@ -76,17 +71,6 @@ internal fun mediaArtworkUri(
     return artworkContentUri(packageName, key, url)
 }
 
-/** Asks the provider for a center square crop of [uri]. URIs of other providers are returned unchanged. */
-internal fun squareMediaArtworkUri(
-    packageName: String,
-    uri: Uri,
-): Uri =
-    if (uri.authority == artworkAuthority(packageName)) {
-        uri.buildUpon().appendQueryParameter(SQUARE_ARTWORK_PARAMETER, "true").build()
-    } else {
-        uri
-    }
-
 private fun artworkAuthority(packageName: String) = "$packageName.media-artwork"
 
 private fun artworkContentUri(
@@ -110,10 +94,7 @@ class MediaArtworkProvider : ContentProvider() {
     companion object {
         internal val controllerPackages: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-        // A host can have overlapping car sessions and its Media3 controller can time out independently.
-        internal val carHostPackages = CopyOnWriteArrayList<String>()
-
-        // Queue and Auto browsing can evict approvals while the current metadata still holds its URI.
+        // A long queue can evict approvals while the current metadata still holds its URI.
         @Volatile
         internal var currentArtwork: Pair<String, String>? = null
         private val approvedArtwork =
@@ -142,7 +123,6 @@ class MediaArtworkProvider : ContentProvider() {
         if (caller != null &&
             caller != context?.packageName &&
             caller !in controllerPackages &&
-            caller !in carHostPackages &&
             !isSystemMediaUi()
         ) {
             throw SecurityException()
@@ -157,15 +137,6 @@ class MediaArtworkProvider : ContentProvider() {
         return try {
             runBlocking(Dispatchers.IO) {
                 withTimeout(30_000) {
-                    libraryCover(url)?.let { cover ->
-                        val file = File.createTempFile("collection-artwork-", ".webp", appContext.cacheDir)
-                        try {
-                            file.writeBytes(getDrawableResourceBytes(getSystemResourceEnvironment(), cover))
-                            return@withTimeout ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-                        } finally {
-                            file.delete()
-                        }
-                    }
                     val retained = DownloadedArtwork(appContext).file(url)
                     if (currentUrl != null) {
                         openCurrentMediaArtwork(appContext, url, canonicalArtworkUrl(url), retained)?.let { return@withTimeout it }
@@ -200,9 +171,7 @@ class MediaArtworkProvider : ContentProvider() {
                         }
                     }
                 }
-            }.withRepresentableColorSpace(appContext).let { artwork ->
-                if (uri.getBooleanQueryParameter(SQUARE_ARTWORK_PARAMETER, false)) artwork.squareArtwork(appContext) else artwork
-            }
+            }.withRepresentableColorSpace(appContext)
         } catch (error: Exception) {
             throw FileNotFoundException().apply { initCause(error) }
         }
@@ -395,32 +364,6 @@ private fun ParcelFileDescriptor.lacksColorSpace(bounds: BitmapFactory.Options):
         bounds.outColorSpace == null
     } catch (_: RuntimeException) {
         bounds.outColorSpace == null
-    }
-}
-
-// Car grid cells fit the whole image, so a wide video or artist image would show as a thin strip.
-private fun ParcelFileDescriptor.squareArtwork(context: Context): ParcelFileDescriptor {
-    try {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFileDescriptor(fileDescriptor, null, bounds)
-        val width = bounds.outWidth
-        val height = bounds.outHeight
-        if (width <= 0 || height <= 0 || width == height) return this
-        val options = BitmapFactory.Options().apply { inSampleSize = artworkSampleSize(width, height) }
-        val decoded = BitmapFactory.decodeFileDescriptor(fileDescriptor, null, options) ?: return this
-        val side = minOf(decoded.width, decoded.height)
-        val square = Bitmap.createBitmap(decoded, (decoded.width - side) / 2, (decoded.height - side) / 2, side, side)
-        try {
-            val cropped = square.openAsPng(context)
-            val _ = runCatching { close() }
-            return cropped
-        } finally {
-            if (square !== decoded) square.recycle()
-            decoded.recycle()
-        }
-    } catch (_: Exception) {
-        // An uncropped cover is still better than no cover.
-        return this
     }
 }
 

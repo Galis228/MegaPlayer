@@ -16,7 +16,6 @@ import com.megaplayer.shared.playback.PlaybackCrossfadeState
 import com.megaplayer.shared.playback.isAutoMixQueueSource
 import com.megaplayer.shared.playback.isRecommendationGeneratedQueueSource
 import com.megaplayer.shared.playback.isRecommendedQueueSource
-import com.megaplayer.shared.settings.AutomotiveSongPlaybackMode
 import com.megaplayer.shared.settings.MusicVideoQuality
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.youtube.extraction.models.toContentHints
@@ -320,45 +319,38 @@ internal fun SongItem.toAndroidContentHints(wantVideo: Boolean) =
         )
     }
 
-private const val AUTOMOTIVE_PLAYBACK_REQUEST_PREFIX = "auto:request:"
+private const val PLAYBACK_REQUEST_PREFIX = "auto:request:"
 
-private fun MediaItem.withAutomotivePlaybackRequestGeneration(generation: Long): MediaItem =
+private fun MediaItem.withPlaybackRequestGeneration(generation: Long): MediaItem =
     buildUpon()
-        .setMediaId("$AUTOMOTIVE_PLAYBACK_REQUEST_PREFIX$generation:$mediaId")
+        .setMediaId("$PLAYBACK_REQUEST_PREFIX$generation:$mediaId")
         .build()
 
-private fun MediaItem.automotivePlaybackRequestGeneration(): Long? =
+private fun MediaItem.playbackRequestGeneration(): Long? =
     mediaId
-        .takeIf { it.startsWith(AUTOMOTIVE_PLAYBACK_REQUEST_PREFIX) }
-        ?.removePrefix(AUTOMOTIVE_PLAYBACK_REQUEST_PREFIX)
+        .takeIf { it.startsWith(PLAYBACK_REQUEST_PREFIX) }
+        ?.removePrefix(PLAYBACK_REQUEST_PREFIX)
         ?.substringBefore(':')
         ?.toLongOrNull()
 
-internal data class AutomotiveSongResolution(
+internal data class SongResolution(
     val songs: List<SongItem>,
     val startIndex: Int,
     val retainsRequestedStartPosition: Boolean = true,
 )
 
-internal fun resolveAutomotiveSongRequest(
-    requestedItemCount: Int,
+internal fun resolveSongRequest(
     requestedStartIndex: Int,
-    pinnedSongs: List<SongItem>?,
-    singleItemQueue: AutomotiveSongQueue?,
-    individuallyResolvedSongs: List<SongItem?>,
-): AutomotiveSongResolution? {
-    if (requestedItemCount == 1 && pinnedSongs != null) return AutomotiveSongResolution(pinnedSongs, 0)
-    if (requestedItemCount == 1 && singleItemQueue != null) {
-        return AutomotiveSongResolution(singleItemQueue.songs, singleItemQueue.startIndex)
-    }
-    if (individuallyResolvedSongs.size != requestedItemCount || individuallyResolvedSongs.any { it == null }) return null
-    val songs = individuallyResolvedSongs.filterNotNull()
+    resolvedSongs: List<SongItem?>,
+): SongResolution? {
+    if (resolvedSongs.any { it == null }) return null
+    val songs = resolvedSongs.filterNotNull()
     if (songs.isEmpty()) return null
-    return AutomotiveSongResolution(songs, requestedStartIndex.takeIf(songs.indices::contains) ?: 0)
+    return SongResolution(songs, requestedStartIndex.takeIf(songs.indices::contains) ?: 0)
 }
 
-internal sealed interface AutomotiveMediaItemsApplication {
-    data object Reject : AutomotiveMediaItemsApplication
+internal sealed interface MediaItemsApplication {
+    data object Reject : MediaItemsApplication
 
     data class Apply(
         val mediaItems: List<MediaItem>,
@@ -366,8 +358,7 @@ internal sealed interface AutomotiveMediaItemsApplication {
         val replacesQueue: Boolean,
         val shuffleModeEnabled: Boolean?,
         val playlistPage: PlaylistPage?,
-        val songPlaybackMode: AutomotiveSongPlaybackMode? = null,
-    ) : AutomotiveMediaItemsApplication
+    ) : MediaItemsApplication
 }
 
 // Unverified media-session requests need an arrival order without cancelling accepted playback.
@@ -390,17 +381,16 @@ internal object PlaybackSelections {
     }
 }
 
-class AutomotivePlaybackRequestGate internal constructor(
+class PlaybackRequestGate internal constructor(
     private val queueReplacement: (
         songs: List<SongItem>,
         startIndex: Int,
         queueTitle: String?,
         shuffleModeEnabled: Boolean?,
         playlistPage: PlaylistPage?,
-        songPlaybackMode: AutomotiveSongPlaybackMode?,
         replacement: () -> Unit,
     ) -> Unit =
-        { _, _, _, _, _, _, replacement -> replacement() },
+        { _, _, _, _, _, replacement -> replacement() },
 ) {
     private data class PendingApplication(
         val generation: Long,
@@ -412,7 +402,6 @@ class AutomotivePlaybackRequestGate internal constructor(
         val replacesQueue: Boolean,
         val shuffleModeEnabled: Boolean?,
         val playlistPage: PlaylistPage?,
-        val songPlaybackMode: AutomotiveSongPlaybackMode? = null,
     )
 
     private var generation = 0L
@@ -449,12 +438,11 @@ class AutomotivePlaybackRequestGate internal constructor(
         replacesQueue: Boolean = true,
         shuffleModeEnabled: Boolean? = null,
         playlistPage: PlaylistPage? = null,
-        songPlaybackMode: AutomotiveSongPlaybackMode? = null,
         canApply: Boolean = true,
     ): MediaSession.MediaItemsWithStartPosition {
         if (!canApply || !isCurrentGeneration(requestGeneration) || mediaItems.isEmpty()) throw CancellationException()
         val originalItems = mediaItems.toList()
-        val resolvedItems = originalItems.map { it.withAutomotivePlaybackRequestGeneration(requestGeneration) }
+        val resolvedItems = originalItems.map { it.withPlaybackRequestGeneration(requestGeneration) }
         pendingApplication =
             PendingApplication(
                 generation = requestGeneration,
@@ -466,7 +454,6 @@ class AutomotivePlaybackRequestGate internal constructor(
                 replacesQueue = replacesQueue,
                 shuffleModeEnabled = shuffleModeEnabled,
                 playlistPage = playlistPage,
-                songPlaybackMode = songPlaybackMode,
             )
         return MediaSession.MediaItemsWithStartPosition(resolvedItems, startIndex, startPositionMs)
     }
@@ -476,16 +463,16 @@ class AutomotivePlaybackRequestGate internal constructor(
         mediaItems: List<MediaItem>,
         startIndex: Int,
         startPositionMs: Long,
-    ): AutomotiveMediaItemsApplication? {
-        val requestGenerations = mediaItems.mapNotNull(MediaItem::automotivePlaybackRequestGeneration)
+    ): MediaItemsApplication? {
+        val requestGenerations = mediaItems.mapNotNull(MediaItem::playbackRequestGeneration)
         if (requestGenerations.isEmpty()) {
-            return if (mediaItems.any { it.mediaId.startsWith(AUTOMOTIVE_PLAYBACK_REQUEST_PREFIX) }) {
-                AutomotiveMediaItemsApplication.Reject
+            return if (mediaItems.any { it.mediaId.startsWith(PLAYBACK_REQUEST_PREFIX) }) {
+                MediaItemsApplication.Reject
             } else {
                 null
             }
         }
-        val requestGeneration = requestGenerations.distinct().singleOrNull() ?: return AutomotiveMediaItemsApplication.Reject
+        val requestGeneration = requestGenerations.distinct().singleOrNull() ?: return MediaItemsApplication.Reject
         val pending = pendingApplication
         if (
             !isCurrentGeneration(requestGeneration) ||
@@ -495,21 +482,20 @@ class AutomotivePlaybackRequestGate internal constructor(
             pending.startIndex != startIndex ||
             pending.startPositionMs != normalizeMediaItemStartPosition(startPositionMs)
         ) {
-            return AutomotiveMediaItemsApplication.Reject
+            return MediaItemsApplication.Reject
         }
         pendingApplication = null
-        return AutomotiveMediaItemsApplication.Apply(
+        return MediaItemsApplication.Apply(
             pending.mediaItems,
             pending.queueTitle,
             pending.replacesQueue,
             pending.shuffleModeEnabled,
             pending.playlistPage,
-            pending.songPlaybackMode,
         )
     }
 
     internal fun replaceQueue(
-        application: AutomotiveMediaItemsApplication.Apply,
+        application: MediaItemsApplication.Apply,
         songs: List<SongItem>,
         startIndex: Int,
         replacement: () -> Unit,
@@ -520,7 +506,6 @@ class AutomotivePlaybackRequestGate internal constructor(
             application.queueTitle,
             application.shuffleModeEnabled,
             application.playlistPage,
-            application.songPlaybackMode,
             replacement,
         )
     }
@@ -537,19 +522,13 @@ internal fun isCurrentRecommendationRequest(
 ): Boolean = expectedSessionId == currentSessionId && expectedRequestGeneration == currentRequestGeneration
 
 @UnstableApi
-internal val automotiveExtraPlayerCommands =
+internal val trustedExtraPlayerCommands =
     setOf(
         Player.COMMAND_SET_REPEAT_MODE,
         Player.COMMAND_SET_SHUFFLE_MODE,
         Player.COMMAND_CHANGE_MEDIA_ITEMS,
         Player.COMMAND_SEEK_TO_MEDIA_ITEM,
     )
-
-internal fun canBrowseAutomotiveLibrary(
-    isTrusted: Boolean,
-    isPackageNameVerified: Boolean,
-    isAutoCompanion: Boolean,
-): Boolean = isTrusted || (isPackageNameVerified && isAutoCompanion)
 
 internal val externalTransportPlayerCommandCodes =
     setOf(
@@ -621,10 +600,10 @@ internal fun PersistPlayerState.restoredPlaybackState(
     return copy(currentPosition = currentPosition.takeIf { currentSurvives } ?: 0L) to restoredQueue
 }
 
-internal fun automotivePlayerCommands(): Player.Commands =
+internal fun trustedPlayerCommands(): Player.Commands =
     MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS
         .buildUpon()
-        .apply { automotiveExtraPlayerCommands.forEach(::add) }
+        .apply { trustedExtraPlayerCommands.forEach(::add) }
         .build()
 
 internal fun generatedQueueIndicesToRemoveForRepeat(

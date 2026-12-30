@@ -38,22 +38,6 @@ Use a connected device or booted emulator running Android 7 or later. Releases u
 
 Debug APKs include unshrunk code and debugging dependencies, so compare release APKs when measuring shipped size. Incremental ZIP packaging can retain unused bytes; delete the APK output directory and package again before comparing sizes.
 
-### iOS
-
-Use macOS with Xcode 27.1 or later, its command-line tools and an installed iOS Simulator runtime. The Swift host reads iPhone Duo reserved regions and bar placement, which need the iOS 27.1 SDK, and apps built with older SDKs do not extend under the iPhone Duo status bar. Boot a simulator before using `--run`.
-
-```bash
-./scripts/build_ios.sh --sim --run
-```
-
-The script builds the shared Kotlin framework through the Xcode project and copies the simulator app to `dist/MegaPlayer.app`. Open `iosApp/iosApp.xcodeproj` to debug the Swift host or configure signing. Direct Xcode builds and the script both derive bundle version metadata from `appVersion` through `scripts/ios_version.sh`.
-
-```bash
-./scripts/build_ios.sh --ipa
-```
-
-This produces `dist/MegaPlayer.ipa`, signed ad hoc with the app's and widget's entitlements. Sideloading tools grant the app group only to binaries that declare it, and the widget reads playback through that group. The script fails if the archive's central directory exceeds 32 KiB, because ESign 5.0.2 extracted an incomplete app from such an IPA. The IPA still needs signing or a sideloading tool before device installation. Linux can compile shared iOS sources but cannot build or run the Xcode app.
-
 ## Find the code for a change
 
 See [AGENTS.md](../AGENTS.md#modules) for modules and source sets. Put reusable logic in `shared`; keep platform APIs and native lifecycle handling in their platform source sets. The iOS Swift host is under `iosApp/`; its shared Compose entry point is `shared/src/iosMain/kotlin/com/megaplayer/shared/MainViewController.kt`.
@@ -66,7 +50,6 @@ See [AGENTS.md](../AGENTS.md#modules) for modules and source sets. Put reusable 
 | Database entities and queries | `shared/src/commonMain/kotlin/com/megaplayer/shared/db/`, starting with `MusicDatabase.kt` |
 | Preferences | `shared/.../constants/PreferenceKeys.kt` and `shared/.../settings/Settings.kt` |
 | Playback | Shared `ui/playback/PlaybackController.kt`, Android `playback/PlayerConnection.kt`, and shared `iosMain/.../playback/` |
-| Casting | `shared/src/jvmSharedMain/kotlin/com/megaplayer/shared/cast/` |
 
 For example, Android's `ui/screens/HomeScreen.kt` uses the Android `HomeViewModel`, which wraps the shared `HomeViewModel`. The shared class loads API data through `YouTubeRepository` and reads local state through `MusicDatabase`. Follow a screen's imports rather than assuming every platform uses the same wrapper. Koin registrations are in the platform `di/` directories and shared `youtube/di/SharedModule.kt`.
 

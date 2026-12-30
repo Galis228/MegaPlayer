@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,10 +74,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -123,7 +119,6 @@ import com.megaplayer.shared.generated.resources.artist_about_title
 import com.megaplayer.shared.generated.resources.artist_actions
 import com.megaplayer.shared.generated.resources.artist_latest_release
 import com.megaplayer.shared.generated.resources.artist_metadata_pair
-import com.megaplayer.shared.generated.resources.artist_refresh
 import com.megaplayer.shared.generated.resources.artist_subscriber_count
 import com.megaplayer.shared.generated.resources.back
 import com.megaplayer.shared.generated.resources.error_occurred
@@ -157,7 +152,6 @@ import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.displayNames
 import com.megaplayer.shared.settings.displayTitle
 import com.megaplayer.shared.state.AlbumLikeState
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.BlurredArtworkBackground
 import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.CollectionPreviews
@@ -195,9 +189,6 @@ import com.megaplayer.shared.ui.navigation.navigationPageSource
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.theme.morphSafe
-import com.megaplayer.shared.ui.tv.tvCarouselItem
-import com.megaplayer.shared.ui.tv.tvRevealWhole
-import com.megaplayer.shared.ui.tv.tvRowActions
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.carouselScroll
 import com.megaplayer.shared.ui.utils.measureAtLookaheadSize
@@ -246,7 +237,6 @@ fun ArtistScreen(
     onPlayAllClick: () -> Unit,
     onShuffleClick: () -> Unit,
     onMixClick: () -> Unit,
-    onRefreshClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     listState: LazyListState? = null,
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -302,7 +292,6 @@ fun ArtistScreen(
                 onPlayAllClick = onPlayAllClick,
                 onShuffleClick = onShuffleClick,
                 onMixClick = onMixClick,
-                onRefreshClick = onRefreshClick,
                 listState = state,
                 contentPadding = contentPadding,
                 headerWindowInsets = headerWindowInsets,
@@ -373,7 +362,7 @@ private fun ArtistScreenLayout(
             }
         }
 
-        if (isPullToRefreshSupported && !LocalIsTv.current) {
+        if (isPullToRefreshSupported) {
             var userRefreshing by remember { mutableStateOf(false) }
             val isLoadingNow by rememberUpdatedState(isLoading && hasContent)
             LaunchedEffect(userRefreshing) {
@@ -436,7 +425,6 @@ private fun ArtistScreenContent(
     onPlayAllClick: () -> Unit,
     onShuffleClick: () -> Unit,
     onMixClick: () -> Unit,
-    onRefreshClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -458,9 +446,6 @@ private fun ArtistScreenContent(
     val topTracksSection = remember(page) { page.topTracksSection }
     val videoSections = remember(page) { page.videoSections }
     val librarySection = remember(page) { page.librarySection }
-    val isTv = LocalIsTv.current
-    val contentFocusRequester = remember { FocusRequester() }
-    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier
     val containerTop = remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(
         modifier =
@@ -603,7 +588,7 @@ private fun ArtistScreenContent(
                                 size = Size(size.width, (size.height - top).coerceAtLeast(0f)),
                             )
                         }
-                    }.then(contentFocus)
+                    }
                     .then(
                         if (isPlaceholder) {
                             Modifier.semantics {
@@ -694,7 +679,7 @@ private fun ArtistScreenContent(
             item(key = "artist_footer_space", contentType = "spacer") { Spacer(Modifier.height(24.dp)) }
         }
         val barMenuClick = onMenuClick.takeIf { isCompact }
-        if (onBackClick != null || barMenuClick != null || onRefreshClick != null) {
+        if (onBackClick != null || barMenuClick != null) {
             ArtistTopAppBarOverlay(
                 title = artist.displayTitle,
                 isPlaceholder = isPlaceholder,
@@ -705,10 +690,7 @@ private fun ArtistScreenContent(
                 onAppBarBottomChanged = { appBarBottom.floatValue = it },
                 onAppBarVisibleChange = onAppBarVisibleChange,
                 onBackClick = onBackClick,
-                onRefreshClick = onRefreshClick,
                 barMenuClick = barMenuClick,
-                isTv = isTv,
-                contentFocusRequester = contentFocusRequester,
                 headerWindowInsets = headerWindowInsets,
             )
         }
@@ -726,10 +708,7 @@ private fun ArtistTopAppBarOverlay(
     onAppBarBottomChanged: (Float) -> Unit,
     onAppBarVisibleChange: (Boolean) -> Unit,
     onBackClick: (() -> Unit)?,
-    onRefreshClick: (() -> Unit)?,
     barMenuClick: (() -> Unit)?,
-    isTv: Boolean,
-    contentFocusRequester: FocusRequester,
     headerWindowInsets: WindowInsets,
 ) {
     // The bar turns opaque only once the hero image is fully behind it, so no strip of it shows below the bar.
@@ -743,11 +722,9 @@ private fun ArtistTopAppBarOverlay(
     val progress by animateFloatAsState(if (showAppBar) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
     val surface = MaterialTheme.colorScheme.surface
     val iconColor = lerp(Color.White, MaterialTheme.colorScheme.onSurface, progress)
-    // The list starts behind this bar, so D-pad focus search never treats it as below.
     val buttonModifier =
         Modifier
             .drawBehind { drawCircle(Color.Black, alpha = 0.4f * (1f - progress)) }
-            .focusProperties { if (isTv) down = contentFocusRequester }
     TopAppBar(
         title = {
             Text(
@@ -768,11 +745,6 @@ private fun ArtistTopAppBarOverlay(
             }
         },
         actions = {
-            if (onRefreshClick != null) {
-                IconButton(onClick = onRefreshClick, modifier = buttonModifier, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MegaPlayerIcons.Outlined.Refresh, stringResource(Res.string.artist_refresh), tint = iconColor)
-                }
-            }
             if (barMenuClick != null) {
                 IconButton(
                     onClick = barMenuClick,
@@ -1048,10 +1020,8 @@ private fun ArtistHeader(
     scrollCollapseProgress: () -> Float = { 0f },
     contentAlpha: () -> Float = { 1f },
 ) {
-    val isTv = LocalIsTv.current
-    // The D-pad passes over disabled buttons, so on TV the faded hero stays reachable and scrolls back in on focus.
-    val isHeroVisible by remember(contentAlpha, isTv) {
-        derivedStateOf { isTv || contentAlpha() > 0f }
+    val isHeroVisible by remember(contentAlpha) {
+        derivedStateOf { contentAlpha() > 0f }
     }
     val actionsEnabled = !isPlaceholder && isHeroVisible
     val isLightSurface = MaterialTheme.colorScheme.surface.luminance() > 0.5f
@@ -1073,7 +1043,7 @@ private fun ArtistHeader(
         )
 
     Box(
-        modifier = Modifier.fillMaxWidth().tvRevealWhole().heightIn(min = heroHeight),
+        modifier = Modifier.fillMaxWidth().heightIn(min = heroHeight),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Column(
@@ -1665,7 +1635,6 @@ private fun ArtistSectionContent(
                         .fillMaxWidth()
                         .navigationPageSource(token)
                         .artworkMenuActions({ onItemLongClick(release) }, menuLabel)
-                        .tvRowActions()
                         .combinedClickable(
                             onClick = {
                                 artworkSource.select()
@@ -1752,7 +1721,6 @@ private fun ArtistSectionContent(
                 }
                 YTGridItem(
                     item = item,
-                    modifier = Modifier.tvCarouselItem(carouselState, index, carouselItemDrawInfo),
                     onClick = { onItemClick(item) },
                     onLongClick = { onItemLongClick(item) },
                     fillWidth = true,
@@ -1852,7 +1820,7 @@ private fun ArtistSectionContent(
                     (item as? AlbumItem)?.let { album ->
                         AlbumArtworkSource(album, token) { onAlbumArtworkClick?.invoke(album, token) ?: onItemClick(album) }
                     }
-                Box(Modifier.fillMaxWidth().tvCarouselItem(carouselState, index, carouselItemDrawInfo)) {
+                Box(Modifier.fillMaxWidth()) {
                     YTGridItem(
                         item = item,
                         onClick = {
@@ -1957,7 +1925,6 @@ private fun ArtistWideSpotlightSection(
                                 .clip(RoundedCornerShape(12.dp))
                                 .navigationPageSource(token)
                                 .artworkMenuActions({ onItemLongClick(latestRelease) }, menuLabel)
-                                .tvRowActions()
                                 .combinedClickable(
                                     onClick = { artworkSource.select() },
                                     onLongClick = { onItemLongClick(latestRelease) },
@@ -2107,7 +2074,6 @@ private fun ArtistCompactSongColumn(
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(colors.container)
                                 .currentSongSemantics(isCurrent, isSongPlaying)
-                                .tvRowActions()
                                 .clickable { onSongClick(song) }
                                 .onSecondaryClick { onSongMenu(song) }
                                 .padding(horizontal = 6.dp, vertical = 5.dp),
@@ -2281,7 +2247,6 @@ private fun ArtistSongListItem(
                 .clip(if (isCurrent) CircleShape else RoundedCornerShape(8.dp))
                 .background(colors.container)
                 .currentSongSemantics(isCurrent, isPlaying)
-                .tvRowActions()
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
                 .padding(horizontal = 8.dp, vertical = 4.dp),

@@ -40,7 +40,6 @@ import com.megaplayer.shared.model.SortDirection
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.menu.ExpressiveSelectionMenu
 import com.megaplayer.shared.ui.menu.trackPressPosition
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 private val LeadingShape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 4.dp, bottomEnd = 4.dp)
@@ -86,7 +85,7 @@ internal fun <T> SortSplitButton(
                     modifier =
                         Modifier
                             .focusRequester(leadingFocusRequester)
-                            .tvFocusHighlight(LeadingShape)
+                            .focusOutline(LeadingShape)
                             .menuAnchorSemantics(expanded)
                             .then(
                                 if (menuDescription != null) {
@@ -116,7 +115,7 @@ internal fun <T> SortSplitButton(
                     modifier =
                         Modifier
                             .focusRequester(trailingFocusRequester)
-                            .tvFocusHighlight(TrailingShape)
+                            .focusOutline(TrailingShape)
                             .clip(TrailingShape),
                     shapes = SplitButtonDefaults.trailingButtonShapesFor(trailingContainerHeight),
                 ) {
@@ -162,7 +161,7 @@ internal fun ReorderToggleButton(
     FilledTonalButton(
         onClick = { onReorderModeChange(!reorderMode) },
         enabled = reorderMode || canReorder,
-        modifier = Modifier.tvFocusHighlight(CircleShape).semantics { selected = reorderMode },
+        modifier = Modifier.focusOutline(CircleShape).semantics { selected = reorderMode },
         colors =
             ButtonDefaults.filledTonalButtonColors(
                 containerColor = if (reorderMode) colors.secondary else colors.secondaryContainer,

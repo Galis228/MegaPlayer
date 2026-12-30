@@ -47,13 +47,13 @@ import com.megaplayer.shared.ui.components.ModalSheetState
 import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
 import com.megaplayer.shared.ui.components.PlayerMenuActionPair
 import com.megaplayer.shared.ui.components.PlayerMenuPrimaryActions
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.components.isAutoPlaylistIcon
 import com.megaplayer.shared.ui.components.playbackMarquee
 import com.megaplayer.shared.ui.components.rememberModalSheetState
 import com.megaplayer.shared.ui.components.squareArtworkSlot
 import com.megaplayer.shared.ui.icons.SongStatusIcons
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.artistArtworkShape
 import org.jetbrains.compose.resources.stringResource
 
@@ -230,7 +230,7 @@ fun ExpressiveMediaMenuHeader(
                             FilledTonalIconToggleButton(
                                 checked = action.isChecked,
                                 onCheckedChange = { action.onClick() },
-                                modifier = Modifier.size(56.dp).tvFocusHighlight(CircleShape),
+                                modifier = Modifier.size(56.dp).focusOutline(CircleShape),
                                 shapes = IconButtonDefaults.toggleableShapes(),
                                 colors =
                                     IconButtonDefaults.filledTonalIconToggleButtonColors(
@@ -254,7 +254,7 @@ fun ExpressiveMediaMenuHeader(
                         action.isPrimary -> {
                             FilledIconButton(
                                 onClick = action.onClick,
-                                modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp)),
+                                modifier = Modifier.size(56.dp).focusOutline(RoundedCornerShape(16.dp)),
                                 shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(16.dp)),
                             ) {
                                 if (action.isLoading) {
@@ -272,7 +272,7 @@ fun ExpressiveMediaMenuHeader(
                         else -> {
                             FilledTonalIconButton(
                                 onClick = action.onClick,
-                                modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp)),
+                                modifier = Modifier.size(56.dp).focusOutline(RoundedCornerShape(16.dp)),
                                 shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(16.dp)),
                             ) {
                                 if (action.isLoading) {

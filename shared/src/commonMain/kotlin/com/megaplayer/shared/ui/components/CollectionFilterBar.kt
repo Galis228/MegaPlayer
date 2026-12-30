@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.model.CollectionSort
 import com.megaplayer.shared.model.SortDirection
 import com.megaplayer.shared.model.allowsReordering
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.carouselScroll
 
 internal fun resolveCollectionFilterSort(
@@ -115,7 +114,7 @@ fun CollectionFilterBar(
                 )
             }
             if (onClear != null) {
-                TextButton(onClick = onClear, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = onClear, modifier = Modifier.focusOutline(CircleShape), shapes = ButtonDefaults.shapes()) {
                     Text(
                         text = text.clear ?: "",
                         color = MaterialTheme.colorScheme.error,

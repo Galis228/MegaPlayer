@@ -140,7 +140,6 @@ import com.megaplayer.shared.generated.resources.statistics_time
 import com.megaplayer.shared.generated.resources.wrapped
 import com.megaplayer.shared.generated.resources.wrapped_short
 import com.megaplayer.shared.state.AlbumLikeState
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.AiBadge
 import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.CollapsingTopAppBar
@@ -178,11 +177,6 @@ import com.megaplayer.shared.ui.statistics.canExportStatistics
 import com.megaplayer.shared.ui.statistics.statisticsAlbumSongs
 import com.megaplayer.shared.ui.statistics.statisticsDateRangeLabel
 import com.megaplayer.shared.ui.theme.ComponentShapes
-import com.megaplayer.shared.ui.tv.tvCaptionInset
-import com.megaplayer.shared.ui.tv.tvCarouselItem
-import com.megaplayer.shared.ui.tv.tvFloatingButton
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
-import com.megaplayer.shared.ui.tv.tvRowActions
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.carouselCaption
 import com.megaplayer.shared.ui.utils.carouselScroll
@@ -276,7 +270,6 @@ fun StatisticsScreen(
     var detail by remember { mutableStateOf<StatisticsDetail?>(null) }
     val openDetail: (StatisticsDetail) -> Unit = onOpenDetail ?: { detail = it }
     val motion = rememberNavigationMotion()
-    val isTv = LocalIsTv.current
     NavigationBackHandler(enabled = detail != null, onBack = { detail = null })
     var shareSnapshot by remember { mutableStateOf<StatisticsUiState?>(null) }
     shareSnapshot?.let { snapshot ->
@@ -406,7 +399,7 @@ fun StatisticsScreen(
                                 modifier =
                                     Modifier.weight(1f).fillMaxWidth().pullToRefresh(
                                         isRefreshing = userRefreshing,
-                                        enabled = isPullToRefreshSupported && onRefresh != null && !isTv && !listState.canScrollBackward,
+                                        enabled = isPullToRefreshSupported && onRefresh != null && !listState.canScrollBackward,
                                         onRefresh = {
                                             userRefreshing = true
                                             if (!isLoading) onRefresh?.invoke()
@@ -437,7 +430,7 @@ fun StatisticsScreen(
                                                     Modifier
                                                         .fillMaxWidth()
                                                         .height(ButtonDefaults.MediumContainerHeight)
-                                                        .tvFocusHighlight(CircleShape),
+                                                        .focusOutline(CircleShape),
                                                 shapes = ButtonDefaults.shapes(),
                                             ) {
                                                 Icon(MegaPlayerIcons.Rounded.Shuffle, null)
@@ -488,7 +481,7 @@ fun StatisticsScreen(
                                         }
                                     }
                                 }
-                                if (isPullToRefreshSupported && onRefresh != null && !isTv) {
+                                if (isPullToRefreshSupported && onRefresh != null) {
                                     RefreshIndicator(
                                         state = pullState,
                                         isRefreshing = userRefreshing,
@@ -507,8 +500,7 @@ fun StatisticsScreen(
                                 modifier =
                                     Modifier
                                         .blockInput(!state.canExportStatistics())
-                                        .tvFloatingButton()
-                                        .tvFocusHighlight(FloatingActionButtonDefaults.extendedFabShape),
+                                        .focusOutline(FloatingActionButtonDefaults.extendedFabShape),
                                 onClick = {
                                     shareSnapshot =
                                         state.copy(
@@ -542,7 +534,7 @@ fun StatisticsScreen(
 
 @Composable
 private fun BackButton(onBack: () -> Unit) {
-    IconButton(onClick = onBack, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = IconButtonDefaults.shapes()) {
+    IconButton(onClick = onBack, modifier = Modifier.focusOutline(CircleShape), shapes = IconButtonDefaults.shapes()) {
         Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
     }
 }
@@ -605,7 +597,7 @@ private fun PeriodButtons(
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 StatisticsPeriodMode.entries.forEach { mode ->
                     DropdownMenuItem(
-                        modifier = Modifier.tvFocusHighlight(RoundedCornerShape(4.dp)),
+                        modifier = Modifier.focusOutline(RoundedCornerShape(4.dp)),
                         text = {
                             Text(
                                 stringResource(
@@ -625,7 +617,7 @@ private fun PeriodButtons(
                         },
                     )
                 }
-                DropdownMenuItem(modifier = Modifier.tvFocusHighlight(RoundedCornerShape(4.dp)), text = {
+                DropdownMenuItem(modifier = Modifier.focusOutline(RoundedCornerShape(4.dp)), text = {
                     Text(stringResource(Res.string.statistics_choose_dates))
                 }, onClick = {
                     expanded = false
@@ -655,7 +647,7 @@ private fun PeriodButtons(
                             onCheckedChange = { onSelected(period) },
                             interactionSource = interactions,
                             shapes = shapes,
-                            modifier = Modifier.animateWidth(interactions).tvFocusHighlight(shapes.shape),
+                            modifier = Modifier.animateWidth(interactions).focusOutline(shapes.shape),
                         ) {
                             Text(labels[index], maxLines = 1, softWrap = false)
                         }
@@ -867,7 +859,6 @@ fun StatisticsDetailScreen(
                             .clip(shape)
                             .background(MaterialTheme.colorScheme.surfaceContainer)
                             .artworkMenuActions(openMenu?.let { { it(item) } })
-                            .tvRowActions()
                             .combinedClickable(
                                 enabled = !isLoading && item.isClickable,
                                 interactionSource = interactions,
@@ -1078,7 +1069,6 @@ private fun StatisticsCarousel(
                     Modifier
                         .fillMaxWidth()
                         .clipToBounds()
-                        .tvCarouselItem(carouselState, index, carouselItemDrawInfo)
                         .artworkMenuActions(onItemMenu?.let { { it(item) } })
                         .combinedClickable(enabled = item.isClickable, role = Role.Button, onClick = {
                             onItemClick(item)
@@ -1087,7 +1077,7 @@ private fun StatisticsCarousel(
                     Box(Modifier.fillMaxWidth().aspectRatio(1f).maskClip(shape)) {
                         AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize())
                     }
-                    Column(Modifier.carouselCaption(carouselItemDrawInfo).tvCaptionInset()) {
+                    Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             item.rankedTitle,
@@ -1097,8 +1087,6 @@ private fun StatisticsCarousel(
                             style = MaterialTheme.typography.titleSmall,
                         )
                         StatisticsSubtitle(item, MaterialTheme.typography.bodySmall, Modifier.height(subtitleHeight))
-                        // Room for the focus ring below the text.
-                        if (LocalIsTv.current) Spacer(Modifier.height(6.dp))
                     }
                 }
             }

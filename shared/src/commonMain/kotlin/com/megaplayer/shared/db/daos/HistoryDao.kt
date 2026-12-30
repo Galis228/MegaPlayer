@@ -8,19 +8,16 @@ import androidx.room3.Query
 import androidx.room3.RawQuery
 import androidx.room3.RoomRawQuery
 import androidx.room3.Transaction
-import com.megaplayer.shared.db.EpisodeName
 import com.megaplayer.shared.db.HistoryArtistCredit
 import com.megaplayer.shared.db.HistoryBucket
 import com.megaplayer.shared.db.HistoryCatalogNames
 import com.megaplayer.shared.db.HistoryOrderRow
 import com.megaplayer.shared.db.HistoryPlay
 import com.megaplayer.shared.db.HistorySnapshotCredit
-import com.megaplayer.shared.db.HistorySnapshotNames
 import com.megaplayer.shared.db.HistorySongCount
 import com.megaplayer.shared.db.HistoryStatGroup
 import com.megaplayer.shared.db.HistorySyncRow
 import com.megaplayer.shared.db.HistoryTotals
-import com.megaplayer.shared.db.IS_EPISODE_SONG
 import com.megaplayer.shared.db.LastPlay
 import com.megaplayer.shared.db.LocalPlay
 import com.megaplayer.shared.db.entities.Event
@@ -82,23 +79,6 @@ interface HistoryDao {
         sinceMs: Long,
         untilMs: Long,
     ): List<HistorySnapshotCredit>
-
-    @Query(
-        """
-        SELECT DISTINCT h.title, h.artists, h.artistNamesJson
-        FROM history_stat_exclusion b
-        JOIN event e ON e.songId = b.value
-        JOIN history_snapshot h ON h.eventId = e.id
-        WHERE b.kind = 'song'
-        """,
-    )
-    suspend fun excludedHistorySnapshotNames(): List<HistorySnapshotNames>
-
-    @Query(
-        "SELECT DISTINCT s.title AS title, a.name AS artist FROM song s JOIN song_artist_map m ON m.songId = s.id " +
-            "JOIN artist a ON a.id = m.artistId WHERE $IS_EPISODE_SONG",
-    )
-    suspend fun episodeNames(): List<EpisodeName>
 
     @Query(
         "SELECT m.songId, a.id, a.name, a.thumbnailUrl FROM song_artist_map m JOIN artist a ON a.id = m.artistId WHERE m.artistId IN (:ids) AND EXISTS (SELECT 1 FROM event e WHERE e.songId = m.songId AND e.timestamp BETWEEN :sinceMs AND :untilMs)",

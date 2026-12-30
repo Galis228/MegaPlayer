@@ -27,7 +27,7 @@ The sink requests at least one second of stereo PCM buffer space so queued audio
 
 Keep speed and pitch independent. Android uses the software path when pitch requires it. iOS uses AVPlayer's varispeed algorithm at 1.0x speed, spectral algorithm when speed differs from 1.0, and a lazily created tap-owned NewTimePitch unit for independent pitch.
 
-Pitch changes must reach both players during a crossfade. HLS cannot apply pitch-changing presets. Device Connect sends pitch only to peers advertising support; see [compatibility](device-connect.md#compatibility-and-queues).
+Pitch changes must reach both players during a crossfade. HLS cannot apply pitch-changing presets.
 
 ## Silence and recovery
 

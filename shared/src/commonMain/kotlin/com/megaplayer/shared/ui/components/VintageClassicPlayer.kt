@@ -45,7 +45,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -59,11 +58,9 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.loading
 import com.megaplayer.shared.settings.PlayerBackgroundStyle
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 data class VintageClassicControlsText(
@@ -121,7 +118,7 @@ fun VintageClassicControls(
             IconButton(
                 onClick = onToggleRepeat,
                 colors = iconColors,
-                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape).alpha(if (repeatMode == 0) 0.5f else 1f),
+                modifier = Modifier.size(48.dp).focusOutline(CircleShape).alpha(if (repeatMode == 0) 0.5f else 1f),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
@@ -140,7 +137,7 @@ fun VintageClassicControls(
                 modifier =
                     Modifier
                         .size(48.dp)
-                        .tvFocusHighlight(CircleShape)
+                        .focusOutline(CircleShape)
                         .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
                 shapes = IconButtonDefaults.shapes(),
             ) {
@@ -162,7 +159,7 @@ fun VintageClassicControls(
                     .size(buttonSize)
                     .clip(RoundedCornerShape(playPauseRoundness))
                     .background(buttonColor)
-                    .tvFocusHighlight(RoundedCornerShape(playPauseRoundness), color = onButtonColor, outlined = true)
+                    .focusOutline(RoundedCornerShape(playPauseRoundness), color = onButtonColor)
                     .then(
                         if (playPauseFocusRequester != null) Modifier.focusRequester(playPauseFocusRequester) else Modifier,
                     ).semantics { contentDescription = playPauseDescription }
@@ -197,7 +194,7 @@ fun VintageClassicControls(
                 modifier =
                     Modifier
                         .size(48.dp)
-                        .tvFocusHighlight(CircleShape)
+                        .focusOutline(CircleShape)
                         .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
                 shapes = IconButtonDefaults.shapes(),
             ) {
@@ -216,7 +213,7 @@ fun VintageClassicControls(
                     IconButtonDefaults.iconButtonColors(
                         contentColor = favoriteContentColor ?: if (isLiked) MaterialTheme.colorScheme.error else contentColor,
                     ),
-                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape),
+                modifier = Modifier.size(48.dp).focusOutline(CircleShape),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
@@ -247,7 +244,6 @@ fun VintageClassicActionButtons(
     modifier: Modifier = Modifier,
     showExpandButton: Boolean = true,
 ) {
-    val isTv = LocalIsTv.current
     val adaptive = usesAdaptiveMonochromePlayerControls()
     val actionButtonColor = if (adaptive) adaptivePlayerControlContainerColor() else MaterialTheme.colorScheme.primary
     val actionContentColor = if (adaptive) adaptivePlayerControlContentColor() else MaterialTheme.colorScheme.onPrimary
@@ -267,7 +263,7 @@ fun VintageClassicActionButtons(
                         onButtonColor = if (adaptive) actionContentColor else onButtonColor,
                     )
                 }
-            } else if (!isTv) {
+            } else {
                 VintageCircleButton(
                     icon = MegaPlayerIcons.Default.Share,
                     description = shareDescription,
@@ -306,7 +302,7 @@ private fun VintageCircleButton(
                 .navigationPopupSource()
                 .clip(RoundedCornerShape(24.dp))
                 .background(buttonColor)
-                .tvFocusHighlight(CircleShape, color = onButtonColor, outlined = true)
+                .focusOutline(CircleShape, color = onButtonColor)
                 .semantics { contentDescription = description }
                 .navigationPopupSource()
                 .clickable(role = Role.Button, onClick = onClick),
@@ -451,7 +447,7 @@ private fun VintageBottomBarItem(
                     horizontal = if (spec.showLabels) spec.itemPadding else 6.dp,
                     vertical = 8.dp,
                 ),
-            modifier = modifier.tvFocusHighlight(CircleShape),
+            modifier = modifier.focusOutline(CircleShape),
             shapes = ButtonDefaults.shapes(),
         ) {
             Icon(
@@ -477,7 +473,7 @@ private fun VintageBottomBarItem(
                     contentColor = iconColor,
                     disabledContentColor = iconColor.copy(alpha = 0.38f),
                 ),
-            modifier = modifier.tvFocusHighlight(CircleShape),
+            modifier = modifier.focusOutline(CircleShape),
             shapes = IconButtonDefaults.shapes(),
         ) {
             Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(24.dp))
@@ -604,7 +600,7 @@ private fun VintageAudioVideoModeItem(
             modifier
                 .clip(shape)
                 .background(if (selected) selectedColor else Color.Transparent)
-                .tvFocusHighlight(shape, color = iconTint, outlined = true)
+                .focusOutline(shape, color = iconTint)
                 .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

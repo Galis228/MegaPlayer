@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,7 +46,6 @@ import com.megaplayer.shared.ui.menu.groupedMenuItemShapes
 import com.megaplayer.shared.ui.menu.onSecondaryClick
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.theme.ComponentShapes
-import com.megaplayer.shared.ui.tv.tvRowActions
 import org.jetbrains.compose.resources.stringResource
 
 enum class HistoryEntryGroupPosition {
@@ -112,7 +110,6 @@ fun HistoryEntryRow(
                 .padding(vertical = 1.dp)
                 .focusOutline(shape)
                 .clip(shape)
-                .tvRowActions()
                 .combinedClickable(
                     onClick = { if (isSelectMode) onToggleSelection() else onPlay() },
                     onLongClick = onLongClick ?: onSongMenu,

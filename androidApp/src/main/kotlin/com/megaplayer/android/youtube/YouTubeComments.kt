@@ -194,7 +194,7 @@ internal fun CommentsList(
     durationMs: Long? = null,
 ) {
     val open by rememberUpdatedState(onMoment)
-    val color = linkColor
+    val color = textLinkColor
     val linked: (String) -> AnnotatedString =
         remember(onMoment != null, durationMs, color) {
             { text ->

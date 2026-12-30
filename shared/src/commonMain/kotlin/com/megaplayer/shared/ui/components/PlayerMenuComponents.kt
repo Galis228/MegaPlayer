@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 
 data class PlayerMenuAction(
     val icon: ImageVector,
@@ -87,7 +86,7 @@ fun PlayerMenuActionGroup(
                         .fillMaxWidth()
                         .animateContentSize()
                         .alpha(if (action.enabled) 1f else 0.6f)
-                        .tvFocusHighlight(shape)
+                        .focusOutline(shape)
                         .navigationPopupSource(shape)
                         .then(
                             action.selected?.let {
@@ -286,7 +285,7 @@ private fun Modifier.playerMenuActionClickable(
     shape: Shape,
 ): Modifier =
     semantics { role = Role.Button }
-        .tvFocusHighlight(shape, outlined = true)
+        .focusOutline(shape)
         .navigationPopupSource(shape)
         .clip(shape)
         .then(

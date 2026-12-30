@@ -178,7 +178,6 @@ import com.megaplayer.shared.recognition.RecognitionResult
 import com.megaplayer.shared.recognition.RecognitionStatus
 import com.megaplayer.shared.recognition.toSongItem
 import com.megaplayer.shared.state.SongLikeState
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.FilledTonalButton
@@ -197,8 +196,6 @@ import com.megaplayer.shared.ui.navigation.Navigator
 import com.megaplayer.shared.ui.navigation.Screen
 import com.megaplayer.shared.ui.theme.ComponentShapes
 import com.megaplayer.shared.ui.theme.morphSafe
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
-import com.megaplayer.shared.ui.tv.tvRowActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -228,7 +225,6 @@ fun RecognitionScreen(
     val database: MusicDatabase = koinInject()
     val playerConnection = LocalPlayerConnection.current
     val scope = rememberCoroutineScope()
-    val isTv = LocalIsTv.current
     val hasMicrophone =
         remember(context) {
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)
@@ -315,7 +311,7 @@ fun RecognitionScreen(
     }
 
     LaunchedEffect(pendingLaunchStart, canCapture, status) {
-        if (pendingLaunchStart && !isTv && canCapture) {
+        if (pendingLaunchStart && canCapture) {
             MusicRecognitionService.consumeLaunchStart()
             if (status !is RecognitionStatus.Listening && status !is RecognitionStatus.Processing) {
                 startRecognition()
@@ -357,7 +353,7 @@ fun RecognitionScreen(
     LaunchedEffect(pendingScreenStart) {
         if (pendingScreenStart) {
             MusicRecognitionService.consumeScreenStart()
-            if (!isTv && canCapture && status !is RecognitionStatus.Listening && status !is RecognitionStatus.Processing) {
+            if (canCapture && status !is RecognitionStatus.Listening && status !is RecognitionStatus.Processing) {
                 startRecognition()
             }
         }
@@ -377,8 +373,7 @@ fun RecognitionScreen(
                 .toDp()
         }
     val chromeAboveContent = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp + 16.dp
-    // Centring the hero on a short TV screen would push its message under the mini player, where a remote can't scroll it out.
-    val topEmptySpace = if (isTv) 0.dp else (screenHeight / 2 - chromeAboveContent - HeroBlobCenterOffset).coerceAtLeast(0.dp)
+    val topEmptySpace = (screenHeight / 2 - chromeAboveContent - HeroBlobCenterOffset).coerceAtLeast(0.dp)
 
     SettingsSubScreen(
         title = stringResource(Res.string.recognition),
@@ -623,7 +618,6 @@ private fun RecognitionHistoryRow(
                 .padding(vertical = 1.dp)
                 .focusOutline(shape)
                 .clip(shape)
-                .tvRowActions()
                 .clickable(enabled = playable, onClick = onPlay),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -867,7 +861,7 @@ private fun RecognitionHero(
                             .then(
                                 if (kind == HeroKind.Capture) {
                                     Modifier
-                                        .tvFocusHighlight(CircleShape, outlined = true)
+                                        .focusOutline(CircleShape)
                                         .semantics { contentDescription = captureLabel }
                                         .clickable(role = Role.Button, onClickLabel = captureLabel, onClick = onCapture)
                                 } else {
@@ -974,7 +968,7 @@ private fun RecognitionCaptureFooter(
                 Spacer(Modifier.height(24.dp))
                 FilledTonalButton(
                     onClick = onCancel,
-                    modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
+                    modifier = Modifier.focusOutline(RoundedCornerShape(100.dp)),
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Icon(
@@ -1529,7 +1523,7 @@ private fun RecognitionMessageContent(
             Spacer(Modifier.height(24.dp))
             Button(
                 onClick = onRetry,
-                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
+                modifier = Modifier.focusOutline(RoundedCornerShape(100.dp)),
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Icon(

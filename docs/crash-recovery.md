@@ -31,9 +31,3 @@ Background uncaught failures may be unable to open an activity immediately. The 
 Startup repairs legacy enum names even when the settings migration marker is current. Valid ordinals stay unchanged. Unreadable names use the preference's declared default.
 
 Recovery logs file names and exception types, never keys, values, decrypted data or exception messages. Backups can contain credentials and must stay private.
-
-## iOS limits
-
-Kotlin and Objective-C exception handlers save a redacted report and pending marker. On the next launch, the crash screen replaces normal initialization until the user taps Continue, which acknowledges the report. Deleting crash logs does not delete the library.
-
-iOS cannot safely present UI in a terminating process or restart itself. Native signals, Swift traps, watchdog/OOM termination and failures before entry require OS diagnostics or, on stable releases with consent, Sentry diagnostics. Nightlies never send Sentry reports. In-app updating is unavailable.

@@ -109,9 +109,6 @@ import com.megaplayer.shared.ui.menu.BuiltinPlaylistMenuButton
 import com.megaplayer.shared.ui.menu.groupedMenuItemShapes
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.theme.gridCellShape
-import com.megaplayer.shared.ui.tv.tvFloatingButton
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
-import com.megaplayer.shared.ui.tv.tvRowActions
 import com.megaplayer.shared.utils.formatDuration
 import com.megaplayer.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.painterResource
@@ -361,7 +358,7 @@ internal fun PodcastLibraryScreen(
                 },
                 icon = { Icon(MegaPlayerIcons.Rounded.Shuffle, contentDescription = null) },
                 text = { Text(stringResource(Res.string.shuffle)) },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomInset + 16.dp).tvFloatingButton(),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomInset + 16.dp),
             )
         }
     }
@@ -572,7 +569,7 @@ private fun DownloadSortHeader(
                             onClick = { expanded = true },
                             modifier =
                                 Modifier
-                                    .tvFocusHighlight(
+                                    .focusOutline(
                                         RoundedCornerShape(
                                             topStart = 24.dp,
                                             bottomStart = 24.dp,
@@ -601,7 +598,7 @@ private fun DownloadSortHeader(
                             onClick = onToggleDirection,
                             modifier =
                                 Modifier
-                                    .tvFocusHighlight(
+                                    .focusOutline(
                                         RoundedCornerShape(
                                             topStart = 4.dp,
                                             bottomStart = 4.dp,
@@ -658,7 +655,7 @@ private fun DownloadSortHeader(
             if (showSearch) {
                 FilledTonalIconButton(
                     onClick = onSearchToggle,
-                    modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape),
+                    modifier = Modifier.size(40.dp).focusOutline(CircleShape),
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor =
@@ -712,7 +709,6 @@ private fun PodcastLibraryEpisodeRow(
                 .padding(horizontal = 12.dp)
                 .focusOutline(RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
-                .tvRowActions()
                 .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         shape = RoundedCornerShape(18.dp),

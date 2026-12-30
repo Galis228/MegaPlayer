@@ -114,9 +114,6 @@ enum class AdaptiveFormFactor {
     TOUCH,
 
     DESKTOP,
-    TELEVISION,
-
-    AUTOMOTIVE,
 }
 
 enum class AdaptiveWidthBreakpoint {
@@ -254,19 +251,6 @@ internal fun calculateAdaptiveLayout(
 
             forceBottomNavBar -> {
                 NavigationSuiteType.ShortNavigationBarMedium
-            }
-
-            formFactor == AdaptiveFormFactor.TELEVISION -> {
-                NavigationSuiteType.WideNavigationRailCollapsed
-            }
-
-            // Car screens are often short and wide, and an expanded rail would clip its items there.
-            formFactor == AdaptiveFormFactor.AUTOMOTIVE && heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT -> {
-                NavigationSuiteType.ShortNavigationBarMedium
-            }
-
-            formFactor == AdaptiveFormFactor.AUTOMOTIVE && !automaticNavigationType.isNavigationBar -> {
-                NavigationSuiteType.WideNavigationRailExpanded
             }
 
             else -> {

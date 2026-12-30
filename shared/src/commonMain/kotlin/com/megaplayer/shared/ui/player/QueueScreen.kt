@@ -80,15 +80,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -96,11 +92,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -140,8 +132,6 @@ import com.megaplayer.shared.generated.resources.play
 import com.megaplayer.shared.generated.resources.play_track_by_artist
 import com.megaplayer.shared.generated.resources.queue
 import com.megaplayer.shared.generated.resources.queue_loading
-import com.megaplayer.shared.generated.resources.queue_move_hint
-import com.megaplayer.shared.generated.resources.queue_select_hint
 import com.megaplayer.shared.generated.resources.queue_track_count_duration
 import com.megaplayer.shared.generated.resources.removed_from_queue
 import com.megaplayer.shared.generated.resources.repeat_mode_all
@@ -161,7 +151,6 @@ import com.megaplayer.shared.playback.LocalPlayerSession
 import com.megaplayer.shared.playback.QueueRemoval
 import com.megaplayer.shared.playback.SleepTimerState
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.AiBadge
 import com.megaplayer.shared.ui.components.ChipShelf
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
@@ -175,6 +164,7 @@ import com.megaplayer.shared.ui.components.aiLabeledIds
 import com.megaplayer.shared.ui.components.animateCurrentSongColors
 import com.megaplayer.shared.ui.components.animatedCurrentSongArtworkShape
 import com.megaplayer.shared.ui.components.currentSongSemantics
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.images.AsyncImage
 import com.megaplayer.shared.ui.components.isAiLabeled
 import com.megaplayer.shared.ui.components.rememberArtworkShapeRotation
@@ -189,9 +179,6 @@ import com.megaplayer.shared.ui.menu.rememberCursorContextMenuState
 import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.theme.rememberReducedMotion
-import com.megaplayer.shared.ui.tv.TvReorderScrollTarget
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
-import com.megaplayer.shared.ui.tv.tvRowActions
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.derivedInset
 import com.megaplayer.shared.ui.utils.queueVerticalBlur
@@ -435,34 +422,9 @@ fun QueueScreen(
     val hasSelection = state.selectedEntryKeys.isNotEmpty()
     var draggingEntryKey by remember { mutableStateOf<Long?>(null) }
     val isUnlocked = !Settings.shared.isQueueLocked
-    val isTv = LocalIsTv.current
-    val swipeToRemoveWhenLocked = !isTv && Settings.shared.swipeToRemoveFromQueue
-    val queueFocusRequester = remember { FocusRequester() }
-    var tvMovement by remember { mutableStateOf(TvQueueMovement()) }
-    var tvSelecting by remember { mutableStateOf(hasSelection) }
-    var tvMenuOpen by remember { mutableStateOf(false) }
-    var tvMenuEntryKey by remember { mutableStateOf<Long?>(null) }
-    var focusedEntryKey by remember { mutableStateOf<Long?>(null) }
-    var restoreFocusKey by remember { mutableStateOf<Long?>(null) }
-    val tvEntryKeys = remember(state.tracks) { state.tracks.filter { it.canRemove }.map(QueueTrack::entryKey) }
-    LaunchedEffect(tvEntryKeys, state.canControlPlayback, false) {
-        tvMovement = if (state.canControlPlayback) tvMovement.reconcile(tvEntryKeys) else TvQueueMovement()
-    }
-    val trackEvent: (QueueEvent) -> Unit = { event ->
-        if (isTv && event is QueueEvent.OpenTrackMenu) {
-            tvMovement = tvMovement.place()
-            tvMenuEntryKey = event.entryKey
-            tvMenuOpen = true
-        } else {
-            onEvent(event)
-        }
-    }
-    val dismissTvMenu = {
-        tvMenuOpen = false
-        restoreFocusKey = focusedEntryKey
-    }
+    val swipeToRemoveWhenLocked = Settings.shared.swipeToRemoveFromQueue
     val canControlPlayback = state.canControlPlayback
-    val showReorderHandleSpace = !isTv && isUnlocked && canControlPlayback
+    val showReorderHandleSpace = isUnlocked && canControlPlayback
     val systemBars = playerSystemBars()
     val navigationBarBottomPadding = derivedInset(systemBars) { systemBars.getBottom(this).toDp() }
     val allTracks = remember(state.tracks, state.suggestedTracks) { state.tracks + state.suggestedTracks }
@@ -497,21 +459,6 @@ fun QueueScreen(
         }
     var hasScrolledToCurrent by remember { mutableStateOf(false) }
     val queueHeadingCount = if (state.tracks.isNotEmpty()) 1 else 0
-    var tvScrollTarget by remember { mutableStateOf<TvReorderScrollTarget?>(null) }
-    val trackKeys = remember(state.tracks) { state.tracks.map(QueueTrack::uniqueKey) }
-    LaunchedEffect(tvScrollTarget, trackKeys, queueHeadingCount) {
-        val target = tvScrollTarget ?: return@LaunchedEffect
-        val index = target.listIndex(trackKeys, queueHeadingCount) ?: return@LaunchedEffect
-        withFrameNanos { }
-        val layout = lazyListState.layoutInfo
-        val visible =
-            layout.visibleItemsInfo.any {
-                it.key == target.key && it.index == index && it.offset >= layout.viewportStartOffset &&
-                    it.offset + it.size <= layout.viewportEndOffset
-            }
-        if (!visible) lazyListState.animateScrollToItem(index)
-        tvScrollTarget = null
-    }
     val currentListIndex =
         remember(state.tracks, state.suggestedTracks, state.currentEntryKey, queueHeadingCount) {
             state.tracks
@@ -532,16 +479,9 @@ fun QueueScreen(
         }
     }
 
-    val handlesBack = handleDismissalBack || hasSelection || state.toolbarExpanded || (isTv && (tvMovement.enabled || tvSelecting))
-    NavigationBackHandler(enabled = backHandlerEnabled && !tvMenuOpen && handlesBack) {
-        if (isTv && tvMovement.grabbedEntryKey != null) {
-            tvMovement = tvMovement.place()
-        } else if (isTv && tvMovement.enabled) {
-            tvMovement = TvQueueMovement()
-        } else if (isTv && tvSelecting) {
-            tvSelecting = false
-            onEvent(QueueEvent.ClearSelection)
-        } else if (hasSelection) {
+    val handlesBack = handleDismissalBack || hasSelection || state.toolbarExpanded
+    NavigationBackHandler(enabled = backHandlerEnabled && handlesBack) {
+        if (hasSelection) {
             onEvent(QueueEvent.ClearSelection)
         } else if (state.toolbarExpanded) {
             onEvent(QueueEvent.CollapseToolbar)
@@ -550,7 +490,6 @@ fun QueueScreen(
         }
     }
 
-    val barsHideOnScroll = hideBarsOnScroll && !isTv
     val chipScrollState = rememberScrollState()
     val barsScrollThresholdPx = with(LocalDensity.current) { 32.dp.toPx() }
     var headerHeightPx by remember { mutableIntStateOf(0) }
@@ -562,7 +501,7 @@ fun QueueScreen(
     LaunchedEffect(isAtListTop, scrolledDown) {
         if (isAtListTop) scrolledDown = false
     }
-    val barsVisible = !barsHideOnScroll || !scrolledDown || hasSelection
+    val barsVisible = !hideBarsOnScroll || !scrolledDown || hasSelection
     val barsScrollConnection =
         remember(lazyListState, barsScrollThresholdPx, queueHeadingCount) {
             object : NestedScrollConnection {
@@ -620,8 +559,7 @@ fun QueueScreen(
 
                         PlaylistHeader(
                             playlist = state.playlist,
-                            shape =
-                            queueItemShape,
+                            shape = queueItemShape,
                             isQueueLoading = state.isQueueLoading,
                             selectedCount = state.selectedEntryKeys.size,
                             allSelected =
@@ -629,7 +567,6 @@ fun QueueScreen(
                                     keys.isNotEmpty() && state.selectedEntryKeys.containsAll(keys)
                                 },
                             onClearSelection = {
-                                tvSelecting = false
                                 onEvent(QueueEvent.ClearSelection)
                             },
                             onSelectAll = { onEvent(QueueEvent.SelectAll) },
@@ -640,28 +577,8 @@ fun QueueScreen(
                             },
                             actions = {
                                 headerActions()
-                                if (isTv) {
-                                    IconButton(
-                                        onClick = {
-                                            tvMenuEntryKey = null
-                                            tvMenuOpen = true
-                                        },
-                                        modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
-                                        shapes = IconButtonDefaults.shapes(),
-                                    ) {
-                                        Icon(MegaPlayerIcons.Rounded.MoreVert, stringResource(Res.string.more_options))
-                                    }
-                                }
                             },
                         )
-
-                        if (isTv && (tvMovement.enabled || tvSelecting)) {
-                            Text(
-                                stringResource(if (tvMovement.enabled) Res.string.queue_move_hint else Res.string.queue_select_hint),
-                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
 
                         if (state.chips.isNotEmpty()) {
                             ChipShelf(
@@ -701,13 +618,9 @@ fun QueueScreen(
                 }
 
                 val onMoveTrack: (Int, Int) -> Unit = { from, to ->
-                    if (isTv) {
-                        tvScrollTarget = TvReorderScrollTarget(state.tracks[from].uniqueKey, from)
-                    } else {
-                        val firstIndex = lazyListState.firstVisibleItemIndex
-                        val firstOffset = lazyListState.firstVisibleItemScrollOffset
-                        lazyListState.requestScrollToItem(firstIndex, firstOffset)
-                    }
+                    val firstIndex = lazyListState.firstVisibleItemIndex
+                    val firstOffset = lazyListState.firstVisibleItemScrollOffset
+                    lazyListState.requestScrollToItem(firstIndex, firstOffset)
                     onEvent(QueueEvent.ReorderTrack(state.tracks[from].entryKey, state.tracks[to].entryKey))
                     onEvent(QueueEvent.CommitReorder)
                 }
@@ -721,13 +634,12 @@ fun QueueScreen(
                             .clip(queueItemShape),
                 ) {
                     val baseListModifier =
-                        // Scrolling to a focused row reaches the sheet as a drag, so on TV moving down could close the queue.
-                        if (nestedScrollConnection != null && !isTv) {
+                        if (nestedScrollConnection != null) {
                             Modifier
                                 .fillMaxSize()
-                                .then(if (barsHideOnScroll) Modifier.nestedScroll(barsScrollConnection) else Modifier)
+                                .then(if (hideBarsOnScroll) Modifier.nestedScroll(barsScrollConnection) else Modifier)
                                 .nestedScroll(nestedScrollConnection)
-                        } else if (barsHideOnScroll) {
+                        } else if (hideBarsOnScroll) {
                             Modifier.fillMaxSize().nestedScroll(barsScrollConnection)
                         } else {
                             Modifier.fillMaxSize()
@@ -735,31 +647,17 @@ fun QueueScreen(
                     val listModifier =
                         baseListModifier.queueVerticalBlur(
                             blurHeight = 95.dp + navigationBarBottomPadding,
-                            enabled = !isTv && !hasSelection && barsVisible,
+                            enabled = !hasSelection && barsVisible,
                         )
 
                     DragScrollableColumn(
                         state = lazyListState,
                         modifier =
                             listModifier
-                                .focusRequester(queueFocusRequester)
                                 .focusRestorer()
-                                .onPreviewKeyEvent { event ->
-                                    if (isTv && tvMovement.grabbedEntryKey == null && event.key == Key.DirectionRight) {
-                                        if (event.type == KeyEventType.KeyDown) {
-                                            tvMenuEntryKey = focusedEntryKey
-                                            tvMenuOpen = true
-                                        }
-                                        true
-                                    } else {
-                                        false
-                                    }
-                                }.focusGroup(),
+                                .focusGroup(),
                         verticalArrangement = Arrangement.spacedBy(queueItemGap),
-                        contentPadding =
-                            PaddingValues(
-                                bottom = if (isTv) 8.dp else 90.dp + navigationBarBottomPadding,
-                            ),
+                        contentPadding = PaddingValues(bottom = 90.dp + navigationBarBottomPadding),
                     ) {
                         if (queueHeadingCount > 0) {
                             item(key = "queue-heading", contentType = "heading") {
@@ -774,14 +672,6 @@ fun QueueScreen(
                             val queueIndex = track.queueIndex
                             val isSelected = track.entryKey in state.selectedEntryKeys
                             val isActive = track.entryKey == state.currentEntryKey
-                            val rowFocusRequester = remember(track.entryKey) { FocusRequester() }
-                            val grabbed = isTv && tvMovement.grabbedEntryKey == track.entryKey
-                            LaunchedEffect(grabbed, index, restoreFocusKey, tvMenuOpen) {
-                                if (isTv && !tvMenuOpen && (grabbed || restoreFocusKey == track.entryKey)) {
-                                    rowFocusRequester.requestFocus()
-                                    restoreFocusKey = null
-                                }
-                            }
 
                             ReorderableItem(
                                 state = reorderableState,
@@ -822,42 +712,9 @@ fun QueueScreen(
                                         currentDuration = state.currentDuration.takeIf { isActive },
                                         trackIndex = queueIndex,
                                         isSelected = isSelected,
-                                        showSelectionCheckbox = if (isTv) tvSelecting else isUnlocked,
+                                        showSelectionCheckbox = isUnlocked,
                                         isReorderable = showReorderHandleSpace && track.canRemove,
                                         showReorderHandleSpace = showReorderHandleSpace,
-                                        isMoving = grabbed,
-                                        movementMode = isTv && tvMovement.enabled,
-                                        modifier =
-                                            Modifier
-                                                .focusRequester(rowFocusRequester)
-                                                .onFocusChanged { if (it.isFocused) focusedEntryKey = track.entryKey }
-                                                .onPreviewKeyEvent { event ->
-                                                    if (!grabbed ||
-                                                        event.key !in
-                                                        listOf(
-                                                            Key.DirectionUp,
-                                                            Key.DirectionDown,
-                                                            Key.DirectionLeft,
-                                                            Key.DirectionRight,
-                                                        )
-                                                    ) {
-                                                        return@onPreviewKeyEvent false
-                                                    }
-                                                    if (event.type == KeyEventType.KeyDown && reorderEnabled) {
-                                                        val direction =
-                                                            when (event.key) {
-                                                                Key.DirectionUp -> -1
-                                                                Key.DirectionDown -> 1
-                                                                else -> 0
-                                                            }
-                                                        tvMovement.target(tvEntryKeys, direction)?.let { target ->
-                                                            tvScrollTarget = TvReorderScrollTarget(track.uniqueKey, index)
-                                                            onEvent(QueueEvent.ReorderTrack(track.entryKey, target))
-                                                            onEvent(QueueEvent.CommitReorder)
-                                                        }
-                                                    }
-                                                    true
-                                                },
                                         onMoveUp =
                                             if (isUnlocked && reorderEnabled && index > 0) {
                                                 { onMoveTrack(index, index - 1) }
@@ -882,18 +739,9 @@ fun QueueScreen(
                                             } else {
                                                 null
                                             },
-                                        onEvent = trackEvent,
+                                        onEvent = onEvent,
                                         onClick = {
-                                            if (isTv && tvMovement.enabled) {
-                                                tvMovement =
-                                                    if (grabbed) {
-                                                        tvMovement.place()
-                                                    } else if (track.canRemove) {
-                                                        tvMovement.grab(track.entryKey)
-                                                    } else {
-                                                        tvMovement
-                                                    }
-                                            } else if (if (isTv) tvSelecting else isUnlocked) {
+                                            if (isUnlocked) {
                                                 onEvent(
                                                     if (isSelected) {
                                                         QueueEvent.DeselectTrack(track.entryKey)
@@ -951,8 +799,7 @@ fun QueueScreen(
                                             isSelected = false,
                                             isReorderable = false,
                                             showReorderHandleSpace = showReorderHandleSpace,
-                                            onEvent = trackEvent,
-                                            modifier = Modifier.onFocusChanged { if (it.isFocused) focusedEntryKey = track.entryKey },
+                                            onEvent = onEvent,
                                             onClick = {
                                                 onEvent(
                                                     if (isActive) {
@@ -972,37 +819,7 @@ fun QueueScreen(
             }
         }
 
-        if (isTv && tvMenuOpen) {
-            val menuTrack = allTracks.firstOrNull { it.entryKey == tvMenuEntryKey }
-            TvQueueMenu(
-                state = state,
-                track = menuTrack,
-                selecting = tvSelecting,
-                canControlPlayback = canControlPlayback,
-                canMove = canControlPlayback && reorderEnabled && menuTrack?.entryKey in tvEntryKeys,
-                onMove = {
-                    menuTrack?.let { tvMovement = tvMovement.grab(it.entryKey) }
-                    tvSelecting = false
-                    onEvent(QueueEvent.ClearSelection)
-                    dismissTvMenu()
-                },
-                onMultiSelect = {
-                    tvMovement = TvQueueMovement()
-                    tvSelecting = true
-                    menuTrack?.let { onEvent(QueueEvent.SelectTrack(it.entryKey)) }
-                    dismissTvMenu()
-                },
-                onFinish = {
-                    tvSelecting = false
-                    onEvent(QueueEvent.ClearSelection)
-                    dismissTvMenu()
-                },
-                onEvent = onEvent,
-                onDismiss = dismissTvMenu,
-            )
-        }
-
-        if (!isTv && (hasSelection || canControlPlayback)) {
+        if (hasSelection || canControlPlayback) {
             AnimatedVisibility(
                 visible = barsVisible,
                 enter = slideInVertically(tween(220)) { it } + fadeIn(tween(220)),
@@ -1082,7 +899,7 @@ private fun QueueBottomToolbar(
                                 action.onClick()
                             },
                             enabled = action.enabled,
-                            modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f).navigationPopupSource(),
+                            modifier = Modifier.size(48.dp).focusOutline(CircleShape).navigationPopupSource(),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(action.icon, contentDescription = action.title, tint = MaterialTheme.colorScheme.onSurface)
@@ -1094,7 +911,7 @@ private fun QueueBottomToolbar(
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.ToggleSleepTimer)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
+                        modifier = Modifier.size(48.dp).focusOutline(CircleShape),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
@@ -1108,7 +925,7 @@ private fun QueueBottomToolbar(
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.ToggleShuffle)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
+                        modifier = Modifier.size(48.dp).focusOutline(CircleShape),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
@@ -1122,7 +939,7 @@ private fun QueueBottomToolbar(
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.CycleRepeat)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
+                        modifier = Modifier.size(48.dp).focusOutline(CircleShape),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
@@ -1147,7 +964,7 @@ private fun QueueBottomToolbar(
             Box {
                 Surface(
                     onClick = { selectionMenuOpen = true },
-                    modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f).navigationPopupSource(),
+                    modifier = Modifier.size(56.dp).focusOutline(RoundedCornerShape(16.dp)).navigationPopupSource(),
                     shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.tertiaryFixedDim.copy(alpha = 0.85f),
                     contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
@@ -1174,7 +991,7 @@ private fun QueueBottomToolbar(
         } else {
             Surface(
                 onClick = { onEvent(QueueEvent.Dismiss) },
-                modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f),
+                modifier = Modifier.size(56.dp).focusOutline(RoundedCornerShape(16.dp)),
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.tertiaryFixedDim.copy(alpha = 0.85f),
                 contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
@@ -1300,7 +1117,7 @@ private fun PlaylistHeader(
                 } else {
                     actions()
                 }
-                if (selectedCount == 0 && !LocalIsTv.current) {
+                if (selectedCount == 0) {
                     FilledTonalIconToggleButton(
                         checked = isUnlocked,
                         onCheckedChange = onUnlockedChange,
@@ -1395,8 +1212,6 @@ private fun TrackItem(
     onEvent: (QueueEvent) -> Unit,
     onClick: () -> Unit,
     showSelectionCheckbox: Boolean = false,
-    isMoving: Boolean = false,
-    movementMode: Boolean = false,
     modifier: Modifier = Modifier,
     dragHandleModifier: Modifier = Modifier,
     onMoveUp: (() -> Unit)? = null,
@@ -1445,8 +1260,8 @@ private fun TrackItem(
     val trackActionDescription =
         stringResource(
             when {
-                (showSelectionCheckbox && isSelected) || isMoving -> Res.string.deselect_track_by_artist
-                showSelectionCheckbox || movementMode -> Res.string.select_track_by_artist
+                showSelectionCheckbox && isSelected -> Res.string.deselect_track_by_artist
+                showSelectionCheckbox -> Res.string.select_track_by_artist
                 isPlaying -> Res.string.pause_track_by_artist
                 else -> Res.string.play_track_by_artist
             },
@@ -1457,16 +1272,14 @@ private fun TrackItem(
         animateCurrentSongColors(
             isCurrent = isActive,
             container =
-                if (isSelected ||
-                    isMoving
-                ) {
+                if (isSelected) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
                     MaterialTheme.colorScheme.surfaceContainer
                 },
-            content = if (isSelected || isMoving) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            content = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
             subtitle =
-                if (isSelected || isMoving) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.secondary,
+                if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.secondary,
         )
     val backgroundColor = colors.container
     val contentColor = colors.content
@@ -1481,10 +1294,9 @@ private fun TrackItem(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = 60.dp)
-                .tvFocusHighlight(shape, outlined = true)
+                .focusOutline(shape)
                 .currentSongSemantics(isActive, isPlaying)
                 .cursorContextMenu(contextMenu)
-                .tvRowActions()
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -1493,7 +1305,7 @@ private fun TrackItem(
                     onLongClick = { onEvent(QueueEvent.OpenTrackMenu(track.entryKey, contextMenu.offset)) },
                 ).semantics {
                     contentDescription = trackActionDescription
-                    selected = isSelected || isMoving
+                    selected = isSelected
                 },
     ) {
         Row(
@@ -1518,7 +1330,7 @@ private fun TrackItem(
                             onMoveToTop = onMoveToTop,
                             onMoveToBottom = onMoveToBottom,
                             modifier = Modifier.size(36.dp),
-                            dragHandleModifier = if (LocalIsTv.current) Modifier else dragHandleModifier,
+                            dragHandleModifier = dragHandleModifier,
                         )
                     } else {
                         Spacer(modifier = Modifier.size(36.dp))
@@ -1639,7 +1451,7 @@ private fun TrackItem(
                     Icon(
                         imageVector = MegaPlayerIcons.Rounded.MoreVert,
                         contentDescription = stringResource(Res.string.more_options),
-                        tint = if (isActive || isSelected || isMoving) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (isActive || isSelected) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
                 }

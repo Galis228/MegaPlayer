@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -156,7 +157,7 @@ import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.RefreshIndicator
 import com.megaplayer.shared.ui.components.SongSelectionControls
 import com.megaplayer.shared.ui.components.TopPlaylistOrderControls
-import com.megaplayer.shared.ui.components.TouchPullToRefreshBox
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isLikedAsState
 import com.megaplayer.shared.ui.components.libraryCover
 import com.megaplayer.shared.ui.components.rememberDownloadPlaylistFilter
@@ -171,7 +172,6 @@ import com.megaplayer.shared.ui.screens.collectionFilterBarText
 import com.megaplayer.shared.ui.screens.playlistContentText
 import com.megaplayer.shared.ui.screens.playlistOrderControlsText
 import com.megaplayer.shared.ui.selection.rememberSelectionState
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import io.ktor.utils.io.jvm.javaio.toByteReadChannel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -808,7 +808,7 @@ fun AutoPlaylistScreen(
                     navigationIcon = {
                         IconButton(
                             onClick = onBackClick,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            modifier = Modifier.focusOutline(CircleShape),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
@@ -817,7 +817,7 @@ fun AutoPlaylistScreen(
                     actions = {
                         IconButton(
                             onClick = { editingCover = currentType },
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            modifier = Modifier.focusOutline(CircleShape),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(MegaPlayerIcons.Outlined.Edit, contentDescription = stringResource(Res.string.edit_playlist_cover))
@@ -850,7 +850,7 @@ fun AutoPlaylistScreen(
                         if (currentType != "liked") {
                             IconButton(
                                 onClick = { showCollectionMenu = true },
-                                modifier = Modifier.tvFocusHighlight(CircleShape),
+                                modifier = Modifier.focusOutline(CircleShape),
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(MegaPlayerIcons.Default.MoreVert, stringResource(Res.string.more_actions))
@@ -858,7 +858,7 @@ fun AutoPlaylistScreen(
                         }
                         if (action != null) {
                             IconButton(
-                                modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
+                                modifier = Modifier.focusOutline(CircleShape).navigationPopupSource(),
                                 onClick = action,
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
@@ -893,7 +893,7 @@ fun AutoPlaylistScreen(
             }
         },
     ) { paddingValues ->
-        TouchPullToRefreshBox(
+        PullToRefreshBox(
             isRefreshing = userRefreshing,
             onRefresh = {
                 if (isLikedCollection && !userRefreshing) {

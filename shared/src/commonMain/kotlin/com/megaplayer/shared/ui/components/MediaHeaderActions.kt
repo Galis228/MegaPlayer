@@ -75,9 +75,7 @@ import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.clear_search
 import com.megaplayer.shared.generated.resources.search_songs
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -97,12 +95,11 @@ fun InlineSearchRow(
     val searchButtonFocus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val inputModeManager = LocalInputModeManager.current
-    val isTv = LocalIsTv.current
     var wasSearchOpen by remember { mutableStateOf(false) }
     var restoreFocus by remember { mutableStateOf(false) }
     LaunchedEffect(isSearchOpen) {
         if (wasSearchOpen && !isSearchOpen) {
-            restoreFocus = isTv || inputModeManager.inputMode == InputMode.Keyboard
+            restoreFocus = inputModeManager.inputMode == InputMode.Keyboard
             focusManager.clearFocus()
         }
         wasSearchOpen = isSearchOpen
@@ -130,7 +127,7 @@ fun InlineSearchRow(
                     if (onSearchToggle != null) {
                         FilledTonalIconButton(
                             onClick = onSearchToggle,
-                            modifier = Modifier.focusRequester(searchButtonFocus).tvFocusHighlight(CircleShape),
+                            modifier = Modifier.focusRequester(searchButtonFocus).focusOutline(CircleShape),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(MegaPlayerIcons.Default.Search, placeholder)

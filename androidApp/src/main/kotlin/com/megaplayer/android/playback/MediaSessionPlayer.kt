@@ -70,7 +70,7 @@ private fun SongItem.toMediaItem(
 ): MediaItem =
     MediaItem
         .Builder()
-        .setMediaId(queueEntryKey?.takeIf { it >= 0 }?.let { AutomotiveMediaIds.queueSong(it, id) } ?: id)
+        .setMediaId(queueEntryKey?.takeIf { it >= 0 }?.let { MediaSessionIds.queueSong(it, id) } ?: id)
         .setMediaMetadata(
             MediaMetadata
                 .Builder()
@@ -312,12 +312,11 @@ class MediaSessionPlayer(
     private val queueTitle: StateFlow<String?> = MutableStateFlow(null),
     currentArtworkUri: (String?) -> Uri? = artworkUri,
     currentArtworkAuthority: String? = null,
-    private val automotivePlaybackRequestGate: AutomotivePlaybackRequestGate? = null,
-    private val isAutomotiveSongBlocked: (SongItem) -> Boolean = { it.isUnavailable || BlockedContent.isBlocked(it) },
+    private val playbackRequestGate: PlaybackRequestGate? = null,
+    private val isSongBlocked: (SongItem) -> Boolean = { it.isUnavailable || BlockedContent.isBlocked(it) },
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob()),
     private val awaitLikes: suspend () -> Unit = {},
     private val extendPlaylistBeforeSkip: () -> Boolean = { false },
-    private val carConnected: StateFlow<Boolean> = MutableStateFlow(false),
 ) : Player {
     companion object {
         const val TAG = "MediaSessionPlayer"
@@ -449,9 +448,6 @@ class MediaSessionPlayer(
                 .collect { publishPlaybackState() }
         }
         scope.launch {
-            carConnected.collect { publishPlaybackState() }
-        }
-        scope.launch {
             var previousSong: SongItem? = null
             musicPlayer.currentSong.collectLatest { song ->
                 val isSameQueueEntry =
@@ -528,7 +524,7 @@ class MediaSessionPlayer(
 
     private fun publishTimeline(reason: Int) {
         val timeline = getCurrentTimeline()
-        // Media3 republishes the Auto queue for every timeline event, including identical metadata revisions.
+        // Media3 republishes the queue for every timeline event, including identical metadata revisions.
         if (timeline == publishedTimeline) return
         publishedTimeline = timeline
         listeners.forEach { it.onTimelineChanged(timeline, reason) }
@@ -586,7 +582,7 @@ class MediaSessionPlayer(
         cancelPendingSelections: Boolean = true,
     ) {
         if (mediaItemIndex !in 0 until mediaItemCount) return
-        if (cancelPendingSelections) automotivePlaybackRequestGate?.cancelPendingRequests()
+        if (cancelPendingSelections) playbackRequestGate?.cancelPendingRequests()
         val position = positionMs.coerceAtLeast(0L)
         val selectsItem = mediaItemIndex != getCurrentMediaItemIndex()
         if (cancelPendingSelections && selectsItem) PlaybackSelections.select()
@@ -631,15 +627,6 @@ class MediaSessionPlayer(
             // the foreground service at once, and Android 17 mutes the next track when it starts in the background.
             musicPlayer.playbackState == Player.STATE_IDLE && musicPlayer.playbackCompletedAtEof -> {
                 Player.STATE_ENDED
-            }
-
-            // A restored queue stays unprepared until play. Android Auto shows an idle session as a blank
-            // "Tap to open" card, so report it as paused while a car is connected.
-            musicPlayer.playbackState == Player.STATE_IDLE &&
-                carConnected.value &&
-                !musicPlayer.wantsPlayback &&
-                musicPlayer.currentSong.value != null -> {
-                Player.STATE_READY
             }
 
             else -> {
@@ -758,7 +745,7 @@ class MediaSessionPlayer(
                 ),
             )?.build() ?: MediaMetadata.EMPTY
 
-    // Media3 publishes the playlist title as the legacy session's queue title, shown above Android Auto's queue.
+    // Media3 publishes the playlist title as the legacy session's queue title.
     override fun getPlaylistMetadata(): MediaMetadata =
         queueTitle.value?.let { MediaMetadata.Builder().setTitle(it).build() } ?: MediaMetadata.EMPTY
 
@@ -1013,11 +1000,11 @@ class MediaSessionPlayer(
 
     private fun resolveMediaItem(mediaItem: MediaItem): SongItem? {
         val entries = musicPlayer.queueState.value.entries
-        AutomotiveMediaIds.queueSong(mediaItem.mediaId)?.let { queued ->
+        MediaSessionIds.queueSong(mediaItem.mediaId)?.let { queued ->
             return entries.firstOrNull { it.key == queued.entryKey && it.song.id == queued.songId }?.song
         }
         val songId =
-            AutomotiveMediaIds.songId(mediaItem.mediaId)
+            MediaSessionIds.songId(mediaItem.mediaId)
                 ?: mediaItem.mediaId.takeUnless { it.startsWith("auto:") }
         // A resolved request can select the same song from a different playlist.
         (mediaItem.localConfiguration?.tag as? SongItem)?.takeIf { it.id == songId }?.let { return it }
@@ -1034,14 +1021,14 @@ class MediaSessionPlayer(
     private fun applyQueueSelection(
         mediaItems: List<MediaItem>,
         positionMs: Long,
-        selectForAutomotivePlayback: Boolean,
+        fromRequestGate: Boolean,
     ): Boolean {
         val mediaId = mediaItems.singleOrNull()?.mediaId ?: return false
         val queueState = musicPlayer.queueState.value
-        val selectedIndex = automotiveQueueIndex(mediaId, queueState.entries) ?: return false
-        if (selectForAutomotivePlayback || selectedIndex != queueState.currentIndex) {
+        val selectedIndex = mediaSessionQueueIndex(mediaId, queueState.entries) ?: return false
+        if (fromRequestGate || selectedIndex != queueState.currentIndex) {
             // Applying an accepted selection must leave later requests free to resolve.
-            seekTo(selectedIndex, positionMs, cancelPendingSelections = !selectForAutomotivePlayback)
+            seekTo(selectedIndex, positionMs, cancelPendingSelections = !fromRequestGate)
             return true
         }
         if (musicPlayer.currentPosition.value != positionMs) seekTo(positionMs)
@@ -1050,12 +1037,12 @@ class MediaSessionPlayer(
     }
 
     private fun reorderExistingQueue(mediaItems: List<MediaItem>): Boolean {
-        val requested = mediaItems.map { AutomotiveMediaIds.queueSong(it.mediaId) ?: return false }
+        val requested = mediaItems.map { MediaSessionIds.queueSong(it.mediaId) ?: return false }
         val entries = musicPlayer.queueState.value.entries
         if (requested.size != entries.size || requested.map { it.entryKey }.toSet() != entries.map { it.key }.toSet()) return false
         val entriesByKey = entries.associateBy(MusicQueueEntry::key)
         if (requested.any { entriesByKey[it.entryKey]?.song?.id != it.songId }) return false
-        // shortcut: Moves use indexes; use keyed batches if large Auto queues make reordering slow.
+        // shortcut: Moves use indexes; use keyed batches if large queues make reordering slow.
         requested.forEachIndexed { targetIndex, item ->
             val currentIndex =
                 musicPlayer.queueState.value.entries
@@ -1070,28 +1057,28 @@ class MediaSessionPlayer(
         songs: List<SongItem>,
         startIndex: Int,
         startPositionMs: Long,
-        automotiveSelection: AutomotiveMediaItemsApplication.Apply?,
+        gateSelection: MediaItemsApplication.Apply?,
     ) {
         val playableIndices =
-            if (automotiveSelection == null) songs.indices.toList() else songs.indices.filterNot { isAutomotiveSongBlocked(songs[it]) }
+            if (gateSelection == null) songs.indices.toList() else songs.indices.filterNot { isSongBlocked(songs[it]) }
         val playableStartIndex = playableIndices.indexOf(startIndex)
-        if (automotiveSelection != null && playableStartIndex < 0) return
-        val playableMediaItems = if (automotiveSelection == null) mediaItems else playableIndices.map(mediaItems::get)
-        val playableSongs = if (automotiveSelection == null) songs else playableIndices.map(songs::get)
+        if (gateSelection != null && playableStartIndex < 0) return
+        val playableMediaItems = if (gateSelection == null) mediaItems else playableIndices.map(mediaItems::get)
+        val playableSongs = if (gateSelection == null) songs else playableIndices.map(songs::get)
         if (playableSongs.isEmpty()) {
             clearMediaItems()
             return
         }
         val appliedStartIndex =
-            if (automotiveSelection?.shuffleModeEnabled == true) {
+            if (gateSelection?.shuffleModeEnabled == true) {
                 playableSongs.randomShuffleStartIndex(musicPlayer.currentSong.value?.id) ?: return
-            } else if (automotiveSelection == null) {
+            } else if (gateSelection == null) {
                 startIndex
             } else {
                 playableStartIndex
             }
-        if (automotiveSelection == null) PlaybackSelections.select()
-        if (applyQueueSelection(playableMediaItems, startPositionMs, automotiveSelection != null)) return
+        if (gateSelection == null) PlaybackSelections.select()
+        if (applyQueueSelection(playableMediaItems, startPositionMs, gateSelection != null)) return
         val stateBeforeReorder = musicPlayer.queueState.value
         if (reorderExistingQueue(playableMediaItems)) {
             val reordered = musicPlayer.queueState.value != stateBeforeReorder
@@ -1100,7 +1087,7 @@ class MediaSessionPlayer(
                 musicPlayer.skipToQueueItem(appliedStartIndex, startPositionMs)
             } else {
                 if (musicPlayer.currentPosition.value != startPositionMs) {
-                    seekTo(getCurrentMediaItemIndex(), startPositionMs, cancelPendingSelections = automotiveSelection == null)
+                    seekTo(getCurrentMediaItemIndex(), startPositionMs, cancelPendingSelections = gateSelection == null)
                 }
                 musicPlayer.resume()
             }
@@ -1115,12 +1102,12 @@ class MediaSessionPlayer(
                 startPositionMs = startPositionMs,
                 preparePlayback = true,
             )
-            if (automotiveSelection?.replacesQueue != true && musicPlayer.queueState.value != previousState) {
+            if (gateSelection?.replacesQueue != true && musicPlayer.queueState.value != previousState) {
                 onQueueChanged(true)
             }
         }
-        if (automotiveSelection?.replacesQueue == true) {
-            automotivePlaybackRequestGate?.replaceQueue(automotiveSelection, playableSongs, appliedStartIndex, replaceQueue)
+        if (gateSelection?.replacesQueue == true) {
+            playbackRequestGate?.replaceQueue(gateSelection, playableSongs, appliedStartIndex, replaceQueue)
         } else {
             replaceQueue()
         }
@@ -1145,7 +1132,7 @@ class MediaSessionPlayer(
         index: Int,
         mediaItems: MutableList<MediaItem>,
     ) {
-        resolveMediaItems(mediaItems)?.filterNot(isAutomotiveSongBlocked)?.takeIf { it.isNotEmpty() }?.let { songs ->
+        resolveMediaItems(mediaItems)?.filterNot(isSongBlocked)?.takeIf { it.isNotEmpty() }?.let { songs ->
             mutateQueueItems(replacesQueue = musicPlayer.currentSong.value == null) { insertResolvedMediaItems(index, songs) }
         }
     }
@@ -1262,12 +1249,12 @@ class MediaSessionPlayer(
         val retainPosition = !resetPosition && currentIndex in mediaItems.indices
         val startIndex = currentIndex.takeIf { retainPosition } ?: 0
         val startPositionMs = getCurrentPosition().coerceAtLeast(0L).takeIf { retainPosition } ?: 0L
-        val automotiveApplication = automotivePlaybackRequestGate?.consume(mediaItems, startIndex, startPositionMs)
-        if (automotiveApplication == AutomotiveMediaItemsApplication.Reject) return
-        val automotiveSelection = automotiveApplication as? AutomotiveMediaItemsApplication.Apply
-        val resolvedMediaItems = automotiveSelection?.mediaItems ?: mediaItems
+        val gateApplication = playbackRequestGate?.consume(mediaItems, startIndex, startPositionMs)
+        if (gateApplication == MediaItemsApplication.Reject) return
+        val gateSelection = gateApplication as? MediaItemsApplication.Apply
+        val resolvedMediaItems = gateSelection?.mediaItems ?: mediaItems
         val songs = resolveMediaItems(resolvedMediaItems) ?: return
-        setResolvedMediaItems(resolvedMediaItems, songs, startIndex, startPositionMs, automotiveSelection)
+        setResolvedMediaItems(resolvedMediaItems, songs, startIndex, startPositionMs, gateSelection)
     }
 
     override fun setMediaItems(
@@ -1280,15 +1267,15 @@ class MediaSessionPlayer(
             return
         }
         val positionMs = startPositionMs.takeUnless { it == C.TIME_UNSET }?.coerceAtLeast(0L) ?: 0L
-        val automotiveApplication = automotivePlaybackRequestGate?.consume(mediaItems, startIndex, positionMs)
-        if (automotiveApplication == AutomotiveMediaItemsApplication.Reject) return
-        val automotiveSelection = automotiveApplication as? AutomotiveMediaItemsApplication.Apply
-        val resolvedMediaItems = automotiveSelection?.mediaItems ?: mediaItems
+        val gateApplication = playbackRequestGate?.consume(mediaItems, startIndex, positionMs)
+        if (gateApplication == MediaItemsApplication.Reject) return
+        val gateSelection = gateApplication as? MediaItemsApplication.Apply
+        val resolvedMediaItems = gateSelection?.mediaItems ?: mediaItems
         val songs = resolveMediaItems(resolvedMediaItems) ?: return
         if (songs.isNotEmpty() && startIndex !in songs.indices) {
             throw IllegalSeekPositionException(Timeline.EMPTY, startIndex, startPositionMs)
         }
-        setResolvedMediaItems(resolvedMediaItems, songs, startIndex, positionMs, automotiveSelection)
+        setResolvedMediaItems(resolvedMediaItems, songs, startIndex, positionMs, gateSelection)
     }
 
     override fun replaceMediaItem(
@@ -1322,8 +1309,8 @@ class MediaSessionPlayer(
 
     override fun canAdvertiseSession(): Boolean = true
 
-    // Media3 publishes READY + playWhenReady as playing, so a focus-suppressed player must say so or Android Auto
-    // treats the session as still playing after the car switches to its own source.
+    // Media3 publishes READY + playWhenReady as playing, so a focus-suppressed player must say so or controllers
+    // treat the session as still playing after another app takes over.
     override fun getPlaybackSuppressionReason(): Int =
         musicPlayer.playbackSuppressionReason.value
 

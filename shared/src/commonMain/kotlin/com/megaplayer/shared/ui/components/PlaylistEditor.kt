@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -45,8 +46,6 @@ import com.megaplayer.shared.generated.resources.youtube_request_failed
 import com.megaplayer.shared.model.PlaylistItem
 import com.megaplayer.shared.model.canEdit
 import com.megaplayer.shared.playlist.PlaylistPartiallyUpdatedException
-import com.megaplayer.shared.ui.tv.TvTextField
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -317,7 +316,7 @@ private fun PlaylistEditDialogContent(
                                 TextButton(
                                     onClick = editor::chooseCover,
                                     enabled = !editor.busy,
-                                    modifier = Modifier.tvFocusHighlight(CircleShape),
+                                    modifier = Modifier.focusOutline(CircleShape),
                                     shapes = ButtonDefaults.shapes(),
                                 ) {
                                     Text(stringResource(Res.string.choose_from_library))
@@ -326,7 +325,7 @@ private fun PlaylistEditDialogContent(
                                     TextButton(
                                         onClick = editor::removeCustomCover,
                                         enabled = !editor.busy,
-                                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                                        modifier = Modifier.focusOutline(CircleShape),
                                         shapes = ButtonDefaults.shapes(),
                                     ) {
                                         Text(stringResource(Res.string.remove_custom_image))
@@ -336,14 +335,15 @@ private fun PlaylistEditDialogContent(
                         }
                     }
                     if (canEditMetadata) {
-                        TvTextField(
+                        OutlinedTextField(
                             state = editor.name,
-                            label = stringResource(Res.string.playlist_name),
+                            label = { Text(stringResource(Res.string.playlist_name)) },
                             enabled = !editor.busy,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                         )
-                        TvTextField(
+                        OutlinedTextField(
                             state = editor.description,
-                            label = stringResource(Res.string.description),
+                            label = { Text(stringResource(Res.string.description)) },
                             enabled = !editor.busy && editor.descriptionLoaded,
                             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 6),
                         )
@@ -364,7 +364,7 @@ private fun PlaylistEditDialogContent(
             TextButton(
                 enabled = !editor.busy && (editor.deleting || !canEditMetadata || editor.name.text.isNotBlank()),
                 onClick = { editor.confirm() },
-                modifier = Modifier.tvFocusHighlight(CircleShape),
+                modifier = Modifier.focusOutline(CircleShape),
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(if (editor.deleting) Res.string.delete else Res.string.save)) }
         },
@@ -372,7 +372,7 @@ private fun PlaylistEditDialogContent(
             TextButton(
                 enabled = editor.canDismiss,
                 onClick = editor::dismiss,
-                modifier = Modifier.tvFocusHighlight(CircleShape),
+                modifier = Modifier.focusOutline(CircleShape),
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(Res.string.cancel)) }
         },

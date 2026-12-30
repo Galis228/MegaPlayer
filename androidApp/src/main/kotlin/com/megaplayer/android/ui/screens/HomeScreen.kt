@@ -75,7 +75,6 @@ import com.megaplayer.shared.generated.resources.pin_to_speed_dial
 import com.megaplayer.shared.generated.resources.player_not_ready
 import com.megaplayer.shared.generated.resources.recognize_music
 import com.megaplayer.shared.generated.resources.refresh
-import com.megaplayer.shared.generated.resources.refreshing
 import com.megaplayer.shared.generated.resources.shuffle
 import com.megaplayer.shared.generated.resources.try_again
 import com.megaplayer.shared.generated.resources.unpin_from_speed_dial
@@ -84,8 +83,6 @@ import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.YTItem
 import com.megaplayer.shared.model.isAvailableOffline
 import com.megaplayer.shared.settings.LibraryFilterType
-import com.megaplayer.shared.ui.LocalIsTv
-import com.megaplayer.shared.ui.components.Button
 import com.megaplayer.shared.ui.components.ChipShelf
 import com.megaplayer.shared.ui.components.HomeLoadingPlaceholder
 import com.megaplayer.shared.ui.components.PlayerMenuAction
@@ -212,7 +209,6 @@ fun HomeScreen(
     }
 
     val showTopRefreshIndicator = isRefreshing || uiState.isRefreshing
-    val isTv = LocalIsTv.current
     val showFloatingActions = remember { mutableStateOf(true) }
     val fabNestedScrollConnection =
         remember {
@@ -235,7 +231,6 @@ fun HomeScreen(
     val selectedChip = uiState.selectedChip
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
-    val enablePullToRefresh = !isTv
     val topPadding = tabContentTopPadding()
 
     fun shuffleHomeContent() {
@@ -350,19 +345,6 @@ fun HomeScreen(
                     .focusRestorer(),
             header = { horizontalShelves ->
                 if (topContent != null) item(key = "home_top") { topContent() }
-                if (isTv) {
-                    item(key = "tv_refresh") {
-                        Button(
-                            // Disabling the button while it refreshes would drop the remote's focus.
-                            onClick = { if (!showTopRefreshIndicator) refreshHome() },
-                            enabled = rootActive,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(stringResource(if (showTopRefreshIndicator) Res.string.refreshing else Res.string.refresh))
-                        }
-                    }
-                }
                 when {
                     uiState.showLoadingPlaceholder -> {
                         item(key = "home_loading") {
@@ -417,39 +399,33 @@ fun HomeScreen(
     Box(
         modifier = Modifier.fillMaxSize().nestedScroll(fabNestedScrollConnection),
     ) {
-        if (enablePullToRefresh) {
-            val pullToRefreshState = rememberPullToRefreshState()
-            PullToRefreshBox(
-                isRefreshing = isRefreshing,
-                onRefresh = ::refreshHome,
-                state = pullToRefreshState,
-                indicator = {
-                    RefreshIndicator(
-                        state = pullToRefreshState,
-                        isRefreshing = isRefreshing,
-                        modifier =
-                            Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = topPadding),
-                    )
-                },
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                homeContent()
-            }
-        } else {
+        val pullToRefreshState = rememberPullToRefreshState()
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = ::refreshHome,
+            state = pullToRefreshState,
+            indicator = {
+                RefreshIndicator(
+                    state = pullToRefreshState,
+                    isRefreshing = isRefreshing,
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = topPadding),
+                )
+            },
+            modifier = Modifier.fillMaxSize(),
+        ) {
             homeContent()
         }
 
-        if (!isTv) {
-            HomeFloatingActions(
-                visibleState = showFloatingActions,
-                bottomInsetState = floatingActionsBottomInset,
-                onRecognizeMusic = onNavigateToRecognition,
-                onShuffle = ::shuffleHomeContent,
-                modifier = Modifier.align(Alignment.BottomEnd),
-            )
-        }
+        HomeFloatingActions(
+            visibleState = showFloatingActions,
+            bottomInsetState = floatingActionsBottomInset,
+            onRecognizeMusic = onNavigateToRecognition,
+            onShuffle = ::shuffleHomeContent,
+            modifier = Modifier.align(Alignment.BottomEnd),
+        )
     }
 
     HomeItemMenu(

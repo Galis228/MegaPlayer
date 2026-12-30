@@ -29,7 +29,6 @@ import com.megaplayer.shared.generated.resources.go_back
 import com.megaplayer.shared.generated.resources.more_options
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 val CollectionHeaderHorizontalPadding = 16.dp
@@ -98,7 +97,7 @@ fun DetailBackButton(
 ) {
     IconButton(
         onClick = onBackClick,
-        modifier = modifier.padding(start = 8.dp, top = 8.dp).tvFocusHighlight(CircleShape),
+        modifier = modifier.padding(start = 8.dp, top = 8.dp).focusOutline(CircleShape),
         shapes = IconButtonDefaults.shapes(),
     ) {
         Icon(
@@ -137,7 +136,7 @@ fun CollectionHeaderNavigation(
                                 .align(
                                     Alignment.TopEnd,
                                 ).padding(end = 8.dp, top = 8.dp)
-                                .tvFocusHighlight(CircleShape)
+                                .focusOutline(CircleShape)
                                 .navigationPopupSource(),
                         shapes = IconButtonDefaults.shapes(),
                     ) {

@@ -23,22 +23,18 @@ import androidx.room3.useReaderConnection
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import com.megaplayer.android.backup.BackupRestoreManager
-import com.megaplayer.android.carlights.CarLights
 import com.megaplayer.android.di.appModule
 import com.megaplayer.android.locale.AppLocale
 import com.megaplayer.android.onboarding.LegacyInstallMigration
 import com.megaplayer.android.onboarding.OnboardingManager
-import com.megaplayer.android.onboarding.shouldApplyTvContinuePlaybackDefault
 import com.megaplayer.android.playback.AudioCacheManager
 import com.megaplayer.android.playback.DownloadService
 import com.megaplayer.android.playback.MusicService
-import com.megaplayer.android.playback.PlayerConnection
 import com.megaplayer.android.playback.SongDownloadManager
 import com.megaplayer.android.playback.SoundProof
 import com.megaplayer.android.playlistimport.AndroidPlaylistImportNotifier
 import com.megaplayer.android.quicksettings.MusicRecognizerTileService
 import com.megaplayer.android.recognition.MusicRecognitionService
-import com.megaplayer.android.scrobble.LastFmSessionNotification
 import com.megaplayer.android.ui.GlobalPlaybackNetworkMonitor
 import com.megaplayer.android.ui.theme.installAppMotion
 import com.megaplayer.android.update.AppUpdateManager
@@ -47,7 +43,6 @@ import com.megaplayer.android.utils.IconUtils
 import com.megaplayer.android.utils.SentryManager
 import com.megaplayer.android.utils.createAppImageLoader
 import com.megaplayer.android.utils.isAndroidCrashReportingAvailable
-import com.megaplayer.android.utils.isAndroidTv
 import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.api.lastfm.LastFM
 import com.megaplayer.shared.api.lastfm.LastFmGalleryBrowser
@@ -57,9 +52,7 @@ import com.megaplayer.shared.db.checkAndroidDatabaseVersion
 import com.megaplayer.shared.equalizer.EqualizerProfiles
 import com.megaplayer.shared.network.cancelCallsInOfflineMode
 import com.megaplayer.shared.playlist.PendingPlaylistAdds
-import com.megaplayer.shared.scrobble.ScrobbleSessions
 import com.megaplayer.shared.settings.BlockedContent
-import com.megaplayer.shared.settings.ResumeOnOpenMode
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.SongLikeState
 import com.megaplayer.shared.state.SongMetadataState
@@ -265,15 +258,9 @@ class App :
         get<ClientHealthTracker>()
         hadLegacyInstallationAtStartup = legacyInstallation
         onboardingManager = OnboardingManager(this, hadLegacyInstallationAtStartup)
-        if (hadLegacyInstallationAtStartup) {
-            Settings.shared.migrateLegacyV13AccountSettings()
-            // A cold MusicService bind may already have loaded the accounts before the migration ran.
-            ScrobbleSessions.restorePersistedAccounts()
-        }
-        LastFmSessionNotification.register(this)
     }
 
-    // Android Auto needs a session before onBind returns. A stalled Keystore must not hold Main indefinitely.
+    // A bound controller needs a session before onBind returns. A stalled Keystore must not hold Main indefinitely.
     internal fun ensureBoundServiceInfrastructure(): Boolean {
         if (!infrastructureReady && !restoringBackup) {
             recovery.run {
@@ -287,23 +274,15 @@ class App :
     private fun finishInfrastructure() {
         if (infrastructureReady) return
         check(!recovery.isRecovering)
-        LastFM.initialize(SharedBuildConfig.LASTFM_API_KEY, SharedBuildConfig.LASTFM_SECRET)
+        LastFM.initialize(SharedBuildConfig.LASTFM_API_KEY)
         LastFM.renderedPageLoader = LastFmGalleryBrowser::load
         AppLocale.sync(this)
-        applyTvContinuePlaybackDefault()
         setPlaybackServicesEnabled(onboardingManager.isComplete)
         if (onboardingManager.isComplete) SentryManager.initialize(this)
 
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }
-
-        CarLights.start(
-            context = this,
-            applicationScope = get<CoroutineScope>(),
-            playerConnection = { get<PlayerConnection>() },
-            imageLoader = { get<ImageLoader>() },
-        )
 
         get<CoroutineScope>().launch {
             IconUtils.syncWithPreference(this@App)
@@ -348,22 +327,6 @@ class App :
         if (!preferences.getBoolean("telemetry_consent_v1", false)) {
             Settings.shared.sentryEnabled = false
             preferences.edit { putBoolean("telemetry_consent_v1", true) }
-        }
-    }
-
-    private fun applyTvContinuePlaybackDefault() {
-        val preferences = getSharedPreferences("metrolist_onboarding", MODE_PRIVATE)
-        val applied = preferences.getBoolean("tv_continue_playback_default_v1", false)
-        if (
-            shouldApplyTvContinuePlaybackDefault(
-                isTv = { isAndroidTv() },
-                hasLegacyInstallation = hadLegacyInstallationAtStartup,
-                onboardingComplete = onboardingManager.isComplete,
-                migrationApplied = applied,
-            )
-        ) {
-            Settings.shared.resumeOnOpenMode = ResumeOnOpenMode.ASK
-            preferences.edit { putBoolean("tv_continue_playback_default_v1", true) }
         }
     }
 

@@ -56,7 +56,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,8 +67,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -160,9 +157,6 @@ import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.theme.ComponentShapes
 import com.megaplayer.shared.ui.theme.gridCellInset
 import com.megaplayer.shared.ui.theme.gridCellShape
-import com.megaplayer.shared.ui.tv.RequestTvFocus
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
-import com.megaplayer.shared.ui.tv.tvRowActions
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.artistArtworkShape
 import com.megaplayer.shared.ui.utils.artworkBlur
@@ -518,7 +512,6 @@ private fun SearchEmptyState(
                                             .heightIn(min = 60.dp)
                                             .focusOutline(RoundedCornerShape(ComponentShapes.SearchItemCornerRadius))
                                             .clip(RoundedCornerShape(ComponentShapes.SearchItemCornerRadius))
-                                            .tvRowActions()
                                             .combinedClickable(
                                                 onClick = { onHistoryItemClick(historyItem) },
                                                 onLongClickLabel = text.removeRecentSearchAction,
@@ -633,12 +626,12 @@ private fun ConfirmDeleteDialog(
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = onConfirm, modifier = Modifier.focusOutline(CircleShape), shapes = ButtonDefaults.shapes()) {
                 Text(textData.delete)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = onDismiss, modifier = Modifier.focusOutline(CircleShape), shapes = ButtonDefaults.shapes()) {
                 Text(textData.cancel)
             }
         },
@@ -830,7 +823,6 @@ private fun SearchSuggestionRow(
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
                     .focusOutline(shape)
-                    .tvRowActions()
                     .onPreviewKeyEvent { event ->
                         if (isFocused &&
                             event.type == KeyEventType.KeyUp &&
@@ -1026,13 +1018,6 @@ private fun SearchResultsList(
     val searchSummary = uiState.searchSummary
     val filteredResults = uiState.filteredResults
     val hasSearched = uiState.hasSearched
-    val resultsFocusRequester = remember(uiState.query) { FocusRequester() }
-    val hasVisibleItems by remember(listState) { derivedStateOf { listState.layoutInfo.visibleItemsInfo.isNotEmpty() } }
-    RequestTvFocus(
-        resultsFocusRequester,
-        enabled = hasSearched && !isSearching && hasVisibleItems,
-    )
-
     val summaries = searchSummary?.summaries.orEmpty()
     val filteredItems = filteredResults?.items.orEmpty()
     val showingFilteredResults = selectedFilter != null && filteredResults != null
@@ -1056,7 +1041,6 @@ private fun SearchResultsList(
         modifier =
             modifier
                 .fillMaxWidth()
-                .focusRequester(resultsFocusRequester)
                 .focusRestorer(),
         contentPadding = PaddingValues(bottom = 24.dp + bottomContentPadding),
     ) {
@@ -1477,7 +1461,6 @@ private fun TopResultCard(
                                         .fillMaxWidth()
                                         .heightIn(min = 72.dp)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .tvRowActions()
                                         .clickable {
                                             CollectionPreviews.record(mainItem)
                                             onItemClick(mainItem)
@@ -1563,7 +1546,6 @@ private fun TopResultCard(
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(12.dp))
                                             .background(LocalSwipeRowColor.current)
-                                            .tvRowActions()
                                             .clickable { onItemClick(mainItem) }
                                             .onSecondaryClick { onItemLongClick(mainItem) }
                                             .padding(horizontal = 8.dp, vertical = 16.dp),
@@ -1820,7 +1802,6 @@ private fun TopResultItem(
                 .heightIn(min = 72.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(LocalSwipeRowColor.current)
-                .tvRowActions()
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
                 .padding(horizontal = 8.dp, vertical = 8.dp),

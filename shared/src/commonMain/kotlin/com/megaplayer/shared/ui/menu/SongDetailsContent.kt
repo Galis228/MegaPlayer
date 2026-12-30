@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -100,8 +101,6 @@ import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.screens.statisticsDuration
 import com.megaplayer.shared.ui.statistics.StatisticsFormatter
 import com.megaplayer.shared.ui.theme.currentAppLocaleList
-import com.megaplayer.shared.ui.tv.PointerSelectionContainer
-import com.megaplayer.shared.ui.tv.tvScrollFocus
 import com.megaplayer.shared.ui.utils.rememberFileSizeFormatter
 import com.megaplayer.shared.ui.utils.segmentedGroupShape
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
@@ -318,12 +317,11 @@ fun SongDetailsContent(
             ).filter { it.third.isNotEmpty() }
         val scrollState = rememberScrollState()
         Box(modifier.fillMaxWidth()) {
-            PointerSelectionContainer {
+            SelectionContainer {
                 Column(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .tvScrollFocus(scrollState)
                             .verticalScrollWithDrag(scrollState)
                             .padding(16.dp),
                 ) {

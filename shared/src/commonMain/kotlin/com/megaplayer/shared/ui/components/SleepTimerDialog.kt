@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -57,20 +56,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.megaplayer.shared.generated.resources.Res
@@ -94,10 +84,8 @@ import com.megaplayer.shared.generated.resources.sleep_timer_separator
 import com.megaplayer.shared.generated.resources.start
 import com.megaplayer.shared.playback.SleepTimerState
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.theme.morphSafe
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.utils.formatDuration
 import kotlinx.coroutines.flow.drop
@@ -244,7 +232,7 @@ fun SleepTimerDialog(
                                 scope.launch { minutes.animateScrollToOption(defaults.durationMinutes % 60) }
                             },
                             enabled = canReset,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            modifier = Modifier.focusOutline(CircleShape),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(Res.string.reset), maxLines = 1, softWrap = false)
@@ -256,7 +244,7 @@ fun SleepTimerDialog(
                     ) {
                         OutlinedButton(
                             onClick = onDismiss,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            modifier = Modifier.focusOutline(CircleShape),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(
@@ -293,7 +281,7 @@ fun SleepTimerDialog(
                                 onDismiss()
                             },
                             enabled = displayedState.isActive || canStart,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            modifier = Modifier.focusOutline(CircleShape),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(
@@ -351,36 +339,8 @@ private fun DurationField(
         modifier =
             modifier
                 .height(ScrollFieldDefaults.ScrollFieldHeight)
-                .tvFocusHighlight(shape, outlined = true)
-                .tvWheelExit(),
+                .focusOutline(shape),
     )
-}
-
-/** Up and Down turn a focused wheel, so on TV OK, and Right on the last wheel, are the way on to the rest of the dialog. */
-@Composable
-private fun Modifier.tvWheelExit(): Modifier {
-    if (!LocalIsTv.current) return this
-    val focusManager = LocalFocusManager.current
-    val inward = if (LocalLayoutDirection.current == LayoutDirection.Ltr) FocusDirection.Right else FocusDirection.Left
-    val inwardKey = if (inward == FocusDirection.Right) Key.DirectionRight else Key.DirectionLeft
-    return onPreviewKeyEvent { event ->
-        when (event.key) {
-            Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
-                // Moving on key down would let a held OK press the next button too.
-                if (event.type == KeyEventType.KeyUp) focusManager.moveFocus(FocusDirection.Next)
-                true
-            }
-
-            inwardKey -> {
-                event.type == KeyEventType.KeyDown &&
-                    (focusManager.moveFocus(inward) || focusManager.moveFocus(FocusDirection.Next))
-            }
-
-            else -> {
-                false
-            }
-        }
-    }
 }
 
 @Composable
@@ -396,7 +356,7 @@ private fun QuickStopButton(
         checked = checked,
         onCheckedChange = { onClick() },
         shapes = shapes,
-        modifier = modifier.tvFocusHighlight(shapes.shape),
+        modifier = modifier.focusOutline(shapes.shape),
     ) {
         Icon(
             if (checked) MegaPlayerIcons.Filled.Check else icon,
@@ -423,7 +383,7 @@ private fun SleepTimerOption(
         checked = checked,
         onCheckedChange = onCheckedChange,
         shapes = shapes,
-        modifier = Modifier.fillMaxWidth().tvFocusHighlight(shapes.shape),
+        modifier = Modifier.fillMaxWidth().focusOutline(shapes.shape),
         enabled = enabled,
         supportingContent = { Text(description) },
         trailingContent = { Checkbox(checked = checked, onCheckedChange = null, enabled = enabled) },
@@ -437,32 +397,26 @@ private fun SleepTimerDialogWindow(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    if (LocalIsTv.current) {
-        BasicAlertDialog(onDismissRequest = onDismiss) {
-            Box(Modifier.width(360.dp)) { content() }
-        }
-    } else {
-        Dialog(
-            onDismissRequest = onDismiss,
-            properties = DialogProperties(usePlatformDefaultWidth = false),
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        val backProgress = rememberSheetBackProgress(LocalPopupSession.current?.state?.acceptsInput != false) { onDismiss() }
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(24.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            val backProgress = rememberSheetBackProgress(LocalPopupSession.current?.state?.acceptsInput != false) { onDismiss() }
             Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
-                        .windowInsetsPadding(WindowInsets.safeDrawing)
-                        .padding(24.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier.widthIn(max = 560.dp).fillMaxWidth().graphicsLayer {
-                        scaleX = 1f - 0.1f * backProgress.value
-                        scaleY = scaleX
-                    },
-                ) { content() }
-            }
+                Modifier.widthIn(max = 560.dp).fillMaxWidth().graphicsLayer {
+                    scaleX = 1f - 0.1f * backProgress.value
+                    scaleY = scaleX
+                },
+            ) { content() }
         }
     }
 }

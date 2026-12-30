@@ -4,7 +4,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.room3.RoomRawQuery
 import androidx.room3.useWriterConnection
 import com.megaplayer.shared.api.isAlbumBrowseId
-import com.megaplayer.shared.api.lastfm.LastFmListen
 import com.megaplayer.shared.db.entities.HistoryStatExclusion
 import com.megaplayer.shared.db.entities.toSongItem
 import com.megaplayer.shared.model.HistorySortMode
@@ -14,8 +13,6 @@ import com.megaplayer.shared.model.filterAndSortHistory
 import com.megaplayer.shared.settings.BlockedContent
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.GlobalYouTubeRepository
-import com.megaplayer.shared.utils.WHITESPACE_REGEX
-import com.megaplayer.shared.utils.md5Hex
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +25,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
@@ -70,9 +66,6 @@ data class HistoryStatGroup(
 ) : RankedHistoryStat {
     override val rankingKey: String get() = songId
 }
-
-/** Last.fm-only rows have no local song to play or open. */
-val HistoryStatGroup.isPlayable: Boolean get() = !songId.startsWith("lastfm:")
 
 data class HistoryArtistCredit(
     val songId: String,
@@ -140,25 +133,22 @@ private fun historyStatsQuery(
     songIds: List<String>? = null,
     suffixArgs: List<String> = emptyList(),
     mergeSourcesByDay: Boolean = false,
-    includeExcluded: Boolean = false,
     includePodcasts: Boolean = true,
 ): RoomRawQuery {
     val args = mutableListOf<Any>(sinceMs, untilMs)
     val filters = mutableListOf("e.timestamp BETWEEN ? AND ?")
-    if (!includeExcluded) {
-        filters += "NOT EXISTS (SELECT 1 FROM history_stat_exclusion b WHERE b.kind = 'song' AND b.value = e.songId)"
+    filters += "NOT EXISTS (SELECT 1 FROM history_stat_exclusion b WHERE b.kind = 'song' AND b.value = e.songId)"
+    filters +=
+        "NOT EXISTS (SELECT 1 FROM history_stat_exclusion b WHERE b.kind = 'snapshot-name:' || e.songId AND b.value = COALESCE(h.artistNamesJson, h.artists))"
+    if (catalogArtistIds) {
         filters +=
-            "NOT EXISTS (SELECT 1 FROM history_stat_exclusion b WHERE b.kind = 'snapshot-name:' || e.songId AND b.value = COALESCE(h.artistNamesJson, h.artists))"
-        if (catalogArtistIds) {
-            filters +=
-                "NOT EXISTS (SELECT 1 FROM history_stat_exclusion b WHERE b.kind = 'snapshot-id:' || e.songId AND b.value = COALESCE(h.artistNamesJson, h.artists))"
-            filters += """NOT (h.eventId IS NULL AND EXISTS (
+            "NOT EXISTS (SELECT 1 FROM history_stat_exclusion b WHERE b.kind = 'snapshot-id:' || e.songId AND b.value = COALESCE(h.artistNamesJson, h.artists))"
+        filters += """NOT (h.eventId IS NULL AND EXISTS (
             SELECT 1 FROM song_artist_map m JOIN history_stat_exclusion b ON b.kind = 'artist' AND b.value = m.artistId
             WHERE m.songId = e.songId))"""
-        } else {
-            filters +=
-                "NOT (h.eventId IS NULL AND EXISTS (SELECT 1 FROM history_stat_exclusion b WHERE b.kind = 'catalog-name' AND b.value = e.songId))"
-        }
+    } else {
+        filters +=
+            "NOT (h.eventId IS NULL AND EXISTS (SELECT 1 FROM history_stat_exclusion b WHERE b.kind = 'catalog-name' AND b.value = e.songId))"
     }
     if (!includePodcasts) filters += "NOT $IS_EPISODE_SONG"
     if (songIds != null) {
@@ -305,8 +295,6 @@ private suspend fun MusicDatabase.statGroups(
     untilMs: Long,
     catalogArtistIds: Boolean,
     songsOnly: Boolean = false,
-    groupByDay: Boolean = false,
-    includeExcluded: Boolean = false,
     includePodcasts: Boolean = true,
 ): List<HistoryStatGroup> =
     run {
@@ -329,13 +317,10 @@ private suspend fun MusicDatabase.statGroups(
                     "GROUP BY e.songId ORDER BY playCount DESC, playTimeMs DESC, lastPlayedAt DESC, e.songId"
                 } else {
                     "GROUP BY e.songId, h.title, h.artists, h.artistNamesJson, h.album, h.albumId, h.thumbnailUrl, h.duration, " +
-                        "(h.eventId IS NOT NULL)" +
-                        (if (groupByDay) ", strftime('%Y-%m-%d', e.timestamp / 1000, 'unixepoch', 'localtime')" else "") +
-                        " ORDER BY lastPlayedAt DESC, lastEventId DESC"
+                        "(h.eventId IS NOT NULL) ORDER BY lastPlayedAt DESC, lastEventId DESC"
                 },
                 // Statistics and Wrapped share one play count, so a local play and its synced YouTube copy count once.
                 mergeSourcesByDay = true,
-                includeExcluded = includeExcluded,
                 includePodcasts = includePodcasts,
             ),
         )
@@ -435,7 +420,7 @@ private const val PRECISE_TIME_FILTER = "AND e.remoteDateLabel IS NULL AND (e.so
 
 /**
  * Formats when a play happened in the zone it was recorded in. Plays without a recorded offset use the current zone.
- * Matching plays across sources keeps `'localtime'`, because YouTube days and Last.fm scrobbles have no offset.
+ * Matching plays across sources keeps `'localtime'`, because YouTube days have no offset.
  * The period is selected in the current zone, so a recorded day outside [days] also uses the current zone,
  * which keeps every counted play on a day the period shows.
  */
@@ -528,71 +513,22 @@ private suspend fun MusicDatabase.longestSession(
         }
 }
 
-/** Adds Last.fm plays to day buckets keyed like the SQL `strftime('%Y-%m-%d')` buckets. */
-private fun List<HistoryBucket>.withPlays(
-    playTimes: List<Long>,
-    localTime: Boolean,
-): List<HistoryBucket> {
-    if (playTimes.isEmpty()) return this
-    val zone = if (localTime) TimeZoneContext.System.currentTimeZone() else TimeZone.UTC
-    val counts = associate { it.bucket to it.playCount }.toMutableMap()
-    for (time in playTimes) {
-        val key =
-            Instant
-                .fromEpochMilliseconds(time)
-                .toLocalDateTime(zone)
-                .date
-                .toString()
-        counts[key] = (counts[key] ?: 0) + 1
-    }
-    return counts.entries.sortedBy { it.key }.map { HistoryBucket(it.key, it.value) }
-}
-
-/**
- * Local day buckets for Wrapped from plays with a real local time. YouTube's week and month groups are skipped,
- * so scrobbles are not deduplicated against them: each song keeps its larger stored or scrobbled count per day.
- * Stored and scrobbled plays are matched on the current zone's day, and stored plays are shown on the day they were recorded.
- */
+/** Local day buckets for Wrapped from plays with a real local time, so YouTube's week and month groups are skipped. */
 private suspend fun MusicDatabase.wrappedDays(
     sinceMs: Long,
     untilMs: Long,
     catalogArtistIds: Boolean,
-    scrobbles: List<Pair<String, Long>>,
-): List<HistoryBucket> {
-    val zone = TimeZoneContext.System.currentTimeZone()
-    // Keys end in two dates, which have no spaces, so song IDs with spaces still split correctly.
-    val stored =
-        dao()
-            .historyStatBuckets(
-                historyStatsQuery(
-                    "SELECT e.songId || ' ' || strftime('%Y-%m-%d', e.timestamp / 1000, 'unixepoch', 'localtime') || ' ' || " +
-                        "${playedLocalTime("%Y-%m-%d", periodDays(sinceMs, untilMs))} AS bucket, COUNT(*) AS playCount",
-                    sinceMs,
-                    untilMs,
-                    catalogArtistIds,
-                    "$PRECISE_TIME_FILTER GROUP BY bucket",
-                    includePodcasts = false,
-                ),
-            )
-    val days = mutableMapOf<String, Int>()
-    val storedPlays = mutableMapOf<String, Int>()
-    for ((key, plays) in stored) {
-        val day = key.substringAfterLast(' ')
-        days[day] = (days[day] ?: 0) + plays
-        val match = key.substringBeforeLast(' ')
-        storedPlays[match] = (storedPlays[match] ?: 0) + plays
-    }
-    val scrobbled =
-        scrobbles.groupingBy { (songId, time) -> "$songId ${Instant.fromEpochMilliseconds(time).toLocalDateTime(zone).date}" }
-    for ((key, plays) in scrobbled.eachCount()) {
-        val extra = plays - (storedPlays[key] ?: 0)
-        if (extra > 0) {
-            val day = key.substringAfterLast(' ')
-            days[day] = (days[day] ?: 0) + extra
-        }
-    }
-    return days.entries.sortedBy { it.key }.map { HistoryBucket(it.key, it.value) }
-}
+): List<HistoryBucket> =
+    dao().historyStatBuckets(
+        historyStatsQuery(
+            "SELECT ${playedLocalTime("%Y-%m-%d", periodDays(sinceMs, untilMs))} AS bucket, COUNT(*) AS playCount",
+            sinceMs,
+            untilMs,
+            catalogArtistIds,
+            "$PRECISE_TIME_FILTER GROUP BY bucket ORDER BY bucket",
+            includePodcasts = false,
+        ),
+    )
 
 data class HistoryStatisticsSnapshot(
     val songs: List<HistoryStatGroup>,
@@ -602,8 +538,6 @@ data class HistoryStatisticsSnapshot(
     val daily: List<HistoryBucket>,
     val hourly: List<HistoryBucket>,
     val songItems: List<SongItem> = emptyList(),
-    val lastFmPlays: Int = 0,
-    val lastFmAmbiguousPlays: Int = 0,
     val longestSession: HistorySession? = null,
 )
 
@@ -612,16 +546,14 @@ suspend fun MusicDatabase.historyStatisticsSnapshot(
     untilMs: Long,
     catalogArtistIds: Boolean = false,
     localTime: Boolean = true,
-    lastFm: List<LastFmListen> = emptyList(),
-): HistoryStatisticsSnapshot = statisticsSnapshot(sinceMs, untilMs, catalogArtistIds, localTime, wrapped = false, lastFm = lastFm)
+): HistoryStatisticsSnapshot = statisticsSnapshot(sinceMs, untilMs, catalogArtistIds, localTime, wrapped = false)
 
 /** Wrapped is a year in music, so podcast episodes count towards none of its numbers, including the listening time. */
 suspend fun MusicDatabase.wrappedStatisticsSnapshot(
     sinceMs: Long,
     untilMs: Long,
-    lastFm: List<LastFmListen> = emptyList(),
 ): HistoryStatisticsSnapshot =
-    statisticsSnapshot(sinceMs, untilMs, catalogArtistIds = true, localTime = true, wrapped = true, lastFm = lastFm)
+    statisticsSnapshot(sinceMs, untilMs, catalogArtistIds = true, localTime = true, wrapped = true)
 
 private suspend fun MusicDatabase.statisticsSnapshot(
     sinceMs: Long,
@@ -629,41 +561,12 @@ private suspend fun MusicDatabase.statisticsSnapshot(
     catalogArtistIds: Boolean,
     localTime: Boolean,
     wrapped: Boolean,
-    lastFm: List<LastFmListen> = emptyList(),
 ): HistoryStatisticsSnapshot =
     withContext(Dispatchers.Default) {
         withHistoryStatExclusions(sinceMs, untilMs) {
             val includePodcasts = !wrapped
-            val stored =
-                statGroups(sinceMs, untilMs, catalogArtistIds, groupByDay = lastFm.isNotEmpty(), includePodcasts = includePodcasts)
-            val storedMetadata = artistMetadata(stored)
-            val allGroups = if (lastFm.isEmpty()) stored else statGroups(sinceMs, untilMs, catalogArtistIds, includeExcluded = true)
-            val visibleGroups =
-                if (lastFm.isEmpty()) stored else statGroups(sinceMs, untilMs, catalogArtistIds, includePodcasts = includePodcasts)
-            val excludedNames =
-                when {
-                    lastFm.isEmpty() -> emptySet()
-
-                    includePodcasts -> excludedLastFmNames()
-
-                    // A scrobbled episode without a stored play would otherwise come back as a song.
-                    else -> excludedLastFmNames() + dao().episodeNames().map { it.title to it.artist }
-                }
-            // Excluded songs need their own artist credits so a scrobble naming one guest artist still matches them.
-            val allMetadata = if (lastFm.isEmpty()) storedMetadata else artistMetadata(allGroups)
-            val merged = mergeLastFmHistory(stored, lastFm, storedMetadata, allMetadata, allGroups, visibleGroups, excludedNames)
-            val groups = merged.groups
-            val knownArtists = storedMetadata.groupBy { it.name.trim().lowercase() }
-            val metadata =
-                storedMetadata +
-                    groups.filter { it.songId.startsWith("lastfm:") }.distinctBy { it.songId }.flatMap { group ->
-                        knownArtists[group.artists.trim().lowercase()]
-                            .orEmpty()
-                            .distinctBy { it.id }
-                            .singleOrNull()
-                            ?.let { listOf(it.copy(songId = group.songId, name = group.artists)) }
-                            .orEmpty()
-                    }
+            val groups = statGroups(sinceMs, untilMs, catalogArtistIds, includePodcasts = includePodcasts)
+            val metadata = artistMetadata(groups)
 
             // Wrapped ranks by listening time, so plays without measured playback (YouTube history, imports) cannot outrank real listening.
             fun <T : RankedHistoryStat> List<T>.ranked() = if (wrapped) rankedByListeningTime() else rankedByPlays()
@@ -688,15 +591,12 @@ private suspend fun MusicDatabase.statisticsSnapshot(
                 albums,
                 HistoryTotals(groups.sumOf { it.playCount }, groups.sumOf { it.playTimeMs }),
                 if (wrapped) {
-                    wrappedDays(sinceMs, untilMs, catalogArtistIds, merged.includedPlays)
+                    wrappedDays(sinceMs, untilMs, catalogArtistIds)
                 } else {
-                    timeBuckets(sinceMs, untilMs, false, localTime, catalogArtistIds).withPlays(merged.addedPlayTimes, localTime)
+                    timeBuckets(sinceMs, untilMs, false, localTime, catalogArtistIds)
                 },
-                // Hourly stays local: merged plays are matched per day, so their hour cannot be told apart from a local play's.
                 timeBuckets(sinceMs, untilMs, true, localTime, catalogArtistIds, includePodcasts),
-                songItems = statisticsSongs(songs.filterNot { it.songId.startsWith("lastfm:") }.take(500)).distinctBy { it.id },
-                lastFmPlays = merged.included,
-                lastFmAmbiguousPlays = merged.ambiguous,
+                songItems = statisticsSongs(songs.take(500)).distinctBy { it.id },
                 longestSession = if (wrapped) longestSession(sinceMs, untilMs, catalogArtistIds) else null,
             )
         }
@@ -706,142 +606,6 @@ data class HistorySongCount(
     val songId: String,
     val playCount: Int,
 )
-
-data class EpisodeName(
-    val title: String,
-    val artist: String,
-)
-
-private suspend fun MusicDatabase.excludedLastFmNames(): Set<Pair<String, String>> {
-    val blockedIds = BlockedContent.songIds()
-    if (blockedIds.isEmpty()) return emptySet()
-    return buildSet {
-        for (song in dao().getSongsByIds(blockedIds.toList())) {
-            for (artist in song.artists) add(song.title to artist.name)
-            add(song.title to song.artists.joinToString(", ") { it.name })
-        }
-        // Last.fm can retain an earlier title or credit from a play outside the selected period.
-        for (snapshot in dao().excludedHistorySnapshotNames()) {
-            add(snapshot.title to snapshot.artists)
-            snapshot.artistNamesJson?.let { names ->
-                for (artist in Json.decodeFromString<List<String>>(names)) add(snapshot.title to artist)
-            }
-        }
-    }
-}
-
-private data class LastFmMerge(
-    val groups: List<HistoryStatGroup>,
-    val included: Int,
-    val ambiguous: Int,
-    val addedPlayTimes: List<Long> = emptyList(),
-    val includedPlays: List<Pair<String, Long>> = emptyList(),
-)
-
-private fun mergeLastFmHistory(
-    stored: List<HistoryStatGroup>,
-    listens: List<LastFmListen>,
-    metadata: List<HistoryArtistCredit>,
-    unfilteredMetadata: List<HistoryArtistCredit>,
-    unfiltered: List<HistoryStatGroup>,
-    visibleGroups: List<HistoryStatGroup>,
-    excludedNames: Set<Pair<String, String>>,
-): LastFmMerge {
-    if (listens.isEmpty()) return LastFmMerge(stored, 0, 0)
-
-    fun normalize(value: String) = value.trim().lowercase().replace(WHITESPACE_REGEX, " ")
-
-    fun key(
-        title: String,
-        artist: String,
-    ) = normalize(title) to normalize(artist)
-    val names = metadata.groupBy({ it.songId }, { it.name })
-    val unfilteredNames = unfilteredMetadata.groupBy({ it.songId }, { it.name })
-    val albums =
-        visibleGroups
-            .filter { it.albumId != null && !it.album.isNullOrBlank() }
-            .flatMap { group -> (group.names(names) + group.artists).map { key(checkNotNull(group.album), it) to group.albumId } }
-            .groupBy({ it.first }, { it.second })
-            .mapValues { (_, ids) -> ids.distinct().singleOrNull() }
-
-    fun keys(
-        group: HistoryStatGroup,
-        credits: Map<String, List<String>> = names,
-    ) = (group.names(credits) + group.artists).map { key(group.title, it) }
-    val candidates = visibleGroups.flatMap { group -> keys(group).map { it to group } }.groupBy({ it.first }, { it.second })
-    val visible = visibleGroups.map { listOf(it.songId, it.title, it.artists, it.artistNamesJson) }.toSet()
-    val excluded =
-        excludedNames.map { key(it.first, it.second) }.toSet() +
-            unfiltered
-                .filter { listOf(it.songId, it.title, it.artists, it.artistNamesJson) !in visible }
-                .flatMap { keys(it, unfilteredNames) }
-                .toSet()
-    val blockedArtists = BlockedContent.artists().map { normalize(it.name) }.toSet()
-    val zone = TimeZoneContext.System.currentTimeZone()
-
-    fun day(timestamp: Long) = Instant.fromEpochMilliseconds(timestamp).toLocalDateTime(zone).date
-    val result = stored.toMutableList()
-    val resolved = mutableMapOf<String, Pair<HistoryStatGroup, MutableList<LastFmListen>>>()
-    val dailyCounts = stored.groupBy { it.songId to day(it.lastPlayedAt) }.mapValues { (_, groups) -> groups.sumOf { it.playCount } }
-    var included = 0
-    var ambiguous = 0
-    val addedPlayTimes = mutableListOf<Long>()
-    val includedPlays = mutableListOf<Pair<String, Long>>()
-    for ((identity, tracks) in listens.groupBy { key(it.title, it.artist) }) {
-        if (identity in excluded || identity.second in blockedArtists) continue
-        val matches = candidates[identity].orEmpty().distinctBy { it.songId }
-        if (matches.size > 1) {
-            ambiguous += tracks.size
-            continue
-        }
-        included += tracks.size
-        val latest = tracks.maxBy { it.timestampMs }
-        val template =
-            matches.singleOrNull() ?: HistoryStatGroup(
-                songId = "lastfm:${md5Hex(Json.encodeToString(listOf(identity.first, identity.second)))}",
-                title = latest.title,
-                artists = latest.artist,
-                artistNamesJson = Json.encodeToString(listOf(latest.artist)),
-                album = latest.album,
-                albumId = latest.album?.let { albums[key(it, latest.artist)] },
-                thumbnailUrl = latest.thumbnail,
-                hasSnapshot = true,
-                playCount = 0,
-                playTimeMs = 0,
-                lastPlayedAt = latest.timestampMs,
-                lastEventId = -1,
-                duration = null,
-            )
-        resolved.getOrPut(template.songId) { template to mutableListOf() }.second.addAll(tracks)
-        includedPlays += tracks.map { template.songId to it.timestampMs }
-    }
-    for ((template, tracks) in resolved.values) {
-        for ((date, plays) in tracks.groupBy { day(it.timestampMs) }) {
-            val extra = (plays.size - (dailyCounts[template.songId to date] ?: 0)).coerceAtLeast(0)
-            if (extra > 0) {
-                val added = plays.sortedByDescending { it.timestampMs }.take(extra)
-                addedPlayTimes += added.map { it.timestampMs }
-                for ((album, albumPlays) in added.groupBy { it.album }) {
-                    val latest = albumPlays.maxBy { it.timestampMs }
-                    result +=
-                        template.copy(
-                            album = album,
-                            albumId = album?.let { albums[key(it, latest.artist)] },
-                            thumbnailUrl =
-                                latest.thumbnail ?: template.thumbnailUrl.takeIf {
-                                    album?.let(::normalize) == template.album?.let(::normalize)
-                                },
-                            playCount = albumPlays.size,
-                            playTimeMs = 0,
-                            measuredPlayCount = 0,
-                            lastPlayedAt = latest.timestampMs,
-                        )
-                }
-            }
-        }
-    }
-    return LastFmMerge(result.sortedByDescending { it.lastPlayedAt }, included, ambiguous, addedPlayTimes, includedPlays)
-}
 
 fun MusicDatabase.historyChanges(includeSongMetadata: Boolean = true): Flow<Unit> =
     combine(
@@ -1173,12 +937,6 @@ suspend fun MusicDatabase.visibleHistoryIds(
 
 data class HistorySnapshotCredit(
     val songId: String,
-    val artists: String,
-    val artistNamesJson: String?,
-)
-
-data class HistorySnapshotNames(
-    val title: String,
     val artists: String,
     val artistNamesJson: String?,
 )

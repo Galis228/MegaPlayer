@@ -8,7 +8,6 @@
 package com.megaplayer.shared.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -36,9 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -61,11 +56,8 @@ import com.megaplayer.shared.settings.LibraryContentSort
 import com.megaplayer.shared.settings.LibraryFilterType
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.SongMetadataState
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.theme.ComponentShapes
-import com.megaplayer.shared.ui.tv.RequestTvFocus
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.utils.containsNormalized
 import com.megaplayer.shared.utils.normalizeForSearch
@@ -191,20 +183,7 @@ fun PlaylistChooserContent(
             val term = query.trim().normalizeForSearch()
             if (term.isEmpty()) orderedPlaylists else orderedPlaylists.filter { it.title.containsNormalized(term) }
         }
-    val isTv = LocalIsTv.current
-    val chooserModifier =
-        if (isTv) {
-            val focusRequester = remember { FocusRequester() }
-            if (!busy) RequestTvFocus(focusRequester)
-            // Keep the D-pad on the chooser controls instead of the sheet's scrim and drag handle.
-            modifier
-                .focusRequester(focusRequester)
-                .focusProperties { onExit = { cancelFocusChange() } }
-                .focusGroup()
-        } else {
-            modifier
-        }
-    Column(chooserModifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
         SheetHeader(
             title = stringResource(Res.string.add_to_playlist),
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = if (sheet) 4.dp else 8.dp, bottom = if (sheet) 8.dp else 12.dp),
@@ -343,10 +322,7 @@ fun PlaylistChooserContent(
                                     checked = playlist.id in selectedIds,
                                     enabled = !busy && !readOnly,
                                     onCheckedChange = { onChoosePlaylist(playlist.id) },
-                                    modifier =
-                                        Modifier
-                                            .focusProperties { if (isTv) canFocus = false }
-                                            .semantics { contentDescription = playlist.title },
+                                    modifier = Modifier.semantics { contentDescription = playlist.title },
                                 )
                             },
                         ),
@@ -362,8 +338,7 @@ fun PlaylistChooserContent(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .then(if (isTv) Modifier.tvFocusHighlight(CircleShape) else Modifier),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             shapes = ButtonDefaults.shapes(),
         ) {
             Text(stringResource(if (removing) Res.string.save else Res.string.add))

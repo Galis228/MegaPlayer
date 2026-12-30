@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.chip_content_description
 import com.megaplayer.shared.ui.theme.LocalYouTubeLook
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.ui.utils.carouselScroll
 import org.jetbrains.compose.resources.stringResource
 
@@ -154,7 +153,7 @@ fun ExpressiveFilterChip(
                 modifier
                     .heightIn(min = ChipShelfHeight)
                     .pressEffect(enabled)
-                    .tvFocusHighlight(YouTubeChipShape)
+                    .focusOutline(YouTubeChipShape)
                     .selectable(
                         selected = selected,
                         enabled = enabled,
@@ -200,7 +199,7 @@ fun ExpressiveFilterChip(
             modifier
                 .heightIn(min = chipHeight)
                 .pressEffect(enabled)
-                .tvFocusHighlight(ToggleButtonDefaults.shape)
+                .focusOutline(ToggleButtonDefaults.shape)
                 .semantics { this.selected = selected },
     ) {
         label()
