@@ -2,10 +2,7 @@
 <li>Reproducción de YouTube Music ultrarrápida y sin interrupciones</li>
 <li>Compatibilidad con el inicio de sesión en YouTube Music; los usuarios que no hayan iniciado sesión también pueden disfrutar plenamente de la app</li>
 <li>Diseño <b>Material 3 Expressive</b></li>
-<li>Scrobbling a través de <b>Last.fm y Listenbrainz</b></li>
 <li><b>Sin anuncios</b>, nunca</li>
-<li>Escucha en Grupo con otras personas en linea en tiempo real</li>
-<li>Transmisión a <b>Google Cast</b>, F-Cast, dispositivos SONOS y a través de DLNA</li>
 <li>Importación de copias de seguridad/listas de reproducción desde mas de 30 clientes y 6 servicios diferentes</li>
 <li>Reconocimiento de música a través de <b>Shazam</b></li>
 <li>Rapido proveedor de letras personalizado, con traduccion y romanización de letras</li>

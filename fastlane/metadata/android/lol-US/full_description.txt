@@ -2,10 +2,7 @@
 <li>Supah fast YouTube Music playback wif no interruptionz</li>
 <li>Log in to YouTube Music or enjoy teh app signed out</li>
 <li>Material 3 Expressive design</li>
-<li>Scrobblin thru Last.fm an ListenBrainz</li>
 <li>No adz</li>
-<li>Listen togethr wif othr peeps online in real time</li>
-<li>Cast to Google Cast, F-Cast, SONOS speakerz an ovr DLNA</li>
 <li>Import backupz/playlistz frum 30+ othr clientz an 6 different servicez</li>
 <li>Recognize music thru Shazam</li>
 <li>Fast custom lyricz provider, lyricz translationz an romanization</li>
