@@ -1034,18 +1034,12 @@ fun PlaylistScreen(
                         val canRemove =
                             !isSuggestion && isEditablePlaylist && !reorderMode && Settings.shared.swipeToRemoveSong
                         SwipeGestureHandler(
-                            onSwipeLeft = {
-                                if (canRemove) {
-                                    viewModel.removeSong(song)
-                                } else {
-                                    playerConnection?.addToQueue(swipedSong)
-                                }
-                            },
-                            onSwipeRight = { playerConnection?.addToQueue(swipedSong, playNext = true) },
+                            song = swipedSong,
+                            onAddToQueue = { playerConnection?.addToQueue(swipedSong) },
+                            onPlayNext = { playerConnection?.addToQueue(swipedSong, playNext = true) },
                             enabled =
                                 playerConnection != null && !reorderMode && !selection.active && (canRemove || Settings.shared.swipeToSong),
-                            removeOnSwipeLeft = canRemove,
-                            enableSwipeRight = Settings.shared.swipeToSong,
+                            onRemove = if (canRemove) ({ viewModel.removeSong(song) }) else null,
                             content = content,
                         )
                     },

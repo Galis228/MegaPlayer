@@ -148,19 +148,6 @@ object ResumeStore {
     ) = prefs(context).edit { remove(uri.toString()) }
 }
 
-object VideoSettings {
-    private const val PREFS = "video_settings"
-
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
-    fun seekStepSec(context: Context) = prefs(context).getInt("seek_step", 10)
-
-    fun setSeekStepSec(
-        context: Context,
-        value: Int,
-    ) = prefs(context).edit { putInt("seek_step", value) }
-}
-
 fun formatDuration(ms: Long): String {
     val total = (ms.coerceAtLeast(0) / 1000)
     val h = total / 3600

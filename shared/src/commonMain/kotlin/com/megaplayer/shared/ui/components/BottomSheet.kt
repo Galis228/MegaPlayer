@@ -185,6 +185,14 @@ private class MemoizedOutlineShape(
     }
 }
 
+/** Which ways a finger may pull a sheet; it still opens and closes by other means. */
+@Stable
+class SheetDragLimits(
+    val mayExpand: () -> Boolean,
+    val mayDismiss: () -> Boolean,
+    val mayCollapse: () -> Boolean,
+)
+
 /**
  * Bottom Sheet
  * Modified from [ViMusic](https://github.com/vfsfitvnm/ViMusic)
@@ -207,6 +215,7 @@ fun BottomSheet(
     expandAnimation: PlayerExpandAnimation = PlayerExpandAnimation.MORPH,
     backHandlerEnabled: Boolean = true,
     predictiveBack: Boolean = false,
+    dragLimits: SheetDragLimits? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val density = LocalDensity.current
@@ -239,6 +248,7 @@ fun BottomSheet(
     val mandatoryGestures = WindowInsets.mandatorySystemGestures
     val currentHeaderHeight by rememberUpdatedState(collapsedHeaderHeight)
     val currentPrepareDismissal by rememberUpdatedState(prepareDismissal)
+    val currentDragLimits by rememberUpdatedState(dragLimits)
 
     val isOpening by remember(state) { derivedStateOf { state.progress > 0f } }
     val handlesBack by remember(state) { derivedStateOf { state.progress > 0.2f && !state.isDismissed } }
@@ -269,21 +279,22 @@ fun BottomSheet(
                     val dragAccepted = down.position.y + translationY < size.height - mandatoryGestures.getBottom(density)
                     if (!dragAccepted) return@awaitEachGesture
 
-                    val onDismiss = currentPrepareDismissal?.invoke()
+                    val pull = currentDragLimits?.let { state.limitedPull(it) }
+                    val onDismiss = currentPrepareDismissal?.invoke().takeIf { pull == null || pull.mayDismiss }
                     velocityTracker.resetTracking()
                     var verticalGesture: Boolean? = null
                     val drag =
                         awaitTouchSlopOrCancellation(down.id) { change, overSlop ->
                             if (verticalGesture == null) {
                                 val direction = if (overSlop == Offset.Zero) change.position - down.position else overSlop
-                                verticalGesture = abs(direction.y) > abs(direction.x)
+                                verticalGesture = abs(direction.y) > abs(direction.x) && pull?.allows(-direction.y) != false
                             }
                             if (verticalGesture == true) {
                                 focusManager.clearFocus(force = true)
                                 keyboardController?.hide()
                                 velocityTracker.addPointerInputChange(change)
                                 change.consume()
-                                state.dispatchRawDelta(overSlop.y)
+                                state.pull(overSlop.y, density, pull)
                             }
                         } ?: return@awaitEachGesture
                     state.isDragging = true
@@ -292,7 +303,7 @@ fun BottomSheet(
                         completed =
                             verticalDrag(drag.id) { change ->
                                 velocityTracker.addPointerInputChange(change)
-                                state.dispatchRawDelta(change.positionChange().y)
+                                state.pull(change.positionChange().y, density, pull)
                                 change.consume()
                             }
                     } finally {
@@ -302,7 +313,11 @@ fun BottomSheet(
                     if (completed) {
                         val velocity = -velocityTracker.calculateVelocity().y
                         velocityTracker.resetTracking()
-                        state.performFling(velocity, onDismiss)
+                        when {
+                            pull != null && !pull.mayCollapse -> state.expandSoft()
+                            pull?.mayExpand == false && (velocity > 0f || state.value >= state.collapsedBound) -> state.collapseSoft()
+                            else -> state.performFling(velocity, onDismiss)
+                        }
                     } else {
                         velocityTracker.resetTracking()
                     }
@@ -523,6 +538,16 @@ fun BottomSheet(
     }
 }
 
+internal class SheetPull(
+    val range: ClosedRange<Dp>,
+    private val start: Dp,
+    val mayExpand: Boolean,
+    val mayCollapse: Boolean,
+    val mayDismiss: Boolean,
+) {
+    fun allows(upwards: Float) = if (upwards > 0f) start < range.endInclusive else start > range.start
+}
+
 @Stable
 class BottomSheetState(
     draggableState: DraggableState,
@@ -702,6 +727,36 @@ class BottomSheetState(
             animatable.animateTo(target, spatialSpec)
             if (targetAnchor == DISMISSED_ANCHOR) completeDismissal()
         }
+    }
+
+    /** What [limits] leave of a pull that starts now, or null when nothing is forbidden. */
+    internal fun limitedPull(limits: SheetDragLimits): SheetPull? {
+        val expanded = targetAnchor == EXPANDED_ANCHOR
+        val mayExpand = expanded || limits.mayExpand()
+        val mayCollapse = !expanded || limits.mayCollapse()
+        val mayDismiss = limits.mayDismiss()
+        if (mayExpand && mayCollapse && mayDismiss) return null
+        val lowest =
+            when {
+                !mayCollapse -> expandedBound
+                mayDismiss -> dismissedBound
+                else -> collapsedBound
+            }
+        val highest = if (mayExpand) expandedBound else collapsedBound
+        return SheetPull(minOf(lowest, value)..maxOf(highest, value), value, mayExpand, mayCollapse, mayDismiss)
+    }
+
+    internal fun pull(
+        delta: Float,
+        density: Density,
+        limited: SheetPull?,
+    ) {
+        if (limited == null) {
+            dispatchRawDelta(delta)
+            return
+        }
+        val moved = with(density) { delta.toDp() }
+        coroutineScope.launch { animatable.snapTo((animatable.value - moved).coerceIn(limited.range)) }
     }
 
     private var collapseSeekStart: Dp? = null

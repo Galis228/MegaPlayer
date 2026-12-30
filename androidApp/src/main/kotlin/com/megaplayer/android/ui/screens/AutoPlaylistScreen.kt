@@ -1051,8 +1051,9 @@ fun AutoPlaylistScreen(
                         },
                     trackContainer = { song, reordering, content ->
                         SwipeGestureHandler(
-                            onSwipeLeft = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist()) },
-                            onSwipeRight = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist(), playNext = true) },
+                            song = song,
+                            onAddToQueue = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist()) },
+                            onPlayNext = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist(), playNext = true) },
                             enabled = playerConnection != null && Settings.shared.swipeToSong && !reordering && !selection.active,
                             content = content,
                         )

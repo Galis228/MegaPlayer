@@ -253,49 +253,73 @@ private fun VideoSheetContent(
         }
 
         val canExpand = item?.youTubeVideo != null
+        var pulledUp by remember { mutableFloatStateOf(0f) }
+        val fullscreenPull = with(density) { 72.dp.toPx() }
+
         fun settle(velocity: Float) {
             dragging = false
-            if (!InAppVideo.expanded && hidden.value > 0f) {
-                if (velocity > 800f || hidden.value > barHeight / 2) return dismiss()
+            val settings = Settings.shared
+            if (hidden.value > 0f) {
+                val away = velocity > SHEET_FLING || hidden.value > barHeight / 2
+                if (!InAppVideo.expanded && settings.videoMiniSwipeClose && away) return dismiss()
                 scope.launch { hidden.animateTo(0f) }
             }
             val open =
-                when {
-                    velocity > 800f -> false
-                    velocity < -800f -> canExpand
-                    InAppVideo.expanded -> progress.value > 0.75f
-                    else -> progress.value > 0.25f
-                }
-            if (open) {
+                videoSheetOpens(
+                    expanded = InAppVideo.expanded,
+                    progress = progress.value,
+                    velocity = velocity,
+                    mayMinimize = settings.videoGestureSwipeDownMinimize,
+                    mayExpand = canExpand && settings.videoMiniSwipeExpand,
+                )
+            if (!open) {
+                if (InAppVideo.expanded) minimize()
+            } else if (!InAppVideo.expanded) {
                 InAppVideo.expand()
-            } else if (InAppVideo.expanded) {
-                minimize()
+            } else if (settings.videoGestureSwipeUpFullscreen && progress.value > 0.99f) {
+                if (pulledUp > fullscreenPull || (pulledUp > 0f && velocity < -SHEET_FLING)) InAppVideo.showFullscreen(true, roomy)
             }
             release = Release(-velocity / barTop())
         }
         val dragState =
             rememberDraggableState { delta ->
+                val settings = Settings.shared
+                val mayOpenOrClose =
+                    if (InAppVideo.expanded) settings.videoGestureSwipeDownMinimize else canExpand && settings.videoMiniSwipeExpand
                 scope.launch {
                     // A movement that comes after the finger is gone would stop the sheet halfway.
                     if (!dragging) return@launch
                     val moved = progress.value - delta / barTop()
+                    pulledUp = if (InAppVideo.expanded && moved >= 1f) pulledUp - delta else 0f
                     when {
                         // The bar can also be pushed down out of the screen.
                         !InAppVideo.expanded && (moved < 0f || hidden.value > 0f) -> {
-                            hidden.snapTo((hidden.value + delta).coerceAtLeast(0f))
+                            if (settings.videoMiniSwipeClose) hidden.snapTo((hidden.value + delta).coerceAtLeast(0f))
                         }
 
-                        canExpand -> {
+                        mayOpenOrClose -> {
                             progress.snapTo(moved.coerceIn(0f, 1f))
                         }
                     }
+                }
+            }
+        val dragAllowed =
+            with(Settings.shared) {
+                if (expanded) {
+                    videoGestureSwipeDownMinimize || videoGestureSwipeUpFullscreen
+                } else {
+                    videoMiniSwipeExpand || videoMiniSwipeClose
                 }
             }
         val drag =
             Modifier.draggable(
                 state = dragState,
                 orientation = Orientation.Vertical,
-                onDragStarted = { dragging = true },
+                enabled = dragAllowed || dragging,
+                onDragStarted = {
+                    dragging = true
+                    pulledUp = 0f
+                },
                 onDragStopped = { settle(it) },
             )
         // The small window takes the bar away from under the finger.

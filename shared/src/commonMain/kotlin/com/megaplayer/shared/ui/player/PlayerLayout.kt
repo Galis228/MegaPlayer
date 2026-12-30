@@ -442,7 +442,7 @@ internal fun TabletPlayerContent(
                                         Modifier
                                             .requiredSize(artworkSize)
                                             .artworkSeekGestures(
-                                                seekEnabled = true,
+                                                seekEnabled = Settings.shared.playerGestureDoubleTapSeek,
                                                 stepMs = artworkSeekStepMs,
                                                 onTap = null,
                                                 tapLabel = null,
@@ -1223,7 +1223,7 @@ internal fun LandscapePlayerContent(
                                                 )
                                             }
                                         ).clipToBounds().artworkSeekGestures(
-                                            seekEnabled = true,
+                                            seekEnabled = Settings.shared.playerGestureDoubleTapSeek,
                                             stepMs = artworkSeekStepMs,
                                             onTap = null,
                                             tapLabel = null,
