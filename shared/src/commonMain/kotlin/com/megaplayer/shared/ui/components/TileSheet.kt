@@ -258,7 +258,10 @@ private fun Tile(
                 ),
     ) {
         if (wide) {
-            Row(Modifier.heightIn(min = 60.dp).padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.heightIn(min = 60.dp).padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 PlayerMenuActionIcon(action, Modifier.size(24.dp))
                 Spacer(Modifier.width(14.dp))
                 TileText(action, Modifier.weight(1f))

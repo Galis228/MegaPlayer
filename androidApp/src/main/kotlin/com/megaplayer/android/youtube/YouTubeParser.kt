@@ -342,19 +342,21 @@ internal object YouTubeParser {
     }
 
     fun notifications(root: JsonObject): List<YouTubeNotification> =
-        root.all("notificationRenderer").mapNotNull { entry ->
-            YouTubeNotification(
-                id = entry["notificationId"].string() ?: return@mapNotNull null,
-                text = entry["shortMessage"].text(),
-                age = entry["sentTimeText"].text(),
-                avatar = entry["thumbnail"]["thumbnails"].image(),
-                thumbnail = entry["videoThumbnail"]["thumbnails"].image(),
-                videoId =
-                    entry["navigationEndpoint"].first("watchEndpoint")["videoId"].string()
-                        ?: entry["navigationEndpoint"].first("reelWatchEndpoint")["videoId"].string(),
-                unread = !entry["read"].boolean(),
-            )
-        }.distinctBy { it.id }
+        root
+            .all("notificationRenderer")
+            .mapNotNull { entry ->
+                YouTubeNotification(
+                    id = entry["notificationId"].string() ?: return@mapNotNull null,
+                    text = entry["shortMessage"].text(),
+                    age = entry["sentTimeText"].text(),
+                    avatar = entry["thumbnail"]["thumbnails"].image(),
+                    thumbnail = entry["videoThumbnail"]["thumbnails"].image(),
+                    videoId =
+                        entry["navigationEndpoint"].first("watchEndpoint")["videoId"].string()
+                            ?: entry["navigationEndpoint"].first("reelWatchEndpoint")["videoId"].string(),
+                    unread = !entry["read"].boolean(),
+                )
+            }.distinctBy { it.id }
 
     fun unseenNotifications(root: JsonObject): Int = (root.first("unseenCount") as? JsonPrimitive)?.intOrNull ?: 0
 

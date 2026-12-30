@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.BasicAlertDialog as MaterialBasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
@@ -36,6 +35,7 @@ import com.megaplayer.shared.ui.utils.toPolygonShape
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.material3.BasicAlertDialog as MaterialBasicAlertDialog
 
 // Native dialog layers replace density and touch configuration, so restore the app values.
 

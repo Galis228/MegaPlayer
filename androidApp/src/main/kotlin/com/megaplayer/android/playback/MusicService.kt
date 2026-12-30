@@ -173,6 +173,7 @@ import com.megaplayer.shared.generated.resources.Res as SharedRes
 import com.megaplayer.shared.generated.resources.start_radio as sharedStartRadio
 
 private const val QUEUE_RESOLVE_RETRY_DELAY_MS = 350L
+
 // How long a start command that arrives during a cold start waits for startup before the service gives it up.
 private const val STARTUP_START_TIMEOUT_MS = 10_000L
 
@@ -1628,9 +1629,7 @@ class MusicService :
         }
     }
 
-    private suspend fun playQueueRequest(
-        request: QueuePlaybackRequest,
-    ): Boolean {
+    private suspend fun playQueueRequest(request: QueuePlaybackRequest): Boolean {
         playbackBenchmark.cancel()
         (media3Player as? MediaSessionPlayer)?.setTerminalError(null)
         transitions.cancelAndroidCrossfade()
@@ -1641,8 +1640,7 @@ class MusicService :
         fun isCurrentRequest(
             queueSongId: String = request.song.id,
             expectedWantVideo: Boolean? = null,
-        ): Boolean =
-            isCurrentQueueRequest(sessionId, request, queueSongId, expectedWantVideo)
+        ): Boolean = isCurrentQueueRequest(sessionId, request, queueSongId, expectedWantVideo)
         if (request.song.isPodcast) finalPodcastWrite?.join()
         podcastProgress.flush()?.join()
         if (!isCurrentRequest()) return false
@@ -1694,8 +1692,7 @@ class MusicService :
         var playbackSong = request.song
         var playbackPosition = targetPosition
 
-        fun canCommitSelection(): Boolean =
-            isCurrentRequest(expectedWantVideo = wantVideo)
+        fun canCommitSelection(): Boolean = isCurrentRequest(expectedWantVideo = wantVideo)
         var errorReason: String? = null
         var playbackFailure: Throwable? = null
         var urlRecoveryBudget: PlaybackRecoveryBudget? = null
@@ -1844,9 +1841,9 @@ class MusicService :
             // Prepare the resolved replacement even when it consumed the final recovery request.
             while (canCommitSelection()) {
                 val currentQueueSong =
-                                            player.songQueue.value
-                            .getOrNull(player.currentMediaItemIndex.value)
-                            ?.let(SongMetadataState::apply)
+                    player.songQueue.value
+                        .getOrNull(player.currentMediaItemIndex.value)
+                        ?.let(SongMetadataState::apply)
                         ?: return false
                 val mergedSong = mergeSelectedQueueSong(playbackSong, sourceSong, currentQueueSong)
                 playbackSong = mergedSong.matchingLiveState(resource)
@@ -2226,9 +2223,7 @@ class MusicService :
     override fun onUpdateNotificationAsync(
         session: MediaSession,
         startInForegroundRequired: Boolean,
-    ): ListenableFuture<Void?> {
-        return super.onUpdateNotificationAsync(session, startInForegroundRequired)
-    }
+    ): ListenableFuture<Void?> = super.onUpdateNotificationAsync(session, startInForegroundRequired)
 
     internal suspend fun promotePlaybackToForeground(): Boolean {
         val session = mediaSession ?: return false

@@ -2536,9 +2536,9 @@ fun PlayerScreen(
                                                             colors =
                                                                 IconButtonDefaults.filledIconButtonColors(
                                                                     containerColor =
-                                                                        topActionContainerColor,
+                                                                    topActionContainerColor,
                                                                     contentColor =
-                                                                        topActionContentColor,
+                                                                    topActionContentColor,
                                                                 ),
                                                             modifier =
                                                                 Modifier
@@ -3111,92 +3111,92 @@ fun PlayerScreen(
                                     Column {
                                         Spacer(modifier = Modifier.height(8.dp))
 
-                                            when (playerType) {
-                                                PlayerType.CLASSIC -> {
-                                                    VintageClassicControls(
-                                                        playPauseFocusRequester = playPauseFocusRequester,
-                                                        text =
-                                                            VintageClassicControlsText(
-                                                                repeat = stringResource(Res.string.repeat),
-                                                                previous = stringResource(Res.string.previous),
-                                                                play = stringResource(Res.string.play),
-                                                                pause = stringResource(Res.string.pause),
-                                                                next = stringResource(Res.string.next),
-                                                                like = stringResource(Res.string.action_like),
-                                                                unlike = stringResource(Res.string.unlike),
-                                                            ),
-                                                        isPlaying = isPlaying,
-                                                        isLoading = isPlayerLoading && contentActive,
-                                                        showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
-                                                        repeatMode = repeatMode,
-                                                        isLiked = isLiked,
-                                                        onToggleRepeat = {
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.toggleRepeat()
+                                        when (playerType) {
+                                            PlayerType.CLASSIC -> {
+                                                VintageClassicControls(
+                                                    playPauseFocusRequester = playPauseFocusRequester,
+                                                    text =
+                                                        VintageClassicControlsText(
+                                                            repeat = stringResource(Res.string.repeat),
+                                                            previous = stringResource(Res.string.previous),
+                                                            play = stringResource(Res.string.play),
+                                                            pause = stringResource(Res.string.pause),
+                                                            next = stringResource(Res.string.next),
+                                                            like = stringResource(Res.string.action_like),
+                                                            unlike = stringResource(Res.string.unlike),
+                                                        ),
+                                                    isPlaying = isPlaying,
+                                                    isLoading = isPlayerLoading && contentActive,
+                                                    showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
+                                                    repeatMode = repeatMode,
+                                                    isLiked = isLiked,
+                                                    onToggleRepeat = {
+                                                        hapticManager.perform(HapticEvent.PRESS)
+                                                        viewModel.toggleRepeat()
+                                                    },
+                                                    onSkipPrevious = transport::skipPrevious,
+                                                    onTogglePlay = transport::togglePlay,
+                                                    onSkipNext = transport::skipNext,
+                                                    onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                    onLongSkipNext = transport::skipToNextTrack,
+                                                    onToggleLike = {
+                                                        Logger.d("Haptics", "Trigger PlayerScreen like click liked=$isLiked")
+                                                        hapticManager.toggle(!isLiked)
+                                                        toggleDisplayedLike()
+                                                    },
+                                                    favoriteContentColor =
+                                                        textBackgroundColor.takeIf {
+                                                            usesAdaptiveMonochromePlayerControls() && whiteOverArtwork
                                                         },
-                                                        onSkipPrevious = transport::skipPrevious,
-                                                        onTogglePlay = transport::togglePlay,
-                                                        onSkipNext = transport::skipNext,
-                                                        onLongSkipPrevious = transport::skipToPreviousTrack,
-                                                        onLongSkipNext = transport::skipToNextTrack,
-                                                        onToggleLike = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen like click liked=$isLiked")
-                                                            hapticManager.toggle(!isLiked)
-                                                            toggleDisplayedLike()
-                                                        },
-                                                        favoriteContentColor =
-                                                            textBackgroundColor.takeIf {
-                                                                usesAdaptiveMonochromePlayerControls() && whiteOverArtwork
-                                                            },
-                                                        contentColor = playerAccentContentColor(),
-                                                        buttonColor = playerAccentContainerColor(),
-                                                        onButtonColor = playerOnAccentContentColor(),
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        buttonSize = primaryControlSize,
-                                                    )
-                                                }
-
-                                                PlayerType.VINTAGE -> {
-                                                    VintagePlayerControls(
-                                                        playPauseFocusRequester = playPauseFocusRequester,
-                                                        text = vintagePlayerControlsText(),
-                                                        buttonSize = primaryControlSize,
-                                                        iconSize = 54.dp,
-                                                        isPlaying = isPlaying,
-                                                        isLoading = isPlayerLoading && contentActive,
-                                                        showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
-                                                        onSkipPrevious = transport::skipPrevious,
-                                                        onTogglePlay = transport::togglePlay,
-                                                        onSkipNext = transport::skipNext,
-                                                        onLongSkipPrevious = transport::skipToPreviousTrack,
-                                                        onLongSkipNext = transport::skipToNextTrack,
-                                                        sideButtonColor = playerAccentContentColor(),
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                    )
-                                                }
-
-                                                PlayerType.MODERN -> {
-                                                    PlayerPrimaryControls(
-                                                        isPlaying = isPlaying,
-                                                        isLoading = isPlayerLoading && contentActive,
-                                                        showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
-                                                        playText = stringResource(Res.string.play),
-                                                        pauseText = stringResource(Res.string.pause),
-                                                        onSkipPrevious = transport::skipPrevious,
-                                                        onTogglePlay = transport::togglePlay,
-                                                        onSkipNext = transport::skipNext,
-                                                        onLongSkipPrevious = transport::skipToPreviousTrack,
-                                                        onLongSkipNext = transport::skipToNextTrack,
-                                                        showLabels = true,
-                                                        sideButtonContainerColor = sideButtonContainerColor,
-                                                        sideButtonContentColor = sideButtonContentColor,
-                                                        useRoundedRect = Settings.shared.useRoundedRectPlayButton,
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        buttonHeight = primaryControlSize,
-                                                        playPauseFocusRequester = playPauseFocusRequester,
-                                                    )
-                                                }
+                                                    contentColor = playerAccentContentColor(),
+                                                    buttonColor = playerAccentContainerColor(),
+                                                    onButtonColor = playerOnAccentContentColor(),
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    buttonSize = primaryControlSize,
+                                                )
                                             }
+
+                                            PlayerType.VINTAGE -> {
+                                                VintagePlayerControls(
+                                                    playPauseFocusRequester = playPauseFocusRequester,
+                                                    text = vintagePlayerControlsText(),
+                                                    buttonSize = primaryControlSize,
+                                                    iconSize = 54.dp,
+                                                    isPlaying = isPlaying,
+                                                    isLoading = isPlayerLoading && contentActive,
+                                                    showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
+                                                    onSkipPrevious = transport::skipPrevious,
+                                                    onTogglePlay = transport::togglePlay,
+                                                    onSkipNext = transport::skipNext,
+                                                    onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                    onLongSkipNext = transport::skipToNextTrack,
+                                                    sideButtonColor = playerAccentContentColor(),
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                )
+                                            }
+
+                                            PlayerType.MODERN -> {
+                                                PlayerPrimaryControls(
+                                                    isPlaying = isPlaying,
+                                                    isLoading = isPlayerLoading && contentActive,
+                                                    showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
+                                                    playText = stringResource(Res.string.play),
+                                                    pauseText = stringResource(Res.string.pause),
+                                                    onSkipPrevious = transport::skipPrevious,
+                                                    onTogglePlay = transport::togglePlay,
+                                                    onSkipNext = transport::skipNext,
+                                                    onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                    onLongSkipNext = transport::skipToNextTrack,
+                                                    showLabels = true,
+                                                    sideButtonContainerColor = sideButtonContainerColor,
+                                                    sideButtonContentColor = sideButtonContentColor,
+                                                    useRoundedRect = Settings.shared.useRoundedRectPlayButton,
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    buttonHeight = primaryControlSize,
+                                                    playPauseFocusRequester = playPauseFocusRequester,
+                                                )
+                                            }
+                                        }
                                     }
                                 }
 

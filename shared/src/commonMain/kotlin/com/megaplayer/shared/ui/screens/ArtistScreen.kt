@@ -588,8 +588,7 @@ private fun ArtistScreenContent(
                                 size = Size(size.width, (size.height - top).coerceAtLeast(0f)),
                             )
                         }
-                    }
-                    .then(
+                    }.then(
                         if (isPlaceholder) {
                             Modifier.semantics {
                                 contentDescription = loadingText

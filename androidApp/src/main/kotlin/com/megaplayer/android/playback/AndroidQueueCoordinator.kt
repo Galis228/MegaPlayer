@@ -492,8 +492,7 @@ internal class AndroidQueueCoordinator(
                                     GlobalYouTubeRepository.instance.continuePlaylistPage(previous, applyContentFilters = false)
                                 }
                             }
-                        if (!PlaybackNetworkStateStore.current.connected || sessionId != queueSessionId
-                        ) {
+                        if (!PlaybackNetworkStateStore.current.connected || sessionId != queueSessionId) {
                             return@launch
                         }
                         restoredPlaylistPage = null
@@ -507,8 +506,10 @@ internal class AndroidQueueCoordinator(
                         val loaded =
                             when {
                                 resumed == null -> next.songs.drop(previous.songs.size)
+
                                 // The playlist may have been reordered since its songs were queued.
                                 resumed.start == null -> resumed.songs.filterNot { it.id in queuedSongIds }
+
                                 else -> resumed.songs
                             }
                         val additions = playableQueueSongs(loaded)
@@ -536,13 +537,13 @@ internal class AndroidQueueCoordinator(
         if (preserveCurrent) {
             replaceQueueSession(listOf(requireNotNull(current)), 0, title, finite = false, radioQueue = true) {
                 val queue = MusicQueue().apply { setQueue(listOf(current)) }
-                    if (Settings.shared.persistentShuffleAcrossQueues &&
-                        player.isShuffleEnabled
-                    ) {
-                        queue.toggleShuffle(legacyShuffle = Settings.shared.useLegacyShuffle)
-                    }
-                    player.restoreQueue(queue.snapshot())
-                    if (startPlaying && !player.wantsPlayback) player.resume()
+                if (Settings.shared.persistentShuffleAcrossQueues &&
+                    player.isShuffleEnabled
+                ) {
+                    queue.toggleShuffle(legacyShuffle = Settings.shared.useLegacyShuffle)
+                }
+                player.restoreQueue(queue.snapshot())
+                if (startPlaying && !player.wantsPlayback) player.resume()
                 _shuffleModeEnabled.value = player.isShuffleEnabled
             }
         } else {
@@ -867,8 +868,7 @@ internal class AndroidQueueCoordinator(
                     withContext(Dispatchers.Default) {
                         songs.indices.filterTo(mutableSetOf()) { SoundProof.matches(songs[it], artists) }
                     }
-                if (removed.isEmpty() || songs !== player.songQueue.value || artists !== SoundProof.artists.value
-                ) {
+                if (removed.isEmpty() || songs !== player.songQueue.value || artists !== SoundProof.artists.value) {
                     return@collectLatest
                 }
                 val current = player.currentMediaItemIndex.value
@@ -886,7 +886,6 @@ internal class AndroidQueueCoordinator(
 
     fun observeAutoLoadMore() {
         scope.launch {
-
             combine(repeatMode, player.songQueue) { mode, _ -> mode }.collect { mode ->
                 if (mode == Player.REPEAT_MODE_ALL) {
                     autoLoadMoreJob?.cancel()
@@ -1149,8 +1148,7 @@ internal class AndroidQueueCoordinator(
     }
 
     fun tryStartPreloadedNextAtEof(completedPlaybackInstanceId: Long): Boolean {
-        if (transitions.isCrossfading
-        ) {
+        if (transitions.isCrossfading) {
             return false
         }
         if (
