@@ -24,11 +24,6 @@ import com.megaplayer.shared.constants.AiSlopBlocklistUpdatedAtKey
 import com.megaplayer.shared.constants.AlbumFilter
 import com.megaplayer.shared.constants.AlbumFilterKey
 import com.megaplayer.shared.constants.AndroidActiveFontIdKey
-import com.megaplayer.shared.constants.AndroidAutoPinnedPlaylistPlaybackModeKey
-import com.megaplayer.shared.constants.AndroidAutoPinnedPlaylistsJsonKey
-import com.megaplayer.shared.constants.AndroidAutoSongPlaybackModeKey
-import com.megaplayer.shared.constants.AndroidAutoTargetPlaylistKey
-import com.megaplayer.shared.constants.AndroidAutoVoiceSearchNameConflictKey
 import com.megaplayer.shared.constants.AndroidCustomFontFileKey
 import com.megaplayer.shared.constants.AndroidCustomFontNameKey
 import com.megaplayer.shared.constants.AndroidLastStorageAuditKey
@@ -67,14 +62,6 @@ import com.megaplayer.shared.constants.CachedSongsCustomOrderKey
 import com.megaplayer.shared.constants.CanvasCacheSizeKey
 import com.megaplayer.shared.constants.CanvasContentOrderKey
 import com.megaplayer.shared.constants.CanvasEnabledSourcesKey
-import com.megaplayer.shared.constants.CarLightsAutoConnectKey
-import com.megaplayer.shared.constants.CarLightsCentralRoleKey
-import com.megaplayer.shared.constants.CarLightsDeviceAddressKey
-import com.megaplayer.shared.constants.CarLightsDeviceNameKey
-import com.megaplayer.shared.constants.CarLightsDoorsRoleKey
-import com.megaplayer.shared.constants.CarLightsEnabledKey
-import com.megaplayer.shared.constants.CarLightsRearRoleKey
-import com.megaplayer.shared.constants.CarLightsVividKey
 import com.megaplayer.shared.constants.ClassicRecommendationsKey
 import com.megaplayer.shared.constants.CollectionCoversKey
 import com.megaplayer.shared.constants.DatabaseLikesRecoveryVersionKey
@@ -140,7 +127,6 @@ import com.megaplayer.shared.constants.LikedSongsCustomOrdersJsonKey
 import com.megaplayer.shared.constants.LikedSongsOrderAccountKey
 import com.megaplayer.shared.constants.LikedSongsOrderCustomizedKey
 import com.megaplayer.shared.constants.LikedSongsRecencyJsonKey
-import com.megaplayer.shared.constants.ListenBrainzApiUrlKey
 import com.megaplayer.shared.constants.LoudnessLevelKey
 import com.megaplayer.shared.constants.LyricsActiveByRealTimingKey
 import com.megaplayer.shared.constants.LyricsAlwaysShowBackgroundLinesKey
@@ -196,7 +182,6 @@ import com.megaplayer.shared.constants.RemoteApiMcpEnabledKey
 import com.megaplayer.shared.constants.ReplaceSystemPreviousWithLikeKey
 import com.megaplayer.shared.constants.ResumeOnBluetoothConnectKey
 import com.megaplayer.shared.constants.ResumeOnOpenModeKey
-import com.megaplayer.shared.constants.ScrobblingEnabledKey
 import com.megaplayer.shared.constants.SeekDurationSecondsKey
 import com.megaplayer.shared.constants.SendspinCredentialsKey
 import com.megaplayer.shared.constants.SentryEnabledKey
@@ -224,10 +209,6 @@ import com.megaplayer.shared.constants.SleepTimerDefaultMinutesKey
 import com.megaplayer.shared.constants.SliderTrackThicknessDpKey
 import com.megaplayer.shared.constants.SlimNavBarKey
 import com.megaplayer.shared.constants.SongShareLinkKey
-import com.megaplayer.shared.constants.SonosphereEnabledKey
-import com.megaplayer.shared.constants.SonosphereTokenKey
-import com.megaplayer.shared.constants.SonosphereUseNowPlayingKey
-import com.megaplayer.shared.constants.SonosphereUsernameKey
 import com.megaplayer.shared.constants.SpeedDialArtworkRefreshTimesKey
 import com.megaplayer.shared.constants.SpeedDialSurprisePinnedKey
 import com.megaplayer.shared.constants.SponsorBlockEnabledKey
@@ -237,12 +218,6 @@ import com.megaplayer.shared.constants.SupportPromptLaunchesKey
 import com.megaplayer.shared.constants.SwipeToRemoveFromQueueKey
 import com.megaplayer.shared.constants.SwipeToRemoveSongKey
 import com.megaplayer.shared.constants.SwipeToSongKey
-import com.megaplayer.shared.constants.TealAppPasswordKey
-import com.megaplayer.shared.constants.TealDidKey
-import com.megaplayer.shared.constants.TealEnabledKey
-import com.megaplayer.shared.constants.TealHandleKey
-import com.megaplayer.shared.constants.TealPdsUrlKey
-import com.megaplayer.shared.constants.TealUseNowPlayingKey
 import com.megaplayer.shared.constants.TempoPitchPresetsJsonKey
 import com.megaplayer.shared.constants.TokenLoginWarningDismissedKey
 import com.megaplayer.shared.constants.UpdateInstallMethodKey
@@ -319,15 +294,6 @@ class Settings(
             "deviceConnectRequireApproval",
             "deviceConnectLastUsedDeviceId",
         )
-    }
-
-    fun migrateLegacyV13AccountSettings() {
-        if (lastFmUsername.isBlank()) {
-            lastFmUsername = settings.getString("lastfmUsername", "")
-        }
-        if (lastFmSession.isBlank()) {
-            lastFmSession = settings.getString("lastfmSession", "")
-        }
     }
 
     private val sleepTimerDefaultMinutes by preference(SleepTimerDefaultMinutesKey, 15)
@@ -518,28 +484,6 @@ class Settings(
     var useLegacyShuffle by preference(UseLegacyShuffleKey, true)
     var rememberShuffleAndRepeat by preference(true)
     var shuffleEnabled by preference(false)
-    var androidAutoTargetPlaylist by preference(AndroidAutoTargetPlaylistKey, "")
-    var androidAutoPinnedPlaylistsJson by preference(AndroidAutoPinnedPlaylistsJsonKey, "[]")
-    var androidAutoPinnedPlaylistPlaybackMode by preference(
-        AndroidAutoPinnedPlaylistPlaybackModeKey,
-        AutomotivePinnedPlaylistPlaybackMode.IN_ORDER,
-    )
-    var androidAutoSongPlaybackMode by preference(
-        AndroidAutoSongPlaybackModeKey,
-        AutomotiveSongPlaybackMode.QUEUE,
-    )
-    var androidAutoVoiceSearchNameConflict by preference(
-        AndroidAutoVoiceSearchNameConflictKey,
-        AutomotiveVoiceSearchNameConflict.PREFER_SONG,
-    )
-    var carLightsEnabled by preference(CarLightsEnabledKey, false)
-    var carLightsAutoConnect by preference(CarLightsAutoConnectKey, true)
-    var carLightsDeviceAddress by preference(CarLightsDeviceAddressKey, "")
-    var carLightsDeviceName by preference(CarLightsDeviceNameKey, "")
-    var carLightsCentralRole by preference(CarLightsCentralRoleKey, CarLightRole.PRIMARY)
-    var carLightsDoorsRole by preference(CarLightsDoorsRoleKey, CarLightRole.SECONDARY)
-    var carLightsRearRole by preference(CarLightsRearRoleKey, CarLightRole.TERTIARY)
-    var carLightsVivid by preference(CarLightsVividKey, true)
     var crossfadeEnabled by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
@@ -831,39 +775,12 @@ class Settings(
     var blockScreenshots by preference(false)
     var keepScreenOnMode by preference(KeepScreenOnMode.NEVER)
 
-    var scrobblingEnabled by preference(ScrobblingEnabledKey, true)
-    var lastFmUsername by preference("")
-    var lastFmSession by preference("")
-    var lastFmSessionExpired by preference(false)
-    var lastFmEnabled by preference(true)
-    var lastFmUseNowPlaying by preference(true)
-    var lastFmActivityEnabled by preference(true)
-    var lastFmDelayPercent by preference(0.5f)
-    var lastFmMinDuration by preference(30)
-    var lastFmMaxDelay by preference(180)
     var artistBannerSource by preference("YOUTUBE")
     var artistIconSource by preference("YOUTUBE")
     var lastFmArtistCacheJson by preference(LastFmArtistCacheJsonKey, "{}")
     var lastFmPhotoCacheJson by preference(LastFmPhotoCacheJsonKey, "{}")
 
-    var listenBrainzToken by preference("")
-    var listenBrainzUsername by preference("")
-    var listenBrainzEnabled by preference(false)
-    var listenBrainzUseNowPlaying by preference(true)
-    var listenBrainzApiUrl by preference(ListenBrainzApiUrlKey, "")
-    var sonosphereToken by preference(SonosphereTokenKey, "")
-    var sonosphereUsername by preference(SonosphereUsernameKey, "")
-    var sonosphereEnabled by preference(SonosphereEnabledKey, false)
-    var sonosphereUseNowPlaying by preference(SonosphereUseNowPlayingKey, true)
-    var tealAppPassword by preference(TealAppPasswordKey, "")
-    var tealHandle by preference(TealHandleKey, "")
-    var tealDid by preference(TealDidKey, "")
-    var tealPdsUrl by preference(TealPdsUrlKey, "")
-    var tealEnabled by preference(TealEnabledKey, false)
-    var tealUseNowPlaying by preference(TealUseNowPlayingKey, true)
     var songShareLink by preference(SongShareLinkKey, SongShareLink.YOUTUBE_MUSIC.name)
-    var pendingScrobblesJson by preference("[]")
-    var corruptPendingScrobblesJson by preference("")
     var systemInDarkTheme by preference(false)
 
     var swipeThumbnail by preference(true)
@@ -1676,8 +1593,8 @@ class Settings(
                     MixedPlaylistsJsonKey,
                     AutomixMobileDataKey,
                     OfflineModeKey,
-                    CarLightsDeviceAddressKey,
-                    CarLightsDeviceNameKey,
+                    "carLightsDeviceAddress",
+                    "carLightsDeviceName",
                     AudioOffloadFailedBuildKey,
                     PlayAlongsideOtherAppsKey,
                     "knownUploadIdsJson",

@@ -5,7 +5,6 @@ package com.megaplayer.shared.ui.screens
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -61,10 +60,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -106,7 +101,6 @@ import com.megaplayer.shared.generated.resources.show_more
 import com.megaplayer.shared.generated.resources.unable_to_load_podcast
 import com.megaplayer.shared.model.EpisodeItem
 import com.megaplayer.shared.model.PodcastPage
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.AlertDialog
 import com.megaplayer.shared.ui.components.ContainedLoadingIndicator
 import com.megaplayer.shared.ui.components.DropdownMenuPopup
@@ -127,7 +121,6 @@ import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.navigation.navigationPopupSource
 import com.megaplayer.shared.ui.navigation.widthBreakpoint
 import com.megaplayer.shared.ui.theme.gridCellShape
-import com.megaplayer.shared.ui.tv.tvRowActions
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import com.megaplayer.shared.ui.utils.segmentedGroupShape
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
@@ -204,9 +197,6 @@ fun PodcastContent(
             },
         )
     }
-    val isTv = LocalIsTv.current
-    val contentFocusRequester = remember { FocusRequester() }
-    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -223,9 +213,6 @@ fun PodcastContent(
                     if (onBackClick != null) {
                         IconButton(
                             onClick = onBackClick,
-                            // The list starts behind this bar, so D-pad focus search never treats it as below.
-                            // The loading placeholder has nothing to focus, so Down keeps the default search until the page arrives.
-                            modifier = Modifier.focusProperties { if (isTv && !(isLoading && page == null)) down = contentFocusRequester },
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
@@ -242,7 +229,7 @@ fun PodcastContent(
     ) { scaffoldPadding ->
         when {
             isLoading && page == null -> {
-                PodcastLoadingPlaceholder(Modifier.padding(scaffoldPadding).then(contentFocus))
+                PodcastLoadingPlaceholder(Modifier.padding(scaffoldPadding))
             }
 
             page == null -> {
@@ -250,8 +237,7 @@ fun PodcastContent(
                     Modifier
                         .fillMaxSize()
                         .padding(scaffoldPadding)
-                        .padding(24.dp)
-                        .then(contentFocus),
+                        .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -268,7 +254,7 @@ fun PodcastContent(
             else -> {
                 DragScrollableColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().then(contentFocus),
+                    modifier = Modifier.fillMaxSize(),
                     contentPadding =
                         PaddingValues(
                             start = 16.dp,
@@ -561,14 +547,12 @@ private fun EpisodeRow(
                 .fillMaxWidth()
                 .focusOutline(shape)
                 .clip(shape)
-                .tvRowActions()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = LocalIndication.current,
                     enabled = !episode.isUnavailable,
                     onClick = onClick,
-                ).then(Modifier)
-                .onSecondaryClick { showMenu = true },
+                ).onSecondaryClick { showMenu = true },
         colors =
             CardDefaults.cardColors(
                 containerColor = lerp(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.primary, primaryTint),

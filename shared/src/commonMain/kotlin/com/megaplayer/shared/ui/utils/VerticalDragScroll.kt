@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.unit.dp
-import com.megaplayer.shared.ui.tv.tvFocusRestorer
 
 fun Modifier.verticalScrollWithDrag(
     state: ScrollState,
@@ -48,7 +47,7 @@ fun DragScrollableColumn(
 ) {
     val flingBehavior = ScrollableDefaults.flingBehavior()
     LazyColumn(
-        modifier = modifier.tvFocusRestorer(),
+        modifier = modifier,
         state = state,
         flingBehavior = flingBehavior,
         contentPadding = contentPadding,
@@ -74,7 +73,7 @@ fun DragScrollableGrid(
     val flingBehavior = ScrollableDefaults.flingBehavior()
     LazyVerticalGrid(
         columns = columns,
-        modifier = modifier.tvFocusRestorer(),
+        modifier = modifier,
         state = state,
         flingBehavior = flingBehavior,
         contentPadding = contentPadding,

@@ -3,8 +3,6 @@ package com.megaplayer.android.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.megaplayer.android.data.PlayHistoryRepository
-import com.megaplayer.shared.api.lastfm.LastFmHistoryCache
-import com.megaplayer.shared.api.lastfm.LastFmListen
 import com.megaplayer.shared.db.HistoryAlbumStatistic
 import com.megaplayer.shared.db.HistoryArtistStatistic
 import com.megaplayer.shared.db.HistoryStatGroup
@@ -43,11 +41,11 @@ data class StatsUiState(
     val songItems: Map<String, SongItem> = emptyMap(),
     val topArtists: List<HistoryArtistStatistic> = emptyList(),
     val topAlbums: List<HistoryAlbumStatistic> = emptyList(),
-    val totalScrobbles: Int = 0,
+    val totalPlays: Int = 0,
     val totalTimeMs: Long = 0L,
     val dailyStats: Map<String, Int> = emptyMap(),
     val hourlyStats: Map<Int, Int> = emptyMap(),
-    val recentScrobbles: List<PlayHistoryEntry> = emptyList(),
+    val recentPlays: List<PlayHistoryEntry> = emptyList(),
     val isLoading: Boolean = true,
     val hasLoaded: Boolean = false,
     val loadFailed: Boolean = false,
@@ -56,11 +54,10 @@ data class StatsUiState(
 )
 
 class StatsViewModel internal constructor(
-    private val loadSnapshot: suspend (Long, Long, List<LastFmListen>) -> HistoryStatisticsSnapshot,
+    private val loadSnapshot: suspend (Long, Long) -> HistoryStatisticsSnapshot,
     private val loadRecent: suspend () -> List<PlayHistoryEntry>,
     private val loadSongs: suspend (List<HistoryStatGroup>) -> List<SongItem>,
     private val syncHistory: suspend () -> HistorySyncOutcome = { HistorySyncOutcome.UNCHANGED },
-    private val loadLastFm: suspend (Long, Long) -> List<LastFmListen> = LastFmHistoryCache::listens,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
     constructor(
@@ -118,30 +115,19 @@ class StatsViewModel internal constructor(
 
                     val initialVersion = BlockedContent.version.value
                     var recent = loadRecent()
-                    showSnapshot(loadSnapshot(sinceMs, untilMs, emptyList()), period, mode, dateRange, recent)
-                    // Run Last.fm and YouTube history sync concurrently so local numbers show first
-                    // and neither source blocks the other.
-                    var lastFm = emptyList<LastFmListen>()
+                    showSnapshot(loadSnapshot(sinceMs, untilMs), period, mode, dateRange, recent)
+                    // YouTube history syncs after the local numbers show.
                     val publishMutex = Mutex()
 
                     suspend fun reloadLocalStats() {
                         publishMutex.withLock {
                             recent = loadRecent()
-                            showSnapshot(loadSnapshot(sinceMs, untilMs, lastFm), period, mode, dateRange, recent)
+                            showSnapshot(loadSnapshot(sinceMs, untilMs), period, mode, dateRange, recent)
                         }
                     }
                     coroutineScope {
                         launch {
                             BlockedContent.version.dropWhile { it == initialVersion }.collectLatest { reloadLocalStats() }
-                        }
-                        launch {
-                            val loaded = loadLastFm(sinceMs, untilMs)
-                            if (loaded.isNotEmpty()) {
-                                publishMutex.withLock {
-                                    lastFm = loaded
-                                    showSnapshot(loadSnapshot(sinceMs, untilMs, lastFm), period, mode, dateRange, recent)
-                                }
-                            }
                         }
                         launch {
                             val outcome =
@@ -191,11 +177,11 @@ class StatsViewModel internal constructor(
                 songItems = snapshot.songItems.associateBy { it.id },
                 topArtists = artists,
                 topAlbums = albums,
-                totalScrobbles = totals.playCount,
+                totalPlays = totals.playCount,
                 totalTimeMs = totals.playTimeMs,
                 dailyStats = daily,
                 hourlyStats = hourly,
-                recentScrobbles = recent,
+                recentPlays = recent,
                 isLoading = false,
                 hasLoaded = true,
                 artistCount = artists.size,

@@ -122,7 +122,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
@@ -208,7 +207,6 @@ import com.megaplayer.shared.settings.PlayerBackgroundStyle
 import com.megaplayer.shared.settings.PlayerThumbnailStyle
 import com.megaplayer.shared.settings.PlayerType
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.LocalPlayerImmersiveMode
 import com.megaplayer.shared.ui.components.BlurredArtworkBackground
 import com.megaplayer.shared.ui.components.BottomSheet
@@ -275,7 +273,6 @@ import com.megaplayer.shared.ui.settings.SettingsPageId
 import com.megaplayer.shared.ui.theme.ComponentShapes
 import com.megaplayer.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.megaplayer.shared.ui.theme.rememberArtworkSeedColor
-import com.megaplayer.shared.ui.tv.requestFocusWhenReady
 import com.megaplayer.shared.ui.utils.derivedInset
 import com.megaplayer.shared.ui.utils.supportsNativeBlur
 import com.megaplayer.shared.utils.Logger
@@ -1097,7 +1094,6 @@ fun PlayerScreen(
     onClose: () -> Unit = {},
     onNavigateToAlbum: (String) -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
-    onNavigateToIntegrations: () -> Unit = {},
     onOpenLyricsSettings: (SettingsPageId) -> Unit = {},
     modifier: Modifier = Modifier,
     requestPlayPauseFocus: Boolean = false,
@@ -1262,8 +1258,6 @@ fun PlayerScreen(
         }
     }
 
-    val isTv = LocalIsTv.current
-
     LaunchedEffect(bottomSheetState.isCollapsed, bottomSheetState.isDismissed) {
         if ((bottomSheetState.isCollapsed || bottomSheetState.isDismissed) && uiState.isFullscreen) {
             viewModel.setFullscreen(false)
@@ -1276,7 +1270,6 @@ fun PlayerScreen(
     val artworkSwipeEnabled =
         shouldEnableArtworkSwipe(
             enabled = Settings.shared.swipeThumbnail,
-            isTv = isTv,
             touchExplorationEnabled = platform.isTouchExplorationEnabled(),
         )
     val ignoresSystemBars = isImmersive && platform.canHideSystemBars()
@@ -1328,7 +1321,7 @@ fun PlayerScreen(
     // A blend shows both still covers, so the animated one makes room and stops decoding.
     var mixing by remember { mutableStateOf(false) }
     val artworkOverlayContent by rememberUpdatedState<@Composable (Modifier) -> Unit> { artworkModifier ->
-        if (renderAnimatedCover && isArtworkCover && !mixing && (!isTv || !uiState.isLyricsVisible)) {
+        if (renderAnimatedCover && isArtworkCover && !mixing) {
             canvasLayers.Render(
                 current = currentCanvasLayer,
                 playing = isPlaying && !uiState.isLyricsVisible,
@@ -1393,14 +1386,6 @@ fun PlayerScreen(
     val playPauseFocusRequester = remember { FocusRequester() }
     val showControlsInFullscreen = !Settings.shared.lyricsHideStatusBarInFullscreen
     val controlsVisible = !uiState.isLyricsExpanded || showControlsInFullscreen
-    var wasLyricsOffsetEditorOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(showLyricsOffsetEditor) {
-        if (wasLyricsOffsetEditorOpen && !showLyricsOffsetEditor && isTv && bottomSheetState.isExpanded && controlsVisible) {
-            withFrameNanos { }
-            playPauseFocusRequester.requestFocus()
-        }
-        wasLyricsOffsetEditorOpen = showLyricsOffsetEditor
-    }
 
     LaunchedEffect(bottomSheetState.isExpanded, requestPlayPauseFocus, currentSong?.id, controlsVisible) {
         if (bottomSheetState.isExpanded && requestPlayPauseFocus && controlsVisible) {
@@ -1479,7 +1464,7 @@ fun PlayerScreen(
         }
 
     val albumArtShape = PlayerArtworkShape
-    val smallAlbumArtShape = if (isTv) albumArtShape else ComponentShapes.SmallThumbnailShape
+    val smallAlbumArtShape = ComponentShapes.SmallThumbnailShape
     val albumArtBoundsTransform =
         remember(allowArtworkExpansion) {
             BoundsTransform { _, _ ->
@@ -1532,17 +1517,13 @@ fun PlayerScreen(
             val screenWidth = this.maxWidth
             val maxHeight = this.maxHeight
             val useLandscapeLayout =
-                if (isTv) {
-                    (isLandscape || screenWidth > maxHeight) && screenWidth >= 600.dp && maxHeight >= 320.dp
-                } else {
-                    playerLayoutMode(
-                        screenWidth,
-                        maxHeight,
-                        useTwoPanesOnLargePortrait =
-                            useTwoPanesOnLargePortrait && !usesCanvasThumbnail &&
-                                !uiState.isLyricsVisible && !showActiveLyrics,
-                    ) == PlayerLayoutMode.LANDSCAPE
-                }
+                playerLayoutMode(
+                    screenWidth,
+                    maxHeight,
+                    useTwoPanesOnLargePortrait =
+                        useTwoPanesOnLargePortrait && !usesCanvasThumbnail &&
+                            !uiState.isLyricsVisible && !showActiveLyrics,
+                ) == PlayerLayoutMode.LANDSCAPE
             val textBackgroundColor by animateColorAsState(
                 targetValue =
                     if (
@@ -1574,10 +1555,9 @@ fun PlayerScreen(
                 label = "TextBackgroundColor",
             )
 
-            val useTabletLayout = isTv && useLandscapeLayout && minOf(screenWidth, maxHeight) >= 600.dp
             val compactPortraitHeight = !useLandscapeLayout && maxHeight < 560.dp
             // Short split-screen windows shrink the centred artwork to a sliver; show it beside the title as lyrics do.
-            val artworkBesideTitle = !useLandscapeLayout && !isTv && !usesFullscreenThumbnail && maxHeight < ArtworkBesideTitleMaxHeight
+            val artworkBesideTitle = !useLandscapeLayout && !usesFullscreenThumbnail && maxHeight < ArtworkBesideTitleMaxHeight
             val primaryControlSize =
                 if (compactLyrics) {
                     48.dp
@@ -1600,8 +1580,7 @@ fun PlayerScreen(
                         if (isImmersive) 16.dp else 0.dp,
                     )
                 }
-            // Without the TV drag handle, the bottom controls with the moved actions fit the plain peek height.
-            val usesCompactQueuePeek = playerActionsAtBottom && !isTv
+            val usesCompactQueuePeek = playerActionsAtBottom
             val queueCollapsedBound =
                 when {
                     useLandscapeLayout -> 0.dp
@@ -1618,7 +1597,7 @@ fun PlayerScreen(
             platform.PlayerWindowEffects(
                 hideSystemBars = shouldHideSystemBars,
                 lockLandscape =
-                    !isTv && isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed,
+                    isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed,
                 lightStatusBars = (textBackgroundColor.luminance() < 0.5f).takeIf { playerContentState.isVisible },
             )
 
@@ -1637,13 +1616,13 @@ fun PlayerScreen(
 
             val queueClosed = queueSheetState.isCollapsed || queueSheetState.isDismissed
             val landscapeQueueVisible = useLandscapeLayout && !queueClosed
-            val controlsBesideArtwork = useLandscapeLayout && !useTabletLayout && !landscapeQueueVisible
+            val controlsBesideArtwork = useLandscapeLayout && !landscapeQueueVisible
             val fullscreenSwipeState = remember { FullscreenArtworkSwipeState() }
             val swipesFullscreenBackground =
                 (showFullscreenThumbnailBackground || usesCanvasThumbnail) &&
                     !showVideoSurface &&
                     !uiState.isLyricsVisible &&
-                    !(useLandscapeLayout && (useTabletLayout || landscapeQueueVisible))
+                    !(useLandscapeLayout && landscapeQueueVisible)
             val showsAdjacentBackground = swipesFullscreenBackground && artworkSwipeEnabled && isScreenVisible
             val preparedAdjacentArtwork =
                 rememberPreparedAdjacentArtwork(
@@ -1668,7 +1647,7 @@ fun PlayerScreen(
             }
             val activeFullscreenSwipeState = fullscreenSwipeState.takeIf { swipesFullscreenBackground }
             val canExpandLandscapeLyrics = supportsLandscapeLyricsExpansion && !landscapeQueueVisible
-            val landscapeOverlayControls = supportsLandscapeOverlayControls && !isTv && playerType == PlayerType.MODERN
+            val landscapeOverlayControls = supportsLandscapeOverlayControls && playerType == PlayerType.MODERN
             val landscapeLyricsExpanded =
                 controlsBesideArtwork && canExpandLandscapeLyrics && uiState.isLyricsVisible && uiState.isLyricsExpanded
             val hasSleepTimerButton =
@@ -1684,19 +1663,6 @@ fun PlayerScreen(
             }
 
             val queueSession = rememberQueueSession(viewModel)
-            val queueFocusRequester = remember { FocusRequester() }
-            val queueFocusModifier = if (isTv) Modifier.focusRequester(queueFocusRequester).focusGroup() else Modifier
-            var restorePlayerFocusAfterQueue by remember { mutableStateOf(false) }
-            LaunchedEffect(isTv, queueSheetState.isSettledExpanded, queueClosed) {
-                if (!isTv) return@LaunchedEffect
-                if (queueSheetState.isSettledExpanded) {
-                    restorePlayerFocusAfterQueue = true
-                    queueFocusRequester.requestFocusWhenReady()
-                } else if (queueClosed && restorePlayerFocusAfterQueue) {
-                    restorePlayerFocusAfterQueue = false
-                    if (bottomSheetState.isExpanded && controlsVisible) playPauseFocusRequester.requestFocusWhenReady()
-                }
-            }
             val queueOpen by remember(queueSheetState, useLandscapeLayout) {
                 derivedStateOf { !useLandscapeLayout && queueSheetState.progress > 0f }
             }
@@ -1705,7 +1671,7 @@ fun PlayerScreen(
             }
             // Phone landscape has no room above the controls, so cast and the audio/video switch move into the player menu.
             val landscapeMenuActions =
-                if (useLandscapeLayout && !isTv && !landscapeQueueVisible) {
+                if (useLandscapeLayout && !landscapeQueueVisible) {
                     buildList {
                         if (showVideoButton) {
                             add(
@@ -2115,7 +2081,7 @@ fun PlayerScreen(
                                 onShowSleepTimer = { showSleepTimerDialog = true },
                             )
                         } else if (useLandscapeLayout) {
-                            if (useTabletLayout || landscapeQueueVisible) {
+                            if (landscapeQueueVisible) {
                                 TabletPlayerContent(
                                     viewModel = viewModel,
                                     artworkOverlay = artworkOverlay,
@@ -2154,8 +2120,6 @@ fun PlayerScreen(
                                     playPauseFocusRequester = playPauseFocusRequester,
                                     showVideoSurface = showVideoSurface,
                                     prepareVideoSurface = prepareVideoSurface,
-                                    onClose = onTopCollapse,
-                                    showTopCollapseButton = showTopCollapseButton,
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,
                                     isVideoModeResolving = isVideoModeResolving,
@@ -2208,8 +2172,6 @@ fun PlayerScreen(
                                     usesFullscreenThumbnail = showFullscreenThumbnailBackground,
                                     usesCanvasThumbnail = usesCanvasThumbnail,
                                     fullscreenSwipeState = activeFullscreenSwipeState,
-                                    onClose = onTopCollapse,
-                                    showTopCollapseButton = showTopCollapseButton,
                                     overlayControls = landscapeOverlayControls,
                                 )
                             }
@@ -2557,7 +2519,7 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (onTopCollapse != null && !isTv) {
+                                                    if (onTopCollapse != null) {
                                                         FilledIconButton(
                                                             onClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
@@ -3307,11 +3269,9 @@ fun PlayerScreen(
                                                 isSleepTimerEnabled = sleepTimerState.isActive,
                                                 sleepTimerDescription = sleepTimerContentDescription(sleepTimerState),
                                                 onSleepTimerClick =
-                                                    run {
-                                                        {
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            showSleepTimerDialog = true
-                                                        }
+                                                    {
+                                                        hapticManager.perform(HapticEvent.PRESS)
+                                                        showSleepTimerDialog = true
                                                     },
                                                 lyricsText = stringResource(Res.string.lyrics),
                                                 onQueueClick = {
@@ -3401,7 +3361,7 @@ fun PlayerScreen(
                                                                 queueSheetState.collapseSoft()
                                                                 onNavigateToArtist(artistId)
                                                             },
-                                                            modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
+                                                            modifier = Modifier.fillMaxWidth().weight(1f),
                                                             nestedScrollConnection =
                                                                 queueSheetState.preUpPostDownNestedScrollConnection,
                                                             backHandlerEnabled = isPlayerBackHandlerEnabled && queueHandlesBack,
@@ -3499,11 +3459,11 @@ fun PlayerScreen(
                                                         queueSheetState.collapseSoft()
                                                         onNavigateToArtist(artistId)
                                                     },
-                                                    modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
+                                                    modifier = Modifier.fillMaxWidth().weight(1f),
                                                     nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
                                                     backHandlerEnabled = isPlayerBackHandlerEnabled,
                                                     handleDismissalBack = false,
-                                                    hideBarsOnScroll = !isTv,
+                                                    hideBarsOnScroll = true,
                                                 )
                                             }
                                         }

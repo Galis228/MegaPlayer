@@ -152,19 +152,7 @@ sealed class Screen : NavKey {
     ) : Screen()
 
     @Serializable
-    data object Integrations : Screen()
-
-    @Serializable
-    data object LastFm : Screen()
-
-    @Serializable
-    data object ListenBrainz : Screen()
-
-    @Serializable
     data object History : Screen()
-
-    @Serializable
-    data object AndroidAuto : Screen()
 
     @Serializable
     data object Storage : Screen()

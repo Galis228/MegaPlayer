@@ -26,7 +26,6 @@ import com.megaplayer.android.utils.isAndroidCrashReportingAvailable
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.back
 import com.megaplayer.shared.generated.resources.brand_google
-import com.megaplayer.shared.generated.resources.brand_lastfm
 import com.megaplayer.shared.generated.resources.continue_action
 import com.megaplayer.shared.generated.resources.finish
 import com.megaplayer.shared.generated.resources.no
@@ -57,7 +56,6 @@ import com.megaplayer.shared.generated.resources.side_menu_welcome
 import com.megaplayer.shared.generated.resources.yes
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.icons.MegaPlayerIconsBrand
 import com.megaplayer.shared.ui.onboarding.OnboardingPage
 import com.megaplayer.shared.ui.onboarding.OnboardingPageContent
 import com.megaplayer.shared.ui.onboarding.OnboardingPreferences
@@ -413,7 +411,6 @@ private fun OnboardingPage.description(): String =
 @Composable
 private fun savedAccounts(): List<OnboardingAccount> {
     val google = stringResource(Res.string.brand_google)
-    val lastFm = stringResource(Res.string.brand_lastfm)
     return buildList {
         if (
             Settings.shared.accountName.isNotBlank() ||
@@ -427,17 +424,6 @@ private fun savedAccounts(): List<OnboardingAccount> {
                     imageUrl = Settings.shared.accountThumbnail.ifBlank { null },
                     fallbackIcon = MegaPlayerIcons.Outlined.AccountCircle,
                     fetchGoogleImage = true,
-                ),
-            )
-        }
-        if (Settings.shared.lastFmUsername.isNotBlank() || Settings.shared.lastFmSession.isNotBlank()) {
-            add(
-                OnboardingAccount(
-                    service = lastFm,
-                    displayName = Settings.shared.lastFmUsername.ifBlank { lastFm },
-                    imageUrl = null,
-                    fallbackIcon = MegaPlayerIconsBrand.LastFm,
-                    fetchLastFmImage = true,
                 ),
             )
         }

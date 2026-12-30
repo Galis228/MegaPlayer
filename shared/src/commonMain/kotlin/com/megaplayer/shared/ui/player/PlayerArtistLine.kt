@@ -58,13 +58,10 @@ import com.megaplayer.shared.generated.resources.unknown_artist
 import com.megaplayer.shared.generated.resources.view_artist
 import com.megaplayer.shared.model.ArtistTiny
 import com.megaplayer.shared.settings.displayName
-import com.megaplayer.shared.ui.LocalIsTv
 import com.megaplayer.shared.ui.components.CollectionPreviews
 import com.megaplayer.shared.ui.components.ExplicitBadge
 import com.megaplayer.shared.ui.components.LocalVisualWorkActive
 import com.megaplayer.shared.ui.components.animateMarquee
-import com.megaplayer.shared.ui.tv.tvLinkContentColor
-import com.megaplayer.shared.ui.tv.tvLinkHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -211,9 +208,7 @@ private fun ArtistMarquee(
             }
         }
     }
-    val isTv = LocalIsTv.current
-    val focusedLinkColor = tvLinkContentColor(color)
-    val linkIndication = if (isTv) null else LocalIndication.current
+    val linkIndication = LocalIndication.current
     val viewArtistLabel = stringResource(Res.string.view_artist)
     val configuration = LocalViewConfiguration.current
     val linkConfiguration =
@@ -237,11 +232,10 @@ private fun ArtistMarquee(
                             artists.forEachIndexed { index, artist ->
                                 if (index > 0) Text(", ", style = style, color = color, maxLines = 1, softWrap = false)
                                 val id = artist.id
-                                val tvFocused = isTv && copy == 0 && focusedArtist == index
                                 Text(
                                     text = artist.displayName,
                                     style = style,
-                                    color = if (tvFocused) focusedLinkColor else color,
+                                    color = color,
                                     maxLines = 1,
                                     softWrap = false,
                                     modifier =
@@ -270,13 +264,8 @@ private fun ArtistMarquee(
                                                             }
                                                         artistBounds[index] = IntRect(start, 0, start + it.size.width, it.size.height)
                                                     }
-                                                }.then(
-                                                    if (isTv) {
-                                                        Modifier.tvLinkHighlight(tvFocused, color)
-                                                    } else {
-                                                        Modifier.focusedPlayerBorder(RoundedCornerShape(10.dp))
-                                                    },
-                                                ).clickable(
+                                                }.focusedPlayerBorder(RoundedCornerShape(10.dp))
+                                                .clickable(
                                                     interactionSource = null,
                                                     indication = linkIndication,
                                                     role = Role.Button,

@@ -160,6 +160,7 @@ import com.megaplayer.shared.ui.components.PlaylistOrderControls
 import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.SongSelectionControls
+import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isLikedAsState
 import com.megaplayer.shared.ui.components.withoutAiLabeled
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -170,7 +171,6 @@ import com.megaplayer.shared.ui.screens.PlaylistContent
 import com.megaplayer.shared.ui.screens.playlistContentText
 import com.megaplayer.shared.ui.screens.playlistOrderControlsText
 import com.megaplayer.shared.ui.selection.rememberSelectionState
-import com.megaplayer.shared.ui.tv.tvFocusHighlight
 import com.megaplayer.shared.utils.ArtworkPrefetchWindow
 import com.megaplayer.shared.utils.ShareUrls
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
@@ -779,7 +779,7 @@ fun PlaylistScreen(
                     navigationIcon = {
                         IconButton(
                             onClick = onBackClick,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            modifier = Modifier.focusOutline(CircleShape),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
@@ -790,7 +790,7 @@ fun PlaylistScreen(
                     },
                     actions = {
                         IconButton(
-                            modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
+                            modifier = Modifier.focusOutline(CircleShape).navigationPopupSource(),
                             onClick = { showMenu = true },
                             shapes = IconButtonDefaults.shapes(),
                         ) {
@@ -1243,7 +1243,7 @@ fun PlaylistScreen(
                                 TextButton(
                                     onClick = { launchCoverPicker() },
                                     enabled = coverReadJob == null,
-                                    modifier = Modifier.tvFocusHighlight(CircleShape),
+                                    modifier = Modifier.focusOutline(CircleShape),
                                     shapes = ButtonDefaults.shapes(),
                                 ) {
                                     Text(stringResource(Res.string.choose_from_library))
@@ -1251,7 +1251,7 @@ fun PlaylistScreen(
                                 if (stagedCoverUri != null || hasStagedCustom) {
                                     TextButton(
                                         onClick = { stageCoverRemoval() },
-                                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                                        modifier = Modifier.focusOutline(CircleShape),
                                         shapes = ButtonDefaults.shapes(),
                                     ) {
                                         Text(stringResource(Res.string.remove_custom_image))

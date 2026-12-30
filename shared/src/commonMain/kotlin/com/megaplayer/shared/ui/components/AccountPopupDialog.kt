@@ -14,7 +14,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -37,15 +36,12 @@ fun AccountPopupDialog(
     onTokenLogin: () -> Unit,
     onSwitchChannel: () -> Unit,
     onNavigateToStatistics: () -> Unit,
-    onNavigateToIntegrations: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onLogout: (onSuccess: () -> Unit) -> Unit,
     onNavigateToHistory: (() -> Unit)? = null,
     onNavigateToVideos: (() -> Unit)? = null,
     isLoggingOut: Boolean = false,
     showStatistics: Boolean = true,
-    showIntegrations: Boolean = true,
-    initialFocusRequester: FocusRequester? = null,
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
     afterMenuContent: (@Composable ColumnScope.((() -> Unit) -> Unit) -> Unit)? = null,
 ) {
@@ -60,15 +56,12 @@ fun AccountPopupDialog(
             onTokenLogin = onTokenLogin,
             onSwitchChannel = onSwitchChannel,
             onNavigateToStatistics = onNavigateToStatistics,
-            onNavigateToIntegrations = onNavigateToIntegrations,
             onNavigateToSettings = onNavigateToSettings,
             onLogout = onLogout,
             onNavigateToHistory = onNavigateToHistory,
             onNavigateToVideos = onNavigateToVideos,
             isLoggingOut = isLoggingOut,
             showStatistics = showStatistics,
-            showIntegrations = showIntegrations,
-            initialFocusRequester = initialFocusRequester,
             focusModifier = focusModifier,
             afterMenuContent = afterMenuContent,
             alignToAnchorEnd = true,
@@ -122,14 +115,11 @@ fun AccountPopupDialog(
                                 onNavigateToHistory = onNavigateToHistory,
                                 onNavigateToVideos = onNavigateToVideos,
                                 onNavigateToStatistics = onNavigateToStatistics,
-                                onNavigateToIntegrations = onNavigateToIntegrations,
                                 onNavigateToSettings = onNavigateToSettings,
                                 onLogout = { onLogout(dismiss) },
                                 isLoggingOut = isLoggingOut,
                                 showStatistics = showStatistics,
-                                showIntegrations = showIntegrations,
                                 modifier = Modifier.padding(14.dp),
-                                initialFocusRequester = initialFocusRequester,
                                 focusModifier = focusModifier,
                                 afterMenuContent = afterMenuContent,
                             )

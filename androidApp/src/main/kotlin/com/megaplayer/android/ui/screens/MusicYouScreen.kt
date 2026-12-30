@@ -48,7 +48,6 @@ import com.megaplayer.shared.generated.resources.devtools_title
 import com.megaplayer.shared.generated.resources.downloads
 import com.megaplayer.shared.generated.resources.history
 import com.megaplayer.shared.generated.resources.import_playlist
-import com.megaplayer.shared.generated.resources.integrations
 import com.megaplayer.shared.generated.resources.statistics
 import com.megaplayer.shared.generated.resources.update_pending
 import com.megaplayer.shared.model.HistoryEntryUi
@@ -69,7 +68,6 @@ class MusicYouLinks(
     val onStatistics: () -> Unit,
     val onDownloads: () -> Unit,
     val onImport: () -> Unit,
-    val onIntegrations: () -> Unit,
     val onDevtools: () -> Unit,
 )
 
@@ -154,7 +152,6 @@ fun MusicYouScreen(
                     onClick = links.onDownloads,
                 )
                 Line(MegaPlayerIcons.Outlined.LibraryAdd, stringResource(Res.string.import_playlist), onClick = links.onImport)
-                Line(MegaPlayerIcons.Outlined.Link, stringResource(Res.string.integrations), onClick = links.onIntegrations)
                 if (Settings.shared.devtoolsUnlocked) {
                     Line(MegaPlayerIcons.Outlined.Settings, stringResource(Res.string.devtools_title), onClick = links.onDevtools)
                 }
