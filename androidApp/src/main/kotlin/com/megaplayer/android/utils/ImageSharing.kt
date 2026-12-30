@@ -11,6 +11,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
+private const val SHARED_IMAGE_MAX_AGE_MS = 24 * 60 * 60 * 1000L
+
+/** The receiving app may still be reading a recent image, so only day-old ones are removed. */
+private fun deleteOldSharedImages(directory: File) {
+    val cutoff = System.currentTimeMillis() - SHARED_IMAGE_MAX_AGE_MS
+    directory
+        .listFiles { file -> file.name.startsWith("image_") && file.lastModified() < cutoff }
+        ?.forEach { it.delete() }
+}
+
 suspend fun shareImage(
     context: Context,
     image: ImageBitmap,
@@ -19,6 +29,7 @@ suspend fun shareImage(
     val uri =
         withContext(Dispatchers.IO) {
             val directory = File(context.cacheDir, "images").apply { mkdirs() }
+            deleteOldSharedImages(directory)
             val file = File.createTempFile("image_", ".png", directory)
             try {
                 file.outputStream().use { check(image.asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)) }

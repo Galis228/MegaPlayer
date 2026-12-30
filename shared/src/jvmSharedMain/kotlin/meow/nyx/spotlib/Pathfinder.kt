@@ -154,27 +154,34 @@ internal fun parseTrackItem(
     )
 }
 
-internal fun parseLikedSongsPage(page: JsonObject): Pair<List<TrackItem>, Int> {
+/** [entryCount] includes entries without a track, so a page of unavailable tracks is not taken for an empty one. */
+internal class TrackPage(
+    val tracks: List<TrackItem>,
+    val entryCount: Int,
+    val total: Int,
+)
+
+internal fun parseLikedSongsPage(page: JsonObject): TrackPage {
     val tracks =
         page
             .obj("data")
             ?.obj("me")
             ?.obj("library")
-            ?.obj("tracks") ?: return emptyList<TrackItem>() to 0
+            ?.obj("tracks") ?: return TrackPage(emptyList(), 0, 0)
     val items =
         tracks.array("items").mapIndexedNotNull { index, item ->
             (item as? JsonObject)?.let { parseTrackItem(it, index + 1) }
         }
-    return items to (tracks["totalCount"]?.jsonPrimitive?.content?.toIntOrNull() ?: items.size)
+    return TrackPage(items, tracks.array("items").size, tracks["totalCount"]?.jsonPrimitive?.content?.toIntOrNull() ?: items.size)
 }
 
-internal fun parsePlaylistContentsPage(page: JsonObject): Pair<List<TrackItem>, Int> {
-    val content = page.obj("data")?.obj("playlistV2")?.obj("content") ?: return emptyList<TrackItem>() to 0
+internal fun parsePlaylistContentsPage(page: JsonObject): TrackPage {
+    val content = page.obj("data")?.obj("playlistV2")?.obj("content") ?: return TrackPage(emptyList(), 0, 0)
     val items =
         content.array("items").mapIndexedNotNull { index, item ->
             (item as? JsonObject)?.let { parseTrackItem(it, index + 1) }
         }
-    return items to (content["totalCount"]?.jsonPrimitive?.content?.toIntOrNull() ?: items.size)
+    return TrackPage(items, content.array("items").size, content["totalCount"]?.jsonPrimitive?.content?.toIntOrNull() ?: items.size)
 }
 
 internal fun parseProfile(page: JsonObject): AccountProfile {

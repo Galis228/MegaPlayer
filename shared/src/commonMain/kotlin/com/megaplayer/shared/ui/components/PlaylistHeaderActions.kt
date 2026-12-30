@@ -148,8 +148,15 @@ internal fun HeaderPlaybackButtons(
                         )
                     }
                 },
-                menuContent = {
-                    DropdownMenuItem(text = { Text(label) }, onClick = callbacks[index], enabled = enabled)
+                menuContent = { menuState ->
+                    DropdownMenuItem(
+                        text = { Text(label) },
+                        onClick = {
+                            callbacks[index]()
+                            menuState.dismiss()
+                        },
+                        enabled = enabled,
+                    )
                 },
             )
         }

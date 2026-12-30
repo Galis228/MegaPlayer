@@ -74,6 +74,9 @@ object VideoPlayerHolder {
         val uri = item.localConfiguration?.uri ?: return
         // A live stream has no place to come back to.
         if (item.youTubeVideo?.isLive == true) return
+        // A video that never loaded, for example without internet, must not erase what was saved about it.
+        val loaded = player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_ENDED
+        if (player.duration == C.TIME_UNSET && !loaded) return
         ResumeStore.save(
             context,
             uri,

@@ -1620,6 +1620,8 @@ class Settings(
                     "pendingUpdateReleaseJson",
                     "installedNightlyDigest",
                     "lastUpdateCheckTime",
+                    "lastUpdateCheckTimestamp",
+                    "lastUpdateCheckAttemptTimestamp",
                     UpdateInstallMethodKey,
                     AutoInstallUpdatesKey,
                     DevtoolsUnlockedKey,

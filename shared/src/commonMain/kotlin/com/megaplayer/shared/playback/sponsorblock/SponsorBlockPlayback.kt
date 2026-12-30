@@ -2,11 +2,13 @@ package com.megaplayer.shared.playback.sponsorblock
 
 import androidx.compose.runtime.snapshotFlow
 import com.megaplayer.shared.model.SongItem
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 
 suspend fun observeSponsorBlockSkipping(
     currentSong: StateFlow<SongItem?>,
@@ -25,7 +27,13 @@ suspend fun observeSponsorBlockSkipping(
     combine(currentSong, enabled, categories) { song, active, chosen -> Triple(song, active, chosen) }
         .distinctUntilChanged()
         .collectLatest { (song, active, chosen) ->
-            val segments = client.segments(song, active, chosen)
+            var answer = client.segments(song, active, chosen)
+            while (answer == null) {
+                delay(SPONSOR_BLOCK_RETRY_DELAY)
+                isPlaying.first { it }
+                answer = client.segments(song, active, chosen)
+            }
+            val segments = answer
             if (segments.isEmpty()) return@collectLatest
             var pendingTarget: Long? = null
             try {

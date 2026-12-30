@@ -953,11 +953,14 @@ private fun LibraryHeader(
                                 }
                             }
                         },
-                        menuContent = {
+                        menuContent = { menuState ->
                             DropdownMenuItem(
                                 leadingIcon = { Icon(icon, contentDescription = null) },
                                 text = { Text(label) },
-                                onClick = { onGridViewChange(grid) },
+                                onClick = {
+                                    onGridViewChange(grid)
+                                    menuState.dismiss()
+                                },
                             )
                         },
                     )

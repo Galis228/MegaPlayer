@@ -43,12 +43,16 @@ internal object VideoPlayback {
         uris: List<Uri>,
         titles: List<String>?,
         index: Int,
-    ) = play(
-        context,
-        uris.mapIndexed { i, uri -> buildItem(uri, titles?.getOrNull(i) ?: displayName(context, uri)) },
-        index,
-        C.WAKE_MODE_LOCAL,
-    )
+    ) {
+        // Chosen for a video from YouTube, it would keep a file playing after its screen is gone.
+        YouTubeStreams.audioOnly = false
+        play(
+            context,
+            uris.mapIndexed { i, uri -> buildItem(uri, titles?.getOrNull(i) ?: displayName(context, uri)) },
+            index,
+            C.WAKE_MODE_LOCAL,
+        )
+    }
 
     private fun play(
         context: Context,

@@ -94,7 +94,10 @@ class YouTubeDownloadService : Service() {
 
     /** A newer start keeps the service; its own turn at the queue ends later. */
     private fun leave(startId: Int) {
-        if (stopSelfResult(startId)) ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        if (!stopSelfResult(startId)) return
+        // The next look at the progress would bring the notification back, and nothing would remove it.
+        scope.cancel()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     }
 
     override fun onTimeout(

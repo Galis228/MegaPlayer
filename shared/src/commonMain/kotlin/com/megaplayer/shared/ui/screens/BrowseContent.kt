@@ -293,7 +293,7 @@ fun BrowseContent(
                                 val categoryRows = section.items.chunked(2)
                                 itemsIndexed(
                                     items = categoryRows,
-                                    key = { _, items -> "section_${sectionIndex}_categories_${canonicalHomeItemId(items.first())}" },
+                                    key = { row, items -> "section_${sectionIndex}_categories_${canonicalHomeItemId(items.first())}_$row" },
                                     span = { _, _ -> GridItemSpan(maxLineSpan) },
                                     contentType = { _, _ -> "category_row" },
                                 ) { row, items ->

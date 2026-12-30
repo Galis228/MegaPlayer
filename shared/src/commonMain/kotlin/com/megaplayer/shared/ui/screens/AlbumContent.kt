@@ -132,6 +132,8 @@ fun AlbumContent(
     trackTrailingContent: @Composable ((SongItem, Int) -> Unit)? = null,
     isTrackSelected: (SongItem) -> Boolean = { false },
 ) {
+    // The page can hold several shelves with the same album, and a repeated key crashes the row.
+    val uniqueOtherVersions = remember(otherVersions) { otherVersions.distinctBy(AlbumItem::id) }
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
     var sort by remember(album.id) { mutableStateOf(PlaylistSongSort.ORIGINAL) }
@@ -438,7 +440,7 @@ fun AlbumContent(
                                                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                                                         modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState, otherRowFling),
                                                     ) {
-                                                        items(otherVersions, key = { it.id }, contentType = { "album" }) { other ->
+                                                        items(uniqueOtherVersions, key = { it.id }, contentType = { "album" }) { other ->
                                                             OtherVersionItem(
                                                                 album = other,
                                                                 sourceAlbumId = album.id,
@@ -604,7 +606,7 @@ fun AlbumContent(
                                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                                             modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState, otherRowFling),
                                         ) {
-                                            items(otherVersions, key = { it.id }, contentType = { "album" }) { other ->
+                                            items(uniqueOtherVersions, key = { it.id }, contentType = { "album" }) { other ->
                                                 OtherVersionItem(
                                                     album = other,
                                                     sourceAlbumId = album.id,

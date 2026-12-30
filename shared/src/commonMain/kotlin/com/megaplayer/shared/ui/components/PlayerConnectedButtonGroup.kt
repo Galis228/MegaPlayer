@@ -187,7 +187,7 @@ fun PlayerConnectedButtonGroup(
                         }
                     }
                 },
-                menuContent = {
+                menuContent = { menuState ->
                     // The menu draws an app surface, so take the accent from the app theme.
                     PlayerControlColors {
                         val isChecked = action.checked == true
@@ -251,7 +251,10 @@ fun PlayerConnectedButtonGroup(
                                 } else {
                                     null
                                 },
-                            onClick = { action.onClick() },
+                            onClick = {
+                                action.onClick()
+                                menuState.dismiss()
+                            },
                             enabled = action.enabled,
                         )
                     }

@@ -354,7 +354,7 @@ internal object YouTubeParser {
                         ?: entry["navigationEndpoint"].first("reelWatchEndpoint")["videoId"].string(),
                 unread = !entry["read"].boolean(),
             )
-        }
+        }.distinctBy { it.id }
 
     fun unseenNotifications(root: JsonObject): Int = (root.first("unseenCount") as? JsonPrimitive)?.intOrNull ?: 0
 

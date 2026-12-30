@@ -98,6 +98,7 @@ import com.megaplayer.android.video.SpeedOptions
 import com.megaplayer.android.video.VideoPlayback
 import com.megaplayer.android.video.VideoSeekState
 import com.megaplayer.android.video.formatDuration
+import com.megaplayer.android.video.isGoing
 import com.megaplayer.android.video.qualityTitle
 import com.megaplayer.android.video.quickStartLoadControl
 import com.megaplayer.android.video.speedLabel
@@ -416,8 +417,10 @@ private fun ShortPage(
                 onTap = {
                     // A pause from elsewhere still has to end with a tap.
                     if (settings.shortsTapPause || !player.playWhenReady) {
-                        playback.pausedByUser = player.isPlaying
-                        if (player.isPlaying) player.pause() else player.play()
+                        // Also while it loads, when it does not play yet but is about to.
+                        val going = player.isGoing && player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE
+                        playback.pausedByUser = going
+                        if (going) player.pause() else player.play()
                     } else {
                         playback.headerCalls++
                     }

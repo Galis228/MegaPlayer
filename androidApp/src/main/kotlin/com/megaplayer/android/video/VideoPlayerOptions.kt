@@ -157,7 +157,9 @@ internal fun captionSettingsAction(onOpen: () -> Unit): PlayerMenuAction {
         context.startActivity(
             Intent(context, MainActivity::class.java)
                 .setAction(MainActivity.ACTION_CAPTION_SETTINGS)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK),
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                // Still inside the app: before Android 12 the video would go into the small window.
+                .addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION),
         )
     }
 }

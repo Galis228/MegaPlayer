@@ -43,6 +43,7 @@ import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.utils.CollectionExportFormat
+import com.megaplayer.shared.utils.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,7 +67,7 @@ fun CollectionExportDialog(
         scope.launch {
             exporting = true
             val success =
-                runCatching {
+                runCatchingCancellable {
                     val songs = loadSongs()
                     val text = withContext(Dispatchers.Default) { format.render(songs) }
                     withContext(Dispatchers.IO) {

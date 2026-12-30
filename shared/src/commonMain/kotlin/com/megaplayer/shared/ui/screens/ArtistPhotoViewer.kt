@@ -141,6 +141,7 @@ import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
 import com.megaplayer.shared.utils.Logger
 import com.megaplayer.shared.viewmodels.ArtistPhoto
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -332,6 +333,8 @@ fun SharedTransitionScope.ArtistPhotoViewer(
     artistName: String,
     actions: ArtistPhotoActions,
     visibilityScope: AnimatedVisibilityScope,
+    /** Outlives the viewer, so closing it does not cancel a download. */
+    saveScope: CoroutineScope,
     onPageChange: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -373,7 +376,7 @@ fun SharedTransitionScope.ArtistPhotoViewer(
     fun save(photoToSave: ArtistPhoto) {
         if (savingPhotos[photoToSave.url] == true) return
         savingPhotos[photoToSave.url] = true
-        scope.launch {
+        saveScope.launch {
             val message =
                 try {
                     savedText.takeIf { actions.save(photoToSave) }

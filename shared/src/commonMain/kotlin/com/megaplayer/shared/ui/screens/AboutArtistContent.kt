@@ -592,6 +592,7 @@ fun AboutArtistContent(
                         artistName = artistName,
                         actions = actions,
                         visibilityScope = this,
+                        saveScope = scope,
                         onPageChange = { index ->
                             viewerLastPage = index
                             viewerPhotoUrl = galleryPhotos.getOrNull(index)?.url

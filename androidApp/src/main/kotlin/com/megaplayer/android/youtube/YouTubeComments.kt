@@ -146,8 +146,9 @@ private class YouTubeCommentsViewModel(
                     YouTubeAccount.reply(answered.second.replyParams ?: return@launch onFailed(), message)
                 }
                 add(message, answered?.first)
-                text = ""
-                answering = null
+                // The next one may have been started while this one was on its way.
+                if (text.trim() == message) text = ""
+                if (answering === answered) answering = null
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

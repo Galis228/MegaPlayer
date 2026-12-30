@@ -99,6 +99,15 @@ class LegacySettingsMigrationTest {
     }
 
     @Test
+    fun updateCheckTimesStayOutOfBackups() {
+        val settings = Settings(MapSettings())
+        val original = settings.exportBackupSettings()
+        settings.lastUpdateCheckTimestamp = 1L
+        settings.lastUpdateCheckAttemptTimestamp = 2L
+        assertEquals(original, settings.exportBackupSettings())
+    }
+
+    @Test
     fun restoringOlderBackupsLeavesPlaylistDownloadsOnTheirOriginalDevice() {
         val settings = Settings(MapSettings())
         val source = """["PLsource"]"""

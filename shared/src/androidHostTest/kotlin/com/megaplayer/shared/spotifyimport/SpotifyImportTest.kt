@@ -19,12 +19,15 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import meow.nyx.spotlib.LogLevel
 import meow.nyx.spotlib.PlaylistMeta
+import meow.nyx.spotlib.PlaylistSource
 import meow.nyx.spotlib.SpotifyClient
 import meow.nyx.spotlib.SpotifyConfig
+import meow.nyx.spotlib.SpotifyException
 import meow.nyx.spotlib.SpotifySession
 import meow.nyx.spotlib.SpotifySessionExpiredException
 import meow.nyx.spotlib.TrackItem
@@ -272,6 +275,86 @@ class SpotifyImportTest {
                 manager.close()
             }
         }
+
+    @Test
+    fun `an empty page before the end is retried once and then fails the playlist`() =
+        runBlocking {
+            for (source in PlaylistSource.entries) {
+                for (emptyPage in listOf(trackPage(source, 120, "[]"), """{"data":{}}""")) {
+                    for (emptyResponses in 1..2) {
+                        val offsets = mutableListOf<Int>()
+                        val client =
+                            spotifyClient(playlistResponse = { request ->
+                                val offset = request.pageOffset()
+                                offsets += offset
+                                val isEmpty = offset == 50 && offsets.count { it == 50 } <= emptyResponses
+                                respond(if (isEmpty) emptyPage else trackPage(source, 120, trackEntries(minOf(50, 120 - offset))))
+                            })
+                        client.use {
+                            it.loginWithSession("cookie")
+                            if (emptyResponses == 1) {
+                                assertEquals(120, it.tracks(source).size)
+                                assertEquals(listOf(0, 50, 50, 100), offsets)
+                            } else {
+                                assertFailsWith<SpotifyException> { it.tracks(source) }
+                                assertEquals(listOf(0, 50, 50), offsets)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+    @Test
+    fun `tracks omitted by spotify do not fail the playlist`() =
+        runBlocking {
+            for (source in PlaylistSource.entries) {
+                val offsets = mutableListOf<Int>()
+                val client =
+                    spotifyClient(playlistResponse = { request ->
+                        val offset = request.pageOffset()
+                        offsets += offset
+                        // The second page holds only unavailable entries; the others are shorter than requested.
+                        val entries = if (offset == 50) "[null,null]" else trackEntries(if (offset == 0) 48 else 10)
+                        respond(trackPage(source, 120, entries))
+                    })
+                client.use {
+                    it.loginWithSession("cookie")
+                    assertEquals(58, it.tracks(source).size)
+                    assertEquals(listOf(0, 50, 100), offsets)
+                }
+            }
+        }
+
+    private suspend fun SpotifyClient.tracks(source: PlaylistSource): List<TrackItem> =
+        when (source) {
+            PlaylistSource.LIKED_SONGS -> likedSongs()
+            PlaylistSource.PLAYLIST -> playlistTracks("playlist")
+        }
+
+    private fun HttpRequestData.pageOffset(): Int =
+        Json
+            .parseToJsonElement((body as TextContent).text)
+            .jsonObject
+            .getValue("variables")
+            .jsonObject
+            .getValue("offset")
+            .jsonPrimitive
+            .int
+
+    private fun trackEntries(count: Int): String = List(count) { """{"name":"Track"}""" }.joinToString(",", "[", "]")
+
+    private fun trackPage(
+        source: PlaylistSource,
+        total: Int,
+        entries: String,
+    ): String {
+        val content = """{"totalCount":$total,"items":$entries}"""
+        return when (source) {
+            PlaylistSource.LIKED_SONGS -> """{"data":{"me":{"library":{"tracks":$content}}}}"""
+            PlaylistSource.PLAYLIST -> """{"data":{"playlistV2":{"content":$content}}}"""
+        }
+    }
 
     private fun playlistTracks(count: Int): String =
         """{"data":{"playlistV2":{"content":{"totalCount":$count,"items":[${List(

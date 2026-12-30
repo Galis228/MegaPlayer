@@ -142,6 +142,7 @@ class PlaylistViewModel(
     private var remoteMovePreparationGeneration = 0L
     private val mutationMutex = Mutex()
     private val reorderMutex = mutationMutex
+    private val coverMutex = Mutex()
     private var playlistLoadJob: Job? = null
     private var editableRefreshJob: Job? = null
 
@@ -1062,9 +1063,9 @@ class PlaylistViewModel(
         onResult: (Result<Unit>) -> Unit,
     ) {
         val id = _playlistId.value
-        launchMutation(onResult) {
+        launchCoverMutation(onResult) {
             if (id == null) {
-                return@launchMutation Result.failure(IllegalStateException(getString(Res.string.playlist_unavailable)))
+                return@launchCoverMutation Result.failure(IllegalStateException(getString(Res.string.playlist_unavailable)))
             }
             val result =
                 if (id == "liked") {
@@ -1085,9 +1086,9 @@ class PlaylistViewModel(
         onResult: (Result<String?>) -> Unit,
     ) {
         val id = _playlistId.value
-        launchMutation(onResult) {
+        launchCoverMutation(onResult) {
             if (id == null) {
-                return@launchMutation Result.failure(IllegalStateException(getString(Res.string.playlist_unavailable)))
+                return@launchCoverMutation Result.failure(IllegalStateException(getString(Res.string.playlist_unavailable)))
             }
             val result = uploadStoredPlaylistCover(database, repositoryProvider(), id, image, _playlistInfo.value)
             result.onSuccess { remoteThumbnail ->
@@ -1108,9 +1109,9 @@ class PlaylistViewModel(
         onResult: (Result<String?>) -> Unit,
     ) {
         val id = _playlistId.value
-        launchMutation(onResult) {
+        launchCoverMutation(onResult) {
             if (id == null) {
-                return@launchMutation Result.failure(IllegalStateException(getString(Res.string.playlist_unavailable)))
+                return@launchCoverMutation Result.failure(IllegalStateException(getString(Res.string.playlist_unavailable)))
             }
             val result =
                 if (id == "liked") {
@@ -1140,6 +1141,12 @@ class PlaylistViewModel(
         val result = applicationScope.async(Dispatchers.Main.immediate) { mutation() }
         viewModelScope.launch { onResult(result.await()) }
     }
+
+    /** Covers are changed one after another, so a slow upload cannot finish last over a newer choice. */
+    private fun <T> launchCoverMutation(
+        onResult: (Result<T>) -> Unit,
+        mutation: suspend () -> Result<T>,
+    ) = launchMutation(onResult) { coverMutex.withLock { mutation() } }
 
     private fun loadDownloadedSongIds() {
         viewModelScope.launch {

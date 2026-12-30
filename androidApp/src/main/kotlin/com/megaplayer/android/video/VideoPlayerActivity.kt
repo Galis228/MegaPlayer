@@ -38,9 +38,25 @@ class VideoPlayerActivity : ComponentActivity() {
     private var closed = false
     private var takenOver = false
 
+    /** The file picker is open, and whether it was the picker that stopped the video. */
+    private var picking = false
+    private var pausedByPicker = false
+
+    /** Choosing a file is not leaving the app, so before Android 12 the small window must not open for it. */
+    private val subtitleFile =
+        object : ActivityResultContracts.OpenDocument() {
+            override fun createIntent(
+                context: Context,
+                input: Array<String>,
+            ): Intent = super.createIntent(context, input).addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+        }
+
     private val pickSubtitle =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        registerForActivityResult(subtitleFile) { uri ->
             if (uri != null) VideoPlayback.attachSubtitle(this, uri)
+            if (pausedByPicker && !takenOver) player.play()
+            picking = false
+            pausedByPicker = false
         }
 
     private val host =
@@ -68,8 +84,10 @@ class VideoPlayerActivity : ComponentActivity() {
                     }
             }
 
-            override fun onPickSubtitle() =
+            override fun onPickSubtitle() {
+                picking = true
                 pickSubtitle.launch(arrayOf("application/x-subrip", "text/vtt", "text/*", "application/octet-stream", "*/*"))
+            }
 
             override fun onPlaybackChanged() = updatePip()
 
@@ -161,7 +179,10 @@ class VideoPlayerActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isFinishing) VideoPlayback.onHidden(this, audioOnly = false)
+        if (isFinishing || isChangingConfigurations) return
+        val wasGoing = player.isGoing
+        VideoPlayback.onHidden(this, audioOnly = false)
+        if (picking && wasGoing && !player.playWhenReady) pausedByPicker = true
     }
 
     override fun onDestroy() {

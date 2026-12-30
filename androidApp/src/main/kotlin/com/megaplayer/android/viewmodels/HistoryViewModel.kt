@@ -65,6 +65,9 @@ class HistoryViewModel internal constructor(
     private val pageSize = 100
     private var failedDeletion: Pair<Set<Long>, Boolean>? = null
 
+    /** The list asks for the next page only once, so a request that was refused or interrupted is repeated later. */
+    private var pageWanted = false
+
     init {
         loadHistory()
     }
@@ -124,6 +127,7 @@ class HistoryViewModel internal constructor(
                     val local = page(state)
                     publish(local, local.size == pageSize)
                     _uiState.value = _uiState.value.copy(canDeleteRemote = canDeleteRemote())
+                    if (pageWanted) loadMore()
                     if (syncRemote) {
                         val synced =
                             try {
@@ -135,8 +139,11 @@ class HistoryViewModel internal constructor(
                             }
                         if (synced) {
                             pageJob?.cancel()
-                            val refreshed = page(state)
-                            publish(refreshed, refreshed.size == pageSize)
+                            // Pages loaded during the sync stay, or the list would jump back to its start.
+                            val limit = maxOf(pageSize, _uiState.value.entries.size)
+                            val refreshed = readPage(limit, 0, state.query, state.sortMode, state.sortDirection)
+                            publish(refreshed, refreshed.size == limit)
+                            if (pageWanted) loadMore()
                         }
                     }
                 } catch (error: CancellationException) {
@@ -158,6 +165,7 @@ class HistoryViewModel internal constructor(
 
     fun setQuery(query: String) {
         if (_uiState.value.query == query) return
+        pageWanted = false
         _uiState.value = _uiState.value.copy(query = query, selectedIds = emptySet())
         reload()
     }
@@ -201,12 +209,15 @@ class HistoryViewModel internal constructor(
     }
 
     fun loadMore() {
-        if (!_uiState.value.hasMore || _uiState.value.isLoading || pageJob?.isActive == true || _uiState.value.isDeleting) return
+        if (!_uiState.value.hasMore) return
+        pageWanted = true
+        if (_uiState.value.isLoading || pageJob?.isActive == true || _uiState.value.isDeleting) return
         val state = _uiState.value
         pageJob =
             viewModelScope.launch {
                 try {
                     val next = page(state, state.entries.size)
+                    pageWanted = false
                     publish(state.entries + next, next.size == pageSize)
                 } catch (error: CancellationException) {
                     throw error
@@ -254,6 +265,7 @@ class HistoryViewModel internal constructor(
                 _uiState.value = _uiState.value.copy(error = HistoryError.DELETE)
             } finally {
                 _uiState.value = _uiState.value.copy(isDeleting = false)
+                if (pageWanted && _uiState.value.error == null) loadMore()
             }
         }
     }
@@ -266,8 +278,14 @@ class HistoryViewModel internal constructor(
     ) {
         val result = applicationScope.async(Dispatchers.Main.immediate) { update(id, title, artists, album) }
         viewModelScope.launch {
-            result.await()
-            reload()
+            try {
+                result.await()
+                reload()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                _uiState.value = _uiState.value.copy(error = HistoryError.LOAD)
+            }
         }
     }
 }

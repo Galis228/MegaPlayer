@@ -57,6 +57,9 @@ fun List<SponsorBlockPart>.toSkip(chosen: Set<String>): List<LongRange> {
 private const val MAX_RESPONSE_BYTES = 1024 * 1024
 private const val MAX_SEGMENTS_PER_VIDEO = 1000
 
+/** How long a failed request is remembered, so that a lost connection does not cause a stream of them. */
+internal val SPONSOR_BLOCK_RETRY_DELAY = 1.minutes
+
 internal fun canSkipPodcastSegments(
     song: SongItem?,
     enabled: Boolean,
@@ -104,29 +107,39 @@ internal fun List<SponsorBlockSegment>.skipTarget(
 
 class SponsorBlockClient internal constructor(
     private val httpClient: HttpClient,
+    private val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
     private data class CachedSegments(
-        val parts: List<SponsorBlockPart>,
+        /** Null when the server could not be asked, which says nothing about the video. */
+        val parts: List<SponsorBlockPart>?,
         val fetchedAt: TimeMark,
     )
 
     private val cache = mutableMapOf<String, CachedSegments>()
     private val mutex = Mutex()
 
+    /** Null when the server could not be asked; it can be asked again after [SPONSOR_BLOCK_RETRY_DELAY]. */
     internal suspend fun segments(
         song: SongItem?,
         enabled: Boolean,
         categories: Set<String>,
-    ): List<SponsorBlockSegment> {
+    ): List<SponsorBlockSegment>? {
         if (!canSkipPodcastSegments(song, enabled)) return emptyList()
-        return videoParts(requireNotNull(song).id).toSkip(categories).map { SponsorBlockSegment(it.first, it.last) }
+        return partsOrNull(requireNotNull(song).id)?.toSkip(categories)?.map { SponsorBlockSegment(it.first, it.last) }
     }
 
     /** The parts of a YouTube video that viewers marked, of every category: the choice may change while it plays. */
-    suspend fun videoParts(videoId: String): List<SponsorBlockPart> =
+    suspend fun videoParts(videoId: String): List<SponsorBlockPart> = partsOrNull(videoId).orEmpty()
+
+    private suspend fun partsOrNull(videoId: String): List<SponsorBlockPart>? =
         mutex.withLock {
             cache[videoId]?.let {
-                val lifetime = if (it.parts.isEmpty()) 5.minutes else 1.hours
+                val lifetime =
+                    when {
+                        it.parts == null -> SPONSOR_BLOCK_RETRY_DELAY
+                        it.parts.isEmpty() -> 5.minutes
+                        else -> 1.hours
+                    }
                 if (it.fetchedAt.elapsedNow() < lifetime) return@withLock it.parts
                 cache.remove(videoId)
             }
@@ -144,18 +157,18 @@ class SponsorBlockClient internal constructor(
                                 parameter("actionType", "skip")
                                 timeout { requestTimeoutMillis = 5_000 }
                             }.readTextLimited(MAX_RESPONSE_BYTES)
-                    if (response.status == HttpStatusCode.OK) {
-                        response.body?.let { parseSponsorBlockSegments(it, videoId) }.orEmpty()
-                    } else {
-                        emptyList()
+                    when (response.status) {
+                        HttpStatusCode.OK -> response.body?.let { parseSponsorBlockSegments(it, videoId) }.orEmpty()
+                        HttpStatusCode.NotFound -> emptyList()
+                        else -> null
                     }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    emptyList()
+                    null
                 }
             if (cache.size >= 64) cache.remove(cache.keys.first())
-            cache[videoId] = CachedSegments(parts, TimeSource.Monotonic.markNow())
+            cache[videoId] = CachedSegments(parts, timeSource.markNow())
             parts
         }
 

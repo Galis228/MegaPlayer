@@ -42,6 +42,7 @@ import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.utils.DragScrollableColumn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -95,7 +96,8 @@ fun AddSongSheetContent(
                 } catch (_: Exception) {
                     failed = true
                 } finally {
-                    isSearching = false
+                    // A newer search cancels this one and shows its own progress.
+                    if (isActive) isSearching = false
                 }
             }
     }

@@ -84,6 +84,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
@@ -295,6 +296,11 @@ internal fun PlayerScreen(
                     hasPrev = player.hasPreviousMediaItem()
                 }
 
+                override fun onRepeatModeChanged(repeatMode: Int) {
+                    hasNext = player.hasNextMediaItem()
+                    hasPrev = player.hasPreviousMediaItem()
+                }
+
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     buffering = playbackState == Player.STATE_BUFFERING
                     // Playback was started again, by the button or by fresh stream addresses.
@@ -327,6 +333,9 @@ internal fun PlayerScreen(
                 .orEmpty()
         onDispose { player.removeListener(listener) }
     }
+
+    // Android 12 and later enter the small window by what was last told to the system, not by asking the setting.
+    LaunchedEffect(Settings.shared.videoAutoPip) { currentHost.onPlaybackChanged() }
 
     LaunchedEffect(player) {
         var lastSave = 0L
@@ -459,11 +468,11 @@ internal fun PlayerScreen(
                             onDoubleTap = { offset ->
                                 val side = tapZone(offset.x, size.width).direction
                                 if (side == 0) {
-                                    if (player.isPlaying) player.pause() else player.play()
+                                    player.togglePlayback()
                                 } else {
                                     val steps = seekSeries.next(side, SystemClock.uptimeMillis(), settings.videoSeekAccumulate)
                                     val seconds = steps * settings.videoSeekStepSeconds
-                                    player.seekTo((player.currentPosition + side * seconds * 1000L).coerceAtLeast(0))
+                                    player.seekBy(side * seconds * 1000L)
                                     flash = if (side < 0) "−$seconds с" else "+$seconds с"
                                     flashSide = side
                                 }
@@ -726,7 +735,7 @@ internal fun PlayerScreen(
                             }
                             CenterButton(MegaPlayerIcons.Outlined.Replay, "Назад на $step с") {
                                 poke()
-                                player.seekTo((player.currentPosition - step * 1000L).coerceAtLeast(0))
+                                player.seekBy(-step * 1000L)
                             }
                             FilledIconButton(
                                 onClick = {
@@ -737,7 +746,7 @@ internal fun PlayerScreen(
                             ) { PlayIcon(isPlaying, buffering, finished = VideoPlayerHolder.rules?.finished == true) }
                             CenterButton(MegaPlayerIcons.Outlined.FastForward, "Вперёд на $step с") {
                                 poke()
-                                player.seekTo(player.currentPosition + step * 1000L)
+                                player.seekBy(step * 1000L)
                             }
                             CenterButton(MegaPlayerIcons.Rounded.SkipNext, "Следующее", enabled = hasNext) {
                                 poke()
@@ -1256,9 +1265,20 @@ private fun resizeName(mode: Int): String =
     }
 
 internal fun Player.togglePlayback() {
-    if (playbackState == Player.STATE_ENDED) seekTo(0)
-    if (playbackState == Player.STATE_IDLE) prepare()
-    if (playWhenReady && playbackState != Player.STATE_ENDED) pause() else play()
+    // Read once: seekTo and prepare change it at once, and a finished or failed video still "wants" to play.
+    val state = playbackState
+    if (state == Player.STATE_ENDED) seekTo(0)
+    if (state == Player.STATE_IDLE) prepare()
+    if (playWhenReady && state != Player.STATE_ENDED && state != Player.STATE_IDLE) pause() else play()
+}
+
+/** A step from here. The nearest key frame, enough for a finger on the bar, may be the one the video just came from. */
+@UnstableApi
+internal fun ExoPlayer.seekBy(offsetMs: Long) {
+    val usual = seekParameters
+    setSeekParameters(SeekParameters.EXACT)
+    seekTo((currentPosition + offsetMs).coerceAtLeast(0))
+    setSeekParameters(usual)
 }
 
 @Composable

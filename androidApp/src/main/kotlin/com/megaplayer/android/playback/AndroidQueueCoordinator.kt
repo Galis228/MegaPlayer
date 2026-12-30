@@ -21,13 +21,18 @@ import com.megaplayer.shared.playback.MusicQueueSnapshot
 import com.megaplayer.shared.playback.PlaybackSeekSource
 import com.megaplayer.shared.playback.QUEUE_SOURCE_AUTO_MIX
 import com.megaplayer.shared.playback.QUEUE_SOURCE_RECOMMENDED
+import com.megaplayer.shared.playback.StoredPlaylistPage
 import com.megaplayer.shared.playback.enqueueSongs
 import com.megaplayer.shared.playback.fromPlaylist
 import com.megaplayer.shared.playback.isAutoMixQueueSource
 import com.megaplayer.shared.playback.isRecommendationGeneratedQueueSource
 import com.megaplayer.shared.playback.isRecommendedQueueSource
+import com.megaplayer.shared.playback.queuePlaylist
+import com.megaplayer.shared.playback.resume
+import com.megaplayer.shared.playback.toStored
 import com.megaplayer.shared.settings.BlockedContent
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
@@ -35,6 +40,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -121,6 +127,13 @@ internal class AndroidQueueCoordinator(
             _playlistPage.value = value
         }
     private var playlistPageJob: Job? = null
+    private var storedPlaylistPage: StoredPlaylistPage? = null
+
+    // The place a restored playlist goes on from, until its next songs have loaded.
+    private var restoredPlaylistPage: StoredPlaylistPage? = null
+
+    // Set when playlistPage lacks the first songs of its playlist, because it was continued from a restored place.
+    private var playlistPageStart: StoredPlaylistPage? = null
     private var continuationPlaylist: QueuePlaylist? = null
     private var playlistSkipJob: Job? = null
     private var playlistSkipEntryKey: Long? = null
@@ -141,6 +154,23 @@ internal class AndroidQueueCoordinator(
             restoredShuffleMode(Settings.shared.shuffleEnabled, Settings.shared.rememberShuffleAndRepeat)
     }
 
+    /** A song that is still loading counts as playing, or the app would not continue it after it is killed. */
+    private fun isPlayingOrStarting(): Boolean =
+        player.isPlaying.value ||
+            (
+                player.wantsPlayback && player.playbackSuppressionReason.value == Player.PLAYBACK_SUPPRESSION_REASON_NONE &&
+                    (player.playbackState == Player.STATE_BUFFERING || _isPlaybackLoading.value)
+            )
+
+    val playingOrStarting: Flow<Boolean> =
+        combine(
+            player.isPlaying,
+            player.wantsPlaybackState,
+            player.playbackSuppressionReason,
+            player.playbackStateFlow,
+            _isPlaybackLoading,
+        ) { _, _, _, _, _ -> isPlayingOrStarting() }.distinctUntilChanged()
+
     fun buildPersistPlayerState(): PersistPlayerState? {
         if (!Settings.shared.persistentQueue) return null
         val queue = player.queueSnapshots.value
@@ -148,7 +178,7 @@ internal class AndroidQueueCoordinator(
         val currentIndex = queue.currentIndex.coerceIn(queue.displayedItems.indices)
         val persistedQueue = queue.copy(currentIndex = currentIndex)
 
-        val playing = player.isPlaying.value
+        val playing = isPlayingOrStarting()
         return PersistPlayerState(
             playWhenReady = playing,
             currentMediaItemIndex = currentIndex,
@@ -178,6 +208,7 @@ internal class AndroidQueueCoordinator(
             radioQueueParams = radioQueueParams,
             radioQueueExplicitFeed = radioQueueExplicitFeed,
             mixingOrigin = mixingOrigin?.takeUnless { persistedQueue.isShuffled },
+            playlistPage = storedPlaylistPage,
         )
     }
 
@@ -234,6 +265,7 @@ internal class AndroidQueueCoordinator(
                     )
                 }
             queuedSongIds.addAll(restoredSongs.map(SongItem::id))
+            state.playlistPage?.let { restorePlaylistPage(it, restoredSongs) }
             player.setQueue(
                 songs = restoredSongs,
                 startIndex = restoredQueue.currentIndex,
@@ -246,6 +278,18 @@ internal class AndroidQueueCoordinator(
             player.seekTo(restoredPosition, PlaybackSeekSource("queue_restore", mapOf("reason" to "saved_queue")))
             true
         }
+
+    private fun restorePlaylistPage(
+        stored: StoredPlaylistPage,
+        songs: List<SongItem>,
+    ) {
+        playlistPage = stored.toPage(GlobalYouTube.innerTube.sessionSnapshot()) ?: return
+        storedPlaylistPage = stored
+        restoredPlaylistPage = stored
+        continuationPlaylist =
+            stored.playlistId?.let { id -> songs.firstNotNullOfOrNull { song -> song.queuePlaylist?.takeIf { it.id == id } } }
+                ?: queuePlaylist(stored.playlistId, null)
+    }
 
     fun takeRestorePosition(requestedPositionMs: Long): Long = pendingRestorePosition.take(currentQueueEntryKey(), requestedPositionMs)
 
@@ -274,6 +318,9 @@ internal class AndroidQueueCoordinator(
         playlistPageJob?.cancel()
         playlistPageJob = null
         playlistPage = null
+        storedPlaylistPage = null
+        restoredPlaylistPage = null
+        playlistPageStart = null
         mixingOrigin = null
         continuationPlaylist = null
         autoLoadMoreJob?.cancel()
@@ -344,6 +391,7 @@ internal class AndroidQueueCoordinator(
             explicitRadioQueueState.value = radioQueue
             this.playlistPage = playlistPage
             continuationPlaylist = seed.queuePlaylist
+            storedPlaylistPage = playlistPage?.toStored(seed.queuePlaylist?.id)
             queuedSongIds.addAll(songs.map(SongItem::id))
             replacement()
         }
@@ -402,9 +450,13 @@ internal class AndroidQueueCoordinator(
                 playlistPageJob?.join()
                 if (sessionId == queueSessionId &&
                     player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key } == entryKey &&
-                    player.currentMediaItemIndex.value < player.songQueue.value.lastIndex
+                    player.currentMediaItemIndex.value >= 0
                 ) {
-                    player.skipToNext(resumePlayback ?: player.wantsPlayback)
+                    if (player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
+                        player.skipToNext(resumePlayback ?: player.wantsPlayback)
+                    } else if (repeatMode.value == Player.REPEAT_MODE_ALL) {
+                        player.skipToQueueItem(0, resumePlayback = resumePlayback ?: player.wantsPlayback)
+                    }
                 }
             }
         return true
@@ -425,16 +477,41 @@ internal class AndroidQueueCoordinator(
                 try {
                     do {
                         val previous = playlistPage ?: break
+                        val restored = restoredPlaylistPage
+                        val resumed =
+                            restored?.let {
+                                withContext(Dispatchers.IO) {
+                                    it.resume(GlobalYouTubeRepository.instance) { GlobalYouTube.innerTube.sessionSnapshot() }
+                                }
+                            }
                         val next =
-                            withContext(Dispatchers.IO) {
-                                GlobalYouTubeRepository.instance.continuePlaylistPage(previous, applyContentFilters = false)
+                            if (restored != null) {
+                                resumed?.page
+                            } else {
+                                withContext(Dispatchers.IO) {
+                                    GlobalYouTubeRepository.instance.continuePlaylistPage(previous, applyContentFilters = false)
+                                }
                             }
                         if (!PlaybackNetworkStateStore.current.connected || sessionId != queueSessionId
                         ) {
                             return@launch
                         }
+                        restoredPlaylistPage = null
+                        if (resumed != null) playlistPageStart = resumed.start
                         playlistPage = next
-                        val additions = playableQueueSongs(next.songs.drop(previous.songs.size))
+                        storedPlaylistPage = next?.toStored(continuationPlaylist?.id, playlistPageStart)
+                        if (next == null) {
+                            onSave()
+                            break
+                        }
+                        val loaded =
+                            when {
+                                resumed == null -> next.songs.drop(previous.songs.size)
+                                // The playlist may have been reordered since its songs were queued.
+                                resumed.start == null -> resumed.songs.filterNot { it.id in queuedSongIds }
+                                else -> resumed.songs
+                            }
+                        val additions = playableQueueSongs(loaded)
                         appendPlaylistSongs(additions.fromPlaylist(continuationPlaylist))
                     } while (playlistPage?.hasMore == true &&
                         // Shuffle can only mix songs that are already loaded, so it loads the whole playlist.
@@ -1089,9 +1166,10 @@ internal class AndroidQueueCoordinator(
         return transitions.startPreloadedNextAtEof(completedPlaybackInstanceId)
     }
 
-    suspend fun advanceQueueAfterCurrent(completedPlaybackInstanceId: Long? = null) {
-        if (transitions.consumeCrossfadeCompletion(completedPlaybackInstanceId) || transitions.isCrossfading) return
-        if (completedPlaybackInstanceId != null && completedPlaybackInstanceId != player.currentPlaybackInstanceId) return
+    /** Returns false when another choice took over while more songs were loading, so that nothing was skipped. */
+    suspend fun advanceQueueAfterCurrent(completedPlaybackInstanceId: Long? = null): Boolean {
+        if (transitions.consumeCrossfadeCompletion(completedPlaybackInstanceId) || transitions.isCrossfading) return true
+        if (completedPlaybackInstanceId != null && completedPlaybackInstanceId != player.currentPlaybackInstanceId) return true
         repeatedQueueIndex(
             repeatMode = repeatMode.value,
             currentIndex = player.currentMediaItemIndex.value,
@@ -1100,23 +1178,30 @@ internal class AndroidQueueCoordinator(
         )?.let { index ->
             transitions.cancelNextTrackPreload()
             player.skipToQueueItem(index)
-            return
+            return true
         }
-        if (completedPlaybackInstanceId != null && transitions.consumePreloadedNext(completedPlaybackInstanceId)) return
+        if (completedPlaybackInstanceId != null && transitions.consumePreloadedNext(completedPlaybackInstanceId)) return true
         val sessionId = queueSessionId
+        val requestId = player.latestQueuePlaybackRequestId
+        val playbackInstanceId = player.currentPlaybackInstanceId
+
+        // Loading more songs takes a while, and the user can pick another song of the same queue meanwhile.
+        fun isCurrent(): Boolean =
+            sessionId == queueSessionId && requestId == player.latestQueuePlaybackRequestId &&
+                playbackInstanceId == player.currentPlaybackInstanceId
 
         if (player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
             player.skipToNext()
-            return
+            return true
         }
 
         if (playlistPage?.hasMore == true) {
             schedulePlaylistPage()
             playlistPageJob?.join()
-            if (sessionId != queueSessionId) return
+            if (!isCurrent()) return false
             if (player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
                 player.skipToNext()
-                return
+                return true
             }
         }
 
@@ -1124,34 +1209,34 @@ internal class AndroidQueueCoordinator(
             repeatMode.value,
             player.currentMediaItemIndex.value,
             player.songQueue.value.lastIndex,
-            hasMore = playlistPage?.hasMore == true,
         )?.let { index ->
-            player.skipToQueueItem(index)
-            return
+            player.skipToQueueItem(index, resumePlayback = player.wantsPlayback)
+            return true
         }
 
         if (isFiniteQueue && !Settings.shared.autoLoadMore) {
             player.skipToNext()
-            return
+            return true
         }
 
         autoLoadMoreJob?.join()
-        if (sessionId != queueSessionId) return
+        if (!isCurrent()) return false
         if (player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
             player.skipToNext()
-            return
+            return true
         }
 
         if (Settings.shared.autoLoadMore) {
             val loaded = performAutoLoadMore(sessionId, player.currentSong.value?.id)
-            if (loaded && sessionId == queueSessionId && player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
+            if (loaded && isCurrent() && player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
                 player.skipToNext()
-                return
+                return true
             }
         }
 
-        if (sessionId != queueSessionId) return
+        if (!isCurrent()) return false
         player.skipToNext()
+        return true
     }
 
     suspend fun extendRadioQueue(

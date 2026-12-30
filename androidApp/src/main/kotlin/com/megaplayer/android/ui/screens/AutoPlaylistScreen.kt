@@ -724,11 +724,13 @@ fun AutoPlaylistScreen(
                 val remoteEpisodes =
                     runCatching {
                         withContext(Dispatchers.IO) {
-                            GlobalYouTubeRepository.instance.getSavedEpisodes(limit = null)
+                            val repository = GlobalYouTubeRepository.instance
+                            // The first request is empty after a failure too; the second one tells the two apart.
+                            repository.getSavedEpisodes(limit = null).ifEmpty { repository.getSavedEpisodesForSync() }
                         }
-                    }.getOrDefault(emptyList())
+                    }.getOrNull()
                 songs =
-                    if (remoteEpisodes.isNotEmpty()) {
+                    if (remoteEpisodes != null) {
                         remoteEpisodes.map { it.toSongItem() }
                     } else {
                         database

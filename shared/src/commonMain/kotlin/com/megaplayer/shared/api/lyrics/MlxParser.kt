@@ -235,9 +235,11 @@ object MlxParser {
         text: String,
         lines: List<LyricsEntry>,
         translations: List<String?>,
+        targetLanguage: String = lyricsTranslationTargetLanguage(),
     ): String =
         buildString {
             var inTranslation = false
+            var inSong = false
             for (line in text.lineSequence()) {
                 val section =
                     SECTION_HEADER
@@ -247,8 +249,16 @@ object MlxParser {
                         ?.lowercase()
                 if (section in SECTION_NAMES) {
                     inTranslation = section == "translatedlyrics" || section == "translated_lyrics"
+                    inSong = section == "song"
                 }
-                if (!inTranslation) appendLine(line)
+                if (inTranslation) continue
+                // The parser hides translations tagged with another language, so the tag must follow the new text.
+                val language = line.substringAfter('=').takeIf { inSong && line.substringBefore('=').trim() == "translation_language" }
+                if (language.isNullOrBlank() || lyricsTranslationLanguageMatches(language, targetLanguage)) {
+                    appendLine(line)
+                } else {
+                    appendLine("translation_language=$targetLanguage")
+                }
             }
             appendLine()
             appendLine("[translatedLyrics]")

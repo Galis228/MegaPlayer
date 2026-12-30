@@ -636,7 +636,8 @@ class HomeViewModel(
                             speedDialPool = null
                             latestSpeedDialItemMetadata = emptyMap()
                             Settings.shared.lastHomePageJson = ""
-                            _uiState.value = HomeUiState(isLoading = true)
+                            _uiState.value =
+                                HomeUiState(isLoading = true, speedDialSurprisePinned = Settings.shared.speedDialSurprisePinned)
                         }
                         previousSession = session
                         val selectedChip = _uiState.value.selectedChip?.takeUnless { Settings.shared.hidePodcasts && it.isPodcastChip }
@@ -1103,7 +1104,7 @@ class HomeViewModel(
                                 }
                                 if (isFiltered) cachedSelectedChipContent = null
                                 if (loadingMoods) paginationInProgress.value = true
-                                val publishedState = loadedState.copy(speedDialSurprisePinned = _uiState.value.speedDialSurprisePinned)
+                                val publishedState = loadedState.copy(speedDialSurprisePinned = Settings.shared.speedDialSurprisePinned)
                                 _uiState.value = publishedState.withoutBlockedContent()
                                 primaryContentSnapshot = publishedState
                                 if (isFiltered) {

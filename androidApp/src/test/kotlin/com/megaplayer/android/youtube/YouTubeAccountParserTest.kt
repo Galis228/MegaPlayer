@@ -61,6 +61,15 @@ class YouTubeAccountParserTest {
     }
 
     @Test
+    fun notificationListedInTwoSectionsAppearsOnce() {
+        val page = account("notifications")
+
+        val twice = YouTubeParser.notifications(JsonObject(mapOf("important" to page, "other" to page)))
+
+        assertEquals(YouTubeParser.notifications(page), twice)
+    }
+
+    @Test
     fun saveTargetsShowWhereTheVideoIs() {
         assertEquals(
             listOf(YouTubeSaveTarget("WL", "Посмотреть позже", false), YouTubeSaveTarget("PL1", "Избранное", true)),

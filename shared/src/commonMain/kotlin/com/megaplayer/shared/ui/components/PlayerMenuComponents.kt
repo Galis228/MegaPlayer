@@ -180,7 +180,7 @@ fun PlayerMenuPrimaryActions(
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = action.title,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelLarge.hyphenated(),
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,

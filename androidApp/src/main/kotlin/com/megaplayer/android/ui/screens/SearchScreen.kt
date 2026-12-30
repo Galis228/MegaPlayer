@@ -555,7 +555,7 @@ private fun SearchPage(
 
     LaunchedEffect(initialQuery) {
         val queryFromIntent = initialQuery?.trim().orEmpty()
-        if (queryFromIntent.isNotEmpty() && (queryFromIntent != query || sides.side != SearchSide.Music)) {
+        if (queryFromIntent.isNotEmpty() && (queryFromIntent != sides.submitted || sides.side != SearchSide.Music)) {
             // These requests come from other apps and from the recognition of music.
             sides.choose(SearchSide.Music)
             submitSearch(queryFromIntent)

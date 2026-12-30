@@ -48,7 +48,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -238,7 +237,8 @@ fun SearchBar(
 ) {
     val textFieldState = rememberTextFieldState(initialText = query)
     val searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded)
-    val currentQuery by rememberUpdatedState(query)
+    // The last text this field and the caller agreed on, so a late echo of typed text cannot undo newer input.
+    var syncedQuery by remember { mutableStateOf<String?>(null) }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     var isFocused by remember { mutableStateOf(false) }
@@ -249,6 +249,8 @@ fun SearchBar(
     }
 
     LaunchedEffect(query) {
+        if (query == syncedQuery) return@LaunchedEffect
+        syncedQuery = query
         if (textFieldState.text.toString() != query) {
             textFieldState.setTextAndPlaceCursorAtEnd(query)
         }
@@ -256,7 +258,10 @@ fun SearchBar(
 
     LaunchedEffect(textFieldState) {
         snapshotFlow { textFieldState.text.toString() }.collect { text ->
-            if (text != currentQuery) onQueryChange(text)
+            if (text != syncedQuery) {
+                syncedQuery = text
+                onQueryChange(text)
+            }
         }
     }
 

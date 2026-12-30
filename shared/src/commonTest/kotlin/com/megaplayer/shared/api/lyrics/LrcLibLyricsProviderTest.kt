@@ -45,6 +45,30 @@ class LrcLibLyricsProviderTest {
         }
 
     @Test
+    fun recordWithNullFieldsDoesNotDiscardOtherResults() =
+        runTest {
+            val client =
+                HttpClient(
+                    MockEngine {
+                        respond(
+                            """[
+            {"id":1,"name":null,"artistName":"Artist","duration":180,"instrumental":false,"plainLyrics":"No name"},
+            {"id":2,"name":"Track","artistName":null,"duration":180,"instrumental":false,"plainLyrics":"No artist"},
+            {"id":3,"name":"Track","artistName":"Artist","duration":null,"instrumental":false,"plainLyrics":"No duration"},
+            {"id":4,"name":"Track","artistName":"Artist","duration":180,"instrumental":false,"plainLyrics":"Correct"}
+        ]""",
+                        )
+                    },
+                )
+            try {
+                val lyrics = assertNotNull(LrcLibLyricsProvider(client).getLyrics("Track", "Artist", 180000))
+                assertEquals("4", MlxParser.parse(lyrics).meta.sourceId)
+            } finally {
+                client.close()
+            }
+        }
+
+    @Test
     fun matchesCollaborationsVideoTitlesAndFallsBackWithoutSingleAlbum() =
         runTest {
             val seenAlbums = mutableListOf<String?>()

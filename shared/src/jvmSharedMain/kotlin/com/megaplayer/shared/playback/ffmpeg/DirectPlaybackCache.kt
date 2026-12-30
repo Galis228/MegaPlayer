@@ -120,7 +120,9 @@ object DirectPlaybackCache {
         val audioResource = resource.audioOnly()
         val key = keyOf(audioResource)
         captures[key]?.let { existing ->
-            if (existing.matches(size) && existing.matchesSession(audioResource.playbackTrackingSessionFingerprint)) {
+            if (existing.matches(size) && !existing.lostFile() &&
+                existing.matchesSession(audioResource.playbackTrackingSessionFingerprint)
+            ) {
                 if (existing.attach(prefetch)) {
                     existing.updateMetadata(audioResource, audioQuality)
                     return existing
@@ -190,7 +192,7 @@ object DirectPlaybackCache {
         val audioResource = resource.audioOnly()
         val key = keyOf(audioResource.copy(contentLengthBytes = size))
         captures[key]?.let { existing ->
-            if (existing.matches(size) && existing.isComplete &&
+            if (existing.matches(size) && existing.isComplete && !existing.lostFile() &&
                 existing.matchesSession(audioResource.playbackTrackingSessionFingerprint) &&
                 (!audioResource.isSabr || existing.matchesSabrAudio(audioResource))
             ) {
@@ -270,7 +272,8 @@ object DirectPlaybackCache {
                     key.videoId == videoId &&
                         capture.isComplete &&
                         (audioQuality == null || capture.matchesQuality(audioQuality)) &&
-                        capture.matchesSession(sessionFingerprint)
+                        capture.matchesSession(sessionFingerprint) &&
+                        !capture.lostFile()
                 }.lastOrNull()
                 ?: return null
         val key = entry.key
@@ -295,7 +298,8 @@ object DirectPlaybackCache {
                 capture.isComplete &&
                 (audioQuality == null || capture.matchesQuality(audioQuality)) &&
                 capture.matchesSession(sessionFingerprint) &&
-                capture.snapshotResource() != null
+                capture.snapshotResource() != null &&
+                !capture.lostFile()
             ) {
                 matched += key.videoId
             }
@@ -313,14 +317,16 @@ object DirectPlaybackCache {
             find(resource)?.takeIf {
                 it.isComplete &&
                     it.matchesSession(resource.playbackTrackingSessionFingerprint) &&
-                    (!resource.isSabr || it.matchesSabrAudio(resource))
+                    (!resource.isSabr || it.matchesSabrAudio(resource)) &&
+                    !it.lostFile()
             }
         if (exact != null) return exact
         if (!resource.isSabr) return null
         return captures.values.lastOrNull { candidate ->
             candidate.isComplete &&
                 candidate.matchesSabrAudio(resource) &&
-                candidate.matchesSession(resource.playbackTrackingSessionFingerprint)
+                candidate.matchesSession(resource.playbackTrackingSessionFingerprint) &&
+                !candidate.lostFile()
         }
     }
 
@@ -478,6 +484,10 @@ object DirectPlaybackCache {
 
         val isComplete: Boolean
             @Synchronized get() = complete && !discarded
+
+        /** Android can clear the cache directory while the app runs. There are only a few captures, so asking the disk is cheap. */
+        @Synchronized
+        internal fun lostFile(): Boolean = complete && file?.length() != size
 
         @Synchronized
         fun read(

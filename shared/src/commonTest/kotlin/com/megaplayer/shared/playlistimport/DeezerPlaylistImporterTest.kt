@@ -53,6 +53,27 @@ class DeezerPlaylistImporterTest {
         }
 
     @Test
+    fun nullNextEndsPagination() =
+        runBlocking {
+            withClient(
+                MockEngine { request ->
+                    if (request.url.encodedPath == "/playlist/123") {
+                        respond(initialPage)
+                    } else {
+                        respond("""{"data":[{"title":"Second"}],"next":null}""")
+                    }
+                },
+            ) {
+                val tracks = DeezerPlaylistImporter.loadPlaylist("123").getOrThrow().tracks
+                assertEquals(listOf("First", "Second"), tracks.map { it.title })
+            }
+            withClient(MockEngine { respond("""{"title":"Mix","tracks":{"data":[{"title":"Only"}],"next":null}}""") }) {
+                val tracks = DeezerPlaylistImporter.loadPlaylist("123").getOrThrow().tracks
+                assertEquals(listOf("Only"), tracks.map { it.title })
+            }
+        }
+
+    @Test
     fun continuationPreservesCallerCancellation() =
         runBlocking {
             withClient(

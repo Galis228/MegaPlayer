@@ -47,6 +47,18 @@ class AppleMusicPlaylistImporterTest {
         }
 
     @Test
+    fun nullNextEndsPagination() =
+        runBlocking {
+            for (mode in listOf("public", "tracks", "library")) {
+                withPaginationClient(
+                    """{"data":[{"id":"second","attributes":{"name":"Second","artistName":"Artist"}}],"next":null}""",
+                ) {
+                    assertEquals(listOf("First", "Second"), loadPage(mode).getOrThrow(), mode)
+                }
+            }
+        }
+
+    @Test
     fun publicAndLibraryPlaylistsKeepTrackAlbumAndDurationInSeconds() =
         runBlocking {
             withPaginationClient(

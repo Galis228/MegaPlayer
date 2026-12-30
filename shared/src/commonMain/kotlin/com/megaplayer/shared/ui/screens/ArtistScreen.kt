@@ -1278,10 +1278,13 @@ private fun ArtistHeader(
                                             SubscribeConfetti(subscribeSuccessCount, Modifier.matchParentSize())
                                         }
                                     },
-                                    menuContent = {
+                                    menuContent = { menuState ->
                                         DropdownMenuItem(
                                             text = { Text(subscribeLabel) },
-                                            onClick = onSubscribeClick,
+                                            onClick = {
+                                                onSubscribeClick()
+                                                menuState.dismiss()
+                                            },
                                             enabled = actionsEnabled,
                                         )
                                     },
@@ -1303,10 +1306,13 @@ private fun ArtistHeader(
                                         ArtistPillLabel(MegaPlayerIcons.Filled.PlayArrow, playLabel, FontWeight.Bold)
                                     }
                                 },
-                                menuContent = {
+                                menuContent = { menuState ->
                                     DropdownMenuItem(
                                         text = { Text(playLabel) },
-                                        onClick = onPlayAllClick,
+                                        onClick = {
+                                            onPlayAllClick()
+                                            menuState.dismiss()
+                                        },
                                         enabled = actionsEnabled,
                                     )
                                 },
@@ -1327,10 +1333,13 @@ private fun ArtistHeader(
                                         ArtistPillLabel(MegaPlayerIcons.Rounded.Shuffle, shuffleLabel, FontWeight.SemiBold)
                                     }
                                 },
-                                menuContent = {
+                                menuContent = { menuState ->
                                     DropdownMenuItem(
                                         text = { Text(shuffleLabel) },
-                                        onClick = onShuffleClick,
+                                        onClick = {
+                                            onShuffleClick()
+                                            menuState.dismiss()
+                                        },
                                         enabled = actionsEnabled,
                                     )
                                 },
@@ -1351,10 +1360,13 @@ private fun ArtistHeader(
                                         ArtistPillLabel(MegaPlayerIcons.Outlined.Radio, radioLabel, FontWeight.SemiBold)
                                     }
                                 },
-                                menuContent = {
+                                menuContent = { menuState ->
                                     DropdownMenuItem(
                                         text = { Text(radioLabel) },
-                                        onClick = onMixClick,
+                                        onClick = {
+                                            onMixClick()
+                                            menuState.dismiss()
+                                        },
                                         enabled = actionsEnabled,
                                     )
                                 },

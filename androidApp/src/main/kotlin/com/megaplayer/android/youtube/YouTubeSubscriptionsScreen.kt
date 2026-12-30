@@ -101,7 +101,7 @@ class YouTubeSubscriptionsViewModel : ViewModel() {
         account = key
         if (key == null) return
         load(refresh = !changed)
-        viewModelScope.launch { runCatching { YouTubeApi.subscriptions() }.onSuccess { channels = it } }
+        viewModelScope.launch { runCatching { YouTubeApi.subscriptions() }.onSuccess { if (key == account) channels = it } }
     }
 
     fun choose(channel: YouTubeChannel?) {

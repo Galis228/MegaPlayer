@@ -644,8 +644,14 @@ private fun PeriodButtons(
                             Text(labels[index], maxLines = 1, softWrap = false)
                         }
                     },
-                    menuContent = {
-                        DropdownMenuItem(text = { Text(labels[index]) }, onClick = { onSelected(period) })
+                    menuContent = { menuState ->
+                        DropdownMenuItem(
+                            text = { Text(labels[index]) },
+                            onClick = {
+                                onSelected(period)
+                                menuState.dismiss()
+                            },
+                        )
                     },
                 )
             }

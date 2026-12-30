@@ -1225,7 +1225,7 @@ class MusicService :
         if (requestId != failureSkipRequestId) consecutiveFailureSkips = 0
         consecutiveFailureSkips++
         // A terminal error would idle the session while the next track plays and drop its notification.
-        advanceQueueAfterCurrent()
+        if (!advanceQueueAfterCurrent()) return
         failureSkipRequestId = player.latestQueuePlaybackRequestId
         if (failureSkipRequestId == requestId && player.currentPlaybackInstanceId == playbackInstanceId) {
             // The queue has no other song to move to.
@@ -2072,7 +2072,8 @@ class MusicService :
             } else {
                 audioCacheManager.cachedSongIds()
             }
-        return { it in ids }
+        // Songs already captured in this session play offline too, as in offlinePlayableSongIds.
+        return { it in ids || sessionPreCachedSongIds(setOf(it)).isNotEmpty() }
     }
 
     /** The queue index of the next song that plays offline, and whether it lies backwards. */
@@ -2372,9 +2373,7 @@ class MusicService :
             }
         }
         serviceScope.launch {
-            val playing =
-                player.isPlaying
-            observePlaybackCheckpoints(playing, snapshotFlow { Settings.shared.persistentQueue }) {
+            observePlaybackCheckpoints(queueCoordinator.playingOrStarting, snapshotFlow { Settings.shared.persistentQueue }) {
                 savePlaybackState()
             }
         }

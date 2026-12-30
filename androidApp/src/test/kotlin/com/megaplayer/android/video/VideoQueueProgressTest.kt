@@ -6,9 +6,13 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.SeekParameters
+import com.megaplayer.android.youtube.YouTubeStreams
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -58,6 +62,58 @@ class VideoQueueProgressTest {
         player.seekToNextMediaItem()
 
         assertNotEquals(Player.STATE_IDLE, player.playbackState)
+    }
+
+    @Test
+    fun playButtonStartsAFailedVideoAgainInsteadOfPausingIt() {
+        val player = playerAt(0)
+        player.play()
+
+        player.togglePlayback()
+
+        assertNotEquals(Player.STATE_IDLE, player.playbackState)
+        assertTrue(player.playWhenReady)
+    }
+
+    @Test
+    fun videoThatNeverLoadedKeepsItsWatchedMark() {
+        ResumeStore.save(context, first, HOUR, HOUR, "First", 1f)
+        playerAt(0)
+
+        VideoPlayerHolder.saveProgress(context)
+
+        assertEquals(HOUR, ResumeStore.get(context, first)?.durationMs)
+    }
+
+    @Test
+    fun stepIsExactWhileOtherSeeksStillGoToTheNearestKeyFrame() {
+        val player = playerAt(20_000)
+        val used = mutableListOf<SeekParameters>()
+        player.addListener(
+            object : Player.Listener {
+                override fun onPositionDiscontinuity(
+                    oldPosition: Player.PositionInfo,
+                    newPosition: Player.PositionInfo,
+                    reason: Int,
+                ) {
+                    used += player.seekParameters
+                }
+            },
+        )
+
+        player.seekBy(5_000)
+        player.seekTo(60_000)
+
+        assertEquals(listOf(SeekParameters.EXACT, SeekParameters.CLOSEST_SYNC), used)
+    }
+
+    @Test
+    fun openingAFileForgetsTheSoundOnlyChoiceOfYouTube() {
+        YouTubeStreams.audioOnly = true
+
+        VideoPlayback.playFiles(context, listOf(first), listOf("First"), 0)
+
+        assertFalse(YouTubeStreams.audioOnly)
     }
 
     private fun playerAt(positionMs: Long): ExoPlayer =

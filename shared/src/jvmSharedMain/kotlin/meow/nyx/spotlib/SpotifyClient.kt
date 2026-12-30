@@ -235,13 +235,9 @@ class SpotifyClient internal constructor(
         uri: String,
         maxTracks: Int = Int.MAX_VALUE,
         onProgress: ((loaded: Int, total: Int) -> Unit)? = null,
-    ): List<TrackItem> {
-        require(maxTracks >= 0) { "maxTracks must not be negative" }
-        if (maxTracks == 0) return emptyList()
-        val output = ArrayList<TrackItem>()
-        var offset = 0
-        while (true) {
-            val page =
+    ): List<TrackItem> =
+        collectTracks("fetchPlaylistContents", maxTracks, onProgress) { offset ->
+            parsePlaylistContentsPage(
                 query(
                     "fetchPlaylistContents",
                     Queries.PLAYLIST_CONTENTS_HASH,
@@ -251,26 +247,16 @@ class SpotifyClient internal constructor(
                         put("limit", PAGE_SIZE)
                         put("includeEpisodeContentRatingsV2", true)
                     },
-                )
-            val (items, total) = parsePlaylistContentsPage(page)
-            output.addAll(items)
-            onProgress?.invoke(output.size.coerceAtMost(maxTracks), total)
-            offset += PAGE_SIZE
-            if (items.isEmpty() || total <= 0 || output.size >= total || output.size >= maxTracks) break
+                ),
+            )
         }
-        return reindex(output.take(maxTracks))
-    }
 
     suspend fun likedSongs(
         maxTracks: Int = Int.MAX_VALUE,
         onProgress: ((loaded: Int, total: Int) -> Unit)? = null,
-    ): List<TrackItem> {
-        require(maxTracks >= 0) { "maxTracks must not be negative" }
-        if (maxTracks == 0) return emptyList()
-        val output = ArrayList<TrackItem>()
-        var offset = 0
-        while (true) {
-            val page =
+    ): List<TrackItem> =
+        collectTracks("fetchLibraryTracks", maxTracks, onProgress) { offset ->
+            parseLikedSongsPage(
                 query(
                     "fetchLibraryTracks",
                     Queries.LIBRARY_TRACKS_HASH,
@@ -278,12 +264,37 @@ class SpotifyClient internal constructor(
                         put("offset", offset)
                         put("limit", PAGE_SIZE)
                     },
-                )
-            val (items, total) = parseLikedSongsPage(page)
-            output.addAll(items)
+                ),
+            )
+        }
+
+    private suspend fun collectTracks(
+        operation: String,
+        maxTracks: Int,
+        onProgress: ((loaded: Int, total: Int) -> Unit)?,
+        loadPage: suspend (offset: Int) -> TrackPage,
+    ): List<TrackItem> {
+        require(maxTracks >= 0) { "maxTracks must not be negative" }
+        if (maxTracks == 0) return emptyList()
+        val output = ArrayList<TrackItem>()
+        var offset = 0
+        var total = 0
+        while (true) {
+            var page = loadPage(offset)
+            // A page without content reports no total, so the last known one still says whether more was due.
+            if (page.total > 0) total = page.total
+            if (page.entryCount == 0 && offset < total) {
+                page = loadPage(offset)
+                if (page.total > 0) total = page.total
+                if (page.entryCount == 0 && offset < total) {
+                    throw SpotifyException("$operation: Spotify returned an empty page at $offset of $total")
+                }
+            }
+            output.addAll(page.tracks)
             onProgress?.invoke(output.size.coerceAtMost(maxTracks), total)
             offset += PAGE_SIZE
-            if (items.isEmpty() || total <= 0 || output.size >= total || output.size >= maxTracks) break
+            // Spotify can omit unavailable tracks, so the offset ends the list even when fewer tracks than the total arrived.
+            if (offset >= total || output.size >= total || output.size >= maxTracks) break
         }
         return reindex(output.take(maxTracks))
     }

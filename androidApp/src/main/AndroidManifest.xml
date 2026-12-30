@@ -316,7 +316,8 @@
                 <data android:scheme="file" />
                 <data android:mimeType="application/x-matroska" />
                 <data android:mimeType="application/mp4" />
-                <data android:mimeType="application/x-mpegURL" />
+                <data android:mimeType="application/x-mpegurl" />
+                <data android:mimeType="application/x-mpegURL" tools:ignore="AppLinkUrlError" />
             </intent-filter>
         </activity>
 

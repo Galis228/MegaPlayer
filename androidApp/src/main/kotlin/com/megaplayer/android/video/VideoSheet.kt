@@ -466,7 +466,10 @@ private fun VideoSheetContent(
                         if (canExpand) {
                             InAppVideo.expand()
                         } else {
-                            activity.startActivity(Intent(activity, VideoPlayerActivity::class.java))
+                            // Still inside the app: before Android 12 the video would go into the small window.
+                            activity.startActivity(
+                                Intent(activity, VideoPlayerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION),
+                            )
                         }
                     },
                     onClose = ::dismiss,

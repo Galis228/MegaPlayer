@@ -33,6 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.megaplayer.android.LocalPlaylistAdder
 import com.megaplayer.android.playback.AudioCacheManager
 import com.megaplayer.android.playback.LocalPlayerConnection
@@ -150,6 +152,7 @@ fun PlayerMenu(
     val removedDislikeText = stringResource(Res.string.removed_dislike)
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    val screenScope = LocalLifecycleOwner.current.lifecycleScope
     val database: MusicDatabase = koinInject()
     val deleteUploadAction = currentSong?.toSongItem()?.let { rememberDeleteUploadAction(it, database, onDismiss) }
     val downloadManager: SongDownloadManager = koinInject()
@@ -261,7 +264,8 @@ fun PlayerMenu(
                 }
             } else {
                 requireDownloadNotifications {
-                    coroutineScope.launch {
+                    // The menu closes right away, so the download runs in the scope of the screen.
+                    screenScope.launch {
                         val ok = downloadManager.download(song)
                         Toast
                             .makeText(
@@ -278,8 +282,8 @@ fun PlayerMenu(
                             ).show()
                         if (ok) downloadRefreshKey++
                     }
+                    onDismiss()
                 }
-                onDismiss()
             }
         }
     }

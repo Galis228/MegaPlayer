@@ -8,6 +8,7 @@ import android.content.res.Configuration
 import android.nfc.NfcAdapter
 import android.os.Build
 import android.provider.MediaStore
+import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
@@ -113,7 +114,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
@@ -424,7 +424,11 @@ fun MegaPlayerApp(
     Settings.shared.systemInDarkTheme = isSystemInDarkTheme()
     val usesWallpaperColors = materialYouEnabled && hasDynamicColorSdk
     val darkTheme = !usesWallpaperColors || Settings.shared.getCurrentThemeIsDark()
+    // The restored pages belong to the section open before, not to the one a new start opens with.
+    var savedSection by rememberSaveable { mutableStateOf<AppSection?>(null) }
+    remember { savedSection?.let { if (it != YouTubeSection.current(context)) YouTubeSection.select(context, it) } }
     val section = YouTubeSection.current(context)
+    SideEffect { savedSection = section }
     val inMusic = section == AppSection.Music
 
     val coroutineScope = rememberCoroutineScope()
@@ -2490,7 +2494,8 @@ private fun SettingsEntry(
             initialPage = initialPage,
             onNavigateBack = {
                 val target = resolveAndPersistStartupScreen()
-                navigator.state.startRoute = target
+                // Outside Music "back" always leads to the first tab of the open section, whatever the startup tab is.
+                if (YouTubeSection.current(context) == AppSection.Music) navigator.state.startRoute = target
                 navigator.goBack()
                 if (!navigator.state.topLevelRoute.isVisibleNavigationScreen()) navigator.navigate(target)
             },
@@ -3003,7 +3008,7 @@ private fun MegaPlayerKeepScreenOnEffect(
     lyricsVisible: Boolean,
     isImportRoute: Boolean,
 ) {
-    val hostView = LocalView.current
+    val window = LocalContext.current.findActivity()?.window
     val importRunning by remember(isImportRoute) {
         if (!isImportRoute) {
             flowOf(false)
@@ -3016,9 +3021,10 @@ private fun MegaPlayerKeepScreenOnEffect(
     val keepScreenOn =
         (isPlayerExpanded && Settings.shared.keepScreenOnMode.keepsAwake(isPlaying, lyricsVisible)) ||
             importRunning
-    DisposableEffect(hostView, keepScreenOn) {
-        hostView.keepScreenOn = keepScreenOn
-        onDispose { hostView.keepScreenOn = false }
+    // The video players keep the screen on through the same root view, so its flag is left to them.
+    DisposableEffect(window, keepScreenOn) {
+        if (keepScreenOn) window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose { if (keepScreenOn) window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
 }
 

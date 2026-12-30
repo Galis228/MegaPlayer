@@ -32,7 +32,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -43,6 +42,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -89,7 +89,7 @@ object YouTubeDownloads {
     private lateinit var files: DownloadFiles
 
     @Volatile
-    private var current: Pair<String, Job>? = null
+    private var current: Saving? = null
 
     /** Oldest first. */
     val all: StateFlow<List<VideoDownload>> = list.asStateFlow()
@@ -189,7 +189,11 @@ object YouTubeDownloads {
     fun remove(videoId: String) =
         change {
             list.edit { all -> all.filterNot { it.id == videoId } }
-            current?.takeIf { it.first == videoId }?.second?.cancelAndJoin()
+            current?.takeIf { it.id == videoId }?.let {
+                it.download.cancel()
+                // The same video added again right away must not get the end of this download.
+                it.whole.join()
+            }
             files.delete(videoId)
         }
 
@@ -258,6 +262,13 @@ object YouTubeDownloads {
 
     private class NoConnection : Exception()
 
+    /** The video being saved: its [download], and the [whole] turn, which also writes down how that ended. */
+    private class Saving(
+        val id: String,
+        val download: Job,
+        val whole: Job,
+    )
+
     /** False when the connection did not come back. */
     private suspend fun save(download: VideoDownload): Boolean {
         val id = download.id
@@ -290,7 +301,7 @@ object YouTubeDownloads {
         store(id) { it.copy(state = DownloadState.Running, error = null) }
         return coroutineScope {
             val job = async(Dispatchers.IO) { runCatching { engine.run(download.transfer) } }
-            current = id to job
+            current = Saving(id, job, coroutineContext.job)
             // Removed a moment ago, before there was anything to stop.
             if (find(id) == null) job.cancel()
             try {
@@ -331,8 +342,9 @@ object YouTubeDownloads {
                 }
                 true
             } finally {
-                current = null
+                // Still reachable for [remove], so that a video added again does not lose its new files here.
                 if (find(id) == null) files.delete(id)
+                current = null
             }
         }
     }

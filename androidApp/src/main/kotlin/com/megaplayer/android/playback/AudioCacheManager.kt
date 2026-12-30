@@ -52,6 +52,7 @@ import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.storage.audioCacheBudget
 import com.megaplayer.shared.youtube.extraction.models.toContentHints
+import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import com.megaplayer.shared.youtube.playback.PlaybackResource
 import com.megaplayer.shared.youtube.playback.isPublisherPodcast
 import com.megaplayer.shared.youtube.playback.playbackSessionIdentityFingerprint
@@ -565,7 +566,7 @@ class AudioCacheManager(
         sessionFingerprint: String? = null,
     ): PlaybackResource? {
         if (Settings.shared.maxSongCacheSize == 0) return null
-        return DirectPlaybackCache.completeResource(song.id, audioQuality, sessionFingerprint)
+        return DirectPlaybackCache.completeResource(song.id, usableCaptureQuality(audioQuality), sessionFingerprint)
     }
 
     fun sessionPreCachedSongIds(
@@ -574,8 +575,12 @@ class AudioCacheManager(
         sessionFingerprint: String? = null,
     ): Set<String> {
         if (candidates.isEmpty() || Settings.shared.maxSongCacheSize == 0) return emptySet()
-        return DirectPlaybackCache.completeVideoIds(candidates, audioQuality, sessionFingerprint)
+        return DirectPlaybackCache.completeVideoIds(candidates, usableCaptureQuality(audioQuality), sessionFingerprint)
     }
+
+    // Losing mobile data also ends its quality setting, and offline any complete capture is better than silence.
+    private fun usableCaptureQuality(requested: AudioQuality?): AudioQuality? =
+        requested.takeIf { PlaybackNetworkStateStore.current.connected }
 
     private fun currentPlaybackCaptureBudget(): Long {
         if (Settings.shared.maxSongCacheSize == 0) return 0L

@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -193,7 +195,8 @@ private fun TimerDial(
         }
         Box(Modifier.graphicsLayer { this.alpha = alpha }, contentAlignment = Alignment.Center) {
             WavyCircularProgressIndicator(progress = { turn.coerceIn(0f, 1f) }, modifier = Modifier.size(156.dp), animate = active)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // The value shrinks at a large font, so it stays inside the ring and leaves room for the buttons.
+            Column(Modifier.widthIn(max = 124.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     if (minutes < MINUTES_PER_TURN) {
                         minutes.toString()
@@ -202,6 +205,8 @@ private fun TimerDial(
                     },
                     style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.Bold,
+                    autoSize = TextAutoSize.StepBased(maxFontSize = MaterialTheme.typography.displayMedium.fontSize),
+                    maxLines = 1,
                 )
                 Text(
                     if (minutes < MINUTES_PER_TURN) label else stringResource(Res.string.sleep_timer_hour),

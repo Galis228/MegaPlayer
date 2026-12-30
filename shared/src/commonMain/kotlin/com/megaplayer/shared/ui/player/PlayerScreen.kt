@@ -2376,7 +2376,7 @@ fun PlayerScreen(
                                                                         }
                                                                     }
                                                                 },
-                                                                menuContent = {
+                                                                menuContent = { menuState ->
                                                                     PlayerControlColors {
                                                                         DropdownMenuItem(
                                                                             leadingIcon = {
@@ -2402,6 +2402,7 @@ fun PlayerScreen(
                                                                             onClick = {
                                                                                 hapticManager.perform(HapticEvent.PRESS)
                                                                                 playerConnection?.setVideoMode(false)
+                                                                                menuState.dismiss()
                                                                             },
                                                                         )
                                                                     }
@@ -2460,7 +2461,7 @@ fun PlayerScreen(
                                                                         }
                                                                     }
                                                                 },
-                                                                menuContent = {
+                                                                menuContent = { menuState ->
                                                                     PlayerControlColors {
                                                                         DropdownMenuItem(
                                                                             leadingIcon = {
@@ -2488,6 +2489,7 @@ fun PlayerScreen(
                                                                             onClick = {
                                                                                 hapticManager.perform(HapticEvent.PRESS)
                                                                                 playerConnection?.setVideoMode(true)
+                                                                                menuState.dismiss()
                                                                             },
                                                                         )
                                                                     }

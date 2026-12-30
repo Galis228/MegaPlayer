@@ -42,7 +42,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -194,14 +197,14 @@ fun TilePills(
                                 .playerMenuActionClickable(action, CircleShape),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             PlayerMenuActionIcon(action, Modifier.size(24.dp))
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(Modifier.width(8.dp))
                             Text(
                                 action.title,
-                                style = MaterialTheme.typography.titleSmall,
+                                style = tileTitleStyle(),
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -212,6 +215,12 @@ fun TilePills(
         }
     }
 }
+
+/** Long words break between syllables when a large font leaves too little room for them. */
+@Composable
+private fun tileTitleStyle(): TextStyle = MaterialTheme.typography.titleSmall.hyphenated()
+
+internal fun TextStyle.hyphenated(): TextStyle = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)
 
 @Composable
 private fun Tile(
@@ -289,7 +298,7 @@ private fun TileText(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        Text(action.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(action.title, style = tileTitleStyle(), maxLines = 2, overflow = TextOverflow.Ellipsis)
         action.description?.takeIf(String::isNotBlank)?.let {
             Text(
                 it,

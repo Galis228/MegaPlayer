@@ -87,7 +87,7 @@ object AppleMusicPlaylistImporter {
                             image = artworkUrl,
                         )
                 }
-                nextUrl = root["next"]?.jsonPrimitive?.content
+                nextUrl = root["next"]?.jsonPrimitive?.contentOrNull
             }
             Result.success(playlists)
         } catch (e: CancellationException) {
@@ -114,7 +114,7 @@ object AppleMusicPlaylistImporter {
                 val dataArray = root["data"] as? JsonArray ?: throw ImportException(ImportErrorKey.IncompleteSource)
                 dataArray.mapNotNullTo(tracks) { it.jsonObject.libraryTrack() }
                 onProgress(tracks.size, null)
-                nextUrl = root["next"]?.jsonPrimitive?.content
+                nextUrl = root["next"]?.jsonPrimitive?.contentOrNull
             }
 
             if (tracks.isEmpty()) {
@@ -266,7 +266,7 @@ object AppleMusicPlaylistImporter {
             dataArray.mapNotNullTo(tracks) { it.jsonObject.libraryTrack() }
 
             onProgress(tracks.size, totalReported ?: tracks.size)
-            nextUrl = root["next"]?.jsonPrimitive?.content
+            nextUrl = root["next"]?.jsonPrimitive?.contentOrNull
         }
 
         if (tracks.isEmpty()) {

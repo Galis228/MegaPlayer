@@ -7,6 +7,7 @@ package com.megaplayer.android.models
 
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.playback.MusicQueueSnapshot
+import com.megaplayer.shared.playback.StoredPlaylistPage
 import com.megaplayer.shared.playback.StoredQueueSnapshotSerializer
 import com.megaplayer.shared.playback.hasSameStructure
 import com.megaplayer.shared.settings.Settings
@@ -63,6 +64,7 @@ data class PersistPlayerState(
     val radioQueueExplicitFeed: Boolean? = null,
     val revision: String? = null,
     val mixingOrigin: String? = null,
+    val playlistPage: StoredPlaylistPage? = null,
 ) : java.io.Serializable
 
 internal class PlaybackPersistenceWriter(

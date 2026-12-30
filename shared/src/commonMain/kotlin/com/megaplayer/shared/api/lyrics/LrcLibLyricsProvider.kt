@@ -14,6 +14,8 @@ import io.ktor.client.request.prepareGet
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlin.math.abs
 
 @Serializable
@@ -97,7 +99,11 @@ class LrcLibLyricsProvider(
                     if (knownDuration != null) parameter("duration", knownDuration / 1000)
                 }.readLyricsText(singleAttempt = singleAttempt) ?: return emptyList()
 
-        val response = json.decodeFromString<List<LrcLibResponse>>(responseText)
+        // One malformed record, such as a null duration, must not discard the other results.
+        val response =
+            json.decodeFromString<List<JsonElement>>(responseText).mapNotNull { record ->
+                runCatching { json.decodeFromJsonElement<LrcLibResponse>(record) }.getOrNull()
+            }
         val normTitle = MusicVideoMatcher.normalizeTitle(queryTitle)
         val coreTitle = MusicVideoMatcher.cleanCoreTitle(stripFeatAndDecorators(queryTitle))
         val normArtist = MusicVideoMatcher.normalizeName(artist)

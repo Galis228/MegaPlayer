@@ -83,8 +83,8 @@ class YouTubeYouViewModel(
 
     /** The history grows with every video, so it is asked for on each visit. */
     fun update(asked: Boolean = false) {
-        if (refreshing && !asked) return
         val key = YouTubeAccount.key
+        if (refreshing && !asked && key == account) return
         if (key != account) {
             history = emptyList()
             playlists = emptyList()

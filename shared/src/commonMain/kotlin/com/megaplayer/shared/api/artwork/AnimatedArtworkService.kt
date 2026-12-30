@@ -37,7 +37,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.io.encoding.Base64
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -651,6 +650,10 @@ class AnimatedArtworkService internal constructor(
                 val mp4Url =
                     try {
                         resolveBestVariant(motionVideo.url, resolution)
+                    } catch (_: TimeoutCancellationException) {
+                        // A slow playlist is a failed candidate, not a cancelled caller.
+                        currentCoroutineContext().ensureActive()
+                        continue
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {

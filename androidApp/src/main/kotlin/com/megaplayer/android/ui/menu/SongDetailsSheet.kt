@@ -13,12 +13,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import com.megaplayer.android.playback.PlayerConnection
+import com.megaplayer.android.ui.component.AdaptiveModalBottomSheet
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.share_song
 import com.megaplayer.shared.model.SongItem
-import com.megaplayer.shared.ui.components.ModalBottomSheet
 import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.menu.SongDetailsContent
 import com.megaplayer.shared.utils.ShareUrls
@@ -39,7 +39,7 @@ fun SongDetailsSheet(
     val currentVolume by playerConnection.volume.collectAsState()
     val context = LocalContext.current
     val shareText = stringResource(Res.string.share_song)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) {
+    AdaptiveModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) {
         SongDetailsContent(
             song = song,
             database = database,

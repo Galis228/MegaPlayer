@@ -209,6 +209,30 @@ class MlxParserTest {
     }
 
     @Test
+    fun newTranslationsReplaceTheLanguageOfTheOldOnes() {
+        fun mlx(language: String) =
+            """
+            [meta]
+            [song]
+            title=Song
+            translation_language=$language
+            [lyrics]
+            [00:01.000]Hello
+            [translatedLyrics]
+            [00:01.000]Old
+            """.trimIndent()
+
+        for ((language, expected) in listOf("zh" to "ru", "ru-RU" to "ru-RU")) {
+            val raw = mlx(language)
+            val lines = MlxParser.parseWithAnyTranslation(raw).lines
+            val document = MlxParser.parseWithAnyTranslation(MlxParser.withTranslations(raw, lines, listOf("Привет"), "ru"))
+            assertEquals(expected, document.song.translationLanguage)
+            assertEquals("Song", document.song.title)
+            assertEquals("Привет", document.lines.single().translatedText)
+        }
+    }
+
+    @Test
     fun jsonDocumentLimitMatchesDownloadLimit() {
         val mlx = """{"version":2,"lines":[{"startMs":1000,"endMs":2000,"text":"Line"}]}""".padEnd(8 * 1024 * 1024)
 
