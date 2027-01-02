@@ -42,6 +42,9 @@ internal class VideoPlayerRules(
     /** The screens that show the picture. One may appear before the other is gone. */
     private val viewers = mutableSetOf<Any>()
 
+    /** The same with the mini player and the small window, which have no room for the count. */
+    private val shown = mutableSetOf<Any>()
+
     fun start() {
         player.addListener(this)
         scope.launch { snapshotFlow { Settings.shared.videoRepeatMode }.collect { player.repeatMode = it.player } }
@@ -69,7 +72,15 @@ internal class VideoPlayerRules(
         update()
     }
 
-    private fun end(): VideoEnd {
+    fun setShown(
+        viewer: Any,
+        isShown: Boolean,
+    ) {
+        if (isShown) shown += viewer else shown -= viewer
+        update()
+    }
+
+    private fun end(seen: Boolean = viewers.isNotEmpty()): VideoEnd {
         val following = player.nextMediaItemIndex
         return videoEnd(
             sleeps = VideoSleepTimer.untilEnd,
@@ -77,17 +88,23 @@ internal class VideoPlayerRules(
             repeatMode = player.repeatMode,
             // A single video that repeats follows itself.
             hasNext = following != C.INDEX_UNSET && following != player.currentMediaItemIndex,
-            seen = viewers.isNotEmpty(),
+            seen = seen,
             countdownSeconds = Settings.shared.videoNextCountdownSeconds,
         )
     }
 
     /** Tells the player whether to wait at the end of the video. A count that has lost its reason ends without going on. */
     fun update() {
-        val end = end()
-        player.pauseAtEndOfMediaItems = end != VideoEnd.GO_ON
+        player.pauseAtEndOfMediaItems = end() != VideoEnd.GO_ON
         if (countdown.left == null) return
-        if (end == VideoEnd.COUNT_DOWN) next = player.getMediaItemAt(player.nextMediaItemIndex) else countdown.cancel()
+        // A video put into the mini player while it counts still goes on with the next one.
+        if (end(seen = shown.isNotEmpty()) ==
+            VideoEnd.COUNT_DOWN
+        ) {
+            next = player.getMediaItemAt(player.nextMediaItemIndex)
+        } else {
+            countdown.cancel()
+        }
     }
 
     /** Starts the next video. */

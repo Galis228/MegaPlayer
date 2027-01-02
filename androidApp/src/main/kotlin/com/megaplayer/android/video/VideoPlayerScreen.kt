@@ -184,6 +184,11 @@ internal fun PlayerScreen(
     var buffering by remember { mutableStateOf(player.playbackState == Player.STATE_BUFFERING) }
 
     val rules = remember(player) { VideoPlayerHolder.rules }
+    LifecycleStartEffect(rules) {
+        val viewer = Any()
+        rules?.setShown(viewer, true)
+        onStopOrDispose { rules?.setShown(viewer, false) }
+    }
     LifecycleStartEffect(rules, pictureOnly) {
         val viewer = Any()
         rules?.setSeen(viewer, !pictureOnly)
@@ -1096,7 +1101,14 @@ internal fun PlayerScreen(
             val sponsorsOnly = rememberSponsorsOnly(youTube?.id, failed = error != null)
             val next = rules?.next
             if (countdown != null && next != null) {
-                VideoCountdownOverlay(countdown, next, compact, onCancel = rules.countdown::cancel, onNow = rules::goOn)
+                VideoCountdownOverlay(
+                    countdown,
+                    next,
+                    compact,
+                    onCancel = rules.countdown::cancel,
+                    onNow = rules::goOn,
+                    onBack = host::onBack,
+                )
             }
 
             error?.let { code ->

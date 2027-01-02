@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -23,11 +24,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,7 +51,9 @@ import coil3.compose.AsyncImage
 import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.ui.components.Button
+import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.OutlinedButton
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 
 /** Covers the finished video and says what comes next and when. */
 @Composable
@@ -58,8 +63,10 @@ internal fun VideoCountdownOverlay(
     compact: Boolean,
     onCancel: () -> Unit,
     onNow: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scroll = rememberScrollState()
     Box(
         contentAlignment = Alignment.Center,
         modifier =
@@ -72,7 +79,13 @@ internal fun VideoCountdownOverlay(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 16.dp),
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            // Where all of it fits, a pull must reach the page under it.
+            modifier =
+                Modifier
+                    .verticalScroll(
+                        scroll,
+                        enabled = scroll.maxValue in 1..<Int.MAX_VALUE,
+                    ).padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -115,6 +128,17 @@ internal fun VideoCountdownOverlay(
                 }
                 Button(onClick = onNow) { Text("Смотреть сейчас") }
             }
+        }
+        // The button of the player is covered.
+        IconButton(
+            onClick = onBack,
+            modifier = Modifier.align(AbsoluteAlignment.TopLeft).then(if (compact) Modifier else Modifier.safeDrawingPadding()),
+        ) {
+            Icon(
+                if (compact) MegaPlayerIcons.Rounded.KeyboardArrowDown else MegaPlayerIcons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = if (compact) "Свернуть" else "Назад",
+                tint = Color.White,
+            )
         }
     }
 }

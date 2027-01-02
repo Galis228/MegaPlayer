@@ -55,6 +55,7 @@ class VideoCountdownTest {
     @Before
     fun show() {
         Settings.replaceSharedForTest(settings)
+        rules.setShown(screen, true)
         rules.setSeen(screen, true)
     }
 
@@ -99,11 +100,22 @@ class VideoCountdownTest {
     fun leavingTheScreenCancelsForGood() {
         end()
         pass(2)
+        rules.setShown(screen, false)
         rules.setSeen(screen, false)
         assertNull(rules.countdown.left)
+        rules.setShown(screen, true)
         rules.setSeen(screen, true)
         pass(60)
         assertEquals(emptyList<String>(), calls)
+    }
+
+    @Test
+    fun theMiniPlayerCountsOn() {
+        end()
+        pass(2)
+        rules.setSeen(screen, false)
+        pass(60)
+        assertEquals(listOf("seekToNextMediaItem", "play"), calls)
     }
 
     @Test
