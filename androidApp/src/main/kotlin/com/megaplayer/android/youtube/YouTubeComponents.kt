@@ -12,11 +12,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +30,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -57,6 +58,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +83,8 @@ import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
 import com.megaplayer.shared.ui.components.PlayerMenuPrimaryActions
 import com.megaplayer.shared.ui.components.PopupVisibility
+import com.megaplayer.shared.ui.components.SheetChoice
+import com.megaplayer.shared.ui.components.SheetChoices
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.listAppearance
 import com.megaplayer.shared.ui.components.pressEffect
@@ -360,38 +366,60 @@ private fun VideoMenu(
                 )
             }
         }
-        if (saving) DownloadSheet(video) { saving = false }
+        if (saving) {
+            DownloadSheet(
+                video,
+                onBack = {
+                    saving = false
+                    open = true
+                },
+            ) { saving = false }
+        }
     }
 }
 
 internal fun shareUrl(videoId: String) = "https://youtu.be/$videoId"
 
-/** A large card with the picture from edge to edge. */
+/** A large card with the picture from edge to edge, or [rounded] next to others. [note] replaces the views. */
 @Composable
 internal fun VideoCard(
     video: YouTubeVideo,
     actions: YouTubeActions,
     modifier: Modifier = Modifier,
     onHide: (() -> Unit)? = null,
+    rounded: Boolean = false,
+    /** False on the page of the channel itself. */
+    showChannel: Boolean = true,
+    progress: Float? = video.watched?.let { it / 100f },
+    note: String? = null,
 ) {
-    Column(modifier.listAppearance().clickable { actions.onVideo(video) }.padding(bottom = 18.dp)) {
+    val shape = if (rounded) RoundedCornerShape(12.dp) else RectangleShape
+    Column(
+        modifier
+            .listAppearance()
+            .clip(shape)
+            .clickable { actions.onVideo(video) }
+            .padding(bottom = 18.dp),
+    ) {
         Thumbnail(
             video.thumbnail,
             video.length,
-            RectangleShape,
+            shape,
             Modifier.fillMaxWidth(),
             live = video.isLive,
-            progress = video.watched?.let { it / 100f },
+            progress = progress,
         )
-        Row(Modifier.padding(start = 12.dp, top = 12.dp)) {
-            Avatar(
-                video.channel,
-                video.channelAvatar,
-                Modifier.size(40.dp).clickable(enabled = video.channelId != null, onClickLabel = "На канал") {
-                    video.channelId?.let { actions.onChannel(it, video.channel) }
-                },
-            )
-            Column(Modifier.weight(1f).padding(start = 12.dp, end = 4.dp)) {
+        Row(Modifier.padding(start = if (rounded) 4.dp else 12.dp, top = 12.dp)) {
+            if (showChannel) {
+                Avatar(
+                    video.channel,
+                    video.channelAvatar,
+                    Modifier.size(40.dp).clickable(enabled = video.channelId != null, onClickLabel = "На канал") {
+                        video.channelId?.let { actions.onChannel(it, video.channel) }
+                    },
+                )
+            }
+            Column(Modifier.weight(1f).padding(start = if (showChannel) 12.dp else 0.dp, end = 4.dp)) {
                 Text(
                     video.title,
                     style = MaterialTheme.typography.titleMedium,
@@ -400,7 +428,7 @@ internal fun VideoCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    listOf(video.channel, video.meta).filter(String::isNotBlank).joinToString(" · "),
+                    listOf(if (showChannel) video.channel else "", note ?: video.meta).filter(String::isNotBlank).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -469,7 +497,36 @@ private fun RowText(
 }
 
 @Composable
-private fun PlaylistRow(
+internal fun PlaylistCard(
+    playlist: YouTubePlaylist,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        modifier
+            .listAppearance()
+            .clip(shape)
+            .clickable(onClick = onClick)
+            .padding(bottom = 18.dp),
+    ) {
+        Thumbnail(playlist.thumbnail, playlist.count, shape, Modifier.fillMaxWidth())
+        Column(Modifier.padding(start = 4.dp, top = 10.dp, end = 4.dp)) {
+            Text(playlist.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                listOf(playlist.channel, "Плейлист").filter(String::isNotBlank).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 3.dp),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun PlaylistRow(
     playlist: YouTubePlaylist,
     onClick: () -> Unit,
 ) {
@@ -486,7 +543,7 @@ private fun PlaylistRow(
 }
 
 @Composable
-private fun ChannelCard(
+internal fun ChannelCard(
     channel: YouTubeChannel,
     onClick: () -> Unit,
 ) {
@@ -513,20 +570,39 @@ private fun ChannelCard(
     }
 }
 
-/** White "Подписаться", or the quiet "Вы подписаны" that asks before leaving the channel. */
+/**
+ * White "Подписаться", or the quiet "Вы подписаны" that asks before leaving the channel. With a bell it opens the choice of
+ * notifications instead; [compact] then leaves only the bell, for a row shared with the name of the channel.
+ */
 @Composable
 internal fun SubscribeButton(
     channel: YouTubeChannel,
     modifier: Modifier = Modifier,
+    compact: Boolean = true,
 ) {
     val context = LocalContext.current
     var asking by remember { mutableStateOf(false) }
-    if (YouTubeAccount.isSubscribed(channel)) {
+    var choosing by remember { mutableStateOf(false) }
+    val bell = YouTubeAccount.bell(channel)
+    if (bell != null) {
+        BellButton(bell.current, compact, modifier) { choosing = true }
+    } else if (YouTubeAccount.isSubscribed(channel)) {
         FilledTonalButton(onClick = { asking = true }, modifier = modifier) { Text("Вы подписаны", maxLines = 1) }
     } else {
         Button(onClick = { YouTubeAccount.setSubscribed(context, channel, true) }, modifier = modifier) {
             Text("Подписаться", maxLines = 1)
         }
+    }
+    PopupVisibility(choosing && bell != null) {
+        BellSheet(
+            channel = channel,
+            bell = bell,
+            onUnsubscribe = {
+                choosing = false
+                asking = true
+            },
+            onDismiss = { choosing = false },
+        )
     }
     if (asking) {
         AlertDialog(
@@ -545,6 +621,82 @@ internal fun SubscribeButton(
         )
     }
 }
+
+@Composable
+private fun BellButton(
+    level: YouTubeBellLevel?,
+    compact: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val state = "Вы подписаны. Уведомления: ${level?.title ?: "не выбрано"}"
+    FilledTonalButton(
+        onClick = onClick,
+        contentPadding = if (compact) PaddingValues(horizontal = 14.dp) else ButtonDefaults.ContentPadding,
+        modifier = modifier.heightIn(min = 48.dp).semantics { contentDescription = state },
+    ) {
+        Icon(level.icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        if (!compact) {
+            Text(
+                "Вы подписаны",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp).clearAndSetSemantics {},
+            )
+        }
+        Icon(MegaPlayerIcons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(20.dp))
+    }
+}
+
+@Composable
+private fun BellSheet(
+    channel: YouTubeChannel,
+    bell: YouTubeBell?,
+    onUnsubscribe: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    GroupSheet(
+        onDismissRequest = onDismiss,
+        title = "Уведомления канала",
+        supportingText = channel.name,
+        icon = bell?.current.icon,
+    ) {
+        SheetChoices(
+            options =
+                YouTubeBellLevel.entries.filter { it in bell?.commands.orEmpty() }.map { level ->
+                    SheetChoice(
+                        value = level,
+                        title = level.title,
+                        description = level.description,
+                        leading = { Icon(level.icon, contentDescription = null) },
+                    )
+                },
+            selected = bell?.current,
+        ) { level ->
+            YouTubeAccount.setBell(context, channel, level)
+            onDismiss()
+        }
+        PlayerMenuActionGroup(
+            listOf(
+                PlayerMenuAction(
+                    icon = MegaPlayerIcons.Outlined.PersonRemove,
+                    title = "Отписаться",
+                    destructive = true,
+                    onClick = onUnsubscribe,
+                ),
+            ),
+        )
+    }
+}
+
+private val YouTubeBellLevel?.icon: ImageVector
+    get() =
+        when (this) {
+            YouTubeBellLevel.All -> YouTubeIcons.BellActive
+            YouTubeBellLevel.Off -> YouTubeIcons.BellOff
+            YouTubeBellLevel.Personalized, null -> MegaPlayerIcons.Outlined.NotificationsNone
+        }
 
 /** A picture of a short video with its title and views over it. */
 @Composable
@@ -584,7 +736,7 @@ internal fun ShortCard(
 }
 
 @Composable
-private fun ShortsShelf(
+internal fun ShortsShelf(
     shorts: List<YouTubeShort>,
     actions: YouTubeActions,
 ) {
@@ -596,134 +748,99 @@ private fun ShortsShelf(
     }
 }
 
-/** The entries of [feed] with its shelf of short videos, then its progress, error or "nothing found" line. */
-internal fun LazyListScope.feedItems(
+/** The videos of [feed] next to the one being watched, as large cards, then its progress or error. */
+internal fun LazyListScope.relatedItems(
     feed: YouTubeFeed,
     actions: YouTubeActions,
-    largeVideos: Boolean = false,
-    emptyText: String = "Здесь пока ничего нет",
-    canHide: Boolean = false,
-    showChannel: Boolean = true,
-    /** Three to a row on the page of a channel, as in YouTube itself. */
-    shortsInRow: Int = 2,
-    filter: (YouTubeVideo) -> Boolean = { true },
 ) {
-    val all = feed.items.filter { it !is YouTubeVideo || filter(it) }
-    val shown = all.filter { it !is YouTubeShort }
-
     fun entries(list: List<YouTubeItem>) =
         items(list, key = { "${it::class.simpleName}:${it.id}" }, contentType = { it::class }) { item ->
             when (item) {
-                is YouTubeVideo -> {
-                    val hide = if (canHide) ({ feed.remove(item) }) else null
-                    if (largeVideos) {
-                        VideoCard(item, actions, onHide = hide)
-                    } else {
-                        VideoRow(item, actions, onHide = hide, showChannel = showChannel)
-                    }
-                }
+                is YouTubeVideo -> VideoCard(item, actions, onHide = { feed.remove(item) })
 
-                is YouTubeChannel -> {
-                    ChannelCard(item) { actions.onChannel(item.id, item.name) }
-                }
+                is YouTubeChannel -> ChannelCard(item) { actions.onChannel(item.id, item.name) }
 
-                is YouTubePlaylist -> {
-                    PlaylistRow(item) { actions.onPlaylist(item) }
-                }
+                is YouTubePlaylist -> PlaylistRow(item) { actions.onPlaylist(item) }
 
-                // Shown in rows below.
-                is YouTubeShort -> {
-                    Unit
-                }
-
-                // Only channels have these, and their page shows them itself.
-                is YouTubeTrailer, is YouTubeShelf, is YouTubePost -> {
-                    Unit
-                }
+                // These are not offered next to a video.
+                is YouTubeShort, is YouTubeTrailer, is YouTubeShelf, is YouTubePost -> Unit
             }
         }
-
-    fun shorts(list: List<YouTubeShort>) =
-        items(list.chunked(shortsInRow), key = { "Shorts:${it.first().id}" }) { row ->
-            val dense = shortsInRow > 2
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(if (dense) 4.dp else 8.dp),
-                modifier = Modifier.padding(horizontal = if (dense) 4.dp else 12.dp).padding(bottom = if (dense) 4.dp else 8.dp),
-            ) {
-                row.forEach { short ->
-                    ShortCard(short, { actions.onShort(short) }, Modifier.weight(1f), if (dense) 9f / 16f else 9f / 15f)
-                }
-                repeat(shortsInRow - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-    // A list of nothing but short videos was opened for them.
-    val hideShorts = Settings.shared.youtubeHideShorts
-    val shortVideos = if (hideShorts && shown.isNotEmpty()) emptyList() else all.filterIsInstance<YouTubeShort>()
-    val shelf = if (hideShorts) emptyList() else feed.shorts
-    if (shortVideos.isNotEmpty()) shorts(shortVideos)
+    val shelf = if (Settings.shared.youtubeHideShorts) emptyList() else feed.shorts
+    val isEmpty = feed.items.isEmpty() && shelf.isEmpty()
     val beforeShorts = if (shelf.isEmpty()) 0 else 1
-    entries(shown.take(beforeShorts))
+    entries(feed.items.take(beforeShorts))
     if (shelf.isNotEmpty()) item(key = "shorts") { ShortsShelf(shelf, actions) }
-    entries(shown.drop(beforeShorts))
-    feedState(feed, isEmpty = all.isEmpty() && shelf.isEmpty(), emptyText)
+    entries(feed.items.drop(beforeShorts))
+    // Alone in the list it must not hold the scroll position, or the loaded entries would appear above the screen.
+    item(key = if (isEmpty) "feed_empty" else "feed_state") { FeedState(feed, isEmpty, "Здесь пока ничего нет") }
 }
 
-internal fun LazyListScope.feedState(
+/** The last line of a list: its progress, its error or [emptyText]. */
+@Composable
+internal fun FeedState(
     feed: YouTubeFeed,
     isEmpty: Boolean,
     emptyText: String,
-) = // Alone in the list it must not hold the scroll position, or the loaded entries would appear above the screen.
-    item(key = if (isEmpty) "feed_empty" else "feed_state") {
-        when {
-            feed.loading -> {
-                Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
-            }
+) {
+    when {
+        feed.loading -> {
+            Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
+        }
 
-            feed.failed -> {
-                Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        if (feed.signedOut) {
-                            "YouTube не узнал ваш аккаунт. Выйдите и войдите заново во вкладке «Вы»."
-                        } else {
-                            "Не удалось загрузить. Проверьте интернет."
-                        },
-                        textAlign = TextAlign.Center,
-                    )
-                    TextButton(onClick = feed::retry) { Text("Повторить") }
-                }
-            }
-
-            isEmpty && !feed.hasMore -> {
+        feed.failed -> {
+            Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    emptyText,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (feed.signedOut) {
+                        "YouTube не узнал ваш аккаунт. Выйдите и войдите заново во вкладке «Вы»."
+                    } else {
+                        "Не удалось загрузить. Проверьте интернет."
+                    },
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(32.dp),
                 )
+                TextButton(onClick = feed::retry) { Text("Повторить") }
             }
         }
+
+        isEmpty && !feed.hasMore -> {
+            Text(
+                emptyText,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(32.dp),
+            )
+        }
     }
+}
 
 private const val MAX_FRUITLESS_PAGES = 3
 
-/** Loads the next page shortly before the end of the list comes into view. */
+/** So many entries before the end of a list its next page is asked for. */
+internal const val LOAD_BEFORE_END = 6
+
 @Composable
 internal fun LoadMoreEffect(
     state: LazyListState,
     feed: YouTubeFeed,
-    /** With a filter: how many entries match it. The search for more stops when several pages in a row bring none. */
-    matching: (() -> Int)? = null,
+) = LoadMoreNearEnd(state, feed, matching = null) {
+    val layout = state.layoutInfo
+    (layout.visibleItemsInfo.lastOrNull()?.index ?: 0) >= layout.totalItemsCount - LOAD_BEFORE_END
+}
+
+/** Loads the next page shortly before the end of the list comes into view; [nearEnd] is asked about the list of [state]. */
+@Composable
+internal fun LoadMoreNearEnd(
+    state: Any,
+    feed: YouTubeFeed,
+    matching: (() -> Int)?,
+    nearEnd: () -> Boolean,
 ) {
     LaunchedEffect(state, feed, matching) {
         var before = -1
         var fruitless = 0
         snapshotFlow {
-            val last =
-                state.layoutInfo.visibleItemsInfo
-                    .lastOrNull()
-                    ?.index ?: 0
             // A failed page waits for the button instead of being asked for on every scroll.
-            feed.hasMore && !feed.loading && !feed.failed && last >= state.layoutInfo.totalItemsCount - 6
+            feed.hasMore && !feed.loading && !feed.failed && nearEnd()
         }.collect { wanted ->
             if (!wanted) return@collect
             if (matching != null) {

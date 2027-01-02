@@ -18,12 +18,23 @@ internal fun calculateMiniPlayerInsets(
     navigationBottomInset: Dp,
     navigationConsumesSpace: Boolean,
     playerHeight: Dp,
-    playerBottomSpacing: Dp,
+    navigationSpacing: Dp,
 ): MiniPlayerInsets {
-    val bottomOffset = maxOf(systemBottomInset, navigationBottomInset) + playerBottomSpacing
+    val bottomOffset = maxOf(systemBottomInset, navigationBottomInset + navigationSpacing)
     val consumedInset = if (navigationConsumesSpace) navigationBottomInset else 0.dp
     return MiniPlayerInsets(
         bottomOffset = bottomOffset,
         contentBottomInset = (playerHeight + bottomOffset - consumedInset).coerceAtLeast(0.dp),
     )
 }
+
+/**
+ * How far a mini player with this [margin] stands from the bottom of the screen where no navigation bar is below it.
+ * The thin line for gestures leaves enough room by itself, the three buttons of Android do not.
+ */
+internal fun miniPlayerBottomGap(
+    systemBottomInset: Dp,
+    margin: Dp,
+): Dp = if (systemBottomInset > GestureLineInset) systemBottomInset + margin else maxOf(systemBottomInset, margin)
+
+private val GestureLineInset = 32.dp

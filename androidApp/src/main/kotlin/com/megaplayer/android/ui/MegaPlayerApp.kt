@@ -178,9 +178,10 @@ import com.megaplayer.android.ui.components.AccountMenu
 import com.megaplayer.android.ui.components.DesktopCaptionBar
 import com.megaplayer.android.ui.components.DesktopMiniPlayerHeight
 import com.megaplayer.android.ui.components.MiniPlayer
-import com.megaplayer.android.ui.components.MiniPlayerHeight
 import com.megaplayer.android.ui.components.calculateMiniPlayerInsets
 import com.megaplayer.android.ui.components.calculateNavigationContentInset
+import com.megaplayer.android.ui.components.miniPlayerBottomGap
+import com.megaplayer.android.ui.components.miniPlayerScrim
 import com.megaplayer.android.ui.components.shouldUseDesktopCaption
 import com.megaplayer.android.ui.components.shouldUseDesktopMiniPlayer
 import com.megaplayer.android.ui.player.AndroidPlayerPlatform
@@ -225,7 +226,6 @@ import com.megaplayer.android.update.GitHubRelease
 import com.megaplayer.android.utils.startActivitySafely
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.video.VideoLibraryActivity
-import com.megaplayer.android.video.VideoMiniPlayerHeight
 import com.megaplayer.android.video.VideoSheet
 import com.megaplayer.android.viewmodels.LibraryViewModel
 import com.megaplayer.android.viewmodels.PlaybackViewModel
@@ -248,6 +248,7 @@ import com.megaplayer.android.youtube.YouTubeWatchHistoryScreen
 import com.megaplayer.android.youtube.YouTubeYouLinks
 import com.megaplayer.android.youtube.YouTubeYouScreen
 import com.megaplayer.android.youtube.download.YouTubeDownloadsScreen
+import com.megaplayer.android.youtube.notifications.newVideo
 import com.megaplayer.android.youtube.rememberYouTubeActions
 import com.megaplayer.android.youtube.startTab
 import com.megaplayer.android.youtube.visibleSections
@@ -296,6 +297,8 @@ import com.megaplayer.shared.settings.ResumeOnOpenMode
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.defaultOpenTabRoot
 import com.megaplayer.shared.settings.defaultOpenTabScreen
+import com.megaplayer.shared.settings.musicMiniLook
+import com.megaplayer.shared.settings.videoMiniLook
 import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.state.UploadNotificationState
@@ -747,7 +750,7 @@ fun MegaPlayerApp(
         val snackbarHostState = remember { SnackbarHostState() }
         HiddenHomeItemsSnackbar(snackbarHostState)
         UnavailableSongSnackbar(snackbarHostState)
-        YouTubeSyncSnackbar(snackbarHostState)
+        if (inMusic) YouTubeSyncSnackbar(snackbarHostState)
         PlaylistCollaborationDialogs(database)
         LyricsTranslationSnackbar(snackbarHostState, playerViewModel.lyricsTranslationFailures)
         PlaylistSaveFeedback(snackbarHostState)
@@ -918,31 +921,39 @@ fun MegaPlayerApp(
             )
         val hasBottomNavigation = navigationSuiteType.isNavigationBar
         val navigationBottomInset = if (hasBottomNavigation) navigationBarContentInset else 0.dp
-        val miniPlayerHeight = if (useDesktopMiniPlayer) DesktopMiniPlayerHeight else MiniPlayerHeight
-        val barHeight = if (shouldRenderVideoBar) VideoMiniPlayerHeight else miniPlayerHeight
+        val musicMiniLook = Settings.shared.musicMiniLook()
+        val videoMiniLook = Settings.shared.videoMiniLook()
+        val miniPlayerHeight = if (useDesktopMiniPlayer) DesktopMiniPlayerHeight else musicMiniLook.heightDp.dp
+        val miniPlayerMargin = if (useDesktopMiniPlayer) 0.dp else musicMiniLook.marginDp.dp
+        val barHeight = if (shouldRenderVideoBar) videoMiniLook.heightDp.dp else miniPlayerHeight
+        val barMargin = if (shouldRenderVideoBar) videoMiniLook.marginDp.dp else miniPlayerMargin
+        val cutoutBottomPadding = derivedInset(displayCutout) { displayCutout.getBottom(this).toDp() }
+        val bottomEdge = maxOf(navigationBarBottomPadding, cutoutBottomPadding)
+        val miniPlayerGap = if (useDesktopMiniPlayer) safeBottomPadding else miniPlayerBottomGap(bottomEdge, miniPlayerMargin)
+        val barGap = if (shouldRenderVideoBar) miniPlayerBottomGap(bottomEdge, barMargin) else miniPlayerGap
         val miniPlayerInsets =
             calculateMiniPlayerInsets(
-                systemBottomInset = if (shouldRenderBar) safeBottomPadding else navigationBarBottomPadding,
+                systemBottomInset = if (shouldRenderBar) barGap else navigationBarBottomPadding,
                 navigationBottomInset = navigationBottomInset,
                 navigationConsumesSpace = hasBottomNavigation,
                 playerHeight = if (shouldRenderBar) barHeight else 0.dp,
-                playerBottomSpacing = 0.dp,
+                navigationSpacing = if (shouldRenderBar) barMargin else 0.dp,
             )
         // The song's sheet keeps its place under a collapsed video, otherwise it would count as half open.
         val miniPlayerCollapsedBound =
             if (!hasMedia || shouldHideMiniPlayerForIme) {
                 0.dp
             } else {
-                miniPlayerHeight + maxOf(safeBottomPadding, navigationBottomInset)
+                miniPlayerHeight + maxOf(miniPlayerGap, navigationBottomInset + miniPlayerMargin)
             }
 
         val hiddenMiniPlayerContentInset =
             if (shouldRenderBar) {
-                barHeight + safeBottomPadding
+                barHeight + barGap
             } else {
                 navigationBarBottomPadding
             }
-        val visibleMiniPlayerContentInset = if (shouldRenderBar) barHeight else 0.dp
+        val visibleMiniPlayerContentInset = if (shouldRenderBar) barHeight + barMargin else 0.dp
         val miniPlayerTargetContentInset =
             maxOf(
                 if (hasBottomNavigation && shouldShowNavigationBar) {
@@ -1225,6 +1236,16 @@ fun MegaPlayerApp(
                         }
                         if (intent.action == MainActivity.ACTION_VIDEO) {
                             InAppVideo.expand()
+                            onIncomingIntentConsumed(intent)
+                            return@LaunchedEffect
+                        }
+                        if (intent.action == MainActivity.ACTION_NEW_VIDEO) {
+                            intent.newVideo()?.let { video ->
+                                pendingOpenPlayer = false
+                                if (hasMedia) playerBottomSheetState.collapseSoft()
+                                playerConnection.pausePlayback()
+                                InAppVideo.open(context, listOf(video))
+                            }
                             onIncomingIntentConsumed(intent)
                             return@LaunchedEffect
                         }
@@ -1844,17 +1865,45 @@ fun MegaPlayerApp(
                             }
                         }
 
+                        val barShown =
+                            animateFloatAsState(
+                                targetValue = if (shouldRenderBar && !useDesktopMiniPlayer) 1f else 0f,
+                                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                                label = "miniPlayerScrim",
+                            )
+                        val barOpacity = if (shouldRenderVideoBar) videoMiniLook.opacityPercent else musicMiniLook.opacityPercent
+                        val barCorner = if (shouldRenderVideoBar) videoMiniLook.cornerDp.dp else musicMiniLook.cornerDp.dp
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .zIndex(0.5f)
+                                .graphicsLayer { alpha = if (immersiveContent.value) 0f else barShown.value }
+                                .miniPlayerScrim(
+                                    color = MaterialTheme.colorScheme.surface,
+                                    sides = horizontalSystemBars,
+                                    startPadding = miniPlayerRailPadding,
+                                    navigationInset = navigationBottomInset,
+                                    cardBottom = {
+                                        barGap + (miniPlayerInsets.bottomOffset - barGap) * navigationVisibilityProgress.value
+                                    },
+                                    cardHeight = barHeight,
+                                    cardMargin = barMargin,
+                                    cardCorner = barCorner,
+                                    seeThrough = barOpacity < 100,
+                                ),
+                        )
+
                         VideoSheet(
                             actions = rememberYouTubeActions(navigator),
                             collapsedBottom = {
-                                val hidden = safeBottomPadding
                                 if (shouldHideMiniPlayerForIme) {
                                     // Below the screen, out of the way of the keyboard.
-                                    -VideoMiniPlayerHeight
+                                    -(videoMiniLook.heightDp + videoMiniLook.marginDp).dp
                                 } else {
-                                    hidden + (miniPlayerInsets.bottomOffset - hidden) * navigationVisibilityProgress.value
+                                    barGap + (miniPlayerInsets.bottomOffset - barGap) * navigationVisibilityProgress.value
                                 }
                             },
+                            navigationWidth = miniPlayerRailPadding,
                             modifier = Modifier.zIndex(50f),
                         )
 
@@ -2015,7 +2064,7 @@ fun MegaPlayerApp(
                                             bottom =
                                                 16.dp +
                                                     if (shouldRenderVideoBar) {
-                                                        VideoMiniPlayerHeight + miniPlayerInsets.bottomOffset
+                                                        barHeight + miniPlayerInsets.bottomOffset
                                                     } else {
                                                         miniPlayerCollapsedBound
                                                     },

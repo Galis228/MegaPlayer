@@ -84,14 +84,7 @@ internal fun SettingsUiRegistry.sectionSummary(page: SettingsPageId): String? {
             val quality =
                 settings.videoQualityWifi.takeIf { it > 0 }?.let { "${it}p" }
                     ?: stringResource(Res.string.audio_quality_auto).lowercase()
-            stringResource(
-                if (item(page, "youtubeSponsorBlock")?.checked == true) {
-                    Res.string.settings_summary_video_skip_on
-                } else {
-                    Res.string.settings_summary_video_skip_off
-                },
-                quality,
-            )
+            stringResource(Res.string.settings_summary_video, quality, speedLabel(settings.videoDefaultSpeed))
         }
 
         SettingsPageId.CAPTIONS -> {
@@ -135,18 +128,11 @@ private fun Settings.enabledGestureCount(): Int =
     listOf(
         videoGestureDoubleTapSeek,
         videoGestureDoubleTapPause,
-        videoGestureBrightness,
-        videoGestureVolume,
         videoGestureSwipeSeek,
         videoGestureLongPressSpeed,
         videoGestureSwipeDownMinimize,
         videoGestureSwipeUpFullscreen,
         videoGesturePinchZoom,
-        videoMiniSwipeExpand,
-        videoMiniSwipeClose,
-        miniPlayerSwipeTracks,
-        miniPlayerSwipeExpand,
-        miniPlayerSwipeDismiss,
         playerGestureDoubleTapSeek,
         playerGestureSwipeDownCollapse,
         swipeThumbnail,

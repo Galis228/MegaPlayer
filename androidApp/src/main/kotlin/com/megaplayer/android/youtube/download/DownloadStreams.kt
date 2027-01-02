@@ -1,6 +1,7 @@
 package com.megaplayer.android.youtube.download
 
 import com.megaplayer.android.playback.decodableVideoHeight
+import com.megaplayer.android.youtube.pictureSizes
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
 import com.megaplayer.shared.playback.findPlaybackHttpStatusCode
@@ -27,8 +28,8 @@ internal class DownloadStreams(
     /** What can be chosen for the video. */
     suspend fun options(videoId: String): List<DownloadOption> {
         val resource = look(videoId, hints(videoId, MAX_HEIGHT), refresh = false)
-        val facts = resource.facts()
-        return downloadOptions(facts.copy(heights = facts.heights.filter { decodableVideoHeight(it) >= it }))
+        return downloadOptions(resource.facts())
+            .filter { option -> option.step == null || decodableVideoHeight(option.step) >= option.step }
     }
 
     suspend fun plan(
@@ -40,10 +41,12 @@ internal class DownloadStreams(
         val hints = hints(videoId, height)
         val resource = look(videoId, hints, refresh)
         val sources = resource.sources(wantVideo = height != null, saved)
+        val taken = resource.pickedVideo(saved)?.selectedVideoHeight ?: resource.videoHeight
         return DownloadPlan(
             sources = sources,
             durationMs = resource.durationMs,
-            height = resource.pickedVideo(saved)?.selectedVideoHeight ?: resource.videoHeight,
+            height = taken,
+            step = taken?.let(resource.pictureSizes()::stepOf),
         ) { error, moved -> report(resource, hints, error, moved) }
     }
 
@@ -130,6 +133,7 @@ internal fun PlaybackResource.facts(): StreamFacts {
         // One file with everything in it has no sound of its own.
         audioBytes = if (videoUrl == url) 0 else audio,
         durationMs = durationMs,
+        stepOf = pictureSizes()::stepOf,
     )
 }
 

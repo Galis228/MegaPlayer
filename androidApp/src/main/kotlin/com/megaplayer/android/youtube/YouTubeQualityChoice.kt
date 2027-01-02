@@ -13,7 +13,7 @@ internal object YouTubeQualityChoice {
         PlaybackNetworkStateStore.current.isCellular ||
             context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true
 
-    /** The chosen height; null picks one by the connection speed. */
+    /** The chosen quality; null picks one by the connection speed. */
     fun maxHeight(mobile: Boolean): Int? =
         (if (mobile) Settings.shared.videoQualityMobile else Settings.shared.videoQualityWifi).takeIf { it > 0 }
 

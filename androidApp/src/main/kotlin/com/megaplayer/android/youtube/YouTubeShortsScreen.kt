@@ -89,6 +89,7 @@ import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.ui.component.LocalAppHeaderState
 import com.megaplayer.android.ui.theme.DarkStatusBarEffect
 import com.megaplayer.android.utils.shareText
+import com.megaplayer.android.video.AudioTrackOptions
 import com.megaplayer.android.video.CaptionOptions
 import com.megaplayer.android.video.InAppVideo
 import com.megaplayer.android.video.OptionPage
@@ -97,6 +98,7 @@ import com.megaplayer.android.video.ShortCaptions
 import com.megaplayer.android.video.SpeedOptions
 import com.megaplayer.android.video.VideoPlayback
 import com.megaplayer.android.video.VideoSeekState
+import com.megaplayer.android.video.audioTrackAction
 import com.megaplayer.android.video.formatDuration
 import com.megaplayer.android.video.isGoing
 import com.megaplayer.android.video.qualityTitle
@@ -114,7 +116,6 @@ import com.megaplayer.shared.ui.components.SheetChoice
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -308,6 +309,7 @@ private fun ShortsFeed(
         }
     }
     LaunchedEffect(shorts) {
+        YouTubeStreams.expectTall(shorts.map { it.id })
         val items = shorts.drop(player.mediaItemCount).map { it.toVideo().toMediaItem() }
         if (player.mediaItemCount == 0) {
             player.setMediaItems(items, pager.settledPage.coerceIn(items.indices), 0L)
@@ -501,7 +503,7 @@ private fun ShortPage(
                 }
 
                 playback.buffering -> {
-                    LoadingIndicator(color = Color.White, modifier = Modifier.align(Alignment.Center))
+                    ShortLoading(Modifier.align(Alignment.Center))
                 }
             }
         }
@@ -560,6 +562,29 @@ private fun ShortPage(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottom),
             )
         }
+    }
+}
+
+private const val LOADING_SHOWN_AFTER_MS = 500L
+
+/** Shown by itself when the video stops to load; a moment of it is not worth a sign. */
+@Composable
+private fun ShortLoading(modifier: Modifier = Modifier) {
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(LOADING_SHOWN_AFTER_MS)
+        shown = true
+    }
+    if (!shown) return
+    // The dark circle keeps it visible over a bright picture.
+    Box(
+        modifier
+            .size(72.dp)
+            .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+            .semantics { contentDescription = "Видео загружается" },
+        contentAlignment = Alignment.Center,
+    ) {
+        LoadingIndicator(color = Color.White, modifier = Modifier.size(48.dp))
     }
 }
 
@@ -690,7 +715,7 @@ private fun ShortButtons(
     }
 }
 
-private enum class ShortSetting { Quality, Speed, Captions, End }
+private enum class ShortSetting { Quality, Speed, Captions, Voice, End }
 
 @kotlin.OptIn(ExperimentalMaterial3Api::class)
 @OptIn(UnstableApi::class)
@@ -704,7 +729,7 @@ private fun ShortSettings(
     val context = LocalContext.current
     var opened by remember { mutableStateOf<ShortSetting?>(null) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) {
-        NavigationBackHandler(enabled = opened != null) { opened = null }
+        val back = { opened = null }
         when (opened) {
             null -> {
                 GroupSheetContent(
@@ -726,7 +751,8 @@ private fun ShortSettings(
                         ),
                     )
                     PlayerMenuActionGroup(
-                        listOf(
+                        listOfNotNull(
+                            audioTrackAction(videoId) { opened = ShortSetting.Voice },
                             PlayerMenuAction(
                                 MegaPlayerIcons.Outlined.Repeat,
                                 "Когда ролик кончился",
@@ -744,6 +770,7 @@ private fun ShortSettings(
                     icon = MegaPlayerIcons.Outlined.Repeat,
                     options = ShortsEndAction.entries.map { SheetChoice(it, endName(it)) },
                     selected = Settings.shared.shortsEndAction,
+                    onBack = back,
                 ) {
                     Settings.shared.shortsEndAction = it
                     opened = null
@@ -751,7 +778,7 @@ private fun ShortSettings(
             }
 
             ShortSetting.Quality -> {
-                QualityOptions(videoId) {
+                QualityOptions(videoId, back) {
                     VideoPlayback.reloadStreams(player)
                     // The next video may be open already, with the old quality.
                     val next = player.currentMediaItemIndex + 1
@@ -761,14 +788,21 @@ private fun ShortSettings(
             }
 
             ShortSetting.Speed -> {
-                SpeedOptions(playback.speed) {
+                SpeedOptions(playback.speed, back) {
                     player.setPlaybackSpeed(it)
                     playback.speed = it
                 }
             }
 
+            ShortSetting.Voice -> {
+                AudioTrackOptions(videoId, back) {
+                    VideoPlayback.reloadStreams(player)
+                    onDismiss()
+                }
+            }
+
             ShortSetting.Captions -> {
-                CaptionOptions(videoId, onDismiss)
+                CaptionOptions(videoId, back, onDismiss)
             }
         }
     }

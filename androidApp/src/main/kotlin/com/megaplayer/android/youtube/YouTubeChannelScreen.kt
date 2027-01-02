@@ -18,9 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,7 +27,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -262,12 +260,12 @@ fun YouTubeChannelScreen(
             },
         )
         if (viewModel.tabs.isEmpty()) {
-            LazyColumn(contentPadding = listPadding(), modifier = Modifier.fillMaxSize()) {
-                item(key = "header") { top() }
+            FeedGrid(rememberLazyGridState(), listPadding()) { layout ->
+                fullLine("header") { top() }
                 if (viewModel.start.failed) {
                     feedState(viewModel.start, isEmpty = true, "Здесь пока ничего нет")
                 } else {
-                    item(key = "placeholder") { ChannelPlaceholder(tab = null) }
+                    fullLine("placeholder") { ChannelPlaceholder(tab = null, layout) }
                 }
             }
         } else {
@@ -295,7 +293,7 @@ private fun ChannelTabsContent(
     val start = tabs.indexOfFirst { it.tab == viewModel.page?.selected }.coerceAtLeast(0)
     val pager = rememberPagerState(initialPage = start) { tabs.size }
     // Kept here and not in the pages, because the header scrolls the list of the current page.
-    val lists = tabs.map { state -> key(state.tab) { rememberLazyListState() } }
+    val lists = tabs.map { state -> key(state.tab) { rememberLazyGridState() } }
     LaunchedEffect(pager, tabs) {
         snapshotFlow { pager.targetPage }.collect { index -> tabs.getOrNull(index)?.let(viewModel::open) }
     }
@@ -353,30 +351,30 @@ private fun ChannelTabsContent(
 @Composable
 private fun ChannelTabList(
     state: YouTubeChannelTabState,
-    listState: LazyListState,
+    listState: LazyGridState,
     actions: YouTubeActions,
     tabs: ChannelTabs,
     onSort: (Int) -> Unit,
 ) {
     val feed = state.feed
     LoadMoreEffect(listState, feed)
-    LazyColumn(state = listState, contentPadding = listPadding(), modifier = Modifier.fillMaxSize()) {
+    FeedGrid(listState, listPadding()) { layout ->
         if (state.sorts.size > 1) {
-            item(key = "sorts") {
+            fullLine("sorts") {
                 PillChips(state.sorts.map { it.title }, state.sort, onSort, Modifier.padding(vertical = 4.dp))
             }
         }
         when {
             !state.opened || (feed.loading && feed.items.isEmpty()) -> {
-                item(key = "placeholder") { ChannelPlaceholder(state.tab) }
+                fullLine("placeholder") { ChannelPlaceholder(state.tab, layout) }
             }
 
             state.tab == YouTubeChannelTab.Home || state.tab == YouTubeChannelTab.Posts -> {
-                channelItems(feed, actions, tabs)
+                channelItems(feed, actions, tabs, layout)
             }
 
             else -> {
-                feedItems(feed, actions, showChannel = false, shortsInRow = 3)
+                feedItems(feed, actions, layout, showChannel = false, denseShorts = true)
             }
         }
     }
@@ -475,7 +473,7 @@ private fun ChannelHeader(
                 }
             }
         }
-        SubscribeButton(page.channel, Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        SubscribeButton(page.channel, Modifier.fillMaxWidth().padding(vertical = 8.dp), compact = false)
     }
 }
 
@@ -585,7 +583,6 @@ class YouTubePlaylistViewModel(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun YouTubePlaylistScreen(
     playlistId: String,
@@ -594,34 +591,18 @@ fun YouTubePlaylistScreen(
     onBack: () -> Unit,
     viewModel: YouTubePlaylistViewModel = viewModel(key = "youtube-playlist-$playlistId") { YouTubePlaylistViewModel(playlistId) },
 ) {
-    val listState = rememberLazyListState()
+    val listState = rememberLazyGridState()
     LoadMoreEffect(listState, viewModel.feed)
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(viewModel.title.ifBlank { title }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, "Назад") }
+    YouTubeTitledPage(viewModel.title.ifBlank { title }, onBack) { padding ->
+        // The rest of the playlist plays after the chosen video.
+        val queued =
+            YouTubeActions(
+                onVideo = { video ->
+                    val videos = viewModel.feed.items.filterIsInstance<YouTubeVideo>()
+                    actions.onQueue(videos, videos.indexOfFirst { it.id == video.id })
                 },
+                onChannel = actions.onChannel,
             )
-        },
-    ) { padding ->
-        LazyColumn(
-            state = listState,
-            contentPadding =
-                PaddingValues(top = padding.calculateTopPadding(), bottom = LocalMiniPlayerBottomInset.current + 16.dp),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            // The rest of the playlist plays after the chosen video.
-            val queued =
-                YouTubeActions(
-                    onVideo = { video ->
-                        val videos = viewModel.feed.items.filterIsInstance<YouTubeVideo>()
-                        actions.onQueue(videos, videos.indexOfFirst { it.id == video.id })
-                    },
-                    onChannel = actions.onChannel,
-                )
-            feedItems(viewModel.feed, queued)
-        }
+        FeedGrid(listState, padding) { layout -> feedItems(viewModel.feed, queued, layout) }
     }
 }

@@ -4,7 +4,7 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.megaplayer.shared.model.SongItem
+import com.megaplayer.shared.ui.mobile.PlaylistAdder
 
 /** Includes the area below the mini player without adding Scaffold padding. */
 val LocalMiniPlayerBottomInset: ProvidableCompositionLocal<Dp> = compositionLocalOf { 0.dp }
@@ -16,5 +16,5 @@ val LocalPlayerExpanded: ProvidableCompositionLocal<Boolean> = compositionLocalO
 val LocalPlayerExpandedOrExpanding: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
 
 /** Requires the app-root provider; reading outside it fails. */
-val LocalPlaylistAdder: ProvidableCompositionLocal<(List<SongItem>) -> Unit> =
+val LocalPlaylistAdder: ProvidableCompositionLocal<PlaylistAdder> =
     compositionLocalOf { error("LocalPlaylistAdder was not provided") }

@@ -35,6 +35,11 @@ internal class MobilePlaylistWorkflow(
     val song: SongItem? get() = songs.firstOrNull()
     val prompt = PlaylistDuplicatePrompt()
     private lateinit var save: PlaylistSave
+
+    /** Leads to the menu the chooser was opened from. */
+    var onBack by mutableStateOf<(() -> Unit)?>(null)
+        private set
+    private var onClosed: (() -> Unit)? = null
     var creating by mutableStateOf(false)
         private set
     val name = TextFieldState()
@@ -62,8 +67,18 @@ internal class MobilePlaylistWorkflow(
 
     fun select(song: SongItem) = select(listOf(song))
 
-    fun select(songs: List<SongItem>) {
-        if (busy) return
+    fun select(
+        songs: List<SongItem>,
+        onBack: (() -> Unit)? = null,
+        onClosed: (() -> Unit)? = null,
+    ) {
+        // The chooser stays with the songs it is busy with, and the menu must not wait for it.
+        if (busy) {
+            onClosed?.invoke()
+            return
+        }
+        this.onBack = onBack
+        this.onClosed = onClosed
         this.songs = songs.toList()
         save = PlaylistSave(database)
         selectedPlaylists = emptyList()
@@ -76,9 +91,23 @@ internal class MobilePlaylistWorkflow(
 
     fun dismissSong() {
         if (!busy) {
-            songs = emptyList()
             failed = false
+            close()
         }
+    }
+
+    fun goBack() {
+        if (busy) return
+        val back = onBack
+        onClosed = null
+        dismissSong()
+        back?.invoke()
+    }
+
+    private fun close() {
+        songs = emptyList()
+        onClosed?.invoke()
+        onClosed = null
     }
 
     fun showCreate() {
@@ -190,7 +219,7 @@ internal class MobilePlaylistWorkflow(
             if (!applyRemovals || failedIds.isEmpty()) {
                 if (destinations.isNotEmpty()) submit()
                 selectedPlaylists = emptyList()
-                if (removals.isEmpty()) songs = emptyList()
+                if (removals.isEmpty()) close()
             }
         } catch (error: CancellationException) {
             currentCoroutineContext().ensureActive()
@@ -251,11 +280,25 @@ internal fun rememberMobilePlaylistWorkflow(
         )
     }
 
+/** Opens the chooser of playlists. A menu that opens it with a way back stays composed and hidden until [open] reports its end. */
+class PlaylistAdder internal constructor(
+    private val select: (List<SongItem>, (() -> Unit)?, (() -> Unit)?) -> Unit,
+) : (List<SongItem>) -> Unit {
+    override fun invoke(songs: List<SongItem>) = select(songs, null, null)
+
+    /** One of the two is called: [onBack] by the arrow or the system Back, [onClosed] in any other case. */
+    fun open(
+        songs: List<SongItem>,
+        onBack: () -> Unit,
+        onClosed: () -> Unit,
+    ) = select(songs, onBack, onClosed)
+}
+
 @Composable
-fun rememberSongsPlaylistAdder(database: MusicDatabase): (List<SongItem>) -> Unit {
+fun rememberSongsPlaylistAdder(database: MusicDatabase): PlaylistAdder {
     val workflow = rememberMobilePlaylistWorkflow(database, rememberCoroutineScope())
     if (workflow.song != null || workflow.creating) {
         MobilePlaylistActions(workflow, database)
     }
-    return remember(workflow) { workflow::select }
+    return remember(workflow) { PlaylistAdder(workflow::select) }
 }

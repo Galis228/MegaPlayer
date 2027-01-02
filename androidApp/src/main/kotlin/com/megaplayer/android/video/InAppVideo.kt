@@ -51,6 +51,13 @@ object InAppVideo {
         return true
     }
 
+    /** Puts the video that was open the last time into the bar, paused. */
+    internal fun restore(context: Context) {
+        if (visible || !VideoPlayback.restore(context)) return
+        expanded = false
+        visible = true
+    }
+
     fun expand() {
         if (visible) expanded = true
     }
@@ -69,8 +76,15 @@ object InAppVideo {
         visible = false
     }
 
-    /** Ends the video that is shown here. */
+    /** Ends the video that is shown here, for good. */
     fun close(context: Context) {
+        if (!visible) return
+        leave(context)
+        VideoSession.clear(context)
+    }
+
+    /** The app is closed, not the video: it waits in the bar for the next time. */
+    internal fun leave(context: Context) {
         if (!visible) return
         hide()
         VideoPlayback.saveProgress(context)

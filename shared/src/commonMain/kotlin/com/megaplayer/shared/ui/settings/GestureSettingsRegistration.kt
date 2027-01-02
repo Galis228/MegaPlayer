@@ -18,12 +18,8 @@ import com.megaplayer.shared.generated.resources.gestures_between_sections
 import com.megaplayer.shared.generated.resources.gestures_between_tabs
 import com.megaplayer.shared.generated.resources.gestures_big_player
 import com.megaplayer.shared.generated.resources.gestures_double_tap
-import com.megaplayer.shared.generated.resources.gestures_levels
 import com.megaplayer.shared.generated.resources.gestures_library_pinch
-import com.megaplayer.shared.generated.resources.gestures_mini_dismiss
-import com.megaplayer.shared.generated.resources.gestures_mini_expand
 import com.megaplayer.shared.generated.resources.gestures_mini_player
-import com.megaplayer.shared.generated.resources.gestures_mini_tracks
 import com.megaplayer.shared.generated.resources.gestures_music_seek_step
 import com.megaplayer.shared.generated.resources.gestures_music_sensitivity
 import com.megaplayer.shared.generated.resources.gestures_player_swipe_down
@@ -50,23 +46,18 @@ import com.megaplayer.shared.generated.resources.gestures_tab_video
 import com.megaplayer.shared.generated.resources.gestures_title
 import com.megaplayer.shared.generated.resources.gestures_transitions
 import com.megaplayer.shared.generated.resources.gestures_video_accumulate_description
-import com.megaplayer.shared.generated.resources.gestures_video_brightness
 import com.megaplayer.shared.generated.resources.gestures_video_double_tap_pause
 import com.megaplayer.shared.generated.resources.gestures_video_double_tap_seek
 import com.megaplayer.shared.generated.resources.gestures_video_long_press
 import com.megaplayer.shared.generated.resources.gestures_video_long_press_speed
-import com.megaplayer.shared.generated.resources.gestures_video_mini_close
-import com.megaplayer.shared.generated.resources.gestures_video_mini_expand
 import com.megaplayer.shared.generated.resources.gestures_video_pinch
 import com.megaplayer.shared.generated.resources.gestures_video_seek_span
 import com.megaplayer.shared.generated.resources.gestures_video_seek_step
-import com.megaplayer.shared.generated.resources.gestures_video_sensitivity
-import com.megaplayer.shared.generated.resources.gestures_video_swap_sides
 import com.megaplayer.shared.generated.resources.gestures_video_swipe_down
 import com.megaplayer.shared.generated.resources.gestures_video_swipe_seek
 import com.megaplayer.shared.generated.resources.gestures_video_swipe_up
-import com.megaplayer.shared.generated.resources.gestures_video_volume
 import com.megaplayer.shared.generated.resources.gestures_window
+import com.megaplayer.shared.generated.resources.mini_player_page_subtitle
 import com.megaplayer.shared.generated.resources.percent_symbol
 import com.megaplayer.shared.generated.resources.settings_swipe_sensitivity_summary
 import com.megaplayer.shared.settings.Settings
@@ -129,32 +120,6 @@ internal fun SettingsUiRegistryBuilder.registerGestureSettings(host: SharedSetti
                 checked = settings.videoGestureDoubleTapPause,
             ) { settings.videoGestureDoubleTapPause = it }
         }
-        group("videoLevels", stringResource(Res.string.gestures_levels), tab = VIDEO_GESTURES) {
-            switch(
-                id = "videoGestureBrightness",
-                title = stringResource(Res.string.gestures_video_brightness),
-                checked = settings.videoGestureBrightness,
-            ) { settings.videoGestureBrightness = it }
-            switch(
-                id = "videoGestureVolume",
-                title = stringResource(Res.string.gestures_video_volume),
-                checked = settings.videoGestureVolume,
-            ) { settings.videoGestureVolume = it }
-            switch(
-                id = "videoGestureSwapSides",
-                title = stringResource(Res.string.gestures_video_swap_sides),
-                checked = settings.videoGestureSwapSides,
-            ) { settings.videoGestureSwapSides = it }
-            inlineSlider(
-                id = "videoGestureVerticalSensitivity",
-                title = stringResource(Res.string.gestures_video_sensitivity),
-                valueLabel = "${settings.videoGestureVerticalSensitivity.roundToInt()}${stringResource(Res.string.percent_symbol)}",
-                value = settings.videoGestureVerticalSensitivity,
-                defaultValue = settings.defaultValue(settings::videoGestureVerticalSensitivity),
-                range = 50f..200f,
-                steps = 14,
-            ) { settings.videoGestureVerticalSensitivity = it }
-        }
         group("videoSeekAndSpeed", stringResource(Res.string.gestures_seek_and_speed), tab = VIDEO_GESTURES) {
             switch(
                 id = "videoGestureSwipeSeek",
@@ -205,31 +170,12 @@ internal fun SettingsUiRegistryBuilder.registerGestureSettings(host: SharedSetti
             ) { settings.videoGesturePinchZoom = it }
         }
         group("miniPlayerGestures", stringResource(Res.string.gestures_mini_player), tab = PLAYER_GESTURES) {
-            switch(
-                id = "miniPlayerSwipeTracks",
-                title = stringResource(Res.string.gestures_mini_tracks),
-                checked = settings.miniPlayerSwipeTracks,
-            ) { settings.miniPlayerSwipeTracks = it }
-            switch(
-                id = "miniPlayerSwipeExpand",
-                title = stringResource(Res.string.gestures_mini_expand),
-                checked = settings.miniPlayerSwipeExpand,
-            ) { settings.miniPlayerSwipeExpand = it }
-            switch(
-                id = "miniPlayerSwipeDismiss",
-                title = stringResource(Res.string.gestures_mini_dismiss),
-                checked = settings.miniPlayerSwipeDismiss,
-            ) { settings.miniPlayerSwipeDismiss = it }
-            switch(
-                id = "videoMiniSwipeExpand",
-                title = stringResource(Res.string.gestures_video_mini_expand),
-                checked = settings.videoMiniSwipeExpand,
-            ) { settings.videoMiniSwipeExpand = it }
-            switch(
-                id = "videoMiniSwipeClose",
-                title = stringResource(Res.string.gestures_video_mini_close),
-                checked = settings.videoMiniSwipeClose,
-            ) { settings.videoMiniSwipeClose = it }
+            navigation(
+                id = "miniPlayerPage",
+                title = stringResource(Res.string.gestures_mini_player),
+                description = stringResource(Res.string.mini_player_page_subtitle),
+                destination = SettingsPageId.MINI_PLAYER,
+            )
         }
         group("playerGestures", stringResource(Res.string.gestures_big_player), tab = PLAYER_GESTURES) {
             switch(

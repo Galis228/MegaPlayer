@@ -2,11 +2,9 @@ package com.megaplayer.android.youtube
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,19 +47,19 @@ class YouTubeSearchViewModel : ViewModel() {
 fun YouTubeSearchResults(
     viewModel: YouTubeSearchViewModel,
     actions: YouTubeActions,
-    listState: LazyListState,
+    listState: LazyGridState,
     bottomPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
     LoadMoreEffect(listState, viewModel.results)
-    LazyColumn(
+    FeedGrid(
         state = listState,
         // The rows keep 12 dp of their own; together this is the edge of the field and of the songs.
         contentPadding = PaddingValues(start = 4.dp, end = 4.dp, bottom = bottomPadding),
-        modifier = modifier.fillMaxSize(),
-    ) {
+        modifier = modifier,
+    ) { layout ->
         // The same chips at the same height as over the songs.
-        item(key = "filters") {
+        fullLine("filters") {
             Spacer(Modifier.height(12.dp))
             ChipShelf(
                 options = YouTubeSearchFilter.entries - YouTubeSearchFilter.Videos,
@@ -73,6 +71,6 @@ fun YouTubeSearchResults(
                 modifier = Modifier.padding(bottom = 8.dp),
             )
         }
-        feedItems(viewModel.results, actions, emptyText = "Ничего не нашлось")
+        feedItems(viewModel.results, actions, layout, emptyText = "Ничего не нашлось")
     }
 }

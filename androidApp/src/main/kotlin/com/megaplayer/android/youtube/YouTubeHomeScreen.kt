@@ -11,8 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -227,7 +230,7 @@ fun YouTubeHomeScreen(
         viewModel.update()
         onPauseOrDispose { }
     }
-    val listState = rememberLazyListState()
+    val listState = rememberLazyGridState()
     LaunchedEffect(listState) {
         YouTubeSection.scrollToTop.collect { if (it == Screen.Home) listState.animateScrollToItem(0) }
     }
@@ -237,10 +240,10 @@ fun YouTubeHomeScreen(
     RefreshEffect(listState, feed)
     SeenEffect(listState, viewModel.seen)
     Column(Modifier.fillMaxSize()) {
-        RefreshableList(listState, onRefresh = {
+        RefreshableGrid(listState, onRefresh = {
             viewModel.update(force = true)
-        }, refreshing = feed.refreshing, topPadding = tabContentTopPadding()) {
-            item(key = "topics") {
+        }, refreshing = feed.refreshing, topPadding = tabContentTopPadding()) { layout ->
+            fullLine("topics") {
                 // The list keeps its place by its first entry, so the entry is there before the topics are known.
                 Spacer(Modifier.height(1.dp))
                 if (signedIn && viewModel.topics.isNotEmpty()) {
@@ -251,22 +254,30 @@ fun YouTubeHomeScreen(
                 feedItems(
                     viewModel.recommended,
                     actions,
+                    layout,
                     largeVideos = true,
                     emptyText = "Рекомендаций пока нет. Посмотрите что-нибудь, и они появятся.",
                     canHide = true,
                 )
-                return@RefreshableList
+                return@RefreshableGrid
             }
             if (viewModel.unfinished.isNotEmpty()) {
-                item(key = "continue") { SectionTitle("Продолжить просмотр") }
-                items(viewModel.unfinished, key = { "continue:${it.first.id}" }) { (video, resume) ->
-                    VideoRow(
+                fullLine("continue") { SectionTitle("Продолжить просмотр") }
+                itemsIndexed(
+                    viewModel.unfinished,
+                    key = { _, (video, _) -> "continue:${video.id}" },
+                    span = { _, _ -> GridItemSpan(maxLineSpan / layout.columns) },
+                ) { index, (video, resume) ->
+                    FeedVideo(
                         video = video,
                         actions =
                             YouTubeActions(actions.onVideo, actions.onChannel, onForget = {
                                 YouTubeHistory.remove(context, it.id)
                                 viewModel.update()
                             }),
+                        place = index % layout.columns,
+                        columns = layout.columns,
+                        largeVideos = false,
                         progress = resume.positionMs.toFloat() / resume.durationMs,
                         note = timeLeft(resume.durationMs - resume.positionMs),
                     )
@@ -274,12 +285,12 @@ fun YouTubeHomeScreen(
             }
             when (viewModel.hasHistory) {
                 true -> {
-                    item(key = "similar") { SectionTitle("Похоже на то, что вы смотрели") }
-                    feedItems(viewModel.similar, actions, largeVideos = true, canHide = true)
+                    fullLine("similar") { SectionTitle("Похоже на то, что вы смотрели") }
+                    feedItems(viewModel.similar, actions, layout, largeVideos = true, canHide = true)
                 }
 
                 false -> {
-                    item(key = "empty") { EmptyHome(actions.onSearch) }
+                    fullLine("empty") { EmptyHome(actions.onSearch) }
                 }
 
                 null -> {
@@ -293,14 +304,14 @@ fun YouTubeHomeScreen(
 /** Notes the entries that came into view at least by half. */
 @Composable
 private fun SeenEffect(
-    state: LazyListState,
+    state: LazyGridState,
     seen: SeenVideos,
 ) {
     LaunchedEffect(state, seen) {
         snapshotFlow {
             val layout = state.layoutInfo
             layout.visibleItemsInfo
-                .filter { it.offset + it.size / 2 in layout.viewportStartOffset..layout.viewportEndOffset }
+                .filter { it.offset.y + it.size.height / 2 in layout.viewportStartOffset..layout.viewportEndOffset }
                 .mapNotNull { (it.key as? String)?.substringAfter(':', "")?.ifEmpty { null } }
         }.collect { it.forEach(seen::add) }
     }
@@ -309,7 +320,7 @@ private fun SeenEffect(
 /** After a refresh shows the start of the new list, or says why the old one is still there. */
 @Composable
 internal fun RefreshEffect(
-    state: LazyListState,
+    state: LazyGridState,
     feed: YouTubeFeed,
 ) {
     val context = LocalContext.current
@@ -331,7 +342,6 @@ internal fun RefreshEffect(
 }
 
 /** A list that loads again when pulled down. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RefreshableList(
     state: LazyListState,
@@ -339,6 +349,27 @@ internal fun RefreshableList(
     refreshing: Boolean,
     topPadding: Dp = 0.dp,
     content: LazyListScope.() -> Unit,
+) = Refreshable(onRefresh, refreshing, topPadding) { padding ->
+    LazyColumn(state = state, contentPadding = padding, modifier = Modifier.fillMaxSize(), content = content)
+}
+
+/** [FeedGrid] that loads again when pulled down. */
+@Composable
+internal fun RefreshableGrid(
+    state: LazyGridState,
+    onRefresh: () -> Unit,
+    refreshing: Boolean,
+    topPadding: Dp = 0.dp,
+    content: LazyGridScope.(FeedLayout) -> Unit,
+) = Refreshable(onRefresh, refreshing, topPadding) { padding -> FeedGrid(state, padding, content = content) }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Refreshable(
+    onRefresh: () -> Unit,
+    refreshing: Boolean,
+    topPadding: Dp,
+    content: @Composable (PaddingValues) -> Unit,
 ) {
     val pull = rememberPullToRefreshState()
     val header = LocalAppHeaderState.current
@@ -358,12 +389,7 @@ internal fun RefreshableList(
         },
         modifier = Modifier.fillMaxSize(),
     ) {
-        LazyColumn(
-            state = state,
-            contentPadding = PaddingValues(top = topPadding, bottom = LocalMiniPlayerBottomInset.current + 16.dp),
-            modifier = Modifier.fillMaxSize(),
-            content = content,
-        )
+        content(PaddingValues(top = topPadding, bottom = LocalMiniPlayerBottomInset.current + 16.dp))
     }
 }
 

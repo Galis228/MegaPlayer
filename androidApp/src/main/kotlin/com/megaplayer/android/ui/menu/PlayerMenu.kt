@@ -44,6 +44,7 @@ import com.megaplayer.android.playback.launchSystemEqualizer
 import com.megaplayer.android.ui.component.AdaptiveModalBottomSheet
 import com.megaplayer.android.ui.component.rememberMetroEqProfilePicker
 import com.megaplayer.android.ui.download.rememberDownloadPermissionGate
+import com.megaplayer.android.youtube.pictureSizes
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.action_download
@@ -104,7 +105,6 @@ import com.megaplayer.shared.ui.menu.equalizerMenuAction
 import com.megaplayer.shared.ui.menu.rememberDeleteUploadAction
 import com.megaplayer.shared.ui.menu.songPrimaryActions
 import com.megaplayer.shared.ui.menu.tempoPitchMenuAction
-import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.navigation.acceptsInput
 import com.megaplayer.shared.ui.navigation.blockInput
 import com.megaplayer.shared.ui.navigation.rememberNavigationMotion
@@ -168,6 +168,7 @@ fun PlayerMenu(
     val menuSheetState = rememberWholeSheetState()
     var page by remember { mutableStateOf(PlayerMenuPage.Actions) }
     var showEqualizer by remember { mutableStateOf(false) }
+    var addingToPlaylist by remember { mutableStateOf(false) }
     val playerSession = LocalPlayerSession.current
     var showSleepTimer by remember { mutableStateOf(false) }
     if (playerSession != null && showSleepTimer) {
@@ -181,6 +182,7 @@ fun PlayerMenu(
                 onStopAfterCurrentSong = playerSession::stopAfterCurrentSong,
                 onStopAtEndOfPlaylist = playerSession::stopAtEndOfPlaylist,
                 onCancelTimer = playerSession::cancelSleepTimer,
+                onBack = { showSleepTimer = false },
             )
         }
         return
@@ -188,6 +190,7 @@ fun PlayerMenu(
     if (showEqualizer) {
         EqualizerDialog(
             onDismiss = onDismiss,
+            onBack = { showEqualizer = false },
             rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
             onOpenSystemEqualizer = {
                 if (!launchSystemEqualizer(context, playerConnection?.audioSessionId ?: 0) {
@@ -198,12 +201,13 @@ fun PlayerMenu(
                 }
             },
             metroEqContent =
-                { close, searchAutoEq ->
+                { close, back, searchAutoEq ->
                     MetroEqSheet(
                         onDismiss = close,
                         varispeed = Settings.shared.varispeed,
                         rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
                         initialAutoEqSearch = searchAutoEq,
+                        onBack = back,
                     ) { onBack ->
                         Column(Modifier.verticalScrollWithDrag(rememberScrollState())) {
                             TempoPitchControls(
@@ -220,6 +224,8 @@ fun PlayerMenu(
         )
         return
     }
+    // The chooser is drawn by the app over everything, and the menu waits in case of a way back.
+    if (addingToPlaylist) return
     var downloadRefreshKey by remember { mutableIntStateOf(0) }
     var isDownloaded by remember(currentSong?.id) { mutableStateOf(false) }
     val isDisliked = currentSong?.id?.let { SongLikeState.isDislikedAsState(it) } ?: false
@@ -306,8 +312,10 @@ fun PlayerMenu(
             onStartRadio = currentSong?.let { song -> { playerViewModel.startRadio(song.toSongItem()) } },
             onAddToPlaylist = {
                 currentSong?.toSongItem()?.let { song ->
-                    addToPlaylist(listOf(song))
-                    onDismiss()
+                    openInstead {
+                        addingToPlaylist = true
+                        addToPlaylist.open(listOf(song), onBack = { addingToPlaylist = false }, onClosed = onDismiss)
+                    }
                 }
             },
             onShare = playerViewModel::shareSong,
@@ -345,7 +353,7 @@ fun PlayerMenu(
                     PlayerMenuAction(
                         icon = MegaPlayerIcons.Outlined.HighQuality,
                         title = stringResource(Res.string.music_video_resolution),
-                        value = currentPlaybackResource?.videoHeight?.let { "${it}p" },
+                        value = currentPlaybackResource?.pictureSizes()?.current?.let { "${it}p" },
                         opensMenu = true,
                         onClick = { page = PlayerMenuPage.Resolution },
                     ),
@@ -375,7 +383,7 @@ fun PlayerMenu(
 
     AdaptiveModalBottomSheet(onDismissRequest = onDismiss, sheetState = menuSheetState, dragHandle = null) {
         val motion = rememberNavigationMotion()
-        NavigationBackHandler(enabled = page != PlayerMenuPage.Actions) { page = PlayerMenuPage.Actions }
+        val back = { page = PlayerMenuPage.Actions }
         AnimatedContent(
             targetState = page,
             transitionSpec = { motion.transition(isPop = targetState == PlayerMenuPage.Actions) },
@@ -426,6 +434,7 @@ fun PlayerMenu(
                                 ),
                             supportingText = songTitle,
                             leading = { TileHeaderIcon(MegaPlayerIcons.Outlined.Speed) },
+                            onBack = back,
                         ) {
                             TempoPitchControls(
                                 speed = playbackSpeed,
@@ -433,7 +442,7 @@ fun PlayerMenu(
                                 onSpeedChange = onPlaybackSpeedChange,
                                 onPitchChange = onPlaybackPitchChange,
                                 varispeed = Settings.shared.varispeed,
-                                onDone = { page = PlayerMenuPage.Actions },
+                                onDone = back,
                             )
                         }
                     }
@@ -443,10 +452,18 @@ fun PlayerMenu(
                             title = stringResource(Res.string.music_video_resolution),
                             supportingText = songTitle,
                             leading = { TileHeaderIcon(MegaPlayerIcons.Outlined.HighQuality) },
+                            onBack = back,
                         ) {
+                            val pictures = remember(currentPlaybackResource) { currentPlaybackResource?.pictureSizes() }
                             VideoResolutions(
-                                currentHeight = currentPlaybackResource?.videoHeight,
-                                availableHeights = currentPlaybackResource?.availableVideoHeights.orEmpty(),
+                                currentHeight = pictures?.current,
+                                // The limit for music is the height itself, so a quality is not enough to pick a tall picture.
+                                availableHeights =
+                                    if (pictures?.isTall == true) {
+                                        currentPlaybackResource?.availableVideoHeights.orEmpty()
+                                    } else {
+                                        pictures?.steps.orEmpty()
+                                    },
                                 selectedQuality = Settings.shared.musicVideoQuality,
                                 onSelect = { quality ->
                                     playerViewModel.changeMusicVideoResolution(quality)

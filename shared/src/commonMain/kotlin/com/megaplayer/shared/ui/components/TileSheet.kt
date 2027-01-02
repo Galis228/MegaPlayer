@@ -61,10 +61,13 @@ fun TileSheet(
     icon: ImageVector,
     supportingText: String? = null,
     sheetState: ModalSheetState = rememberWholeSheetState(),
+    /** Leads to the menu this one was opened from; null for a menu of the first level. */
+    onBack: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val back = rememberSheetBack(sheetState, onBack)
     ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState, dragHandle = null) {
-        TileSheetContent(title, supportingText = supportingText, leading = { TileHeaderIcon(icon) }, content = content)
+        TileSheetContent(title, supportingText = supportingText, leading = { TileHeaderIcon(icon) }, onBack = back, content = content)
     }
 }
 
@@ -75,10 +78,12 @@ fun TileSheetContent(
     supportingText: String? = null,
     supportingLinks: AnnotatedString? = null,
     leading: (@Composable () -> Unit)? = null,
+    /** Leads to the previous page, by the arrow and by the system Back. */
+    onBack: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
-        TileHeader(title, supportingText, supportingLinks, leading)
+        TileHeader(title, supportingText, supportingLinks, leading, onBack)
         Column(
             modifier =
                 Modifier
@@ -98,6 +103,7 @@ private fun TileHeader(
     supportingText: String?,
     supportingLinks: AnnotatedString?,
     leading: (@Composable () -> Unit)?,
+    onBack: (() -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -114,11 +120,15 @@ private fun TileHeader(
                     .background(LocalContentColor.current.copy(alpha = 0.4f), CircleShape),
             )
             Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 20.dp, top = 10.dp, bottom = 18.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = if (onBack == null) 18.dp else 8.dp, end = 20.dp, top = 10.dp, bottom = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (onBack == null) 16.dp else 12.dp),
             ) {
-                leading?.invoke()
+                onBack?.let { SheetBackButton(it) }
+                if (showsLeading(onBack)) leading?.invoke()
                 Column(Modifier.weight(1f)) {
                     Text(
                         title,

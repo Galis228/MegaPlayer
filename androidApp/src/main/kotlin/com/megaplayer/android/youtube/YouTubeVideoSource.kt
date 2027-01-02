@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -58,10 +59,19 @@ internal class YouTubeVideoSource(
         job =
             scope.launch {
                 try {
-                    val video = open()
+                    val video =
+                        try {
+                            open()
+                        } catch (_: CancellationException) {
+                            // The lookup may also be cancelled from inside, by a change of the network or of the session.
+                            // Somebody still waits for the video then, and without an answer it would load forever.
+                            ensureActive()
+                            open()
+                        }
                     if (!handler.post { accept(current, video) }) video.close()
                 } catch (cancelled: CancellationException) {
-                    throw cancelled
+                    ensureActive()
+                    handler.fail(current, IOException("The lookup was interrupted", cancelled))
                 } catch (failure: Exception) {
                     handler.fail(current, failure)
                 }

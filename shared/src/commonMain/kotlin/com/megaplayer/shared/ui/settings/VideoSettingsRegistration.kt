@@ -2,26 +2,10 @@
 
 package com.megaplayer.shared.ui.settings
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.*
-import com.megaplayer.shared.playback.sponsorblock.chosenSponsorBlockCategories
-import com.megaplayer.shared.playback.sponsorblock.sponsorBlockCategoryIds
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.ShortsEndAction
-import com.megaplayer.shared.settings.SponsorBlockAction
 import com.megaplayer.shared.settings.StartSection
 import com.megaplayer.shared.settings.VideoRepeatMode
 import com.megaplayer.shared.settings.VideoResizeMode
@@ -39,7 +23,7 @@ internal fun SettingsUiRegistryBuilder.registerVideoSettings(host: SharedSetting
         subtitle = stringResource(Res.string.settings_video_subtitle),
         icon = MegaPlayerIcons.Outlined.SmartDisplay,
         tone = SettingsTone.ORANGE,
-        searchTerms = listOf("SponsorBlock", "Shorts", "YouTube"),
+        searchTerms = listOf("Shorts", "YouTube"),
         preview = { VideoSettingsPreview(it) },
     ) {
         group("videoQuality", stringResource(Res.string.settings_video_group_quality)) {
@@ -130,63 +114,6 @@ internal fun SettingsUiRegistryBuilder.registerVideoSettings(host: SharedSetting
                 description = stringResource(Res.string.settings_video_background_desc),
                 checked = settings.videoBackgroundPlay,
             ) { settings.videoBackgroundPlay = it }
-        }
-        group("videoSponsorBlock", stringResource(Res.string.settings_sponsorblock_group)) {
-            val inVideos = settings.youtubeSponsorBlock
-            val sponsorBlockTitle = stringResource(Res.string.settings_sponsorblock_videos)
-            val needsVideos = if (inVideos) null else stringResource(Res.string.settings_requires_enabled, sponsorBlockTitle)
-            switch(
-                id = "youtubeSponsorBlock",
-                title = sponsorBlockTitle,
-                checked = inVideos,
-            ) { settings.youtubeSponsorBlock = it }
-            switch(
-                id = "sponsorBlockEnabled",
-                title = stringResource(Res.string.settings_sponsorblock_podcasts),
-                description = stringResource(Res.string.sponsorblock_podcasts_description),
-                checked = settings.sponsorBlockEnabled,
-            ) { settings.sponsorBlockEnabled = it }
-            val anywhere = inVideos || settings.sponsorBlockEnabled
-            custom(
-                id = "sponsorBlockCategories",
-                title = stringResource(Res.string.settings_sponsorblock_categories),
-                enabled = anywhere,
-            ) { onSettingValueChanged -> SponsorBlockCategories(anywhere, onSettingValueChanged) }
-            valueChoice(
-                id = "sponsorBlockAction",
-                title = stringResource(Res.string.settings_sponsorblock_action),
-                description = needsVideos,
-                choices =
-                    listOf(
-                        SettingsChoice(SponsorBlockAction.AUTO.name, stringResource(Res.string.settings_sponsorblock_action_auto)),
-                        SettingsChoice(SponsorBlockAction.BUTTON.name, stringResource(Res.string.settings_sponsorblock_action_button)),
-                        SettingsChoice(SponsorBlockAction.MARK.name, stringResource(Res.string.settings_sponsorblock_action_mark)),
-                    ),
-                selected = settings.sponsorBlockAction.name,
-                enabled = inVideos,
-            ) { settings.sponsorBlockAction = SponsorBlockAction.valueOf(it) }
-            switch(
-                id = "sponsorBlockShowOnBar",
-                title = stringResource(Res.string.settings_sponsorblock_bar),
-                description = needsVideos,
-                checked = settings.sponsorBlockShowOnBar,
-                enabled = inVideos,
-            ) { settings.sponsorBlockShowOnBar = it }
-            inlineSlider(
-                id = "sponsorBlockUndoSeconds",
-                title = stringResource(Res.string.settings_sponsorblock_undo),
-                valueLabel =
-                    if (settings.sponsorBlockUndoSeconds > 0) {
-                        stringResource(Res.string.settings_seconds_short, settings.sponsorBlockUndoSeconds.toString())
-                    } else {
-                        stringResource(Res.string.settings_sponsorblock_undo_never)
-                    },
-                value = settings.sponsorBlockUndoSeconds.toFloat(),
-                defaultValue = settings.defaultValue(settings::sponsorBlockUndoSeconds).toFloat(),
-                range = 0f..10f,
-                steps = 9,
-                enabled = inVideos && settings.sponsorBlockAction == SponsorBlockAction.AUTO,
-            ) { settings.sponsorBlockUndoSeconds = it.roundToInt() }
         }
         group("videoShorts", "Shorts") {
             switch(
@@ -306,53 +233,5 @@ private fun SettingsGroupRegistryBuilder.qualityChoice(
         selected = selected.coerceAtLeast(0).toString(),
     ) { onSelected(it.toInt()) }
 }
-
-@Composable
-private fun SponsorBlockCategories(
-    enabled: Boolean,
-    onSettingValueChanged: () -> Unit,
-) {
-    val settings = Settings.shared
-    val chosen = chosenSponsorBlockCategories(settings.sponsorBlockCategories)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(stringResource(Res.string.settings_sponsorblock_categories), style = MaterialTheme.typography.bodyLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            sponsorBlockCategoryIds.forEach { category ->
-                val selected = category in chosen
-                FilterChip(
-                    selected = selected,
-                    enabled = enabled,
-                    onClick = {
-                        val wanted = if (selected) chosen - category else chosen + category
-                        settings.sponsorBlockCategories = sponsorBlockCategoryIds.filter { it in wanted }.joinToString(",")
-                        onSettingValueChanged()
-                    },
-                    label = { Text(sponsorBlockLabel(category)) },
-                    leadingIcon =
-                        if (selected) {
-                            { Icon(MegaPlayerIcons.Filled.Check, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) }
-                        } else {
-                            null
-                        },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun sponsorBlockLabel(category: String): String =
-    stringResource(
-        when (category) {
-            "sponsor" -> Res.string.settings_sponsorblock_sponsor
-            "selfpromo" -> Res.string.settings_sponsorblock_selfpromo
-            "interaction" -> Res.string.settings_sponsorblock_interaction
-            "intro" -> Res.string.settings_sponsorblock_intro
-            "outro" -> Res.string.settings_sponsorblock_outro
-            "preview" -> Res.string.settings_sponsorblock_preview
-            "filler" -> Res.string.settings_sponsorblock_filler
-            else -> Res.string.settings_sponsorblock_music_offtopic
-        },
-    )
 
 internal fun speedLabel(speed: Float): String = (if (speed % 1f == 0f) speed.toInt().toString() else speed.toString()) + "×"

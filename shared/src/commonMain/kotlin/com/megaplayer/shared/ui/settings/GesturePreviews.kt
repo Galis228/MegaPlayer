@@ -91,6 +91,7 @@ import com.megaplayer.shared.generated.resources.gestures_zone_volume
 import com.megaplayer.shared.generated.resources.home
 import com.megaplayer.shared.generated.resources.percent_symbol
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.settings.inVideoLevelZone
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.icons.materialSymbol
 import kotlinx.coroutines.delay
@@ -346,7 +347,16 @@ private suspend fun PointerInputScope.answerVideoGestures(
                     }
                 } else {
                     val brightness = (down.position.x < size.width / 2f) != settings.videoGestureSwapSides
-                    if (if (brightness) settings.videoGestureBrightness else settings.videoGestureVolume) {
+                    val inZone =
+                        inVideoLevelZone(
+                            down.position.x,
+                            down.position.y,
+                            size.width.toFloat(),
+                            size.height.toFloat(),
+                            settings.videoLevelZoneWidthPercent,
+                            settings.videoLevelZoneHeightPercent,
+                        )
+                    if (inZone && if (brightness) settings.videoGestureBrightness else settings.videoGestureVolume) {
                         val level = 0.5f - moved.y / (size.height * 0.8f) * settings.videoGestureVerticalSensitivity / 100f
                         val kind = if (brightness) AnswerKind.BRIGHTNESS else AnswerKind.VOLUME
                         bubble.say(Answer(kind, level.coerceIn(0f, 1f)), hold = true)

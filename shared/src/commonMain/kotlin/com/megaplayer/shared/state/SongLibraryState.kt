@@ -92,7 +92,7 @@ object SongLibraryState {
             } catch (e: Exception) {
                 YtLogger.e(TAG, "Could not update the library", e)
                 if (innerTube.sessionSnapshot() == snapshot.session) {
-                    YouTubeSyncState.failed("song-library:${song.id}") {
+                    YouTubeSyncState.failed("song-library:${song.id}", byUser = true) {
                         requireCurrentSession()
                         setInLibrary(song, saved, snapshot)
                     }

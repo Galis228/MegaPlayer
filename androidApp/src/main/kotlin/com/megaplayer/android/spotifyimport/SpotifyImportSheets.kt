@@ -222,6 +222,7 @@ internal fun SpotifyPlaylistPreviewSheet(
                 pluralStringResource(Res.plurals.spotify_playlist_track_count, totalTracks, totalTracks),
             ),
         onDismissRequest = onBack,
+        onBack = onBack,
     ) {
         if (playlists.size > 1) {
             LazyRow(

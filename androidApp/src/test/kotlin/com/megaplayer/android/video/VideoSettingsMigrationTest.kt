@@ -64,6 +64,15 @@ class VideoSettingsMigrationTest {
     }
 
     @Test
+    fun aSavedPictureHeightBecomesAQuality() {
+        settings.videoQualityWifi = 640
+        settings.videoQualityMobile = 480
+        VideoSettingsMigration.run(context, settings)
+        assertEquals(720, settings.videoQualityWifi)
+        assertEquals(480, settings.videoQualityMobile)
+    }
+
+    @Test
     fun nothingSavedKeepsTheDefaults() {
         VideoSettingsMigration.run(context, settings)
         assertTrue(settings.videoAutoPip)

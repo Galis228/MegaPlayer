@@ -90,6 +90,7 @@ interface PlayerPlatform {
     @Composable
     fun SongDetailsSheet(
         viewModel: PlayerViewModel,
+        onBack: () -> Unit,
         onDismiss: () -> Unit,
     )
 

@@ -74,7 +74,8 @@ fun EqualizerDialog(
     rememberProfilePicker: (@Composable (onPicked: (fileName: String, content: String) -> Unit) -> () -> Unit)? = null,
     isAudioProcessingAvailable: Boolean = true,
     onOpenSystemEqualizer: (() -> Unit)? = null,
-    metroEqContent: (@Composable (onDismiss: () -> Unit, searchAutoEq: Boolean) -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
+    metroEqContent: (@Composable (onDismiss: () -> Unit, onBack: () -> Unit, searchAutoEq: Boolean) -> Unit)? = null,
 ) {
     var visible by remember { mutableStateOf(true) }
     var openMetroEq by remember { mutableStateOf(false) }
@@ -94,11 +95,20 @@ fun EqualizerDialog(
                 openMetroEq = true
                 visible = false
             },
+            onBack = onBack,
         )
     }
     if (editorVisible) {
         if (metroEqContent != null) {
-            metroEqContent(onDismiss, searchAutoEq)
+            metroEqContent(
+                onDismiss,
+                {
+                    editorVisible = false
+                    openMetroEq = false
+                    visible = true
+                },
+                searchAutoEq,
+            )
         } else {
             var editorDialogVisible by remember { mutableStateOf(true) }
             PopupVisibility(visible = editorDialogVisible, onHidden = onDismiss) {
@@ -120,6 +130,7 @@ private fun EqualizerProfileDialog(
     isAudioProcessingAvailable: Boolean,
     onOpenSystemEqualizer: (() -> Unit)?,
     onOpenMetroEq: (searchAutoEq: Boolean) -> Unit,
+    onBack: (() -> Unit)?,
 ) {
     val profiles = EqualizerProfiles.profiles
     val activeId = EqualizerProfiles.activeProfileId
@@ -147,6 +158,7 @@ private fun EqualizerProfileDialog(
         title = stringResource(Res.string.equalizer),
         icon = MegaPlayerIcons.Outlined.BarChart,
         supportingText = if (enabled) activePreset?.let { presetName(it) } ?: active?.name else offLabel,
+        onBack = onBack,
     ) {
         if (!isAudioProcessingAvailable) EqualizerWarning(stringResource(Res.string.equalizer_stream_unavailable))
         if (importError) EqualizerWarning(stringResource(Res.string.equalizer_invalid_profile))

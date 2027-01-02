@@ -68,7 +68,6 @@ fun SongMenu(
     onRemove: (() -> Unit)? = null,
     removeLabel: String? = null,
     onRefetch: (() -> Unit)? = null,
-    onShowInfo: (() -> Unit)? = null,
     entryActions: List<PlayerMenuAction> = emptyList(),
     showEditAction: Boolean = true,
     onHideFromLibrary: (() -> Unit)? = null,
@@ -88,17 +87,13 @@ fun SongMenu(
     val addToPlaylist = LocalPlaylistAdder.current
     var showEditDialog by remember { mutableStateOf(false) }
     var showDetails by remember(song.id) { mutableStateOf(false) }
+    var addingToPlaylist by remember(song.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val menuSheetState = rememberModalSheetState(confirmValueChange = { it != SheetValue.Hidden || !downloadAction.isConfirming() })
     val isMouseInput = LocalContextMenuAnchor.current.isMouseInput
     val showSongDetails: () -> Unit = {
-        if (onShowInfo != null) {
-            onShowInfo()
-            onDismiss()
-        } else {
-            scope.launch {
-                if (isMouseInput || menuSheetState.hide()) showDetails = true
-            }
+        scope.launch {
+            if (isMouseInput || menuSheetState.hide()) showDetails = true
         }
     }
 
@@ -133,8 +128,12 @@ fun SongMenu(
                 if (onAddToPlaylist != null) {
                     onAddToPlaylist()
                 } else {
-                    addToPlaylist(listOf(song))
-                    onDismiss()
+                    scope.launch {
+                        if (isMouseInput || menuSheetState.hide()) {
+                            addingToPlaylist = true
+                            addToPlaylist.open(listOf(song), onBack = { addingToPlaylist = false }, onClosed = onDismiss)
+                        }
+                    }
                 }
             },
             onShare =
@@ -187,7 +186,7 @@ fun SongMenu(
                 ) + additionalActions,
         )
     if (showDetails) {
-        SongDetailsSheet(song = song, onDismiss = onDismiss)
+        SongDetailsSheet(song = song, onBack = { showDetails = false }, onDismiss = onDismiss)
     } else if (showEditDialog) {
         SongMetadataEditorDialog(
             song = song,
@@ -203,7 +202,7 @@ fun SongMenu(
     if (!showEditDialog) {
         MediaMenuBottomSheet(
             model = model,
-            expanded = !showDetails,
+            expanded = !showDetails && !addingToPlaylist,
             onDismissRequest = onDismiss,
             sheetState = menuSheetState,
             canDismiss = { !downloadAction.isConfirming() },

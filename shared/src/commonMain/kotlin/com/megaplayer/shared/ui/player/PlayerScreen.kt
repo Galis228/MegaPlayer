@@ -3498,7 +3498,14 @@ fun PlayerScreen(
                             }
 
                             PopupVisibility(visible = showSongDetails) {
-                                platform.SongDetailsSheet(viewModel = viewModel, onDismiss = { showSongDetails = false })
+                                platform.SongDetailsSheet(
+                                    viewModel = viewModel,
+                                    onBack = {
+                                        showSongDetails = false
+                                        showPlayerMenu = true
+                                    },
+                                    onDismiss = { showSongDetails = false },
+                                )
                             }
 
                             PopupVisibility(visible = showSleepTimerDialog) {

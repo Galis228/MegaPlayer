@@ -38,7 +38,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -68,7 +68,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -92,7 +92,6 @@ import com.megaplayer.android.R
 import com.megaplayer.android.youtube.SPONSORS_ONLY_MESSAGE
 import com.megaplayer.android.youtube.YouTubeCaptions
 import com.megaplayer.android.youtube.YouTubeChapter
-import com.megaplayer.android.youtube.YouTubeSponsorBlock
 import com.megaplayer.android.youtube.YouTubeStoryboards
 import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.android.youtube.YouTubeVideo
@@ -103,7 +102,12 @@ import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.playback.PlaybackFailureCategory
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.settings.VideoButton
+import com.megaplayer.shared.settings.VideoButtonLayout
+import com.megaplayer.shared.settings.VideoButtonRow
+import com.megaplayer.shared.settings.VideoLevelHudPlace
 import com.megaplayer.shared.settings.VideoResizeMode
+import com.megaplayer.shared.settings.usualRowHeight
 import com.megaplayer.shared.ui.components.FilledIconButton
 import com.megaplayer.shared.ui.components.GroupSheetContent
 import com.megaplayer.shared.ui.components.IconButton
@@ -116,12 +120,15 @@ import com.megaplayer.shared.ui.components.SheetChoiceRow
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
-import com.megaplayer.shared.ui.navigation.NavigationBackHandler
+import com.megaplayer.shared.ui.video.PlacedVideoLevelHud
+import com.megaplayer.shared.ui.video.VideoControlButton
+import com.megaplayer.shared.ui.video.icon
+import com.megaplayer.shared.ui.video.pauseIcon
 import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private enum class Sheet { None, Speed, Quality, Audio, Subtitles, Sleep, Settings, Repeat, Scale, SeekStep, Queue, Chapters }
+private enum class Sheet { None, Speed, Quality, Audio, Voice, Subtitles, Sleep, Settings, Repeat, Scale, SeekStep, Queue, Chapters, Marks }
 
 /** What the player needs from the window it is shown in. */
 internal interface VideoScreenHost {
@@ -196,6 +203,7 @@ internal fun PlayerScreen(
     var videoItem by remember { mutableStateOf(player.currentMediaItem?.mediaId) }
     var dragMode by remember { mutableStateOf(DragMode.None) }
     var dragValue by remember { mutableFloatStateOf(0f) }
+    var dragLeft by remember { mutableStateOf(true) }
     var flash by remember { mutableStateOf<String?>(null) }
     var flashSide by remember { mutableIntStateOf(0) }
     var boosted by remember { mutableStateOf(false) }
@@ -205,6 +213,14 @@ internal fun PlayerScreen(
     val step = Settings.shared.videoSeekStepSeconds
 
     val shownChapters = remember(chapters, seek.duration) { chapters.within(seek.duration) }
+    val buttonLayout = remember(Settings.shared.videoButtons) { VideoButtonLayout.read(Settings.shared.videoButtons) }
+    val playButton by rememberUpdatedState(compact || buttonLayout[VideoButton.PLAY].visible)
+    var stalled by remember(player) { mutableStateOf(false) }
+    LaunchedEffect(player, buffering) {
+        // A moment of loading is not worth a sign.
+        if (buffering) delay(500)
+        stalled = buffering
+    }
     val pastStart by remember(seek) { derivedStateOf { seek.position > 3_000 } }
 
     // Set by the first sign that somebody is about to seek: until then a video costs no traffic for its frames.
@@ -341,7 +357,7 @@ internal fun PlayerScreen(
         var lastSave = 0L
         while (true) {
             seek.position = player.currentPosition
-            seek.duration = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
+            seek.duration = player.knownDuration
             val now = System.currentTimeMillis()
             if (now - lastSave > 5_000 && player.isPlaying) {
                 VideoPlayback.saveProgress(context)
@@ -371,13 +387,8 @@ internal fun PlayerScreen(
         }
     }
 
-    val skip = YouTubeSponsorBlock.lastSkip?.takeIf { it.videoId == youTube?.id }
-    LaunchedEffect(skip) {
-        if (skip != null) {
-            delay(Settings.shared.sponsorBlockUndoSeconds * 1_000L)
-            YouTubeSponsorBlock.forgetSkip()
-        }
-    }
+    SideEffect { seek.videoId = videoId }
+    SponsorBlockUndoTimer()
 
     LaunchedEffect(countdown != null) {
         if (countdown != null) {
@@ -448,9 +459,14 @@ internal fun PlayerScreen(
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize().background(Color.Black),
             )
+        } else if (youTube != null) {
+            VideoStill(player, youTube)
         }
 
-        if (pictureOnly) return@Box
+        if (pictureOnly) {
+            if (stalled) SmallPictureLoading()
+            return@Box
+        }
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = controlsAlpha() }) {
             // Gesture layer: taps, double taps, a hold for speed, drags for seek, brightness and volume, and a pinch.
             Box(
@@ -459,7 +475,7 @@ internal fun PlayerScreen(
                     .pointerInput(player, locked) {
                         val settings = Settings.shared
                         detectVideoTaps(
-                            takesDoubleTap = { !locked && settings.takesDoubleTap(tapZone(it.x, size.width)) },
+                            takesDoubleTap = { !locked && settings.takesDoubleTap(tapZone(it.x, size.width), playButton) },
                             onTap = {
                                 poke()
                                 controlsVisible = !controlsVisible
@@ -506,14 +522,17 @@ internal fun PlayerScreen(
                                 dragMode =
                                     videoDragMode(
                                         moved = moved,
-                                        startX = start.x,
-                                        width = size.width,
+                                        start = start,
+                                        size = size,
                                         seek = settings.videoGestureSwipeSeek,
                                         // Pulling the small picture up or down moves the whole page.
                                         brightness = !compact && settings.videoGestureBrightness,
                                         volume = !compact && settings.videoGestureVolume,
                                         swapSides = settings.videoGestureSwapSides,
+                                        zoneWidth = settings.videoLevelZoneWidthPercent,
+                                        zoneHeight = settings.videoLevelZoneHeightPercent,
                                     )
+                                dragLeft = start.x < size.width / 2f
                                 startPosition = player.currentPosition
                                 startIndex = player.currentMediaItemIndex
                                 // The next video must not begin under a finger that looks for a place in this one.
@@ -570,19 +589,20 @@ internal fun PlayerScreen(
             )
 
             // Gesture feedback.
-            when (dragMode) {
-                DragMode.Brightness -> {
-                    Hud("Яркость ${(dragValue * 100).roundToInt()}%", progress = dragValue, modifier = Modifier.align(Alignment.Center))
-                }
-
-                DragMode.Volume -> {
-                    Hud("Громкость ${(dragValue * 100).roundToInt()}%", progress = dragValue, modifier = Modifier.align(Alignment.Center))
-                }
-
-                DragMode.Seek, DragMode.None -> {
-                    Unit
-                }
+            val showsLevel = dragMode == DragMode.Brightness || dragMode == DragMode.Volume
+            if (showsLevel) {
+                PlacedVideoLevelHud(
+                    brightness = dragMode == DragMode.Brightness,
+                    value = dragValue,
+                    left = dragLeft,
+                    // Below the upper row of buttons while it is shown.
+                    top = if (controlsVisible && !locked) 64.dp else 16.dp,
+                    modifier = Modifier.fillMaxSize().statusBarsPadding(),
+                )
             }
+            val playShown = controlsVisible && !locked && error == null && playButton
+            val centerTaken = (showsLevel && Settings.shared.videoLevelHudPlace == VideoLevelHudPlace.CENTER) || zoom.active
+            if (stalled && !playShown && !centerTaken && dragMode != DragMode.Seek) VideoLoading(Modifier.align(Alignment.Center))
             if (zoom.active) Hud("Масштаб ${(zoom.scale * 100).roundToInt()}%", modifier = Modifier.align(Alignment.Center))
             if (boosted) {
                 Hud(
@@ -598,27 +618,34 @@ internal fun PlayerScreen(
                 ) { Hud(text) }
             }
 
+            // Buttons made larger push the seek bar up, and what stands above it with it.
+            val extraBottom = (buttonLayout.usualRowHeight(VideoButtonRow.BOTTOM) - 40).coerceAtLeast(0f).dp
             if (videoId != null) {
-                VideoCaptions(videoId, player, compact, buttonsShown = controlsVisible && !locked)
+                VideoCaptions(
+                    videoId,
+                    player,
+                    compact,
+                    buttonsShown = controlsVisible && !locked,
+                    extraTop = (buttonLayout.usualRowHeight(VideoButtonRow.TOP) - 48).coerceAtLeast(0f).dp,
+                    extraBottom = extraBottom,
+                )
             }
 
             // Between the two buttons of the top row, or above the seek bar: clear of the buttons either way.
             val noticeModifier =
                 if (compact) {
-                    Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
+                    Modifier.align(Alignment.TopCenter).padding(start = 52.dp, top = 8.dp, end = 52.dp)
                 } else {
                     Modifier
                         .align(
                             Alignment.BottomStart,
                         ).navigationBarsPadding()
-                        .padding(start = 24.dp, bottom = if (shownChapters.isEmpty()) 108.dp else 126.dp)
+                        .padding(start = 24.dp, bottom = (if (shownChapters.isEmpty()) 108.dp else 126.dp) + extraBottom)
                 }
             val resumedFrom = VideoPlayback.resumedFrom
-            val offered = YouTubeSponsorBlock.offered?.takeIf { it.videoId == videoId }
-            if (offered != null) {
-                Notice("Отмеченная вставка", "Пропустить", noticeModifier) { YouTubeSponsorBlock.skipOffered(player) }
-            } else if (skip != null) {
-                Notice("Вставка пропущена", "Вернуть", noticeModifier) { YouTubeSponsorBlock.undo(player) }
+            val sponsorOffer = rememberSponsorBlockOffer(videoId, buttonsShown = controlsVisible && !locked)
+            if (sponsorOffer != null) {
+                SponsorBlockNotice(sponsorOffer, player, noticeModifier) { sheet = Sheet.Marks }
             } else if (resumedFrom != null) {
                 Notice("Продолжено с ${formatDuration(resumedFrom)}", "С начала", noticeModifier) {
                     player.seekTo(0)
@@ -687,136 +714,176 @@ internal fun PlayerScreen(
                         )
                         return@Box
                     }
-                    // Top bar.
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier =
-                            Modifier
-                                .align(Alignment.TopCenter)
-                                .fillMaxWidth()
-                                .then(besidePreview)
-                                .statusBarsPadding()
-                                .padding(horizontal = 8.dp, vertical = 8.dp),
-                    ) {
-                        IconButton(onClick = host::onBack) {
-                            Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, "Назад", tint = Color.White)
+                    val present =
+                        buildSet {
+                            addAll(VideoButton.entries)
+                            if (youTube != null) remove(VideoButton.AUDIO_TRACK)
+                            if (player.mediaItemCount <= 1) remove(VideoButton.QUEUE)
+                            if (host.onPip == null) remove(VideoButton.PIP)
+                            // An error is shown in the middle, with buttons of its own.
+                            if (error != null) removeAll { it.row == VideoButtonRow.CENTER }
                         }
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                title,
-                                color = Color.White,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                fontWeight = FontWeight.SemiBold,
+                    FullControls(
+                        layout = buttonLayout,
+                        present = present,
+                        title = title,
+                        sleepLabel = sleepLabel,
+                        besidePreview = besidePreview,
+                        seekBar = {
+                            TimeRow(
+                                seek = seek,
+                                chapters = shownChapters,
+                                speed = speed,
+                                onChapters = { sheet = Sheet.Chapters },
+                                modifier = Modifier.graphicsLayer { alpha = if (previewing && seek.scrub != null) 0f else 1f },
                             )
-                            sleepLabel?.let { Text("Сон: $it", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp) }
-                        }
-                        BarButton(MegaPlayerIcons.Filled.Speed, "Скорость") { sheet = Sheet.Speed }
-                        if (youTube == null) {
-                            BarButton(MegaPlayerIcons.Outlined.Equalizer, "Аудиодорожка") { sheet = Sheet.Audio }
-                        }
-                        BarButton(MegaPlayerIcons.Filled.ClosedCaption, "Субтитры") { sheet = Sheet.Subtitles }
-                        if (player.mediaItemCount > 1) {
-                            BarButton(MegaPlayerIcons.AutoMirrored.Filled.QueueMusic, "Очередь") { sheet = Sheet.Queue }
-                        }
-                        BarButton(MegaPlayerIcons.Filled.MoreVert, "Ещё") { sheet = Sheet.Settings }
-                    }
+                            SeekSlider(
+                                seek = seek,
+                                chapters = shownChapters,
+                                frames = seekFrames,
+                                videoId = videoId,
+                                compact = false,
+                                onScrub = ::scrub,
+                                onScrubbed = ::endScrub,
+                                onSeek = ::seekTo,
+                            )
+                        },
+                    ) { button, size ->
+                        val look = buttonLayout[button]
 
-                    // Center controls. An error is shown in their place, with buttons of its own.
-                    if (error == null) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(20.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.align(Alignment.Center).then(besidePreview),
-                        ) {
-                            CenterButton(MegaPlayerIcons.Rounded.SkipPrevious, "Предыдущее", enabled = hasPrev || pastStart) {
-                                poke()
-                                player.seekToPrevious()
+                        @Composable
+                        fun Control(
+                            description: String,
+                            enabled: Boolean = true,
+                            tint: Color = Color.White,
+                            icon: ImageVector = button.icon(look.icon),
+                            onClick: () -> Unit,
+                        ) = VideoControlButton(
+                            button,
+                            look,
+                            size,
+                            description,
+                            enabled = enabled,
+                            tint = tint,
+                            icon = icon,
+                            onClick = onClick,
+                        )
+
+                        when (button) {
+                            VideoButton.BACK -> {
+                                Control("Назад", onClick = host::onBack)
                             }
-                            CenterButton(MegaPlayerIcons.Outlined.Replay, "Назад на $step с") {
-                                poke()
-                                player.seekBy(-step * 1000L)
+
+                            VideoButton.SPEED -> {
+                                Control("Скорость") { sheet = Sheet.Speed }
                             }
-                            FilledIconButton(
-                                onClick = {
+
+                            VideoButton.AUDIO_TRACK -> {
+                                Control("Аудиодорожка") { sheet = Sheet.Audio }
+                            }
+
+                            VideoButton.CAPTIONS -> {
+                                Control("Субтитры") { sheet = Sheet.Subtitles }
+                            }
+
+                            VideoButton.QUEUE -> {
+                                Control("Очередь") { sheet = Sheet.Queue }
+                            }
+
+                            VideoButton.MORE -> {
+                                Control("Ещё") { sheet = Sheet.Settings }
+                            }
+
+                            VideoButton.PREVIOUS -> {
+                                Control("Предыдущее", enabled = hasPrev || pastStart) {
+                                    poke()
+                                    player.seekToPrevious()
+                                }
+                            }
+
+                            VideoButton.STEP_BACK -> {
+                                Control("Назад на $step с") {
+                                    poke()
+                                    player.seekBy(-step * 1000L)
+                                }
+                            }
+
+                            VideoButton.PLAY -> {
+                                VideoControlButton(
+                                    button,
+                                    look,
+                                    size,
+                                    description = null,
+                                    content = {
+                                        PlayIcon(
+                                            isPlaying,
+                                            buffering,
+                                            finished = VideoPlayerHolder.rules?.finished == true,
+                                            size = it,
+                                            choice = look.icon,
+                                        )
+                                    },
+                                ) {
                                     poke()
                                     player.togglePlayback()
-                                },
-                                modifier = Modifier.size(56.dp),
-                            ) { PlayIcon(isPlaying, buffering, finished = VideoPlayerHolder.rules?.finished == true) }
-                            CenterButton(MegaPlayerIcons.Outlined.FastForward, "Вперёд на $step с") {
-                                poke()
-                                player.seekBy(step * 1000L)
+                                }
                             }
-                            CenterButton(MegaPlayerIcons.Rounded.SkipNext, "Следующее", enabled = hasNext) {
-                                poke()
-                                player.seekToNextMediaItem()
-                            }
-                        }
-                    }
 
-                    // Bottom bar.
-                    Column(
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    ) {
-                        TimeRow(
-                            seek = seek,
-                            chapters = shownChapters,
-                            speed = speed,
-                            onChapters = { sheet = Sheet.Chapters },
-                            modifier = Modifier.graphicsLayer { alpha = if (previewing && seek.scrub != null) 0f else 1f },
-                        )
-                        SeekSlider(
-                            seek = seek,
-                            chapters = shownChapters,
-                            frames = seekFrames,
-                            videoId = videoId,
-                            compact = false,
-                            onScrub = ::scrub,
-                            onScrubbed = ::endScrub,
-                            onSeek = ::seekTo,
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            BarButton(MegaPlayerIcons.Rounded.LockOpen, "Заблокировать экран") {
-                                locked = true
-                                poke()
+                            VideoButton.STEP_FORWARD -> {
+                                Control("Вперёд на $step с") {
+                                    poke()
+                                    player.seekBy(step * 1000L)
+                                }
                             }
-                            if (youTube != null) {
-                                BarButton(MegaPlayerIcons.Filled.FullscreenExit, "Свернуть экран", onClick = host::onFullscreen)
-                            } else {
-                                BarButton(
-                                    if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) {
-                                        MegaPlayerIcons.Filled.Fullscreen
-                                    } else {
-                                        MegaPlayerIcons.Filled.FullscreenExit
-                                    },
-                                    "Масштаб",
-                                    onClick = ::nextResizeMode,
-                                )
+
+                            VideoButton.NEXT -> {
+                                Control("Следующее", enabled = hasNext) {
+                                    poke()
+                                    player.seekToNextMediaItem()
+                                }
                             }
-                            BarButton(MegaPlayerIcons.Outlined.Sync, "Повернуть") {
-                                poke()
-                                host.onRotate()
+
+                            VideoButton.LOCK -> {
+                                Control("Заблокировать экран") {
+                                    locked = true
+                                    poke()
+                                }
                             }
-                            Spacer(Modifier.weight(1f))
-                            val bg = Settings.shared.videoBackgroundPlay
-                            var background by remember { mutableStateOf(bg) }
-                            BarButton(
-                                MegaPlayerIcons.Outlined.Headphones,
-                                if (background) "Фон: вкл" else "Фон: выкл",
-                                tint = if (background) MaterialTheme.colorScheme.primary else Color.White,
-                            ) {
-                                poke()
-                                background = !background
-                                Settings.shared.videoBackgroundPlay = background
-                                flash = if (background) "Звук в фоне: вкл" else "Звук в фоне: выкл"
-                                flashSide = 1
+
+                            // A file has no page to go back to: there the button changes the size of the picture.
+                            VideoButton.FULLSCREEN if youTube == null -> {
+                                val whole = resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT
+                                val icon = if (look.icon == 0 && whole) MegaPlayerIcons.Filled.Fullscreen else button.icon(look.icon)
+                                Control("Масштаб", icon = icon, onClick = ::nextResizeMode)
                             }
-                            host.onPip?.let { BarButton(MegaPlayerIcons.Filled.PictureInPicture, "Картинка в картинке", onClick = it) }
+
+                            VideoButton.FULLSCREEN -> {
+                                Control("Свернуть экран", onClick = host::onFullscreen)
+                            }
+
+                            VideoButton.ROTATE -> {
+                                Control("Повернуть") {
+                                    poke()
+                                    host.onRotate()
+                                }
+                            }
+
+                            VideoButton.BACKGROUND -> {
+                                val background = Settings.shared.videoBackgroundPlay
+                                Control(
+                                    if (background) "Фон: вкл" else "Фон: выкл",
+                                    tint = if (background) MaterialTheme.colorScheme.primary else Color.White,
+                                ) {
+                                    poke()
+                                    Settings.shared.videoBackgroundPlay = !background
+                                    flash = if (background) "Звук в фоне: выкл" else "Звук в фоне: вкл"
+                                    flashSide = 1
+                                }
+                            }
+
+                            VideoButton.PIP -> {
+                                Control("Картинка в картинке") { host.onPip?.invoke() }
+                            }
                         }
                     }
                 }
@@ -835,18 +902,26 @@ internal fun PlayerScreen(
                     sheetMaxWidth = 420.dp,
                 ) {
                     val openedOn = remember { sheet }
-                    NavigationBackHandler(enabled = openedOn == Sheet.Settings && sheet != Sheet.Settings) { sheet = Sheet.Settings }
+                    // A page opened by a button of the player has no menu before it.
+                    val back = { sheet = Sheet.Settings }.takeIf { openedOn == Sheet.Settings && sheet != Sheet.Settings }
                     when (sheet) {
                         Sheet.Speed -> {
-                            SpeedOptions(speed) {
+                            SpeedOptions(speed, back) {
                                 player.setPlaybackSpeed(it)
                                 speed = it
                             }
                         }
 
                         Sheet.Quality -> {
-                            QualityOptions(videoId) {
+                            QualityOptions(videoId, back) {
                                 YouTubeStreams.audioOnly = false
+                                VideoPlayback.reloadStreams(context)
+                                sheet = Sheet.None
+                            }
+                        }
+
+                        Sheet.Voice -> {
+                            AudioTrackOptions(videoId.orEmpty(), back) {
                                 VideoPlayback.reloadStreams(context)
                                 sheet = Sheet.None
                             }
@@ -871,6 +946,7 @@ internal fun PlayerScreen(
                                 supportingText = if (options.isEmpty()) "В этом видео нет звука" else null,
                                 options = options,
                                 selected = selected,
+                                onBack = back,
                             ) { (gi, ti) ->
                                 player.trackSelectionParameters =
                                     player.trackSelectionParameters
@@ -882,7 +958,7 @@ internal fun PlayerScreen(
                         }
 
                         Sheet.Subtitles if videoId != null -> {
-                            CaptionOptions(videoId) { sheet = Sheet.None }
+                            CaptionOptions(videoId, back) { sheet = Sheet.None }
                         }
 
                         Sheet.Subtitles -> {
@@ -917,6 +993,7 @@ internal fun PlayerScreen(
                                         },
                                         captionSettingsAction { sheet = Sheet.None },
                                     ),
+                                onBack = back,
                             ) { (gi, ti) ->
                                 val builder = player.trackSelectionParameters.buildUpon()
                                 if (gi < 0) {
@@ -932,28 +1009,33 @@ internal fun PlayerScreen(
                         }
 
                         Sheet.Sleep -> {
-                            SleepOptions(sleepLabel, VideoSleepTimer.untilEnd) {
+                            SleepOptions(sleepLabel, VideoSleepTimer.untilEnd, back) {
                                 VideoSleepTimer.set(player, it)
                                 sheet = Sheet.None
                             }
                         }
 
                         Sheet.Queue -> {
-                            QueuePage(player) { sheet = Sheet.None }
+                            QueuePage(player, back) { sheet = Sheet.None }
                         }
 
                         Sheet.Chapters -> {
                             LaunchedEffect(Unit) { if (shownChapters.any { it.thumbnail == null }) framesWanted = true }
-                            ChapterList(shownChapters, seek, frames) {
+                            ChapterList(shownChapters, seek, frames, back) {
                                 seekTo(it.startMs)
                                 sheet = Sheet.None
                                 poke()
                             }
                         }
 
+                        Sheet.Marks -> {
+                            if (videoId != null) SponsorBlockMarksPage(videoId, player, back) { sheet = Sheet.None }
+                        }
+
                         Sheet.Settings -> {
                             SettingsPage(
                                 youTube = youTube != null,
+                                videoId = videoId,
                                 captionsOn =
                                     if (videoId != null) {
                                         YouTubeCaptions.choice(context, videoId) != null
@@ -975,6 +1057,7 @@ internal fun PlayerScreen(
                                     listOf(Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ONE, Player.REPEAT_MODE_ALL)
                                         .map { SheetChoice(it, repeatName(it)) },
                                 selected = player.repeatMode,
+                                onBack = back,
                             ) {
                                 player.repeatMode = it
                                 sheet = Sheet.Settings
@@ -992,6 +1075,7 @@ internal fun PlayerScreen(
                                         AspectRatioFrameLayout.RESIZE_MODE_FILL to "Без полос, картинка искажена",
                                     ).map { (mode, text) -> SheetChoice(mode, resizeName(mode), text) },
                                 selected = resizeMode,
+                                onBack = back,
                             ) {
                                 resizeMode = it
                                 sheet = Sheet.Settings
@@ -1004,6 +1088,7 @@ internal fun PlayerScreen(
                                 icon = MegaPlayerIcons.Outlined.FastForward,
                                 options = listOf(5, 10, 15, 30).map { SheetChoice(it, "$it секунд") },
                                 selected = step,
+                                onBack = back,
                             ) {
                                 Settings.shared.videoSeekStepSeconds = it
                                 sheet = Sheet.Settings
@@ -1064,6 +1149,7 @@ internal fun PlayerScreen(
 @Composable
 private fun SettingsPage(
     youTube: Boolean,
+    videoId: String?,
     captionsOn: Boolean,
     speed: Float,
     sleepLabel: String?,
@@ -1099,6 +1185,12 @@ private fun SettingsPage(
                 selected = settings.youtubeSponsorBlock,
             ) { settings.youtubeSponsorBlock = !settings.youtubeSponsorBlock }.takeIf { youTube },
             PlayerMenuAction(
+                MegaPlayerIcons.Outlined.Edit,
+                "Отметки SponsorBlock",
+                description = "Отметить вставку или проголосовать",
+                opensMenu = true,
+            ) { onOpen(Sheet.Marks) }.takeIf { youTube && settings.youtubeSponsorBlock && settings.sponsorBlockContribute },
+            PlayerMenuAction(
                 MegaPlayerIcons.Outlined.Headphones,
                 "Звук в фоне",
                 description = "Видео звучит при выключенном экране",
@@ -1114,6 +1206,7 @@ private fun SettingsPage(
     )
     PlayerMenuActionGroup(
         listOfNotNull(
+            audioTrackAction(videoId) { onOpen(Sheet.Voice) },
             PlayerMenuAction(MegaPlayerIcons.Outlined.Repeat, "Повтор", value = repeatName(repeatMode), opensMenu = true) {
                 onOpen(Sheet.Repeat)
             },
@@ -1143,8 +1236,9 @@ private fun repeatName(mode: Int): String =
 @Composable
 private fun QueuePage(
     player: ExoPlayer,
+    onBack: (() -> Unit)?,
     onChosen: () -> Unit,
-) = GroupSheetContent("Очередь", icon = MegaPlayerIcons.AutoMirrored.Outlined.QueueMusic, scrolls = false) {
+) = GroupSheetContent("Очередь", icon = MegaPlayerIcons.AutoMirrored.Outlined.QueueMusic, scrolls = false, onBack = onBack) {
     val context = LocalContext.current
     val current = player.currentMediaItemIndex
     val count = player.mediaItemCount
@@ -1225,7 +1319,6 @@ private fun Hud(
     text: String,
     modifier: Modifier = Modifier,
     sub: String? = null,
-    progress: Float? = null,
 ) {
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -1236,15 +1329,6 @@ private fun Hud(
         Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(text, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
             sub?.let { Text(it, fontSize = 13.sp, color = Color.White.copy(alpha = 0.75f)) }
-            progress?.let {
-                Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { it },
-                    modifier = Modifier.width(140.dp).height(4.dp),
-                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
-                    drawStopIndicator = {},
-                )
-            }
         }
     }
 }
@@ -1286,15 +1370,18 @@ private fun PlayIcon(
     isPlaying: Boolean,
     buffering: Boolean,
     finished: Boolean,
+    size: Dp = 28.dp,
+    /** Which of the icons of the play button is chosen. */
+    choice: Int = 0,
 ) {
     if (buffering && !finished) {
-        LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(24.dp))
+        LoadingIndicator(color = LocalContentColor.current, modifier = Modifier.size(size * (6 / 7f)))
     } else {
         Icon(
             when {
-                isPlaying -> MegaPlayerIcons.Rounded.Pause
+                isPlaying -> pauseIcon(choice)
                 finished -> MegaPlayerIcons.Outlined.Replay
-                else -> MegaPlayerIcons.Rounded.PlayArrow
+                else -> VideoButton.PLAY.icon(choice)
             },
             contentDescription =
                 when {
@@ -1302,7 +1389,7 @@ private fun PlayIcon(
                     finished -> "Смотреть снова"
                     else -> "Играть"
                 },
-            modifier = Modifier.size(28.dp),
+            modifier = Modifier.size(size),
         )
     }
 }
@@ -1321,6 +1408,7 @@ private fun TimeRow(
         ChapterButton(chapters, seek, onChapters, Modifier.weight(1f))
         if (speed != 1f) Text("$speed×  ", color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
         Text("−" + formatDuration(seek.duration - seek.shown), color = Color.White, fontSize = 13.sp)
+        RealLength(seek, 13.sp)
     }
 }
 
@@ -1436,7 +1524,10 @@ private fun BoxScope.CompactControls(
 
 @Composable
 private fun CompactTime(seek: VideoSeekState) {
-    Text("${formatDuration(seek.shown)} / ${formatDuration(seek.duration)}", color = Color.White, fontSize = 12.sp)
+    Row {
+        Text("${formatDuration(seek.shown)} / ${formatDuration(seek.duration)}", color = Color.White, fontSize = 12.sp)
+        RealLength(seek, 12.sp)
+    }
 }
 
 private fun youTubeFailure(error: PlaybackException): String =

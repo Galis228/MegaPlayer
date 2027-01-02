@@ -47,8 +47,10 @@ import com.megaplayer.android.youtube.YouTubeRed
 import com.megaplayer.android.youtube.YouTubeSponsorBlock
 import com.megaplayer.android.youtube.YouTubeStoryboardLevel
 import com.megaplayer.android.youtube.indexAt
-import com.megaplayer.shared.playback.sponsorblock.chosenSponsorBlockCategories
+import com.megaplayer.shared.playback.sponsorblock.SPONSOR_BLOCK_HIGHLIGHT
+import com.megaplayer.shared.playback.sponsorblock.sponsorBlockBehaviors
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.settings.SponsorBlockBehavior
 import com.megaplayer.shared.ui.settings.sponsorBlockColor
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -62,6 +64,9 @@ internal class VideoSeekState(
 ) {
     var position by mutableLongStateOf(position)
     var duration by mutableLongStateOf(0L)
+
+    /** Of the YouTube video that plays, if it is one. */
+    var videoId by mutableStateOf<String?>(null)
 
     /** Held by a finger on the seek bar. */
     var scrub by mutableStateOf<Long?>(null)
@@ -102,11 +107,17 @@ internal fun SeekSlider(
     val duration = seek.duration
     val marks =
         if (videoId != null && duration > 0 && Settings.shared.youtubeSponsorBlock && Settings.shared.sponsorBlockShowOnBar) {
-            val saved = Settings.shared.sponsorBlockCategories
+            val actions = Settings.shared.sponsorBlockActions
+            val colors = Settings.shared.sponsorBlockColors
             val all = YouTubeSponsorBlock.parts[videoId]
-            remember(all, saved, duration) {
-                val chosen = chosenSponsorBlockCategories(saved)
-                all.orEmpty().filter { it.category in chosen && it.range.last <= duration + 1_000 }
+            remember(all, actions, colors, duration) {
+                val behaviors = sponsorBlockBehaviors(actions)
+                all
+                    .orEmpty()
+                    .filter { behaviors[it.category] != SponsorBlockBehavior.OFF && it.range.last <= duration + 1_000 }
+                    // The main moment is painted last: a thin line must not be lost under a part.
+                    .sortedBy { it.category == SPONSOR_BLOCK_HIGHLIGHT }
+                    .map { it.range to sponsorBlockColor(it.category) }
             }
         } else {
             emptyList()
@@ -129,9 +140,9 @@ internal fun SeekSlider(
                         drawPart(part, index > 0, index < parts.lastIndex, thick = index == held) { fill ->
                             fill(0f, 1f, Color.White.copy(alpha = 0.3f), 0f)
                             fill(0f, played, accent, 0f)
-                            marks.forEach { mark ->
-                                val color = sponsorBlockColor(mark.category)
-                                fill(mark.range.first / duration.toFloat(), mark.range.last / duration.toFloat(), color, 2.dp.toPx())
+                            marks.forEach { (range, color) ->
+                                val minWidth = if (range.first == range.last) 4.dp else 2.dp
+                                fill(range.first / duration.toFloat(), range.last / duration.toFloat(), color, minWidth.toPx())
                             }
                         }
                     }

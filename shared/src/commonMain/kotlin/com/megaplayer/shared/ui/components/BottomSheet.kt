@@ -419,7 +419,7 @@ fun BottomSheet(
                         val shown = state.progress.coerceIn(0f, 1f)
                         if (style != null && bounds != null) {
                             val mini = outlineCache.shape(bounds, style, 0f).createOutline(size, layoutDirection, this)
-                            drawOutline(mini, style.color.copy(alpha = 1f), alpha = 1f - shown)
+                            drawOutline(mini, style.color, alpha = 1f - shown)
                         }
                         drawRect(expandedColor, Offset(0f, -sheetTop().toPx()), size, alpha = shown)
                         drawContent()
@@ -438,7 +438,7 @@ fun BottomSheet(
                                 ).createOutline(size, layoutDirection, this)
                         }
                     if (morphCollapsedContainer) {
-                        val color = if (style != null) lerp(style.color.copy(alpha = 1f), expandedColor, progress) else expandedColor
+                        val color = if (style != null) lerp(style.color, expandedColor, progress) else expandedColor
                         drawOutline(outline, color)
                     }
                     // The graphicsLayer above already clips to this outline; clipping again doubles the path mask cost.

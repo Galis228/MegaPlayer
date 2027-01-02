@@ -13,7 +13,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -21,7 +20,6 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
@@ -30,14 +28,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -50,13 +44,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -67,9 +65,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.core.app.PictureInPictureModeChangedInfo
@@ -77,28 +79,40 @@ import androidx.core.util.Consumer
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.megaplayer.android.extensions.findActivity
+import com.megaplayer.android.ui.components.rememberMiniPlayerGradient
 import com.megaplayer.android.ui.theme.DarkStatusBarEffect
 import com.megaplayer.android.utils.shareText
 import com.megaplayer.android.youtube.OverVideoTheme
 import com.megaplayer.android.youtube.WatchDetails
 import com.megaplayer.android.youtube.YouTubeActions
-import com.megaplayer.android.youtube.YouTubeRed
 import com.megaplayer.android.youtube.YouTubeSponsorBlock
 import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.android.youtube.YouTubeWatchViewModel
 import com.megaplayer.android.youtube.shareUrl
 import com.megaplayer.android.youtube.toMediaItem
 import com.megaplayer.android.youtube.youTubeVideo
+import com.megaplayer.shared.settings.MiniPlayerButton
+import com.megaplayer.shared.settings.MiniPlayerLook
+import com.megaplayer.shared.settings.MiniPlayerProgress
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.ui.components.IconButton
-import com.megaplayer.shared.ui.icons.MegaPlayerIcons
+import com.megaplayer.shared.settings.videoMiniLook
+import com.megaplayer.shared.ui.components.BlurredArtworkBackground
+import com.megaplayer.shared.ui.components.MiniPlayerBackdrop
+import com.megaplayer.shared.ui.components.MiniPlayerButtonState
+import com.megaplayer.shared.ui.components.MiniPlayerColors
+import com.megaplayer.shared.ui.components.MiniPlayerPictureInset
+import com.megaplayer.shared.ui.components.MiniPlayerProgressBar
+import com.megaplayer.shared.ui.components.MiniPlayerRow
+import com.megaplayer.shared.ui.components.miniPlayerColors
+import com.megaplayer.shared.ui.components.pictureCorner
+import com.megaplayer.shared.ui.components.pictureHeight
+import com.megaplayer.shared.ui.components.withArtwork
 import com.megaplayer.shared.ui.theme.AppMotionDurationScale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -106,8 +120,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
-
-val VideoMiniPlayerHeight = 60.dp
+import androidx.compose.ui.geometry.Rect as ComposeRect
 
 /**
  * Always ends at [target]. A late movement of the finger can break the animation off, and then nothing would start it
@@ -133,7 +146,8 @@ private class Release(
 
 /**
  * Shows [InAppVideo] over the app. The page and the bar are one thing: [collapsedBottom] is how far the bar stands
- * from the bottom of the screen, and pulling the picture moves it between the two places.
+ * from the bottom of the screen, and pulling the picture moves it between the two places. The bar stays beside the
+ * navigation, which takes [navigationWidth] at the start of the screen.
  */
 @UnstableApi
 @Composable
@@ -141,13 +155,15 @@ internal fun VideoSheet(
     actions: YouTubeActions,
     collapsedBottom: () -> Dp,
     modifier: Modifier = Modifier,
+    navigationWidth: () -> Dp = { 0.dp },
 ) {
     val activity = LocalContext.current.findActivity() as? ComponentActivity ?: return
     DisposableEffect(activity) {
         InAppVideo.hosted = true
+        InAppVideo.restore(activity)
         onDispose {
             InAppVideo.hosted = false
-            if (activity.isFinishing) InAppVideo.close(activity)
+            if (activity.isFinishing) InAppVideo.leave(activity)
         }
     }
     if (!InAppVideo.visible) return
@@ -157,7 +173,7 @@ internal fun VideoSheet(
         return
     }
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-        VideoSheetContent(activity, player, actions, collapsedBottom, modifier)
+        VideoSheetContent(activity, player, actions, collapsedBottom, navigationWidth, modifier)
     }
 }
 
@@ -168,6 +184,7 @@ private fun VideoSheetContent(
     player: ExoPlayer,
     actions: YouTubeActions,
     collapsedBottom: () -> Dp,
+    navigationWidth: () -> Dp,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -177,6 +194,8 @@ private fun VideoSheetContent(
     val expanded = InAppVideo.expanded
     val inPip = rememberInPip(activity)
     var item by remember(player) { mutableStateOf(player.currentMediaItem) }
+    var started by remember(player) { mutableStateOf(player.playbackState != Player.STATE_IDLE) }
+    var aspect by remember(player) { mutableFloatStateOf(player.videoSize.aspect) }
     var pictureAt by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     fun updatePip() {
@@ -196,10 +215,21 @@ private fun VideoSheetContent(
                     watch.show(mediaItem?.youTubeVideo)
                     if (mediaItem == null) InAppVideo.hide()
                 }
+
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState != Player.STATE_IDLE) started = true
+                }
+
+                override fun onVideoSizeChanged(videoSize: VideoSize) {
+                    aspect = videoSize.aspect
+                }
             }
         player.addListener(listener)
-        watch.show(player.currentMediaItem?.youTubeVideo)
         onDispose { player.removeListener(listener) }
+    }
+    // A video that only waits in the bar after a start of the app needs no page yet.
+    LaunchedEffect(player, started || expanded) {
+        if (started || expanded) watch.show(player.currentMediaItem?.youTubeVideo)
     }
     QueueNextVideo(player, watch)
     WindowEffects(activity, player, videoWindow, inPip)
@@ -212,10 +242,25 @@ private fun VideoSheetContent(
         val showsFull = inPip || (expanded && (InAppVideo.fullscreen || (landscape && !roomy)))
         // Collapsed, the picture has the same shape as on the page.
         val pageHeight = minOf(fullWidth * 9 / 16, fullHeight * 0.6f)
-        val barHeight = with(density) { VideoMiniPlayerHeight.toPx() }
+        val artworkUrl =
+            item
+                ?.mediaMetadata
+                ?.artworkUri
+                ?.toString()
+        val look = Settings.shared.videoMiniLook().withArtwork(artworkUrl != null)
+        val barHeight = with(density) { look.heightDp.dp.toPx() }
         val statusBar = WindowInsets.statusBarsIgnoringVisibility.getTop(density).toFloat()
         val sides = WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
-        val left = sides.getLeft(density, LocalLayoutDirection.current).toFloat()
+        val layoutDirection = LocalLayoutDirection.current
+        val margin = with(density) { look.marginDp.dp.toPx() }
+        val left = sides.getLeft(density, layoutDirection) + margin
+        val right = fullWidth - sides.getRight(density, layoutDirection) - margin
+        val navigation = { with(density) { navigationWidth().toPx() } }
+        // The card between the edges of the screen or, on that side, of the navigation.
+        val cardLeft = { if (layoutDirection == LayoutDirection.Ltr) left + navigation() else left }
+        val cardRight = { if (layoutDirection == LayoutDirection.Ltr) right else right - navigation() }
+        val miniPicture =
+            with(density) { fitInside(Size((right - left) * 0.4f, look.pictureHeight.toPx()), aspect) }
 
         // 0 is the bar, 1 is the page.
         val progress = remember { Animatable(if (expanded) 1f else 0f) }
@@ -383,20 +428,62 @@ private fun VideoSheetContent(
         // The black strip above the picture needs light icons in the light theme too.
         if (expanded) DarkStatusBarEffect()
         val surface = MaterialTheme.colorScheme.surface
-        val barColor = MaterialTheme.colorScheme.surfaceContainer
+        val barColors = miniPlayerColors(look)
+        val cardShadow = if (look.opacityPercent < 100) 0.dp else 3.dp
+        val barPresent by remember { derivedStateOf { progress.value < 0.1f } }
+        val showsBar = (barPresent || dragging) && !inPip
+        val bar = if (showsBar) rememberMiniBarState(player, item, look) else null
+        val barAlpha = Modifier.graphicsLayer { alpha = 1f - (shown() / 0.1f).coerceAtMost(1f) }
+        val onCard =
+            Modifier.layout { measurable, constraints ->
+                val start = cardLeft().roundToInt()
+                val width = (cardRight().roundToInt() - start).coerceAtLeast(0)
+                val placeable = measurable.measure(Constraints.fixed(width, barHeight.roundToInt()))
+                layout(constraints.maxWidth, placeable.height) { placeable.place(start, 0) }
+            }
 
         Box(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { translationY = barTop() * (1f - shown()) + if (inPip) 0f else hidden.value }
-                .drawWithContent {
-                    clipRect(bottom = lerp(barHeight, size.height, shown())) {
-                        drawRect(if (shown() == 0f) barColor else surface)
-                        drawRect(Color.Black, size = Size(size.width, statusBar * shown()))
-                        this@drawWithContent.drawContent()
+                .graphicsLayer {
+                    val open = shown()
+                    translationY = barTop() * (1f - open) + if (inPip) 0f else hidden.value
+                    clip = open < 1f
+                    if (clip) {
+                        shape =
+                            RoundedRectShape(
+                                ComposeRect(
+                                    left = lerp(cardLeft(), 0f, open),
+                                    top = 0f,
+                                    right = lerp(cardRight(), size.width, open),
+                                    bottom = lerp(barHeight, size.height, open),
+                                ),
+                                radius = look.cornerDp.dp.toPx() * (1f - open),
+                            )
+                        shadowElevation = cardShadow.toPx() * (1f - open)
+                    } else {
+                        shape = RectangleShape
+                        shadowElevation = 0f
                     }
+                }.drawWithContent {
+                    val open = shown()
+                    if (open < 1f) drawRect(barColors.container)
+                    // A see-through bar turns solid as soon as it moves.
+                    if (open > 0f) drawRect(surface, alpha = (open / 0.03f).coerceAtMost(1f))
+                    drawRect(Color.Black, size = Size(size.width, statusBar * open))
+                    drawContent()
                 },
         ) {
+            if (bar != null) {
+                val blurRadius = with(density) { 60.dp.toPx() }
+                val gradient = rememberMiniPlayerGradient(look, artworkUrl, active = true)
+                Box(onCard.then(barAlpha)) {
+                    MiniPlayerBackdrop(look, gradient) {
+                        BlurredArtworkBackground(artworkUrl, it, blurRadiusPx = blurRadius, crossfade = true)
+                    }
+                    MiniPlayerProgressBar(look, barColors.progress) { bar.progress }
+                }
+            }
             // The app below must not get the touches that nothing on the page takes.
             Column(Modifier.fillMaxSize().then(if (atRest) Modifier else Modifier.pointerInput(Unit) {})) {
                 Box(
@@ -424,11 +511,34 @@ private fun VideoSheetContent(
                                     .onGloballyPositioned { pictureAt = it }
                                     .graphicsLayer {
                                         // The picture stays as wide as the screen until the page is almost down.
-                                        val scale = lerp(barHeight / size.height, 1f, (shown() / 0.3f).coerceAtMost(1f))
+                                        val open = (shown() / 0.3f).coerceAtMost(1f)
+                                        // In the bar only the video itself is seen, without the black beside it.
+                                        val video = fitInside(size, aspect)
+                                        val scale = lerp(miniPicture.width / video.width, 1f, open)
+                                        val seen =
+                                            ComposeRect(
+                                                Offset((size.width - video.width) / 2, (size.height - video.height) / 2) * (1f - open),
+                                                Size(lerp(video.width, size.width, open), lerp(video.height, size.height, open)),
+                                            )
+                                        val inset = MiniPlayerPictureInset.toPx()
+                                        val fromCard =
+                                            if (layoutDirection == LayoutDirection.Ltr) {
+                                                inset
+                                            } else {
+                                                cardRight() - cardLeft() - miniPicture.width - inset
+                                            }
                                         transformOrigin = TransformOrigin(0f, 0f)
                                         scaleX = scale
                                         scaleY = scale
-                                        translationX = left * (1f - shown())
+                                        translationX = cardLeft() * (1f - shown()) + fromCard * (1f - open) - seen.left * scale
+                                        translationY = (barHeight - miniPicture.height) / 2 * (1f - open) - seen.top * scale
+                                        clip = open < 1f
+                                        shape =
+                                            if (clip) {
+                                                RoundedRectShape(seen, look.pictureCorner.toPx() * (1f - open) / scale)
+                                            } else {
+                                                RectangleShape
+                                            }
                                     },
                         )
                     }
@@ -456,12 +566,25 @@ private fun VideoSheetContent(
                     )
                 }
             }
-            val barPresent by remember { derivedStateOf { progress.value < 0.1f } }
-            if ((barPresent || dragging) && !inPip) {
+            if (bar != null) {
+                val pip = host.onPip
                 MiniBar(
-                    player = player,
                     item = item,
-                    pictureWidth = with(density) { (fullWidth * barHeight / pageHeight).toDp() },
+                    // A phone without the small window needs no button for it.
+                    look = if (pip == null) look.copy(buttons = look.buttons - MiniPlayerButton.WINDOW) else look,
+                    colors = barColors,
+                    state = bar,
+                    pictureWidth = with(density) { miniPicture.width.toDp() },
+                    onButton = { button ->
+                        when (button) {
+                            MiniPlayerButton.PLAY -> player.togglePlayback()
+                            MiniPlayerButton.PREVIOUS -> player.moveOn { seekToPrevious() }
+                            MiniPlayerButton.NEXT -> player.moveOn { seekToNextMediaItem() }
+                            MiniPlayerButton.WINDOW -> pip?.invoke()
+                            MiniPlayerButton.CLOSE -> dismiss()
+                            else -> Unit
+                        }
+                    },
                     onOpen = {
                         if (canExpand) {
                             InAppVideo.expand()
@@ -473,11 +596,7 @@ private fun VideoSheetContent(
                         }
                     },
                     onClose = ::dismiss,
-                    modifier =
-                        Modifier
-                            .graphicsLayer { alpha = 1f - (shown() / 0.1f).coerceAtMost(1f) }
-                            .then(if (expanded && !dragging) Modifier else drag)
-                            .windowInsetsPadding(sides),
+                    modifier = onCard.then(barAlpha).then(if (expanded && !dragging) Modifier else drag),
                 )
             }
         }
@@ -572,72 +691,125 @@ private fun WindowEffects(
     }
 }
 
-/** The collapsed video: its title and the two buttons that matter, beside the small picture. */
+/** A video that was only brought back after a start of the app begins to play. */
+private fun Player.moveOn(move: Player.() -> Unit) {
+    move()
+    if (playbackState == Player.STATE_IDLE) prepare()
+    play()
+}
+
+@UnstableApi
+private class MiniBarState(
+    player: Player,
+) {
+    /** Playing or about to. */
+    var going by mutableStateOf(player.isGoing)
+    var loading by mutableStateOf(player.playbackState == Player.STATE_BUFFERING)
+    var hasNext by mutableStateOf(player.hasNextMediaItem())
+    var progress by mutableFloatStateOf(0f)
+}
+
 @UnstableApi
 @Composable
-private fun MiniBar(
-    player: ExoPlayer,
+private fun rememberMiniBarState(
+    player: Player,
     item: MediaItem?,
-    pictureWidth: Dp,
-    onOpen: () -> Unit,
-    onClose: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+    look: MiniPlayerLook,
+): MiniBarState {
+    val state = remember(player) { MiniBarState(player) }
     var playing by remember(player) { mutableStateOf(player.isPlaying) }
-    var progress by remember(player) { mutableFloatStateOf(0f) }
     DisposableEffect(player) {
         val listener =
             object : Player.Listener {
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    playing = isPlaying
+                override fun onEvents(
+                    player: Player,
+                    events: Player.Events,
+                ) {
+                    playing = player.isPlaying
+                    state.going = player.isGoing
+                    state.loading = player.playbackState == Player.STATE_BUFFERING
+                    state.hasNext = player.hasNextMediaItem()
                 }
             }
         player.addListener(listener)
         onDispose { player.removeListener(listener) }
     }
-    LaunchedEffect(player, item, playing) {
-        while (true) {
-            val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0 }
-            progress = duration?.let { player.currentPosition.toFloat() / it } ?: 0f
+    val wanted = look.progress != MiniPlayerProgress.NONE
+    LaunchedEffect(player, item, playing, wanted) {
+        while (wanted) {
+            val duration = player.knownDuration.takeIf { it > 0 }
+            state.progress = duration?.let { player.currentPosition.toFloat() / it } ?: 0f
             if (!playing) break
             delay(500)
         }
     }
-    Box(modifier.fillMaxWidth().height(VideoMiniPlayerHeight).clickable(onClickLabel = "Развернуть видео", onClick = onOpen)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize().padding(start = pictureWidth)) {
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(
-                    item
-                        ?.mediaMetadata
-                        ?.title
-                        ?.toString()
-                        .orEmpty(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    item?.youTubeVideo?.channel.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            IconButton(onClick = { player.togglePlayback() }) {
-                Icon(
-                    if (playing) MegaPlayerIcons.Rounded.Pause else MegaPlayerIcons.Rounded.PlayArrow,
-                    if (playing) "Пауза" else "Продолжить",
-                )
-            }
-            IconButton(onClick = onClose) { Icon(MegaPlayerIcons.Outlined.Close, "Закрыть видео") }
-        }
-        Box(
-            Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth(progress.coerceIn(0f, 1f))
-                .height(2.dp)
-                .background(YouTubeRed),
+    return state
+}
+
+/** The collapsed video: its title and buttons beside the small picture. */
+@UnstableApi
+@Composable
+private fun MiniBar(
+    item: MediaItem?,
+    look: MiniPlayerLook,
+    colors: MiniPlayerColors,
+    state: MiniBarState,
+    pictureWidth: Dp,
+    onButton: (MiniPlayerButton) -> Unit,
+    onOpen: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier
+            .clickable(onClickLabel = "Развернуть видео", onClick = onOpen)
+            // The button for it can be taken away, and the swipe is out of reach for TalkBack.
+            .semantics {
+                customActions =
+                    listOf(
+                        CustomAccessibilityAction("Закрыть видео") {
+                            onClose()
+                            true
+                        },
+                    )
+            },
+    ) {
+        MiniPlayerRow(
+            look = look,
+            colors = colors,
+            title =
+                item
+                    ?.mediaMetadata
+                    ?.title
+                    ?.toString()
+                    .orEmpty(),
+            subtitle = item?.youTubeVideo?.channel.orEmpty(),
+            state = MiniPlayerButtonState(playing = state.going, loading = state.loading && state.going, canGoOn = state.hasNext),
+            onButton = onButton,
+            pictureWidth = pictureWidth,
+            // The picture itself lies underneath and grows into the page.
+            picture = {},
         )
     }
+}
+
+/** A video whose size is not known yet has the usual shape. */
+private val VideoSize.aspect: Float
+    get() = if (width > 0 && height > 0) width * pixelWidthHeightRatio / height else 16f / 9
+
+/** The largest size with this ratio of the sides that fits into [box]. */
+internal fun fitInside(
+    box: Size,
+    aspect: Float,
+): Size = if (box.width / aspect <= box.height) Size(box.width, box.width / aspect) else Size(box.height * aspect, box.height)
+
+private data class RoundedRectShape(
+    val rect: ComposeRect,
+    val radius: Float,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline = Outline.Rounded(RoundRect(rect, CornerRadius(radius)))
 }

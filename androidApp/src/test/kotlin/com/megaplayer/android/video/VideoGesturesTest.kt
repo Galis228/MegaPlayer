@@ -2,6 +2,8 @@ package com.megaplayer.android.video
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
+import com.megaplayer.shared.settings.Settings
+import com.russhwolf.settings.MapSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,17 +13,26 @@ class VideoGesturesTest {
     private fun mode(
         moved: Offset,
         startX: Float = 100f,
+        startY: Float = 250f,
         seek: Boolean = true,
         brightness: Boolean = true,
         volume: Boolean = true,
         swap: Boolean = false,
-    ) = videoDragMode(moved, startX, 1000, seek, brightness, volume, swap)
+    ) = videoDragMode(moved, Offset(startX, startY), IntSize(1000, 500), seek, brightness, volume, swap, zoneWidth = 20, zoneHeight = 70)
 
     @Test
     fun picture_hasThreeTapZones() {
         assertEquals(TapZone.Back, tapZone(299f, 900))
         assertEquals(TapZone.Middle, tapZone(450f, 900))
         assertEquals(TapZone.Forward, tapZone(601f, 900))
+    }
+
+    @Test
+    fun middle_alwaysPausesWithoutAPlayButton() {
+        val settings = Settings(MapSettings())
+        settings.videoGestureDoubleTapPause = false
+        assertFalse(settings.takesDoubleTap(TapZone.Middle, playButton = true))
+        assertTrue(settings.takesDoubleTap(TapZone.Middle, playButton = false))
     }
 
     @Test
@@ -38,6 +49,16 @@ class VideoGesturesTest {
         assertEquals(DragMode.None, mode(Offset(30f, 0f), seek = false))
         assertEquals(DragMode.None, mode(Offset(0f, 30f), brightness = false))
         assertEquals(DragMode.None, mode(Offset(0f, 30f), startX = 900f, volume = false))
+    }
+
+    @Test
+    fun levels_changeOnlyInTheirZones() {
+        assertEquals(DragMode.Brightness, mode(Offset(5f, 30f), startX = 200f))
+        assertEquals(DragMode.None, mode(Offset(5f, 30f), startX = 201f))
+        assertEquals(DragMode.None, mode(Offset(5f, 30f), startX = 799f))
+        assertEquals(DragMode.None, mode(Offset(5f, 30f), startY = 74f))
+        assertEquals(DragMode.None, mode(Offset(5f, 30f), startY = 426f))
+        assertEquals(DragMode.Seek, mode(Offset(30f, 5f), startX = 500f, startY = 10f))
     }
 
     @Test

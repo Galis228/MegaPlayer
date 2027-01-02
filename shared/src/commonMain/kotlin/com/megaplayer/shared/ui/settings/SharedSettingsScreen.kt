@@ -44,7 +44,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -438,9 +437,11 @@ private fun CompactSettingsDetail(
     onSettingValueChanged: () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    // An example below stays in place, so a tall title would leave little room for the settings. A long title does not fit when large.
+    val smallTitle = page.preview != null || page.title.length > LONG_TITLE_LENGTH
     Scaffold(
         // Without the collapsing bar its behavior would take every scroll for itself.
-        modifier = if (page.preview == null) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier,
+        modifier = if (!smallTitle) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier,
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             val navigationIcon: @Composable () -> Unit = {
@@ -456,8 +457,7 @@ private fun CompactSettingsDetail(
                     containerColor = MaterialTheme.colorScheme.surface,
                     scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                 )
-            if (page.preview != null) {
-                // The example below stays in place, so a tall title would leave little room for the settings.
+            if (smallTitle) {
                 TopAppBar(
                     title = { Text(page.title, maxLines = 1, modifier = Modifier.singleLineMarquee()) },
                     navigationIcon = navigationIcon,
@@ -554,24 +554,14 @@ private fun SettingsNavigationPane(
                     items(group.pages.size, key = { group.pages[it].name }) { index ->
                         val pageId = group.pages[index]
                         registry[pageId]?.let { page ->
-                            if (group.title.isBlank()) {
-                                SettingsSectionRow(
-                                    page = page,
-                                    groupIndex = groupIndex,
-                                    index = index,
-                                    last = index == group.pages.lastIndex,
-                                    onClick = { onPageSelected(pageId) },
-                                    selected = pageId == selectedPageId,
-                                )
-                            } else {
-                                NavigationPaneItem(
-                                    page = page,
-                                    selected = pageId == selectedPageId,
-                                    first = index == 0,
-                                    last = index == group.pages.lastIndex,
-                                    onClick = { onPageSelected(pageId) },
-                                )
-                            }
+                            SettingsSectionRow(
+                                page = page,
+                                groupIndex = groupIndex,
+                                index = index,
+                                last = index == group.pages.lastIndex,
+                                onClick = { onPageSelected(pageId) },
+                                selected = pageId == selectedPageId,
+                            )
                         }
                     }
                 }
@@ -918,6 +908,7 @@ private fun SettingsPageList(
     }
 }
 
+private const val LONG_TITLE_LENGTH = 16
 private val HIGHLIGHT_DURATION = 1800.milliseconds
 
 /** Applies the renamed pages to a stack that may have been saved by an older version. */
@@ -998,22 +989,6 @@ private fun SettingsRootGroup(
     registry: SettingsUiRegistry,
     onPageSelected: (SettingsPageId) -> Unit,
 ) {
-    if (group.title.isBlank()) {
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            group.pages.forEachIndexed { index, pageId ->
-                registry[pageId]?.let { page ->
-                    SettingsSectionRow(
-                        page = page,
-                        groupIndex = groupIndex,
-                        index = index,
-                        last = index == group.pages.lastIndex,
-                        onClick = { onPageSelected(pageId) },
-                    )
-                }
-            }
-        }
-        return
-    }
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = group.title,
@@ -1024,15 +999,14 @@ private fun SettingsRootGroup(
         )
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             group.pages.forEachIndexed { index, pageId ->
                 registry[pageId]?.let { page ->
-                    SettingsNavigationRow(
-                        title = page.title,
-                        subtitle = page.subtitle,
-                        icon = page.icon,
-                        first = index == 0,
+                    SettingsSectionRow(
+                        page = page,
+                        groupIndex = groupIndex,
+                        index = index,
                         last = index == group.pages.lastIndex,
                         onClick = { onPageSelected(pageId) },
                     )
@@ -1421,55 +1395,6 @@ private fun SettingsInlineChoice(
             SettingsChoiceThumbnails(item.choices, item.selectedChoiceId, item.enabled, onSelected)
         } else {
             SettingsChoiceChips(item.choices, item.selectedChoiceId, item.enabled, onSelected)
-        }
-    }
-}
-
-@Composable
-private fun NavigationPaneItem(
-    page: SettingsPageRegistration,
-    selected: Boolean,
-    first: Boolean,
-    last: Boolean,
-    onClick: () -> Unit,
-) {
-    val background by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-        label = "settingsNavigationItem",
-    )
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 64.dp)
-                .clip(connectedShape(first, last, outer = 20.dp, inner = 5.dp))
-                .background(background)
-                .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(modifier = Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = page.icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        Spacer(Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                page.title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            )
-            page.subtitle?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }

@@ -80,7 +80,6 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
                 ::appleMusicArtistVideoResolution,
                 ::youtubeCanvasQuality,
                 ::canvasContentOrder,
-                ::playVideosInMiniPlayer,
                 ::keepScreenOnMode,
             )
         }
@@ -91,10 +90,6 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
                 ::videoGestureDoubleTapPause,
                 ::videoSeekStepSeconds,
                 ::videoSeekAccumulate,
-                ::videoGestureBrightness,
-                ::videoGestureVolume,
-                ::videoGestureSwapSides,
-                ::videoGestureVerticalSensitivity,
                 ::videoGestureSwipeSeek,
                 ::videoSwipeSeekSpanSeconds,
                 ::videoGestureLongPressSpeed,
@@ -102,11 +97,6 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
                 ::videoGestureSwipeDownMinimize,
                 ::videoGestureSwipeUpFullscreen,
                 ::videoGesturePinchZoom,
-                ::videoMiniSwipeExpand,
-                ::videoMiniSwipeClose,
-                ::miniPlayerSwipeTracks,
-                ::miniPlayerSwipeExpand,
-                ::miniPlayerSwipeDismiss,
                 ::playerGestureDoubleTapSeek,
                 ::playerGestureSwipeDownCollapse,
                 ::swipeSensitivity,
@@ -129,6 +119,64 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
             )
         }
 
+        SettingsPageId.VIDEO_LEVELS -> {
+            listOf(
+                ::videoGestureBrightness,
+                ::videoGestureVolume,
+                ::videoGestureSwapSides,
+                ::videoGestureVerticalSensitivity,
+                ::videoLevelZoneWidthPercent,
+                ::videoLevelZoneHeightPercent,
+                ::videoLevelHudSize,
+                ::videoLevelHudPlace,
+                ::videoLevelHudStyle,
+                ::videoLevelHudOpacity,
+            )
+        }
+
+        SettingsPageId.VIDEO_BUTTONS -> {
+            listOf(::videoButtons)
+        }
+
+        SettingsPageId.MINI_PLAYER -> {
+            listOf(
+                ::miniPlayerHeightDp,
+                ::miniPlayerCornerDp,
+                ::miniPlayerMarginDp,
+                ::miniPlayerBackgroundStyle,
+                ::miniPlayerOpacityPercent,
+                ::miniPlayerProgress,
+                ::expressiveMiniPlayerCookieArtwork,
+                ::expressiveMiniPlayerArtworkPlayback,
+                ::playVideosInMiniPlayer,
+                ::miniPlayerButtonOrder,
+                ::showMiniPlayerCloseButton,
+                ::showExpressiveMiniPlayerPreviousButton,
+                ::showExpressiveMiniPlayerPlayPauseButton,
+                ::showExpressiveMiniPlayerNextButton,
+                ::showExpressiveMiniPlayerLikeButton,
+                ::showExpressiveMiniPlayerPlaylistButton,
+                ::showExpressiveMiniPlayerSubscribeButton,
+                ::miniPlayerSwipeTracks,
+                ::miniPlayerSwipeExpand,
+                ::miniPlayerSwipeDismiss,
+                ::miniPlayerType,
+                ::showMiniPlayerPlaylistButton,
+                ::showMiniPlayerLikeButton,
+                ::showMiniPlayerSubscribeButton,
+                ::videoMiniHeightDp,
+                ::videoMiniCornerDp,
+                ::videoMiniMarginDp,
+                ::videoMiniBackgroundStyle,
+                ::videoMiniOpacityPercent,
+                ::videoMiniProgress,
+                ::videoMiniButtonOrder,
+                ::videoMiniButtons,
+                ::videoMiniSwipeExpand,
+                ::videoMiniSwipeClose,
+            )
+        }
+
         SettingsPageId.SOUND -> {
             listOf(
                 ::audioQuality,
@@ -145,25 +193,11 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
                 ::crossfadeEnabled,
                 ::crossfadeDuration,
                 ::crossfadeGapless,
-                ::useLegacyShuffle,
-                ::persistentQueue,
-                ::resumeOnOpenMode,
-                ::persistentShuffleAcrossQueues,
-                ::addToQueueBeforeUpcoming,
-                ::preventDuplicateTracksInQueue,
-                ::autoLoadMore,
-                ::classicRecommendations,
-                ::rememberShuffleAndRepeat,
-                ::automixMobileData,
                 ::stopMusicOnTaskClear,
                 ::podcastSeekOnSkip,
                 ::replaceSystemPreviousWithLike,
                 ::resumeOnBluetoothConnect,
                 ::pauseOnMute,
-                ::isQueueLocked,
-                ::sleepTimerDefaultMinutes,
-                ::sleepTimerDefaultFinishCurrentSong,
-                ::sleepTimerDefaultFadeOut,
                 ::playbackSpeed,
                 ::playbackPitch,
             )
@@ -185,19 +219,39 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
                 ::videoRepeatMode,
                 ::videoSeekPreviews,
                 ::videoLibrarySort,
-                ::youtubeSponsorBlock,
-                ::sponsorBlockEnabled,
-                ::sponsorBlockCategories,
-                ::sponsorBlockAction,
-                ::sponsorBlockUndoSeconds,
-                ::sponsorBlockShowOnBar,
-                ::youtubeHideShorts,
-                ::youtubeHideShortsSection,
-                ::shortsHideHeader,
-                ::shortsEndAction,
                 ::startSection,
                 ::youtubeStartTab,
                 ::youtubeShowComments,
+            )
+        }
+
+        // The counters, the ID and the consent to send marks are not looks to be put back.
+        SettingsPageId.SPONSOR_BLOCK -> {
+            listOf(
+                ::youtubeSponsorBlock,
+                ::sponsorBlockEnabled,
+                ::sponsorBlockPodcastCategories,
+                ::sponsorBlockActions,
+                ::sponsorBlockColors,
+                ::sponsorBlockUndoSeconds,
+                ::sponsorBlockButtonSeconds,
+                ::sponsorBlockSmallButton,
+                ::sponsorBlockShortestSeconds,
+                ::sponsorBlockShowOnBar,
+                ::sponsorBlockShowRealLength,
+                ::sponsorBlockServer,
+            )
+        }
+
+        SettingsPageId.NOTIFICATIONS -> {
+            listOf(
+                ::videoNotifications,
+                ::videoNotificationsIntervalMinutes,
+                ::videoNotificationsOnlyWifi,
+                ::videoNotificationsQuietHours,
+                ::videoNotificationsQuietStartHour,
+                ::videoNotificationsQuietEndHour,
+                ::videoNotificationsThumbnail,
             )
         }
 
@@ -276,11 +330,36 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
             )
         }
 
-        SettingsPageId.DATA -> {
+        SettingsPageId.QUEUE -> {
             listOf(
-                ::autoDownloadOnLike,
-                ::autoDownloadSavedCollections,
-                ::autoDownloadPlaylistAdditions,
+                ::useLegacyShuffle,
+                ::persistentQueue,
+                ::resumeOnOpenMode,
+                ::persistentShuffleAcrossQueues,
+                ::addToQueueBeforeUpcoming,
+                ::preventDuplicateTracksInQueue,
+                ::autoLoadMore,
+                ::classicRecommendations,
+                ::rememberShuffleAndRepeat,
+                ::automixMobileData,
+                ::isQueueLocked,
+                ::sleepTimerDefaultMinutes,
+                ::sleepTimerDefaultFinishCurrentSong,
+                ::sleepTimerDefaultFadeOut,
+            )
+        }
+
+        SettingsPageId.SHORTS -> {
+            listOf(
+                ::youtubeHideShorts,
+                ::youtubeHideShortsSection,
+                ::shortsHideHeader,
+                ::shortsEndAction,
+            )
+        }
+
+        SettingsPageId.HISTORY -> {
+            listOf(
                 ::pauseListenHistory,
                 ::historyPlaylistsEnabled,
                 ::queueYouTubeHistoryWhenOffline,
@@ -289,6 +368,14 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
                 ::hideRecentSearches,
                 ::blockScreenshots,
                 ::ytmSync,
+            )
+        }
+
+        SettingsPageId.DATA -> {
+            listOf(
+                ::autoDownloadOnLike,
+                ::autoDownloadSavedCollections,
+                ::autoDownloadPlaylistAdditions,
             )
         }
 
@@ -315,7 +402,6 @@ internal fun resetSettingsPage(
         }
 
         SettingsPageId.SOUND -> {
-            settings.offlineMode = OfflineMode.OFF
             host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             host.onFloatSettingChanged(SettingsChangeEffect.PLAYBACK_SPEED, settings.playbackSpeed)
             host.onFloatSettingChanged(SettingsChangeEffect.PLAYBACK_PITCH, settings.playbackPitch)
@@ -326,6 +412,10 @@ internal fun resetSettingsPage(
             settings.libraryPinchColumns = 0
             BlockedContent.contentFiltersChanged()
             host.onSettingChanged(SettingsChangeEffect.CONTENT, null)
+        }
+
+        SettingsPageId.DATA -> {
+            settings.offlineMode = OfflineMode.OFF
         }
 
         else -> {}

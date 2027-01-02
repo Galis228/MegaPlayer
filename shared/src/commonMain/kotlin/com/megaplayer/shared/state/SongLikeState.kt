@@ -11,15 +11,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import com.megaplayer.shared.api.PlaylistPage
 import com.megaplayer.shared.api.SongVote
+import com.megaplayer.shared.api.SongVoteRefusedException
 import com.megaplayer.shared.api.YouTubeRepository
 import com.megaplayer.shared.auth.YouTubeSyncState
 import com.megaplayer.shared.auth.isDelegatedSessionLookupPending
 import com.megaplayer.shared.auth.requestDelegatedSessionResolution
 import com.megaplayer.shared.auth.supportedYouTubeAuthCredential
-import com.megaplayer.shared.db.MusicDatabase
-import com.megaplayer.shared.db.entities.toSongItem
 import com.megaplayer.shared.crypto.DeviceCrypto
 import com.megaplayer.shared.crypto.toBase64
+import com.megaplayer.shared.db.MusicDatabase
+import com.megaplayer.shared.db.entities.toSongItem
 import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.moveSelection
 import com.megaplayer.shared.settings.BlockedContent
@@ -696,6 +697,7 @@ object SongLikeState {
 
     suspend fun refreshLikesFromRemote(
         force: Boolean = true,
+        byUser: Boolean = false,
         nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
         loadSongs: suspend (onProgress: (List<SongItem>) -> Unit) -> List<SongItem>? = { onProgress ->
             if (GlobalYouTubeRepository.instance.isYouTubeHistoryAvailable()) {
@@ -783,7 +785,7 @@ object SongLikeState {
                                         }
                                     }
                                 } ?: run {
-                                    notifySyncFailure("likes", requestSession)
+                                    notifySyncFailure("likes", requestSession, byUser)
                                     return@withLock false
                                 }
                             remoteSyncGate.withLock {
@@ -805,7 +807,7 @@ object SongLikeState {
                             throw e
                         } catch (_: Exception) {
                             YtLogger.w(TAG, "Unable to refresh liked songs")
-                            notifySyncFailure("likes", requestSession)
+                            notifySyncFailure("likes", requestSession, byUser)
                             false
                         }
                     }
@@ -1064,17 +1066,24 @@ object SongLikeState {
             )
             savePendingVotes(pendingVotes() + votes)
         }
-        if (sync && !Settings.shared.likedSongsOrderAccount.startsWith("signed-out|")) scope.launch { syncPendingVotes() }
+        if (sync && !Settings.shared.likedSongsOrderAccount.startsWith("signed-out|")) {
+            scope.launch { syncPendingVotes(userVotes = votes.keys) }
+        }
     }
 
     private fun notifySyncFailure(
         operation: String,
         session: InnerTube.SessionSnapshot,
+        byUser: Boolean = false,
     ) {
         if (GlobalInnerTube.instance.sessionSnapshot() != session || !GlobalInnerTube.instance.hasSapCookieAuth(session)) return
-        YouTubeSyncState.failed(operation) {
+        YouTubeSyncState.failed(operation, byUser = byUser) {
             if (GlobalInnerTube.instance.sessionSnapshot() == session) {
-                if (operation == "votes") syncPendingVotes() else refreshLikesFromRemote(force = true)
+                if (operation == "votes") {
+                    syncPendingVotes()
+                } else {
+                    val _ = refreshLikesFromRemote(force = true)
+                }
             }
         }
     }
@@ -1100,48 +1109,58 @@ object SongLikeState {
         return session
     }
 
-    internal suspend fun syncPendingVotes(repository: YouTubeRepository = GlobalYouTubeRepository.instance) =
-        voteSyncMutex.withLock {
-            val (account, pending) =
-                remoteSyncGate.withLock {
-                    activateOrderAccount()
-                    Settings.shared.likedSongsOrderAccount to pendingVotes()
+    /** [userVotes] are the songs a person has just rated. */
+    internal suspend fun syncPendingVotes(
+        repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+        userVotes: Set<String> = emptySet(),
+    ) = voteSyncMutex.withLock {
+        val (account, pending) =
+            remoteSyncGate.withLock {
+                activateOrderAccount()
+                Settings.shared.likedSongsOrderAccount to pendingVotes()
+            }
+        if (pending.isEmpty() || !runCatching { repository.isYouTubeHistoryAvailable() }.getOrDefault(false)) {
+            return@withLock
+        }
+        if (isDelegatedSessionLookupPending()) {
+            requestDelegatedSessionResolution()
+            return@withLock
+        }
+        val requestSession = voteSession(repository, account) ?: return@withLock
+        var allSucceeded = true
+        pending.forEach { (id, vote) ->
+            if (voteSession(repository, account) != requestSession) return@withLock
+            if (remoteSyncGate.withLock { pendingVotes()[id] } != vote) return@forEach
+            try {
+                val succeeded = repository.sendSongVote(id, vote, requestSession)
+                if (!succeeded) {
+                    allSucceeded = false
+                    notifySyncFailure("votes", requestSession, byUser = id in userVotes)
                 }
-            if (pending.isEmpty() || !runCatching { repository.isYouTubeHistoryAvailable() }.getOrDefault(false)) {
-                return@withLock
-            }
-            if (isDelegatedSessionLookupPending()) {
-                requestDelegatedSessionResolution()
-                return@withLock
-            }
-            val requestSession = voteSession(repository, account) ?: return@withLock
-            var allSucceeded = true
-            pending.forEach { (id, vote) ->
-                if (voteSession(repository, account) != requestSession) return@withLock
-                if (remoteSyncGate.withLock { pendingVotes()[id] } != vote) return@forEach
-                try {
-                    val succeeded = repository.sendSongVote(id, vote, requestSession)
-                    if (!succeeded) {
-                        allSucceeded = false
-                        notifySyncFailure("votes", requestSession)
-                    }
-                    if (succeeded && vote == SongVote.DISLIKE) {
-                        remoteSyncGate.withLock {
-                            if (Settings.shared.likedSongsOrderAccount == account && pendingVotes()[id] == vote) {
-                                savePendingVotes(pendingVotes() - id)
-                            }
+                if (succeeded && vote == SongVote.DISLIKE) {
+                    remoteSyncGate.withLock {
+                        if (Settings.shared.likedSongsOrderAccount == account && pendingVotes()[id] == vote) {
+                            savePendingVotes(pendingVotes() - id)
                         }
                     }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    YtLogger.w(TAG, "Unable to sync song vote")
-                    allSucceeded = false
-                    notifySyncFailure("votes", requestSession)
                 }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: SongVoteRefusedException) {
+                // The video is gone, so it would fail at every start. The rating itself stays on the phone.
+                YtLogger.w(TAG, "Song vote refused with HTTP ${error.status}")
+                if (id in userVotes) {
+                    allSucceeded = false
+                    notifySyncFailure("votes", requestSession, byUser = true)
+                }
+            } catch (_: Exception) {
+                YtLogger.w(TAG, "Unable to sync song vote")
+                allSucceeded = false
+                notifySyncFailure("votes", requestSession, byUser = id in userVotes)
             }
-            if (allSucceeded) YouTubeSyncState.succeeded("votes")
         }
+        if (allSucceeded) YouTubeSyncState.succeeded("votes")
+    }
 }
 
 internal suspend fun loadLikedSongPages(

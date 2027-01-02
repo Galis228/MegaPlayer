@@ -18,7 +18,6 @@ import com.megaplayer.shared.generated.resources.*
 import com.megaplayer.shared.settings.AndroidRefreshRateMode
 import com.megaplayer.shared.settings.AnimatedCoverResolution
 import com.megaplayer.shared.settings.DensityScale
-import com.megaplayer.shared.settings.MiniPlayerType
 import com.megaplayer.shared.settings.MusicVideoQuality
 import com.megaplayer.shared.settings.PlayerBackgroundStyle
 import com.megaplayer.shared.settings.PlayerThumbnailStyle
@@ -231,22 +230,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     ) { settings.enableLandscapeScaling = it }
                 }
             }
-        }
-        group("playerAppearance", stringResource(Res.string.appearance_player)) {
-            switch(
-                id = "playVideosInMiniPlayer",
-                title = stringResource(Res.string.appearance_play_videos_in_mini_player),
-                description =
-                    stringResource(
-                        if (settings.musicVideoPlaybackEnabled) {
-                            Res.string.appearance_play_videos_in_mini_player_desc
-                        } else {
-                            Res.string.mini_player_video_prerequisite
-                        },
-                    ),
-                enabled = settings.musicVideoPlaybackEnabled,
-                checked = settings.playVideosInMiniPlayer,
-            ) { settings.playVideosInMiniPlayer = it }
         }
         if (host.platform == SettingsPlatform.ANDROID) {
             group("header", stringResource(Res.string.display_settings)) {
@@ -666,129 +649,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         choices = canvasQualityChoices,
                         selectedChoiceId = settings.youtubeCanvasQuality.name,
                     ) { settings.youtubeCanvasQuality = MusicVideoQuality.valueOf(it) }
-                }
-            }
-        }
-    }
-
-    if (SettingsPageId.MINI_PLAYER_STYLE in host.availablePages) {
-        val miniPlayerTypeChoices =
-            listOf(
-                SettingsChoice(MiniPlayerType.EXPRESSIVE.name, stringResource(Res.string.player_type_expressive)),
-                SettingsChoice(MiniPlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
-                SettingsChoice(MiniPlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
-            )
-        val miniPlayerBackgroundChoices =
-            listOf(
-                SettingsChoice("DEFAULT", stringResource(Res.string.themed)),
-                SettingsChoice("BLURRED_ARTWORK", stringResource(Res.string.blurred_artwork)),
-                SettingsChoice("GRADIENT", stringResource(Res.string.gradient)),
-                SettingsChoice("SOLID_BLACK", stringResource(Res.string.solid_black)),
-            )
-        val selectedMiniPlayerBackground =
-            settings.miniPlayerBackgroundStyle.takeIf { selected -> miniPlayerBackgroundChoices.any { it.id == selected } } ?: "DEFAULT"
-        page(
-            id = SettingsPageId.MINI_PLAYER_STYLE,
-            title = stringResource(Res.string.appearance_mini_player),
-            subtitle = stringResource(Res.string.settings_mini_player_overview),
-            icon = MegaPlayerIcons.Outlined.PlayArrow,
-            tone = SettingsTone.ROSE,
-        ) {
-            group("style", stringResource(Res.string.appearance_style)) {
-                choice(
-                    id = "miniPlayerType",
-                    title = stringResource(Res.string.appearance_mini_player_type),
-                    description = stringResource(Res.string.settings_player_layout_summary),
-                    valueLabel = miniPlayerTypeChoices.first { it.id == settings.miniPlayerType.name }.label,
-                    choices = miniPlayerTypeChoices,
-                    selectedChoiceId = settings.miniPlayerType.name,
-                ) { settings.miniPlayerType = MiniPlayerType.valueOf(it) }
-                if (settings.miniPlayerType != MiniPlayerType.EXPRESSIVE) {
-                    choice(
-                        id = "miniPlayerBackground",
-                        title = stringResource(Res.string.player_background_style),
-                        valueLabel = miniPlayerBackgroundChoices.first { it.id == selectedMiniPlayerBackground }.label,
-                        choices = miniPlayerBackgroundChoices,
-                        selectedChoiceId = selectedMiniPlayerBackground,
-                    ) { settings.miniPlayerBackgroundStyle = it }
-                }
-            }
-            if (settings.miniPlayerType == MiniPlayerType.EXPRESSIVE) {
-                group("expressiveControls", stringResource(Res.string.menu_controls)) {
-                    switch(
-                        id = "expressiveMiniPlayerCookieArtwork",
-                        title = stringResource(Res.string.mini_player_cookie_artwork),
-                        checked = settings.expressiveMiniPlayerCookieArtwork,
-                    ) { settings.expressiveMiniPlayerCookieArtwork = it }
-                    switch(
-                        id = "showExpressiveMiniPlayerProgress",
-                        title = stringResource(Res.string.mini_player_progress_overlay),
-                        checked = settings.showExpressiveMiniPlayerProgress,
-                        description = stringResource(Res.string.settings_mini_player_progress_summary),
-                    ) { settings.showExpressiveMiniPlayerProgress = it }
-                    switch(
-                        id = "expressiveMiniPlayerArtworkPlayback",
-                        title = stringResource(Res.string.mini_player_artwork_playback),
-                        checked = settings.expressiveMiniPlayerArtworkPlayback,
-                    ) { settings.expressiveMiniPlayerArtworkPlayback = it }
-                    switch(
-                        id = "showExpressiveMiniPlayerPreviousButton",
-                        title = stringResource(Res.string.previous),
-                        checked = settings.showExpressiveMiniPlayerPreviousButton,
-                        description = stringResource(Res.string.settings_mini_player_control_summary),
-                    ) { settings.showExpressiveMiniPlayerPreviousButton = it }
-                    switch(
-                        id = "showExpressiveMiniPlayerPlayPauseButton",
-                        title = stringResource(Res.string.mini_player_play_pause_button),
-                        checked = settings.showExpressiveMiniPlayerPlayPauseButton,
-                        description = stringResource(Res.string.settings_mini_player_control_summary),
-                    ) { settings.showExpressiveMiniPlayerPlayPauseButton = it }
-                    switch(
-                        id = "showExpressiveMiniPlayerNextButton",
-                        title = stringResource(Res.string.next),
-                        checked = settings.showExpressiveMiniPlayerNextButton,
-                        description = stringResource(Res.string.settings_mini_player_control_summary),
-                    ) { settings.showExpressiveMiniPlayerNextButton = it }
-                    switch(
-                        id = "showExpressiveMiniPlayerPlaylistButton",
-                        title = stringResource(Res.string.add_to_playlist),
-                        checked = settings.showExpressiveMiniPlayerPlaylistButton,
-                        description = stringResource(Res.string.settings_mini_player_control_summary),
-                    ) { settings.showExpressiveMiniPlayerPlaylistButton = it }
-                    switch(
-                        id = "showExpressiveMiniPlayerSubscribeButton",
-                        title = stringResource(Res.string.subscribe),
-                        checked = settings.showExpressiveMiniPlayerSubscribeButton,
-                        description = stringResource(Res.string.settings_mini_player_control_summary),
-                    ) { settings.showExpressiveMiniPlayerSubscribeButton = it }
-                    switch(
-                        id = "showExpressiveMiniPlayerLikeButton",
-                        title = stringResource(Res.string.action_like),
-                        checked = settings.showExpressiveMiniPlayerLikeButton,
-                        description = stringResource(Res.string.settings_mini_player_control_summary),
-                    ) { settings.showExpressiveMiniPlayerLikeButton = it }
-                }
-            }
-            if (settings.miniPlayerType == MiniPlayerType.MODERN) {
-                group("controls", stringResource(Res.string.menu_controls)) {
-                    switch(
-                        id = "showMiniPlayerPlaylistButton",
-                        title = stringResource(Res.string.add_to_playlist),
-                        checked = settings.showMiniPlayerPlaylistButton,
-                        description = stringResource(Res.string.settings_mini_player_control_summary),
-                    ) { settings.showMiniPlayerPlaylistButton = it }
-                    switch(
-                        id = "showMiniPlayerLikeButton",
-                        title = stringResource(Res.string.action_like),
-                        checked = settings.showMiniPlayerLikeButton,
-                        description = stringResource(Res.string.settings_mini_player_control_summary),
-                    ) { settings.showMiniPlayerLikeButton = it }
-                    switch(
-                        id = "showMiniPlayerSubscribeButton",
-                        title = stringResource(Res.string.subscribe),
-                        checked = settings.showMiniPlayerSubscribeButton,
-                        description = stringResource(Res.string.settings_mini_player_control_summary),
-                    ) { settings.showMiniPlayerSubscribeButton = it }
                 }
             }
         }

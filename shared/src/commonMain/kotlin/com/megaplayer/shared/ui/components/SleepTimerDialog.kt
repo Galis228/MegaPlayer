@@ -78,6 +78,7 @@ fun SleepTimerDialog(
     onStopAfterCurrentSong: (fadeOut: Boolean) -> Unit,
     onStopAtEndOfPlaylist: (fadeOut: Boolean) -> Unit,
     onCancelTimer: () -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
     val popupSession = LocalPopupSession.current
     var displayedState by remember { mutableStateOf(state) }
@@ -97,7 +98,7 @@ fun SleepTimerDialog(
         choice = value
     }
 
-    TileSheet(onDismiss, stringResource(Res.string.sleep_timer), MegaPlayerIcons.Outlined.Bedtime) {
+    TileSheet(onDismiss, stringResource(Res.string.sleep_timer), MegaPlayerIcons.Outlined.Bedtime, onBack = onBack) {
         if (displayedState.isActive) {
             ActiveTimerSummary(displayedState, state.isFadeOutAvailable)
             SheetButtons(

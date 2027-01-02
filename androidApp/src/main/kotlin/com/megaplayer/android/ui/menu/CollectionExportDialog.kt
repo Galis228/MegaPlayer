@@ -54,6 +54,7 @@ import org.jetbrains.compose.resources.stringResource
 fun CollectionExportDialog(
     title: String,
     onDismiss: () -> Unit,
+    onBack: () -> Unit,
     loadSongs: suspend () -> List<SongItem>,
 ) {
     val context = LocalContext.current
@@ -120,7 +121,12 @@ fun CollectionExportDialog(
         return
     }
 
-    GroupSheet(onDismiss, title = stringResource(Res.string.export_collection, title), icon = MegaPlayerIcons.Outlined.Share) {
+    GroupSheet(
+        onDismissRequest = onDismiss,
+        title = stringResource(Res.string.export_collection, title),
+        icon = MegaPlayerIcons.Outlined.Share,
+        onBack = onBack,
+    ) {
         PlayerMenuActionGroup(
             CollectionExportFormat.entries.map { format ->
                 PlayerMenuAction(

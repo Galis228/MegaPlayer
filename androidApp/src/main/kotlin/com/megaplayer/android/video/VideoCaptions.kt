@@ -41,19 +41,22 @@ internal fun BoxScope.VideoCaptions(
     player: Player,
     compact: Boolean,
     buttonsShown: Boolean,
+    /** What the rows of buttons take beyond their usual height. */
+    extraTop: Dp = 0.dp,
+    extraBottom: Dp = 0.dp,
 ) {
     val chosen = Settings.shared.captionsOffsetDp.coerceAtLeast(0)
     // The small picture has less room at its edges.
     val offset = if (compact) (chosen * 10f / USUAL_OFFSET).dp else chosen.dp
     val place =
         if (Settings.shared.captionsPosition == CaptionPosition.TOP) {
-            val buttons = if (compact) 56.dp else 72.dp
+            val buttons = if (compact) 56.dp else 72.dp + extraTop
             Modifier
                 .align(Alignment.TopCenter)
                 .then(if (compact) Modifier else Modifier.statusBarsPadding())
                 .padding(top = if (buttonsShown) maxOf(buttons, offset) else offset)
         } else {
-            val buttons = if (compact) 66.dp else 126.dp
+            val buttons = if (compact) 66.dp else 126.dp + extraBottom
             Modifier
                 .align(Alignment.BottomCenter)
                 .then(if (compact) Modifier else Modifier.navigationBarsPadding())

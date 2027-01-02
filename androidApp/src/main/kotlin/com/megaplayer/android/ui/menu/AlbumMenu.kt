@@ -42,6 +42,7 @@ fun AlbumMenu(
     loadSongs: suspend () -> List<SongItem> = { loadMediaItemSongs(album) },
 ) {
     var loadingPlaylistSongs by remember(album.id) { mutableStateOf(false) }
+    var addingToPlaylist by remember(album.id) { mutableStateOf(false) }
     val addToPlaylist = LocalPlaylistAdder.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -81,8 +82,8 @@ fun AlbumMenu(
                                         Toast.LENGTH_SHORT,
                                     ).show()
                             } else {
-                                addToPlaylist(songs)
-                                onDismiss()
+                                addingToPlaylist = true
+                                addToPlaylist.open(songs, onBack = { addingToPlaylist = false }, onClosed = onDismiss)
                             }
                         } finally {
                             loadingPlaylistSongs = false
@@ -97,7 +98,12 @@ fun AlbumMenu(
             onExport = onExport,
             onGoToArtist = onGoToArtist,
         )
-    MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss, canDismiss = { !loadingPlaylistSongs && !download.isConfirming() }) {
+    MediaMenuBottomSheet(
+        model = model,
+        expanded = !addingToPlaylist,
+        onDismissRequest = onDismiss,
+        canDismiss = { !loadingPlaylistSongs && !download.isConfirming() },
+    ) {
         MediaMenuSheetContent(model)
     }
     download.confirmationDialog(onDismiss)

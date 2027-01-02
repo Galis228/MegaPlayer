@@ -89,7 +89,12 @@ fun LyricsProviderDialog(
         search?.cancel()
         onDismiss()
     }
-    GroupSheet(dismiss, title = stringResource(Res.string.choose_lyrics), icon = MegaPlayerIcons.Outlined.LibraryMusic) {
+    GroupSheet(
+        onDismissRequest = dismiss,
+        title = stringResource(Res.string.choose_lyrics),
+        icon = MegaPlayerIcons.Outlined.LibraryMusic,
+        onBack = dismiss,
+    ) {
         if (search != null) {
             val groups by search.groups.collectAsState()
             val visibleGroups = groups.filter { it.hasResults }

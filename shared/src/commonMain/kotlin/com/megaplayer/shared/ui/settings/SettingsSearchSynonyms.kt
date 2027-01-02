@@ -33,6 +33,8 @@ private val itemSynonyms =
         "keepScreenOnMode" to Res.string.settings_search_screen_on,
         "videoGestureBrightness" to Res.string.settings_search_brightness,
         "videoGestureVolume" to Res.string.settings_search_volume,
+        "videoLevelZoneWidthPercent" to Res.string.settings_search_video_levels,
+        "videoLevelHudSize" to Res.string.settings_search_video_levels,
         "videoSeekStepSeconds" to Res.string.settings_search_seek,
         "seekDurationSeconds" to Res.string.settings_search_seek,
         "audioQuality" to Res.string.settings_search_quality,
@@ -65,14 +67,19 @@ private val itemSynonyms =
         "blockScreenshots" to Res.string.settings_search_private,
         "checkForUpdates" to Res.string.settings_search_updates,
         "updates" to Res.string.settings_search_updates,
-        "about" to Res.string.settings_search_about,
     )
 
 private val pageSynonyms =
     mapOf(
+        SettingsPageId.ABOUT to Res.string.settings_search_about,
         SettingsPageId.ANIMATIONS to Res.string.settings_search_animation,
         SettingsPageId.GESTURES to Res.string.settings_search_gestures,
         SettingsPageId.VIDEO to Res.string.settings_search_video,
+        SettingsPageId.VIDEO_BUTTONS to Res.string.settings_search_video_buttons,
+        SettingsPageId.VIDEO_LEVELS to Res.string.settings_search_video_levels,
+        SettingsPageId.SPONSOR_BLOCK to Res.string.settings_search_ads,
+        SettingsPageId.NOTIFICATIONS to Res.string.settings_search_notifications,
+        SettingsPageId.MINI_PLAYER to Res.string.settings_search_mini_player,
         SettingsPageId.CAPTIONS to Res.string.settings_search_captions,
         SettingsPageId.LYRICS to Res.string.settings_search_lyrics,
         SettingsPageId.EQUALIZER to Res.string.settings_search_equalizer,

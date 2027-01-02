@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -236,7 +237,7 @@ private fun SearchPage(
     val isQuerySubmitted = searchUiState.isQuerySubmitted
     val videoActions = rememberYouTubeActions(navigator)
     val songResults = rememberLazyListState()
-    val videoResults = rememberLazyListState()
+    val videoResults = rememberLazyGridState()
     val sides = searchViewModel.sides
     val openedFrom = if (YouTubeSection.current(LocalContext.current) == AppSection.Music) SearchSide.Music else SearchSide.Video
     remember(sides, openedFrom) { sides.open(openedFrom) }

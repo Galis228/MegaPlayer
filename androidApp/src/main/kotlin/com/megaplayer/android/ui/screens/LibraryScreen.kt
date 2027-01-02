@@ -293,6 +293,9 @@ fun LibraryScreen(
         }
     val deleteConfirmation = remember { PlaylistDeleteConfirmation(scope) }
     var exportItem by remember { mutableStateOf<YTItem?>(null) }
+
+    /** The menu the export was chosen in. */
+    var exportMenu by remember { mutableStateOf<Pair<HiddenLibraryItem, YTItem?>?>(null) }
     var autoPlaylistToExport by remember { mutableStateOf<LibraryAutoPlaylist?>(null) }
     var networkAvailable by remember { mutableStateOf(context.isInternetConnected()) }
     var observedOffline by remember { mutableStateOf(!networkAvailable) }
@@ -631,7 +634,10 @@ fun LibraryScreen(
                     onPlayNext = { queueAutoPlaylist(autoPlaylist, playNext = true) },
                     onAddToQueue = { queueAutoPlaylist(autoPlaylist, playNext = false) },
                     onHideFromLibrary = hideFromLibrary,
-                    onExport = { autoPlaylistToExport = autoPlaylist },
+                    onExport = {
+                        autoPlaylistToExport = autoPlaylist
+                        exportMenu = hiddenItem to item
+                    },
                     fallbackIcon = autoPlaylist.icon,
                     loadSongs = { loadAutoPlaylistSongs(autoPlaylist.type) },
                 )
@@ -676,7 +682,10 @@ fun LibraryScreen(
                     onAddToQueue = { queue(item, playNext = false) },
                     onGoToArtist = onNavigateToArtist,
                     onHideFromLibrary = hideFromLibrary,
-                    onExport = { exportItem = item },
+                    onExport = {
+                        exportItem = item
+                        exportMenu = hiddenItem to item
+                    },
                 )
             }
 
@@ -740,7 +749,10 @@ fun LibraryScreen(
                         },
                     onDelete = { deleteConfirmation.open(item) }.takeUnless { isHistoryPlaylist },
                     onHideFromLibrary = hideFromLibrary.takeUnless { isHistoryPlaylist },
-                    onExport = { exportItem = item },
+                    onExport = {
+                        exportItem = item
+                        exportMenu = hiddenItem to item
+                    },
                     loadSongs = { loadSongs(item) },
                 )
             }
@@ -789,6 +801,10 @@ fun LibraryScreen(
         CollectionExportDialog(
             title = item.title,
             onDismiss = { exportItem = null },
+            onBack = {
+                exportItem = null
+                menuItem = exportMenu
+            },
             loadSongs = {
                 if (item is PlaylistItem && !item.isLocal) {
                     GlobalYouTubeRepository.instance
@@ -806,6 +822,10 @@ fun LibraryScreen(
         CollectionExportDialog(
             title = playlist.title,
             onDismiss = { autoPlaylistToExport = null },
+            onBack = {
+                autoPlaylistToExport = null
+                menuItem = exportMenu
+            },
             loadSongs = { loadAutoPlaylistSongs(playlist.type) },
         )
     }

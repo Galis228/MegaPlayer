@@ -13,10 +13,14 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
 import com.megaplayer.android.youtube.YouTubeCaptions
 import com.megaplayer.android.youtube.YouTubeStreams
 import com.megaplayer.android.youtube.YouTubeVideo
 import com.megaplayer.android.youtube.toMediaItem
+import com.megaplayer.android.youtube.youTubeVideo
+import com.megaplayer.android.youtube.youTubeVideoId
+import com.megaplayer.android.youtube.youTubeVideoUri
 import com.megaplayer.shared.settings.Settings
 import java.util.Locale
 
@@ -25,6 +29,14 @@ import java.util.Locale
 internal object VideoPlayback {
     /** Where the video went on from, offered to be started over for a few seconds. */
     var resumedFrom by mutableStateOf<Long?>(null)
+
+    /** A screen with the video is there to be seen, so it should load even while it is paused. */
+    var onScreen = false
+        private set
+
+    /** The video brought back by [restore] and its length, which the player itself learns only when it is played. */
+    internal var restored: Pair<String, Long>? = null
+        private set
 
     /** The chosen speed, which holding a finger on the picture changes only for that moment. */
     var savedSpeed = 1f
@@ -62,12 +74,40 @@ internal object VideoPlayback {
     ) {
         if (items.isEmpty()) return
         saveProgress(context)
-        val player = VideoPlayerHolder.get(context)
-        context.startService(Intent(context, VideoPlaybackService::class.java))
-        player.setWakeMode(wakeMode)
         val startIndex = index.coerceIn(items.indices)
+        val startPosition = ResumeStore.startPosition(context, items[startIndex].localConfiguration!!.uri)
+        context.startService(Intent(context, VideoPlaybackService::class.java))
+        val player = put(context, items, startIndex, startPosition, wakeMode)
+        player.prepare()
+        player.play()
+        VideoSession.save(context, player)
+        resumedFrom = startPosition.takeIf { it > 0 }
+    }
+
+    /** Brings back the video that was open when the app was removed from memory. It waits for "play" and loads nothing. */
+    fun restore(context: Context): Boolean {
+        if ((VideoPlayerHolder.peek()?.mediaItemCount ?: 0) > 0) return false
+        val saved = VideoSession.load(context) ?: return false
+        YouTubeStreams.audioOnly = false
+        // The player may be the one from before, which still wants to play.
+        VideoPlayerHolder.get(context).pause()
+        put(context, saved.videos.map { it.toMediaItem() }, 0, saved.positionMs, C.WAKE_MODE_NETWORK)
+        restored = youTubeVideoUri(saved.videos.first().id).toString() to saved.durationMs
+        resumedFrom = null
+        return true
+    }
+
+    /** Fills the player without starting it. */
+    private fun put(
+        context: Context,
+        items: List<MediaItem>,
+        startIndex: Int,
+        startPosition: Long,
+        wakeMode: Int,
+    ): ExoPlayer {
+        val player = VideoPlayerHolder.get(context)
+        player.setWakeMode(wakeMode)
         val uri = items[startIndex].localConfiguration!!.uri
-        val startPosition = ResumeStore.startPosition(context, uri)
         val lastSpeed = if (Settings.shared.videoRememberSpeed) ResumeStore.get(context, uri)?.speed?.takeIf { it in 0.25f..4f } else null
         savedSpeed = lastSpeed ?: Settings.shared.videoDefaultSpeed
         YouTubeStreams.forgetPosition()
@@ -85,9 +125,7 @@ internal object VideoPlayback {
             if (languages.isNotEmpty()) builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
             player.trackSelectionParameters = builder.build()
         }
-        player.prepare()
-        player.play()
-        resumedFrom = startPosition.takeIf { it > 0 }
+        return player
     }
 
     /** Plays [video] next to the current one, which stays reachable with "previous". */
@@ -113,12 +151,18 @@ internal object VideoPlayback {
         val item = player.currentMediaItem ?: return
         val index = player.currentMediaItemIndex
         val position = player.currentPosition
-        player.replaceMediaItem(index, item)
-        player.seekTo(index, position)
+        // The new streams may be opened before the player gets back to its place.
+        YouTubeStreams.reopenAt(item.localConfiguration?.uri?.youTubeVideoId, position) {
+            player.replaceMediaItem(index, item)
+            player.seekTo(index, position)
+        }
         if (player.playbackState == Player.STATE_IDLE) player.prepare()
     }
 
-    fun saveProgress(context: Context) = VideoPlayerHolder.saveProgress(context, savedSpeed)
+    fun saveProgress(context: Context) {
+        VideoPlayerHolder.saveProgress(context, savedSpeed)
+        VideoPlayerHolder.peek()?.let { VideoSession.save(context, it) }
+    }
 
     /** With the screen off only the sound goes on, so frames that nobody sees are not decoded. */
     fun setPicture(on: Boolean) {
@@ -132,9 +176,22 @@ internal object VideoPlayback {
 
     /** The screen with the video is back. After a long pause the service with the controls in the shade is gone. */
     fun onShown(context: Context) {
+        onScreen = true
         val player = VideoPlayerHolder.peek() ?: return
+        val pictureWasOff = C.TRACK_TYPE_VIDEO in player.trackSelectionParameters.disabledTrackTypes
         setPicture(true)
         if (player.mediaItemCount == 0) return
+        player.currentMediaItem?.youTubeVideo?.let { video ->
+            if (player.playerError != null) {
+                // A video that broke off out of sight is loaded again, so that its picture and "play" are there.
+                player.pause()
+                player.prepare()
+            } else if (pictureWasOff && !player.playWhenReady && YouTubeStreams.isStale(video.id, pausedMs = 0L)) {
+                // Its sound is still loaded, but the picture has to come from addresses that are no longer good.
+                YouTubeStreams.refresh(video.id)
+                reloadStreams(player)
+            }
+        }
         try {
             context.startService(Intent(context, VideoPlaybackService::class.java))
         } catch (_: IllegalStateException) {
@@ -147,6 +204,7 @@ internal object VideoPlayback {
         context: Context,
         audioOnly: Boolean,
     ) {
+        onScreen = false
         val player = VideoPlayerHolder.peek() ?: return
         saveProgress(context)
         val goesOn = (Settings.shared.videoBackgroundPlay || audioOnly) && player.isGoing
@@ -230,6 +288,13 @@ internal object VideoPlayback {
         player.playWhenReady = wasPlaying
     }
 }
+
+/** Also known for a video that was brought back and is not loaded yet; 0 when it is not known. */
+internal val Player.knownDuration: Long
+    get() =
+        duration.takeIf { it != C.TIME_UNSET }
+            ?: VideoPlayback.restored?.takeIf { it.first == currentMediaItem?.mediaId }?.second
+            ?: 0L
 
 /** Playing or about to: unlike [Player.isPlaying] this also holds while the video loads. */
 internal val Player.isGoing: Boolean

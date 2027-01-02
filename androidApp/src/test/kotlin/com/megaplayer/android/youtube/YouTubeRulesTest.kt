@@ -1,5 +1,7 @@
 package com.megaplayer.android.youtube
 
+import com.megaplayer.shared.playback.sponsorblock.SponsorBlockStretch
+import com.megaplayer.shared.settings.SponsorBlockBehavior
 import com.metrolist.innertubex.InnerTube
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,22 +38,29 @@ class YouTubeRulesTest {
         assertFalse(SubscriptionFilter.Unfinished.matches(video()))
     }
 
+    private fun markedAt(
+        segments: List<LongRange>,
+        position: Long,
+        duration: Long,
+    ): LongRange? =
+        YouTubeSponsorBlock.stretchAt(segments.map { SponsorBlockStretch(it, SponsorBlockBehavior.ALWAYS) }, position, duration)?.range
+
     @Test
     fun markedPartIsFoundOnlyInsideIt() {
         val segments = listOf(10_000L..20_000L, 50_000L..60_000L)
 
-        assertNull(YouTubeSponsorBlock.segmentAt(segments, 9_999, 100_000))
-        assertEquals(10_000L..20_000L, YouTubeSponsorBlock.segmentAt(segments, 10_000, 100_000))
-        assertEquals(50_000L..60_000L, YouTubeSponsorBlock.segmentAt(segments, 55_000, 100_000))
+        assertNull(markedAt(segments, 9_999, 100_000))
+        assertEquals(10_000L..20_000L, markedAt(segments, 10_000, 100_000))
+        assertEquals(50_000L..60_000L, markedAt(segments, 55_000, 100_000))
         // Landing right before the end must not skip again.
-        assertNull(YouTubeSponsorBlock.segmentAt(segments, 19_600, 100_000))
-        assertNull(YouTubeSponsorBlock.segmentAt(segments, 20_000, 100_000))
+        assertNull(markedAt(segments, 19_600, 100_000))
+        assertNull(markedAt(segments, 20_000, 100_000))
     }
 
     @Test
     fun partReachingPastTheEndIsIgnored() {
-        assertNull(YouTubeSponsorBlock.segmentAt(listOf(10_000L..90_000L), 15_000, 60_000))
-        assertEquals(50_000L..60_500L, YouTubeSponsorBlock.segmentAt(listOf(50_000L..60_500L), 55_000, 60_000))
+        assertNull(markedAt(listOf(10_000L..90_000L), 15_000, 60_000))
+        assertEquals(50_000L..60_500L, markedAt(listOf(50_000L..60_500L), 55_000, 60_000))
     }
 
     @Test

@@ -162,6 +162,7 @@ object YouTubeDownloads {
             VideoDownload(
                 video = video,
                 height = option.height,
+                step = option.step,
                 expectedBytes = option.bytes,
                 description = description,
                 addedAt = System.currentTimeMillis(),
@@ -422,7 +423,7 @@ object YouTubeDownloads {
         val sources = parts.filter { !(audioOnly && it.kind == PartKind.Video) }.map { source(context, videoId, it) }
         opened += videoId
         val source = sources.singleOrNull() ?: MergingMediaSource(true, true, *sources.toTypedArray())
-        return OpenedYouTubeVideo(source) to (download.transfer.height ?: download.height).takeUnless { download.audioOnly }
+        return OpenedYouTubeVideo(source) to download.pictureStep
     }
 
     private fun source(

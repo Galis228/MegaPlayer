@@ -902,7 +902,7 @@ fun AutoPlaylistScreen(
                     userRefreshing = true
                     scope.launch {
                         try {
-                            SongLikeState.refreshLikesFromRemote(force = true)
+                            SongLikeState.refreshLikesFromRemote(force = true, byUser = true)
                         } finally {
                             userRefreshing = false
                         }
@@ -1311,6 +1311,10 @@ fun AutoPlaylistScreen(
         CollectionExportDialog(
             title = autoPlaylistTitle(currentType),
             onDismiss = { showExportDialog = false },
+            onBack = {
+                showExportDialog = false
+                showCollectionMenu = true
+            },
             loadSongs = { if (currentType == "cached") orderedCachedSongs() else songs },
         )
     }

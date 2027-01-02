@@ -61,6 +61,11 @@ object YouTubeApi {
         client: YouTubeClient,
     ): List<YouTubeCaptionTrack> = load(YouTubeCaptions::parseTracks) { innerTube.player(client, videoId) }
 
+    internal suspend fun audioTracks(
+        videoId: String,
+        client: YouTubeClient,
+    ): List<YouTubeAudioTrack> = load(YouTubeAudioTracks::parse) { innerTube.player(client, videoId) }
+
     suspend fun isForSponsorsOnly(videoId: String): Boolean =
         load(YouTubeParser::refusedForSponsors) { innerTube.player(YouTubeClient.WEB, videoId) }
 

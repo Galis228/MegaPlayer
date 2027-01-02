@@ -110,6 +110,8 @@ class DefaultStreamResolver(
     private val elapsedMs: () -> Long = ::playbackElapsedMs,
     private val liveHttpClientFactory: () -> HttpClient = ::createHttpClient,
     resolveDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    /** False for an [extractor] that is only given the sound track to play, which may be a dubbed one. */
+    private val originalAudioOnly: Boolean = true,
 ) : StreamResolver {
     private val resolverScope = CoroutineScope(SupervisorJob() + resolveDispatcher)
 
@@ -1056,7 +1058,7 @@ class DefaultStreamResolver(
                 return hlsResource
             }
         }
-        if (!usesOriginalAudioTrack(stream.audioUrl, stream.sabrBootstrap?.audioFormat?.xtags)) {
+        if (originalAudioOnly && !usesOriginalAudioTrack(stream.audioUrl, stream.sabrBootstrap?.audioFormat?.xtags)) {
             throw StreamResolveException(
                 reason = StreamResolveException.Reason.NO_PLAYABLE_STREAM,
                 message = "No playable stream found for this track.",
@@ -1155,8 +1157,10 @@ class DefaultStreamResolver(
         maxVideoHeight: Int?,
         counterpartPositionMap: CounterpartPositionMap?,
         sourceDurationSeconds: Long?,
-    ): PlaybackResource? =
-        try {
+    ): PlaybackResource? {
+        // A playlist comes with all the tracks.
+        if (!originalAudioOnly) return null
+        return try {
             val response =
                 innerTube
                     .player(YouTubeClient.ANDROID, extractVideoId)
@@ -1259,6 +1263,7 @@ class DefaultStreamResolver(
             YtLogger.w(TAG, "Android HLS stream resolution failed type=${e::class.simpleName ?: "unknown"}")
             null
         }
+    }
 
     private fun ExtractedStream.toPlaybackResource(
         videoId: String,
@@ -1392,7 +1397,8 @@ internal fun usesOriginalAudioTrack(
     return audioContent.isEmpty() || audioContent.all { it == "original" }
 }
 
-private fun audioContentTag(tags: String): String? {
+/** What a sound track is by the `xtags` of its format: original, dubbed, dubbed-auto or descriptive. */
+fun audioContentTag(tags: String): String? {
     tags
         .split(':', '&')
         .firstOrNull { it.startsWith("acont=") }

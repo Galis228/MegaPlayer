@@ -307,8 +307,6 @@ internal fun SettingsUiRegistryBuilder.registerApplicationSettings(host: SharedS
                 Triple("updates", SettingsPageId.UPDATES, Res.string.settings_updates_check_now) to host.updateSummary,
                 Triple("supportedLinks", SettingsPageId.SUPPORTED_LINKS, Res.string.settings_open_youtube_links) to
                     stringResource(Res.string.settings_supported_links_overview),
-                Triple("about", SettingsPageId.ABOUT, Res.string.settings_about_title) to
-                    stringResource(Res.string.settings_about_summary),
                 Triple("devtools", SettingsPageId.DEVTOOLS, Res.string.devtools_title) to
                     stringResource(Res.string.settings_devtools_overview),
             ).forEach { (link, description) ->

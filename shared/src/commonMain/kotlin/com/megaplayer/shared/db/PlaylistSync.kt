@@ -1,5 +1,6 @@
 package com.megaplayer.shared.db
 
+import com.megaplayer.shared.api.PlaylistNotFoundException
 import com.megaplayer.shared.api.PlaylistPage
 import com.megaplayer.shared.api.YouTubeRepository
 import com.megaplayer.shared.auth.YouTubeSyncState
@@ -170,7 +171,8 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
 private val playlistMembershipRefreshAge = 5.minutes
 private const val MAX_CACHED_PLAYLIST_REFRESHES = 3
 
-internal enum class MembershipRepairResult { REPAIRED, SKIPPED, FAILED }
+/** [UNAVAILABLE] playlists were deleted or closed by their owner: repeating does not help, and there is nothing to tell about. */
+internal enum class MembershipRepairResult { REPAIRED, SKIPPED, UNAVAILABLE, FAILED }
 
 internal class CachedPlaylistMembershipAttempts {
     val mutex = Mutex()
@@ -201,7 +203,7 @@ internal class CachedPlaylistMembershipAttempts {
         attempted.remove(id)
         attempted.add(id)
         when (result) {
-            MembershipRepairResult.REPAIRED -> failed.remove(id)
+            MembershipRepairResult.REPAIRED, MembershipRepairResult.UNAVAILABLE -> failed.remove(id)
             MembershipRepairResult.FAILED -> failed.add(id)
             MembershipRepairResult.SKIPPED -> Unit
         }
@@ -242,9 +244,10 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
                 )
             val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
             if (!isCurrent()) return MembershipRepairResult.SKIPPED
+            if (page.isOffline) return MembershipRepairResult.FAILED
             // An unavailable page can still parse into a header, and caching it would wipe the saved songs.
-            if (page.isOffline || !page.hasPlaylistHeader) return MembershipRepairResult.FAILED
-            val header = page.sections["header"]?.firstOrNull() as? PlaylistItem ?: return MembershipRepairResult.FAILED
+            if (!page.hasPlaylistHeader) return MembershipRepairResult.UNAVAILABLE
+            val header = page.sections["header"]?.firstOrNull() as? PlaylistItem ?: return MembershipRepairResult.UNAVAILABLE
             var membershipChanged = false
             val replaced =
                 withDatabaseTransaction {
@@ -264,6 +267,8 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
             }
         } catch (error: CancellationException) {
             throw error
+        } catch (_: PlaylistNotFoundException) {
+            MembershipRepairResult.UNAVAILABLE
         } catch (error: Exception) {
             YtLogger.e("LibrarySync", "Playlist membership repair failed type=${error::class.simpleName}")
             MembershipRepairResult.FAILED
@@ -288,7 +293,7 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
         }
         when (refreshMembership(entity)) {
             MembershipRepairResult.FAILED -> failedUrgent += entity.id
-            MembershipRepairResult.REPAIRED -> repairedUrgent += entity.id
+            MembershipRepairResult.REPAIRED, MembershipRepairResult.UNAVAILABLE -> repairedUrgent += entity.id
             MembershipRepairResult.SKIPPED -> Unit
         }
     }

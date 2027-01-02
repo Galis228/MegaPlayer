@@ -45,6 +45,7 @@ import com.megaplayer.android.utils.createAppImageLoader
 import com.megaplayer.android.utils.isAndroidCrashReportingAvailable
 import com.megaplayer.android.video.VideoSettingsMigration
 import com.megaplayer.android.youtube.download.YouTubeDownloads
+import com.megaplayer.android.youtube.notifications.NewVideos
 import com.megaplayer.shared.api.lastfm.LastFM
 import com.megaplayer.shared.api.lastfm.LastFmGalleryBrowser
 import com.megaplayer.shared.auth.AuthManager
@@ -218,6 +219,7 @@ class App :
                             Snapshot.withMutableSnapshot { SongLikeState.initialize() }
                             AuthManager().restorePersistedSession()
                         }
+                        get<CoroutineScope>().launch { NewVideos.follow(this@App) }
                         if (onboardingManager.isComplete) startDatabaseDependentServices()
                     },
                 )

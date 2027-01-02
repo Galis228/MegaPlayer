@@ -7,6 +7,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.SilenceMediaSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -64,6 +65,23 @@ class YouTubeVideoSourceTest {
         player.prepare()
         waitFor { player.playbackState == Player.STATE_READY }
         assertEquals(2, opened.get())
+    }
+
+    @Test
+    fun interruptedLookupIsTriedAgain() {
+        player.setMediaSource(source { if (opened.get() == 1) throw CancellationException("network changed") else silence() })
+        player.prepare()
+
+        waitFor { player.playbackState == Player.STATE_READY }
+        assertEquals(2, opened.get())
+    }
+
+    @Test
+    fun lookupInterruptedAgainEndsWithAnErrorInsteadOfLoadingForever() {
+        player.setMediaSource(source { throw CancellationException("network changed") })
+        player.prepare()
+
+        waitFor { player.playerError != null }
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.megaplayer.android.youtube.download
 
+import com.megaplayer.android.youtube.PictureSizes
 import com.megaplayer.android.youtube.YouTubeVideo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,6 +44,15 @@ class VideoDownloadTest {
         assertEquals(DownloadOption(720, 13_000_000, exact = false), known.first())
         val unknown = downloadOptions(StreamFacts(listOf(720), emptyMap(), audioBytes = null, durationMs = 0))
         assertTrue(unknown.all { it.bytes == null })
+    }
+
+    @Test
+    fun `options are named by the quality and keep the height of the picture`() {
+        val sizes = PictureSizes(listOf(360, 640, 644), width = 1280, height = 640)
+        val options = downloadOptions(StreamFacts(listOf(360, 640, 644), emptyMap(), null, durationMs = 0, stepOf = sizes::stepOf))
+        assertEquals(listOf(720 to 644, 480 to 360, null to null), options.map { it.step to it.height })
+        assertEquals("720p", download(height = 640).quality)
+        assertEquals("360p", download(height = 640, transfer = Transfer(height = 640, step = 360)).quality)
     }
 
     @Test

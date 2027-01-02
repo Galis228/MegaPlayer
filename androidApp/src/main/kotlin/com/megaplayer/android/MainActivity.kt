@@ -124,6 +124,7 @@ class MainActivity : ComponentActivity() {
         const val ACTION_BACKUP_RESTORE = "com.megaplayer.music.action.BACKUP_RESTORE"
         const val ACTION_RECOGNITION = "com.megaplayer.music.action.RECOGNITION"
         const val ACTION_VIDEO = "com.megaplayer.music.action.VIDEO"
+        const val ACTION_NEW_VIDEO = "com.megaplayer.music.action.NEW_VIDEO"
 
         const val ACTION_OPEN_TARGET = "com.megaplayer.music.action.OPEN_WIDGET_TARGET"
         const val EXTRA_OPEN_TARGET_TYPE = "widget_target_type"

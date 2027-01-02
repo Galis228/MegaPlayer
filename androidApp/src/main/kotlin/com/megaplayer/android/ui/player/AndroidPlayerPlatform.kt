@@ -266,6 +266,7 @@ class AndroidPlayerPlatform(
     @Composable
     override fun SongDetailsSheet(
         viewModel: PlayerViewModel,
+        onBack: () -> Unit,
         onDismiss: () -> Unit,
     ) {
         val uiState by viewModel.uiState.collectAsState()
@@ -275,6 +276,7 @@ class AndroidPlayerPlatform(
             song = detailSong?.let { it.copy(thumbnail = uiState.currentSong?.displayThumbnail ?: it.thumbnail) },
             playbackResource = playerConnection.getCurrentPlaybackResource(),
             volume = volume,
+            onBack = onBack,
             onDismiss = onDismiss,
         )
     }

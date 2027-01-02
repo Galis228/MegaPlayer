@@ -16,8 +16,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
@@ -53,37 +56,68 @@ internal class ChannelTabs(
 )
 
 /** The first page of a channel or its posts. */
-internal fun LazyListScope.channelItems(
+internal fun LazyGridScope.channelItems(
     feed: YouTubeFeed,
     actions: YouTubeActions,
     tabs: ChannelTabs,
+    layout: FeedLayout,
 ) {
-    items(feed.items, key = { "${it::class.simpleName}:${it.id}" }, contentType = { it::class }) { item ->
-        when (item) {
-            is YouTubeTrailer -> TrailerCard(item, actions)
-            is YouTubeShelf -> Shelf(item, actions, tabs)
-            is YouTubePost -> PostCard(item, actions)
-            is YouTubeVideo -> VideoRow(item, actions, showChannel = false)
-            else -> ShelfEntry(item, actions, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+    val columns = layout.columns
+    items(
+        feed.items,
+        key = { "${it::class.simpleName}:${it.id}" },
+        span = { GridItemSpan(maxLineSpan) },
+        contentType = { it::class },
+    ) { item ->
+        // A line is as wide as the list, its contents are as wide as they want.
+        Column {
+            when (item) {
+                is YouTubeTrailer -> TrailerCard(item, actions, beside = columns > 1)
+                is YouTubeShelf -> Shelf(item, actions, tabs, columns)
+                is YouTubePost -> PostCard(item, actions)
+                is YouTubeVideo -> VideoRow(item, actions, showChannel = false)
+                else -> ShelfEntry(item, actions, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            }
         }
     }
     feedState(feed, isEmpty = feed.items.isEmpty(), "Здесь пока ничего нет")
 }
 
+/** The text is under the picture, or [beside] it where a picture across the list would not fit the screen. */
 @Composable
 private fun TrailerCard(
     trailer: YouTubeTrailer,
     actions: YouTubeActions,
+    beside: Boolean,
 ) {
     val video = trailer.video
-    Column(Modifier.listAppearance().clickable { actions.onVideo(video) }.padding(12.dp)) {
-        Thumbnail(video.thumbnail, video.length, RoundedCornerShape(12.dp), Modifier.fillMaxWidth())
+    val card = Modifier.listAppearance().clickable { actions.onVideo(video) }.padding(12.dp)
+    val shape = RoundedCornerShape(12.dp)
+    if (beside) {
+        Row(card.fillMaxWidth()) {
+            Thumbnail(video.thumbnail, video.length, shape, Modifier.weight(1f))
+            TrailerText(trailer, Modifier.weight(1f).padding(start = 16.dp))
+        }
+    } else {
+        Column(card) {
+            Thumbnail(video.thumbnail, video.length, shape, Modifier.fillMaxWidth())
+            TrailerText(trailer, Modifier.padding(top = 10.dp))
+        }
+    }
+}
+
+@Composable
+private fun TrailerText(
+    trailer: YouTubeTrailer,
+    modifier: Modifier,
+) {
+    val video = trailer.video
+    Column(modifier) {
         Text(
             video.title,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 10.dp),
         )
         Detail(video.meta)
         if (video.sponsorsOnly) SponsorsOnlyLabel()
@@ -122,11 +156,16 @@ private fun Shelf(
     shelf: YouTubeShelf,
     actions: YouTubeActions,
     tabs: ChannelTabs,
+    columns: Int,
 ) {
     val single = shelf.items.singleOrNull() as? YouTubeVideo
     // A stream that is on air, or a video the channel puts first.
     if (shelf.title.isBlank() && single != null) {
-        VideoCard(single, actions)
+        if (columns > 1) {
+            VideoCard(single, actions, Modifier.padding(horizontal = 12.dp).fillMaxWidth(1f / columns), rounded = true)
+        } else {
+            VideoCard(single, actions)
+        }
         return
     }
     val tab = shelf.tab?.takeIf(tabs.has)
@@ -289,6 +328,9 @@ private fun ShelfPost(
 
 private const val SHORT_POST_LINES = 5
 
+/** A square picture across a screen on its side would be taller than the screen. */
+private val WidePicture = 420.dp
+
 @Composable
 private fun PostCard(
     post: YouTubePost,
@@ -306,7 +348,7 @@ private fun PostCard(
         val pictures = Modifier.padding(top = 12.dp)
         when {
             post.images.size == 1 -> {
-                PostImage(post.images.first(), pictures.padding(horizontal = 12.dp).fillMaxWidth())
+                PostImage(post.images.first(), pictures.padding(horizontal = 12.dp).widthIn(max = WidePicture).fillMaxWidth())
             }
 
             post.images.isNotEmpty() -> {
@@ -424,6 +466,7 @@ internal fun openLink(
 @Composable
 internal fun ChannelPlaceholder(
     tab: YouTubeChannelTab?,
+    layout: FeedLayout,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth().loadingShimmer()) {
@@ -434,7 +477,7 @@ internal fun ChannelPlaceholder(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                     ) {
-                        repeat(3) { Bone(Modifier.weight(1f).aspectRatio(9f / 16f), 12) }
+                        repeat(layout.denseShorts) { Bone(Modifier.weight(1f).aspectRatio(9f / 16f), 12) }
                     }
                 }
             }
@@ -446,22 +489,49 @@ internal fun ChannelPlaceholder(
                         Bone(Modifier.padding(start = 12.dp).width(140.dp).height(14.dp))
                     }
                     Bone(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(14.dp))
-                    Bone(Modifier.padding(12.dp).fillMaxWidth().aspectRatio(16f / 9f), 12)
+                    Bone(
+                        Modifier
+                            .padding(12.dp)
+                            .widthIn(max = WidePicture)
+                            .fillMaxWidth()
+                            .aspectRatio(16f / 9f),
+                        12,
+                    )
                 }
             }
 
             YouTubeChannelTab.Home, null -> {
-                Bone(Modifier.padding(12.dp).fillMaxWidth().aspectRatio(16f / 9f), 12)
+                Bone(
+                    Modifier
+                        .padding(12.dp)
+                        .widthIn(max = WidePicture)
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f),
+                    12,
+                )
                 Bone(Modifier.padding(horizontal = 12.dp).fillMaxWidth(0.7f).height(16.dp))
                 RowBones(2)
             }
 
             else -> {
-                RowBones(5)
+                if (layout.columns > 1) CardBones(layout.columns) else RowBones(5)
             }
         }
     }
 }
+
+@Composable
+private fun CardBones(columns: Int) =
+    repeat(2) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            repeat(columns) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Bone(Modifier.fillMaxWidth().aspectRatio(16f / 9f), 12)
+                    Bone(Modifier.fillMaxWidth(0.8f).height(14.dp))
+                }
+            }
+        }
+    }
 
 @Composable
 private fun RowBones(count: Int) =

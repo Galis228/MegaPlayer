@@ -54,6 +54,7 @@ import com.megaplayer.shared.ui.components.PopupVisibility
 import com.megaplayer.shared.ui.components.SheetChips
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.rememberModalSheetState
+import com.megaplayer.shared.ui.components.rememberSheetBack
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
 
@@ -129,14 +130,13 @@ internal fun MobilePlaylistActions(
         }
     }
     PopupContent(workflow.song.takeIf { userPlaylists != null }) { _ ->
-        ModalBottomSheet(
-            onDismissRequest = { workflow.dismissSong() },
-            sheetState =
-                rememberModalSheetState(
-                    enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-                    confirmValueChange = { !workflow.busy || it != SheetValue.Hidden },
-                ),
-        ) {
+        val sheetState =
+            rememberModalSheetState(
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+                confirmValueChange = { !workflow.busy || it != SheetValue.Hidden },
+            )
+        val back = rememberSheetBack(sheetState, workflow.onBack?.let { workflow::goBack })
+        ModalBottomSheet(onDismissRequest = { workflow.dismissSong() }, sheetState = sheetState) {
             // Full height from the first frame, so playlists that load or sync later cannot leave the sheet half open.
             PlaylistChooser(
                 playlists = editablePlaylists,
@@ -152,6 +152,7 @@ internal fun MobilePlaylistActions(
                 modifier = Modifier.fillMaxHeight(),
                 readOnlyPlaylists = readOnlyPlaylists,
                 removableIds = workflow.removableIds,
+                onBack = back,
             )
         }
     }

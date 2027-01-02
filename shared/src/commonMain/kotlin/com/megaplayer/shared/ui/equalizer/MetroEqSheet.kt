@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,17 +17,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.megaplayer.shared.generated.resources.Res
-import com.megaplayer.shared.generated.resources.back
 import com.megaplayer.shared.generated.resources.equalizer
 import com.megaplayer.shared.generated.resources.playback_speed
 import com.megaplayer.shared.generated.resources.tempo_and_pitch
-import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.ModalBottomSheet
 import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
+import com.megaplayer.shared.ui.components.SheetBackButton
 import com.megaplayer.shared.ui.components.SheetCloseButton
 import com.megaplayer.shared.ui.components.SheetHeader
 import com.megaplayer.shared.ui.components.rememberModalSheetState
-import com.megaplayer.shared.ui.icons.MegaPlayerIcons
+import com.megaplayer.shared.ui.components.rememberSheetBack
 import com.megaplayer.shared.ui.menu.tempoPitchMenuAction
 import com.megaplayer.shared.ui.navigation.PredictiveNavigationContent
 import org.jetbrains.compose.resources.stringResource
@@ -42,10 +39,12 @@ fun MetroEqSheet(
     rememberProfilePicker: (@Composable (onPicked: (fileName: String, content: String) -> Unit) -> () -> Unit)? = null,
     isAudioProcessingAvailable: Boolean = true,
     initialAutoEqSearch: Boolean = false,
+    onBack: (() -> Unit)? = null,
     tempoPitchContent: @Composable (onBack: () -> Unit) -> Unit,
 ) {
     var showTempoPitch by rememberSaveable { mutableStateOf(false) }
     val sheetState = rememberModalSheetState(enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val back = rememberSheetBack(sheetState, onBack)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         PredictiveNavigationContent(
             targetState = showTempoPitch,
@@ -55,6 +54,8 @@ fun MetroEqSheet(
             isPop = !showTempoPitch,
             modifier = Modifier.heightIn(max = 800.dp).fillMaxHeight(0.9f),
         ) { tempoPitch ->
+            // The handler of the content above already takes the gesture on the tempo page.
+            val leave: (() -> Unit)? = if (tempoPitch) ({ showTempoPitch = false }) else back
             Column(Modifier.fillMaxSize()) {
                 SheetHeader(
                     title =
@@ -65,17 +66,9 @@ fun MetroEqSheet(
                                 Res.string.equalizer
                             },
                         ),
-                    modifier = Modifier.padding(start = if (tempoPitch) 4.dp else 16.dp, end = 16.dp),
+                    modifier = Modifier.padding(start = if (leave != null) 4.dp else 16.dp, end = 16.dp),
                     navigationIcon =
-                        if (tempoPitch) {
-                            {
-                                IconButton(onClick = { showTempoPitch = false }, shapes = IconButtonDefaults.shapes()) {
-                                    Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
-                                }
-                            }
-                        } else {
-                            null
-                        },
+                        leave?.let { { SheetBackButton(it, handlesBack = !showTempoPitch) } },
                     actions = { SheetCloseButton(onClick = onDismiss) },
                 )
                 if (tempoPitch) {

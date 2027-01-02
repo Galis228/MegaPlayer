@@ -1,6 +1,7 @@
 package com.megaplayer.android.youtube.download
 
 import com.megaplayer.android.youtube.YouTubeVideo
+import com.megaplayer.android.youtube.qualityStep
 import kotlinx.serialization.Serializable
 import java.util.Locale
 
@@ -72,13 +73,19 @@ data class VideoDownload(
     val description: String? = null,
     val hasCover: Boolean = false,
     val addedAt: Long = 0,
+    /** [height] as YouTube names the quality; a guess in downloads made before it was kept. */
+    val step: Int? = height?.let { qualityStep(it) },
 ) {
     val id: String get() = video.id
     val audioOnly: Boolean get() = height == null
     val active: Boolean get() = state == DownloadState.Queued || state == DownloadState.Running
 
     /** "720p" or "Только звук". */
-    val quality: String get() = qualityName(if (audioOnly) null else transfer.height ?: height)
+    val quality: String get() = qualityName(pictureStep)
+
+    /** The quality of the saved picture; null when there is only sound. */
+    val pictureStep: Int?
+        get() = if (audioOnly) null else transfer.step ?: transfer.height?.takeIf { it != height }?.let { qualityStep(it) } ?: step
 }
 
 /** What has been received so far. */
@@ -88,6 +95,7 @@ data class Transfer(
     val durationMs: Long = 0,
     /** The quality that YouTube really had. */
     val height: Int? = null,
+    val step: Int? = null,
 ) {
     val received: Long get() = parts.sumOf { it.received }
     val total: Long? get() = parts.takeIf { it.isNotEmpty() }?.map { it.format.size ?: return null }?.sum()
@@ -136,6 +144,8 @@ data class DownloadOption(
     val bytes: Long?,
     /** False when the size is only a guess. */
     val exact: Boolean,
+    /** [height] as YouTube names the quality. */
+    val step: Int? = height?.let { qualityStep(it) },
 )
 
 /** What is known about a video's files before downloading them. */
@@ -144,6 +154,7 @@ data class StreamFacts(
     val videoBytes: Map<Int, Long>,
     val audioBytes: Long?,
     val durationMs: Long,
+    val stepOf: (height: Int) -> Int = { qualityStep(it) },
 )
 
 /** Typical video bitrates of YouTube in kbit/s, for the qualities whose size it does not tell. */
@@ -154,25 +165,26 @@ private fun typicalBitrate(height: Int): Int = (typicalBitrates.firstOrNull { he
 
 /** The choices for a download from the best quality down, with the sound alone at the end. */
 fun downloadOptions(facts: StreamFacts): List<DownloadOption> {
-    val heights = (facts.heights + facts.videoBytes.keys).filter { it > 0 }.distinct().sortedDescending()
+    val heights = (facts.heights + facts.videoBytes.keys).filter { it > 0 }.sortedDescending().distinctBy(facts.stepOf)
     val videos =
         heights.map { height ->
+            val step = facts.stepOf(height)
             val known = facts.videoBytes[height]
             // The nearest quality of a known size tells whether this video is a quiet lecture or a noisy game.
             val sample = facts.videoBytes.entries.minByOrNull { kotlin.math.abs(it.key - height) }
             val video =
                 when {
                     known != null -> known
-                    sample != null -> sample.value * typicalBitrate(height) / typicalBitrate(sample.key)
-                    facts.durationMs > 0 -> facts.durationMs * typicalBitrate(height) / 8
+                    sample != null -> sample.value * typicalBitrate(step) / typicalBitrate(facts.stepOf(sample.key))
+                    facts.durationMs > 0 -> facts.durationMs * typicalBitrate(step) / 8
                     else -> null
                 }
-            DownloadOption(height, video?.plus(facts.audioBytes ?: 0), exact = known != null && facts.audioBytes != null)
+            DownloadOption(height, video?.plus(facts.audioBytes ?: 0), exact = known != null && facts.audioBytes != null, step = step)
         }
     return videos + DownloadOption(null, facts.audioBytes, exact = facts.audioBytes != null)
 }
 
-fun qualityName(height: Int?): String = if (height == null) "Только звук" else "${height}p"
+fun qualityName(step: Int?): String = if (step == null) "Только звук" else "${step}p"
 
 /** Space left untouched so that the phone itself goes on working. */
 const val SPARE_BYTES = 100_000_000L

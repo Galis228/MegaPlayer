@@ -716,8 +716,10 @@ class LibraryViewModel(
                                 currentRemotePlaylistIds,
                                 remotePlaylistIdsComplete = canReconcile && musicResult.complete,
                                 retryCurrentSession = {
-                                    if (currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId) {
-                                        refresh(force = true)
+                                    scope.launch {
+                                        if (currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId) {
+                                            refresh(force = true)
+                                        }
                                     }
                                 },
                             ) { isCurrentRefresh() }
@@ -769,7 +771,10 @@ class LibraryViewModel(
             return
         }
         if (retryDelay == null) {
-            YouTubeSyncState.failed("library") { if (currentLibraryAccountKey() == accountKey) refresh(force = true) }
+            // It has been repeated with pauses already.
+            YouTubeSyncState.failed("library", retried = true) {
+                scope.launch { if (currentLibraryAccountKey() == accountKey) refresh(force = true) }
+            }
             return
         }
         syncRetryJob =

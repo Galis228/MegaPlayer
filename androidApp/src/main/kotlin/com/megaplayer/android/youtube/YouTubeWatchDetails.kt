@@ -193,7 +193,7 @@ internal fun WatchDetails(
             }
             item(key = "gap") { Spacer(Modifier.height(12.dp)) }
             if (!offlineItems(viewModel.related, video.id, downloads, actions)) {
-                feedItems(viewModel.related, actions, largeVideos = true, canHide = true)
+                relatedItems(viewModel.related, actions)
             }
         }
         if (saving) SaveSheet(video.id) { saving = false }

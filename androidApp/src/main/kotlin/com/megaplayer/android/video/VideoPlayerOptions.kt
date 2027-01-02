@@ -31,6 +31,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import com.megaplayer.android.MainActivity
 import com.megaplayer.android.youtube.YouTubeAccount
+import com.megaplayer.android.youtube.YouTubeAudioTracks
 import com.megaplayer.android.youtube.YouTubeCaption
 import com.megaplayer.android.youtube.YouTubeCaptions
 import com.megaplayer.android.youtube.YouTubeStreams
@@ -100,8 +101,9 @@ internal fun <T> OptionPage(
     selected: T?,
     supportingText: String? = null,
     footer: List<PlayerMenuAction> = emptyList(),
+    onBack: (() -> Unit)? = null,
     onSelect: (T) -> Unit,
-) = GroupSheetContent(title, icon = icon, supportingText = supportingText) {
+) = GroupSheetContent(title, icon = icon, supportingText = supportingText, onBack = onBack) {
     SheetChoices(options, selected, onSelect = onSelect)
     PlayerMenuActionGroup(footer)
 }
@@ -110,6 +112,7 @@ internal fun <T> OptionPage(
 @Composable
 internal fun CaptionOptions(
     videoId: String,
+    onBack: (() -> Unit)? = null,
     onChosen: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -123,13 +126,14 @@ internal fun CaptionOptions(
             options = listOf(SheetChoice<String?>(null, "Выключены")) + tracks.map { SheetChoice(it.id, it.title) },
             selected = YouTubeCaptions.pick(tracks, YouTubeCaptions.choice(context, videoId))?.id,
             footer = listOf(settings),
+            onBack = onBack,
         ) { id ->
             YouTubeCaptions.choose(context, videoId, tracks.firstOrNull { it.id == id })
             onChosen()
         }
         return
     }
-    GroupSheetContent("Субтитры", icon = MegaPlayerIcons.Outlined.ClosedCaption) {
+    GroupSheetContent("Субтитры", icon = MegaPlayerIcons.Outlined.ClosedCaption, onBack = onBack) {
         when {
             tracks != null -> {
                 SheetCard { Text("У этого видео нет субтитров") }
@@ -169,6 +173,7 @@ internal fun captionSettingsAction(onOpen: () -> Unit): PlayerMenuAction {
 @Composable
 internal fun QualityOptions(
     videoId: String?,
+    onBack: (() -> Unit)? = null,
     onChosen: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -181,8 +186,49 @@ internal fun QualityOptions(
             listOf(SheetChoice<Int?>(null, "Авто", "Подбирается по скорости сети")) +
                 quality?.available.orEmpty().map { SheetChoice(it, "${it}p", heightName(it)) },
         selected = YouTubeStreams.maxHeight(context),
+        onBack = onBack,
     ) {
         YouTubeStreams.setMaxHeight(context, it)
+        onChosen()
+    }
+}
+
+/** The way to [AudioTrackOptions]; null for a video with only one sound track or a saved one. */
+@UnstableApi
+@Composable
+internal fun audioTrackAction(
+    videoId: String?,
+    onOpen: () -> Unit,
+): PlayerMenuAction? {
+    LaunchedEffect(videoId) { if (videoId != null && YouTubeStreams.isOpen(videoId)) YouTubeAudioTracks.load(videoId) }
+    if (videoId == null || YouTubeAudioTracks.tracks[videoId].orEmpty().size < 2) return null
+    if (!YouTubeStreams.isOpen(videoId) && YouTubeAudioTracks.chosenId(videoId) == null) return null
+    return PlayerMenuAction(
+        MegaPlayerIcons.Outlined.GraphicEq,
+        "Звуковая дорожка",
+        value = YouTubeAudioTracks.current(videoId)?.title,
+        opensMenu = true,
+        onClick = onOpen,
+    )
+}
+
+/** The voices of a YouTube video. The choice is for this video only, and [onChosen] opens the streams again. */
+@Composable
+internal fun AudioTrackOptions(
+    videoId: String,
+    onBack: (() -> Unit)? = null,
+    onChosen: () -> Unit,
+) {
+    val tracks = YouTubeAudioTracks.tracks[videoId].orEmpty()
+    OptionPage(
+        title = "Звуковая дорожка",
+        icon = MegaPlayerIcons.Outlined.GraphicEq,
+        supportingText = "Только для этого видео",
+        options = tracks.map { SheetChoice(it, it.title, it.kind.text) },
+        selected = YouTubeAudioTracks.current(videoId),
+        onBack = onBack,
+    ) {
+        YouTubeAudioTracks.choose(videoId, it)
         onChosen()
     }
 }
@@ -204,8 +250,9 @@ internal fun qualityTitle(): String = YouTubeStreams.maxHeight(LocalContext.curr
 @Composable
 internal fun SpeedOptions(
     speed: Float,
+    onBack: (() -> Unit)? = null,
     onChange: (Float) -> Unit,
-) = GroupSheetContent("Скорость", icon = MegaPlayerIcons.Outlined.Speed) {
+) = GroupSheetContent("Скорость", icon = MegaPlayerIcons.Outlined.Speed, onBack = onBack) {
     BigValue(speedText(speed))
     SheetSlider(
         title = "Точная скорость",
@@ -234,8 +281,14 @@ internal fun speedText(speed: Float): String = String.format(Locale.US, "%.2f", 
 internal fun SleepOptions(
     label: String?,
     untilEnd: Boolean,
+    onBack: (() -> Unit)? = null,
     onSet: (minutes: Int) -> Unit,
-) = GroupSheetContent("Таймер сна", icon = MegaPlayerIcons.Outlined.Bedtime, supportingText = "Видео остановится само") {
+) = GroupSheetContent(
+    title = "Таймер сна",
+    icon = MegaPlayerIcons.Outlined.Bedtime,
+    supportingText = "Видео остановится само",
+    onBack = onBack,
+) {
     if (label != null) BigValue(label.replaceFirstChar(Char::uppercase))
     SheetChips(
         listOf(15 to "15 минут", 30 to "30 минут", 45 to "45 минут", 60 to "1 час", -1 to "До конца видео"),

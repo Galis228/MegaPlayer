@@ -19,6 +19,7 @@ import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.share_song
 import com.megaplayer.shared.model.SongItem
+import com.megaplayer.shared.ui.components.rememberSheetBack
 import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.menu.SongDetailsContent
 import com.megaplayer.shared.utils.ShareUrls
@@ -31,6 +32,7 @@ fun SongDetailsSheet(
     song: SongItem?,
     playbackResource: PlaybackResource? = null,
     volume: Float? = null,
+    onBack: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val database: MusicDatabase = koinInject()
@@ -39,13 +41,16 @@ fun SongDetailsSheet(
     val currentVolume by playerConnection.volume.collectAsState()
     val context = LocalContext.current
     val shareText = stringResource(Res.string.share_song)
-    AdaptiveModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) {
+    val sheetState = rememberWholeSheetState()
+    val back = rememberSheetBack(sheetState, onBack)
+    AdaptiveModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         SongDetailsContent(
             song = song,
             database = database,
             playbackResource = playbackResource ?: currentResource,
             volume = volume ?: currentVolume,
             onShare = song?.takeUnless { it.isLocal }?.let { { context.shareText(ShareUrls.song(it.id), shareText) } },
+            onBack = back,
         )
     }
 }

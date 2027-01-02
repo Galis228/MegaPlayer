@@ -16,9 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,13 +50,22 @@ import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.launch
 
 /** A page with a back arrow, a title and a list. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun YouTubeListPage(
     title: String,
     onBack: () -> Unit,
-    state: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit,
+) = YouTubeTitledPage(title, onBack) { padding ->
+    LazyColumn(contentPadding = padding, modifier = Modifier.fillMaxSize(), content = content)
+}
+
+/** A page with a back arrow, a title and anything below them. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun YouTubeTitledPage(
+    title: String,
+    onBack: () -> Unit,
+    content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -69,12 +77,7 @@ internal fun YouTubeListPage(
             )
         },
     ) { padding ->
-        LazyColumn(
-            state = state,
-            contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = LocalMiniPlayerBottomInset.current + 16.dp),
-            modifier = Modifier.fillMaxSize(),
-            content = content,
-        )
+        content(PaddingValues(top = padding.calculateTopPadding(), bottom = LocalMiniPlayerBottomInset.current + 16.dp))
     }
 }
 
@@ -105,20 +108,23 @@ fun YouTubeWatchHistoryScreen(
     onBack: () -> Unit,
     viewModel: YouTubeHistoryViewModel = viewModel(),
 ) {
-    val listState = rememberLazyListState()
+    val listState = rememberLazyGridState()
     LoadMoreEffect(listState, viewModel.feed)
     val signedIn = YouTubeAccount.isSignedIn
-    YouTubeListPage("История", onBack, listState) {
-        feedItems(
-            viewModel.feed,
-            YouTubeActions(
-                onVideo = actions.onVideo,
-                onChannel = actions.onChannel,
-                onShort = actions.onShort,
-                onForget = if (signedIn) null else viewModel::forget,
-            ),
-            emptyText = "Вы ещё ничего не смотрели",
-        )
+    YouTubeTitledPage("История", onBack) { padding ->
+        FeedGrid(listState, padding) { layout ->
+            feedItems(
+                viewModel.feed,
+                YouTubeActions(
+                    onVideo = actions.onVideo,
+                    onChannel = actions.onChannel,
+                    onShort = actions.onShort,
+                    onForget = if (signedIn) null else viewModel::forget,
+                ),
+                layout,
+                emptyText = "Вы ещё ничего не смотрели",
+            )
+        }
     }
 }
 
@@ -132,9 +138,11 @@ fun YouTubePlaylistsScreen(
     onBack: () -> Unit,
     viewModel: YouTubePlaylistsViewModel = viewModel(),
 ) {
-    val listState = rememberLazyListState()
+    val listState = rememberLazyGridState()
     LoadMoreEffect(listState, viewModel.feed)
-    YouTubeListPage("Плейлисты", onBack, listState) { feedItems(viewModel.feed, actions, emptyText = "Плейлистов пока нет") }
+    YouTubeTitledPage("Плейлисты", onBack) { padding ->
+        FeedGrid(listState, padding) { layout -> feedItems(viewModel.feed, actions, layout, emptyText = "Плейлистов пока нет") }
+    }
 }
 
 class YouTubeNotificationsViewModel : ViewModel() {

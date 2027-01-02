@@ -365,7 +365,7 @@ class AuthManager {
                 expectedCookie == Settings.shared.innerTubeCookie &&
                 expectedDataSyncId == Settings.shared.dataSyncId && expectedAuthUser == Settings.shared.innerTubeAuthUser
             ) {
-                YouTubeSyncState.failed("account") { fetchAndSaveAccountInfo(fetch) }
+                YouTubeSyncState.failed("account") { val _ = fetchAndSaveAccountInfo(fetch) }
             }
         }
         return try {

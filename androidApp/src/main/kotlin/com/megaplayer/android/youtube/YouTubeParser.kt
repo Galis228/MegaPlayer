@@ -73,7 +73,9 @@ internal object YouTubeParser {
                         name = owner["title"].text(),
                         avatar = owner["thumbnail"]["thumbnails"].image(),
                         subscribers = owner["subscriberCountText"].text(),
-                        subscribed = results["results"].first("subscribeButtonRenderer")["subscribed"].boolean(),
+                        subscribed =
+                            results["results"].first("subscribeButtonRenderer")?.let { it["subscribed"].boolean() } ?: subscribed(root),
+                        bell = bell(root, id),
                     )
                 },
             related = page(results["secondaryResults"]),
@@ -285,6 +287,72 @@ internal object YouTubeParser {
 
     private fun subscribed(root: JsonObject): Boolean = root["frameworkUpdates"].first("subscriptionStateEntity")["subscribed"].boolean()
 
+    /**
+     * The choices of the bell: entries of a pop-up menu in older answers and of a sheet in newer ones.
+     * A page can offer other channels too, so only the commands of this one are taken.
+     */
+    internal fun bell(
+        root: JsonObject,
+        channelId: String,
+    ): YouTubeBell? {
+        val commands = mutableMapOf<YouTubeBellLevel, String>()
+        var current: YouTubeBellLevel? = null
+        (root.all("menuServiceItemRenderer") + root.all("listItemViewModel")).forEach { entry ->
+            val params = entry.first("modifyChannelNotificationPreferenceEndpoint")["params"].string() ?: return@forEach
+            val command = bellCommand(params)
+            if (command != null && command.first != channelId) return@forEach
+            val icon = entry["icon"]["iconType"].string() ?: entry["leadingImage"].first("imageName").string()
+            val level = command?.second ?: BELL_ICONS[icon] ?: return@forEach
+            commands.getOrPut(level) { params }
+            if (entry["isSelected"].boolean()) current = level
+        }
+        if (commands.isEmpty()) return null
+        return YouTubeBell(current ?: oldBellState(root, channelId) ?: newBellState(root), commands)
+    }
+
+    private fun oldBellState(
+        root: JsonObject,
+        channelId: String,
+    ): YouTubeBellLevel? {
+        val button =
+            root.all("subscriptionNotificationToggleButtonRenderer").firstOrNull { button ->
+                button.all("modifyChannelNotificationPreferenceEndpoint").any {
+                    it["params"].string()?.let(::bellCommand)?.first == channelId
+                }
+            }
+        val state = button["currentStateId"].string() ?: return null
+        val icon = (button["states"] as? JsonArray)?.firstOrNull { it["stateId"].string() == state }.first("iconType").string()
+        return BELL_ICONS[icon]
+    }
+
+    /** Newer pages keep the state apart from the button, among the updates of the page. */
+    private fun newBellState(root: JsonObject): YouTubeBellLevel? {
+        val found = mutableSetOf<YouTubeBellLevel>()
+        walk(root["frameworkUpdates"]) { key, value ->
+            if (key.contains("notification", ignoreCase = true)) {
+                val state = value.string().orEmpty()
+                BELL_STATES.entries.firstOrNull { state.endsWith(it.key) }?.let { found += it.value }
+            }
+            true
+        }
+        return found.singleOrNull()
+    }
+
+    /** The channel and the choice inside a command: field 1 is the channel, field 2 holds the number of the choice. */
+    private fun bellCommand(params: String): Pair<String, YouTubeBellLevel?>? {
+        val bytes = protobuf(params.replace("+", "%2B")) ?: return null
+        if (bytes.size < 2 || bytes[0] != CHANNEL_FIELD || bytes[1] !in 1..bytes.size - 2) return null
+        val end = 2 + bytes[1]
+        val level = if (bytes.size > end + 3 && bytes[end] == TAB_FIELD && bytes[end + 2] == NUMBER_FIELD) bytes[end + 3].toInt() else 0
+        return bytes.decodeToString(2, end) to BELL_NUMBERS[level]
+    }
+
+    private fun protobuf(params: String): ByteArray? =
+        runCatching {
+            val text = URLDecoder.decode(params, "UTF-8").replace('+', '-').replace('/', '_')
+            Base64.UrlSafe.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(text)
+        }.getOrNull()
+
     fun comments(root: JsonObject): YouTubeCommentsPage {
         val updates = root["frameworkUpdates"]
         val texts = updates.all("commentEntityPayload").associateBy { it["properties"]["commentId"].string() }
@@ -355,8 +423,13 @@ internal object YouTubeParser {
                         entry["navigationEndpoint"].first("watchEndpoint")["videoId"].string()
                             ?: entry["navigationEndpoint"].first("reelWatchEndpoint")["videoId"].string(),
                     unread = !entry["read"].boolean(),
+                    aboutComment = isAboutComment(entry["navigationEndpoint"]),
                 )
             }.distinctBy { it.id }
+
+    private fun isAboutComment(endpoint: JsonElement?): Boolean =
+        endpoint.first("linkedCommentId") != null || endpoint.first("getCommentsFromInboxCommand") != null ||
+            endpoint.all("url").any { it.string()?.contains(COMMENT_LINK) == true }
 
     fun unseenNotifications(root: JsonObject): Int = (root.first("unseenCount") as? JsonPrimitive)?.intOrNull ?: 0
 
@@ -427,6 +500,7 @@ internal object YouTubeParser {
                         ?: metadata["avatar"]["thumbnails"].image(),
                 subscribers = facts.firstOrNull().orEmpty(),
                 subscribed = subscribed(root),
+                bell = bell(root, channelId),
             )
         return YouTubeChannelPage(
             channel = channel,
@@ -469,10 +543,7 @@ internal object YouTubeParser {
     /** The tab that [endpoint] of a channel opens. Its parameters begin with the name of the tab, whatever the language is. */
     private fun channelTab(endpoint: JsonElement?): YouTubeChannelTab? {
         val params = endpoint["browseEndpoint"]["params"].string() ?: return null
-        val bytes =
-            runCatching {
-                Base64.UrlSafe.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(URLDecoder.decode(params, "UTF-8"))
-            }.getOrNull() ?: return null
+        val bytes = protobuf(params) ?: return null
         // Field 2 of a protobuf message: its number, the length and the text.
         if (bytes.size < 2 || bytes[0] != TAB_FIELD || bytes[1] !in 1..bytes.size - 2) return null
         val key = bytes.decodeToString(2, 2 + bytes[1])
@@ -820,7 +891,25 @@ internal object YouTubeParser {
     }
 
     private const val MAX_IMAGE_WIDTH = 1300
+    private val COMMENT_LINK = Regex("[?&]lc=")
     private const val TAB_FIELD: Byte = 0x12
+    private const val CHANNEL_FIELD: Byte = 0x0A
+    private const val NUMBER_FIELD: Byte = 0x08
+    private val BELL_NUMBERS = mapOf(1 to YouTubeBellLevel.Personalized, 2 to YouTubeBellLevel.All, 3 to YouTubeBellLevel.Off)
+    private val BELL_ICONS =
+        mapOf(
+            "NOTIFICATIONS_ACTIVE" to YouTubeBellLevel.All,
+            "NOTIFICATIONS_NONE" to YouTubeBellLevel.Personalized,
+            "NOTIFICATIONS_OFF" to YouTubeBellLevel.Off,
+        )
+    private val BELL_STATES =
+        mapOf(
+            "_ALL" to YouTubeBellLevel.All,
+            "_OCCASIONAL" to YouTubeBellLevel.Personalized,
+            "_PERSONALIZED" to YouTubeBellLevel.Personalized,
+            "_OFF" to YouTubeBellLevel.Off,
+            "_NONE" to YouTubeBellLevel.Off,
+        )
     private val VERIFIED_ICONS = setOf("CHECK_CIRCLE_FILLED", "AUDIO_BADGE")
     private val CHAPTER_MARKERS = listOf("DESCRIPTION_CHAPTERS", "AUTO_CHAPTERS")
     private val CHAPTER_PANELS =

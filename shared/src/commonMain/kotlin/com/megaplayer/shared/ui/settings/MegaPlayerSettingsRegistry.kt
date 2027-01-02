@@ -31,11 +31,17 @@ fun rememberMegaPlayerSettingsRegistry(
     builder.registerPlaybackSettings(host)
     builder.registerGestureSettings(host)
     builder.registerVideoSettings(host)
+    builder.registerVideoButtonSettings(host)
+    builder.registerVideoLevelSettings(host)
+    builder.registerMiniPlayerSettings(host)
+    builder.registerSponsorBlockSettings(host)
+    builder.registerNotificationSettings(host)
     builder.registerCaptionSettings(host)
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)
     builder.registerPrivacySettings(host)
     builder.registerApplicationSettings(host)
+    builder.registerSectionPages()
 
     @Composable
     fun customPage(
@@ -232,13 +238,38 @@ fun rememberMegaPlayerSettingsRegistry(
 
     val sections =
         listOf(
-            listOf(SettingsPageId.APPEARANCE, SettingsPageId.ANIMATIONS, SettingsPageId.PLAYER, SettingsPageId.GESTURES),
-            listOf(SettingsPageId.SOUND, SettingsPageId.VIDEO, SettingsPageId.CAPTIONS, SettingsPageId.LYRICS),
-            listOf(SettingsPageId.LIBRARY, SettingsPageId.DATA, SettingsPageId.APPLICATION),
-        )
+            Res.string.settings_root_general to
+                listOf(SettingsPageId.APPEARANCE, SettingsPageId.ANIMATIONS, SettingsPageId.LIBRARY, SettingsPageId.GESTURES),
+            Res.string.settings_start_section_music to
+                listOf(
+                    SettingsPageId.PLAYER,
+                    SettingsPageId.MINI_PLAYER,
+                    SettingsPageId.SOUND,
+                    SettingsPageId.QUEUE,
+                    SettingsPageId.LYRICS,
+                ),
+            Res.string.settings_root_video to
+                listOf(
+                    SettingsPageId.VIDEO,
+                    SettingsPageId.VIDEO_BUTTONS,
+                    SettingsPageId.VIDEO_LEVELS,
+                    SettingsPageId.CAPTIONS,
+                    SettingsPageId.SHORTS,
+                    SettingsPageId.SPONSOR_BLOCK,
+                    SettingsPageId.NOTIFICATIONS,
+                ),
+            Res.string.settings_root_data to
+                listOf(
+                    SettingsPageId.DATA,
+                    SettingsPageId.HISTORY,
+                    SettingsPageId.BACKUP,
+                    SettingsPageId.APPLICATION,
+                    SettingsPageId.ABOUT,
+                ),
+        ).map { (title, pages) -> stringResource(title) to pages }
     val registry = builder.build()
     return registry
-        .copy(rootGroups = sections.map { group -> SettingsRootGroupRegistration("", group.filter { registry[it] != null }) })
+        .copy(rootGroups = sections.map { (title, group) -> SettingsRootGroupRegistration(title, group.filter { registry[it] != null }) })
         .withSectionLayouts()
         .withSectionSummaries()
         .withSearchSynonyms()

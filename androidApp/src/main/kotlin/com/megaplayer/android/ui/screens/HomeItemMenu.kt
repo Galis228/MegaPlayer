@@ -20,7 +20,6 @@ import com.megaplayer.android.ui.menu.ArtistMenu
 import com.megaplayer.android.ui.menu.CollectionExportDialog
 import com.megaplayer.android.ui.menu.PlaylistMenu
 import com.megaplayer.android.ui.menu.PodcastMenu
-import com.megaplayer.android.ui.menu.SongDetailsSheet
 import com.megaplayer.android.ui.menu.SongMenu
 import com.megaplayer.android.ui.utils.playSong
 import com.megaplayer.android.utils.shareText
@@ -70,6 +69,7 @@ import com.megaplayer.shared.db.entities.toSongItem as storedPlaylistSongToSongI
 internal fun HomeItemMenu(
     selectedItem: YTItem?,
     onDismiss: () -> Unit,
+    onReopen: (YTItem) -> Unit,
     onNavigateToAlbum: (String) -> Unit,
     onNavigateToArtist: (String) -> Unit,
     onNavigateToPodcast: (String) -> Unit,
@@ -87,7 +87,6 @@ internal fun HomeItemMenu(
     val musicVideoResolver: MusicVideoResolver = koinInject()
     val imageLoader: ImageLoader = koinInject()
     val scope = rememberCoroutineScope()
-    var detailsSong by remember { mutableStateOf<SongItem?>(null) }
     var exportItem by remember { mutableStateOf<YTItem?>(null) }
 
     fun withCollectionSongs(
@@ -159,7 +158,6 @@ internal fun HomeItemMenu(
                             song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } }
                         },
                     onGoToArtist = onNavigateToArtist,
-                    onShowInfo = { detailsSong = song },
                     onRefetch = {
                         scope.launch {
                             val refreshed = refetchSongMetadata(database, musicVideoResolver, song)
@@ -271,14 +269,14 @@ internal fun HomeItemMenu(
         }
     }
 
-    detailsSong?.takeIf { active }?.let { song ->
-        SongDetailsSheet(song = song, onDismiss = { detailsSong = null })
-    }
-
     exportItem?.takeIf { active }?.let { item ->
         CollectionExportDialog(
             title = item.title,
             onDismiss = { exportItem = null },
+            onBack = {
+                exportItem = null
+                onReopen(item)
+            },
             loadSongs = { loadMediaItemSongs(item) },
         )
     }

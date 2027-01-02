@@ -135,8 +135,18 @@ val sharedHttpEngine: HttpClientEngine by lazy {
     OkHttp.withExtractionCooldown().create { preconfigured = apiOkHttpClient() }
 }
 
-actual fun createHttpClient(): HttpClient =
-    HttpClient(sharedHttpEngine) {
+actual fun createHttpClient(): HttpClient = createHttpClient(sharedHttpEngine)
+
+/** A client of its own that lets [interceptor] see and change what comes. */
+fun interceptedHttpClient(interceptor: Interceptor): HttpClient =
+    createHttpClient(
+        OkHttp.withExtractionCooldown().create {
+            preconfigured = sharedOkHttpClient.newBuilder().addInterceptor(interceptor).build()
+        },
+    )
+
+private fun createHttpClient(engine: HttpClientEngine): HttpClient =
+    HttpClient(engine) {
         install(HttpFailureLog) { transportHandledByEngine = true }
         install(ContentNegotiation) {
             json(

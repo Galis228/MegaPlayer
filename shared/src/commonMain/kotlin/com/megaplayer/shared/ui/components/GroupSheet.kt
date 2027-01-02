@@ -28,6 +28,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SheetValue
@@ -38,12 +39,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -52,7 +56,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.megaplayer.shared.generated.resources.Res
+import com.megaplayer.shared.generated.resources.back
+import com.megaplayer.shared.ui.icons.MegaPlayerIcons
+import com.megaplayer.shared.ui.navigation.NavigationBackHandler
 import com.megaplayer.shared.ui.utils.verticalScrollWithDrag
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 private val GroupPadding = 16.dp
 private val GroupGap = 12.dp
@@ -75,10 +85,13 @@ fun GroupSheet(
     leading: (@Composable () -> Unit)? = icon?.let { { SheetIcon(it) } },
     sheetState: ModalSheetState = rememberWholeSheetState(),
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
+    /** Leads to the menu this one was opened from; null for a menu of the first level. */
+    onBack: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val back = rememberSheetBack(sheetState, onBack)
     ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState, sheetMaxWidth = sheetMaxWidth) {
-        GroupSheetContent(title, supportingText = supportingText, leading = leading, content = content)
+        GroupSheetContent(title, supportingText = supportingText, leading = leading, onBack = back, content = content)
     }
 }
 
@@ -92,6 +105,8 @@ fun GroupSheetContent(
     leading: (@Composable () -> Unit)? = icon?.let { { SheetIcon(it) } },
     /** False when [content] has a list that scrolls itself. */
     scrolls: Boolean = true,
+    /** Leads to the previous page, by the arrow and by the system Back. */
+    onBack: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -102,7 +117,7 @@ fun GroupSheetContent(
                 .padding(start = GroupPadding, end = GroupPadding, bottom = GroupPadding),
         verticalArrangement = Arrangement.spacedBy(GroupGap),
     ) {
-        title?.let { SheetTitle(it, supportingText = supportingText, leading = leading) }
+        title?.let { SheetTitle(it, supportingText = supportingText, leading = leading, onBack = onBack) }
         content()
     }
 }
@@ -113,13 +128,15 @@ fun SheetTitle(
     modifier: Modifier = Modifier,
     supportingText: String? = null,
     leading: (@Composable () -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (onBack == null) 16.dp else 12.dp),
     ) {
-        leading?.invoke()
+        onBack?.let { SheetBackButton(it) }
+        if (showsLeading(onBack)) leading?.invoke()
         Column(Modifier.weight(1f)) {
             Text(
                 title,
@@ -140,6 +157,36 @@ fun SheetTitle(
             }
         }
     }
+}
+
+/** With large letters the arrow leaves no room for a picture next to the title. */
+@Composable
+internal fun showsLeading(onBack: (() -> Unit)?): Boolean = onBack == null || LocalDensity.current.fontScale <= MAX_SCALE_WITH_LEADING
+
+private const val MAX_SCALE_WITH_LEADING = 1.3f
+
+/** The arrow of a submenu. The system Back leads to the same place while [handlesBack]. */
+@Composable
+fun SheetBackButton(
+    onBack: () -> Unit,
+    handlesBack: Boolean = true,
+) {
+    NavigationBackHandler(enabled = handlesBack, onBack = onBack)
+    IconButton(onClick = onBack, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
+        Icon(MegaPlayerIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+    }
+}
+
+/** [onBack] after the sheet has slid away, for a submenu in a sheet of its own. */
+@Composable
+fun rememberSheetBack(
+    sheetState: ModalSheetState,
+    onBack: (() -> Unit)?,
+): (() -> Unit)? {
+    val scope = rememberCoroutineScope()
+    val back = rememberUpdatedState(onBack)
+    if (onBack == null) return null
+    return { scope.launch { if (sheetState.hide()) back.value?.invoke() } }
 }
 
 @Composable
@@ -416,9 +463,10 @@ fun MenuSheet(
     groups: List<List<PlayerMenuAction>>,
     icon: ImageVector? = null,
     supportingText: String? = null,
+    onBack: (() -> Unit)? = null,
 ) {
     PopupVisibility(expanded) {
-        GroupSheet(onDismissRequest, title, icon = icon, supportingText = supportingText) {
+        GroupSheet(onDismissRequest, title, icon = icon, supportingText = supportingText, onBack = onBack) {
             groups.forEach { group ->
                 PlayerMenuActionGroup(
                     group.map { action ->
@@ -443,10 +491,11 @@ fun <T> ChoiceSheet(
     selected: T?,
     icon: ImageVector? = null,
     supportingText: String? = null,
+    onBack: (() -> Unit)? = null,
     onSelect: (T) -> Unit,
 ) {
     PopupVisibility(expanded) {
-        GroupSheet(onDismissRequest, title, icon = icon, supportingText = supportingText) {
+        GroupSheet(onDismissRequest, title, icon = icon, supportingText = supportingText, onBack = onBack) {
             SheetChoices(options, selected) {
                 onDismissRequest()
                 onSelect(it)

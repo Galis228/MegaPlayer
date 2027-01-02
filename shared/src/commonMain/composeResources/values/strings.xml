@@ -5022,7 +5022,12 @@
     <string name="settings_resume_prompt_summary">Applies only if playback was active when the app was closed</string>
     <string name="settings_player_layout_summary">Change the arrangement of artwork and playback controls</string>
     <string name="settings_filter_q_summary">Q controls the width or resonance of the selected filter</string>
-    <string name="youtube_sync_failed">Could not sync with YouTube Music. Check your connection or sign in again.</string>
+    <string name="youtube_sync_failed_parts">Could not update from YouTube Music: %1$s</string>
+    <string name="youtube_sync_part_account">account</string>
+    <string name="youtube_sync_part_library">library</string>
+    <string name="youtube_sync_part_likes">likes</string>
+    <string name="youtube_sync_part_playlists">playlists</string>
+    <string name="youtube_sync_part_history">history</string>
     <string name="playlist_picker_library_order">Library order</string>
     <string name="ai_translation_failed">AI translation failed</string>
     <string name="ai_translation_failed_privacy">AI translation blocked by privacy settings</string>
@@ -5130,11 +5135,11 @@
 
     <!-- settings: menu -->
     <string name="settings_section_appearance">Appearance</string>
-    <string name="settings_section_sound">Sound and queue</string>
+    <string name="settings_section_sound">Sound</string>
     <string name="settings_section_lyrics">Lyrics</string>
-    <string name="settings_section_library">Feed and library</string>
-    <string name="settings_section_data">Storage and data</string>
-    <string name="settings_section_application">About the app</string>
+    <string name="settings_section_library">Home and library</string>
+    <string name="settings_section_data">Downloads and storage</string>
+    <string name="settings_section_application">Updates and links</string>
     <string name="settings_account_title">Your account</string>
     <string name="settings_account_description">Channel, sign in and sign out</string>
     <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
@@ -5155,9 +5160,7 @@
     <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
     <string name="settings_summary_sound_crossfade">%1$s, crossfade %2$d s</string>
     <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
-    <string name="settings_summary_video_skip_on">Wi-Fi: %1$s, ad skipping on</string>
     <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
-    <string name="settings_summary_video_skip_off">Wi-Fi: %1$s, ad skipping off</string>
     <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
     <string name="settings_summary_captions_on">On, size %1$d%2$s</string>
     <string name="settings_summary_captions_off">Turned on in the video</string>
@@ -5166,9 +5169,29 @@
     <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
     <string name="settings_summary_lyrics_translated">Size %1$d, with translation</string>
     <!-- Translators: Line in the settings menu. The placeholders are values chosen by the user or sizes. -->
-    <string name="settings_summary_library">Start: %1$s, filters, playlists</string>
-    <string name="settings_summary_data">Downloads, cache, backup, history</string>
-    <string name="settings_summary_application">Updates, links, diagnostics</string>
+    <string name="settings_summary_library">Start: %1$s, shelves, filters</string>
+    <string name="settings_summary_data">Downloads, cache, offline mode</string>
+    <string name="settings_summary_application">New versions, YouTube links</string>
+    <string name="settings_root_general">General</string>
+    <string name="settings_root_video">Video and YouTube</string>
+    <string name="settings_root_data">Data and app</string>
+    <string name="settings_section_queue">Queue and sleep timer</string>
+    <string name="settings_section_shorts">Shorts</string>
+    <string name="settings_section_history">History and privacy</string>
+    <string name="settings_section_backup">Backup and transfer</string>
+    <string name="settings_summary_queue">Repeats, shuffle, what plays next, Mix</string>
+    <string name="settings_summary_shorts">What happens at the end, where to hide them</string>
+    <string name="settings_summary_history">Listening, search, screenshots</string>
+    <string name="settings_summary_backup">Automatic backup, import of playlists</string>
+    <string name="settings_summary_video">Wi-Fi: %1$s, speed %2$s</string>
+    <string name="settings_group_shuffle">Shuffle</string>
+    <string name="settings_group_continue">What plays next</string>
+    <string name="settings_group_tempo">Speed and pitch</string>
+    <string name="settings_group_listening">Listening</string>
+    <string name="settings_group_search">Search</string>
+    <string name="settings_group_personal">Privacy</string>
+    <string name="settings_group_transfer">Transfer</string>
+    <string name="settings_group_links">Links</string>
     <string name="settings_group_more">More</string>
     <string name="settings_group_size_font">Size and font</string>
     <string name="settings_group_look">Look</string>
@@ -5181,8 +5204,6 @@
     <string name="settings_group_hide">Don't show</string>
     <string name="settings_group_downloads">Downloads</string>
     <string name="settings_group_cache">Cache</string>
-    <string name="settings_group_history">History and privacy</string>
-    <string name="settings_group_app">App</string>
     <string name="settings_page_reset">Restore defaults</string>
     <string name="settings_page_reset_description">The settings of this section go back to their original values. Your account, downloads, cache and history are not touched.</string>
     <string name="settings_page_reset_confirm">Restore</string>
@@ -5455,8 +5476,8 @@
     <!-- /settings: gestures -->
 
     <!-- settings: video -->
-    <string name="settings_video_title">Video and YouTube</string>
-    <string name="settings_video_subtitle">Quality, playback, sponsor skipping, Shorts</string>
+    <string name="settings_video_title">Watching</string>
+    <string name="settings_video_subtitle">Quality, speed, next video, background</string>
     <string name="settings_video_group_quality">Quality</string>
     <string name="settings_video_group_watching">Watching</string>
     <string name="settings_video_group_start">Start and feed</string>
@@ -5496,10 +5517,6 @@
     <string name="settings_sponsorblock_preview">Recap</string>
     <string name="settings_sponsorblock_filler">Tangents</string>
     <string name="settings_sponsorblock_music_offtopic">Not music</string>
-    <string name="settings_sponsorblock_action">How to skip</string>
-    <string name="settings_sponsorblock_action_auto">By itself</string>
-    <string name="settings_sponsorblock_action_button">With a button</string>
-    <string name="settings_sponsorblock_action_mark">Only mark</string>
     <string name="settings_sponsorblock_bar">Mark on the seek bar</string>
     <string name="settings_sponsorblock_undo">“Undo” button after a skip</string>
     <string name="settings_sponsorblock_undo_never">Don’t show</string>
@@ -5584,4 +5601,183 @@
     <string name="settings_color_dark_blue">Dark blue</string>
     <string name="settings_color_dark_red">Dark red</string>
     <!-- /settings: captions -->
+
+    <!-- settings: video buttons and levels -->
+    <string name="settings_search_video_buttons">video player buttons controls icon size position transparency move hide customize</string>
+    <string name="settings_search_video_levels">brightness volume swipe zone area hitbox width height indicator</string>
+    <string name="video_buttons_title">Player buttons</string>
+    <string name="video_buttons_subtitle">Place, size and icon of each button over a video</string>
+    <string name="video_buttons_pick">Choose a button</string>
+    <string name="video_buttons_pick_hint">Tap a button in the example or here. In the example it can also be dragged.</string>
+    <string name="video_buttons_expand">Enlarge the example</string>
+    <string name="video_buttons_close_editor">Done</string>
+    <string name="video_buttons_sample_title">Video title</string>
+    <string name="video_buttons_left">Move left</string>
+    <string name="video_buttons_up">Move up</string>
+    <string name="video_buttons_down">Move down</string>
+    <string name="video_buttons_right">Move right</string>
+    <string name="video_buttons_all">All buttons</string>
+    <string name="video_buttons_reset_all">Put everything back as it was</string>
+    <string name="video_buttons_reset_all_confirm">All buttons get their usual place, size and icon.</string>
+    <string name="video_button_visible">Show the button</string>
+    <string name="video_button_play_warning">Without it, double-tap the middle of the video to pause.</string>
+    <string name="video_button_more_warning">The menu with speed and quality opens from here. The button can always be put back on this page.</string>
+    <string name="video_button_off">Off</string>
+    <string name="video_button_size">Size</string>
+    <string name="video_button_opacity">Opacity</string>
+    <string name="video_button_icon">Icon</string>
+    <string name="video_button_icon_variant">Icon %1$d</string>
+    <string name="video_button_place">Place</string>
+    <string name="video_button_place_row">In its row</string>
+    <string name="video_button_place_moved">Moved</string>
+    <string name="video_button_to_row">Back to the row</string>
+    <string name="video_button_reset">Reset this button</string>
+    <string name="video_button_back">Back</string>
+    <string name="video_button_speed">Speed</string>
+    <string name="video_button_audio_track">Audio track</string>
+    <string name="video_button_captions">Subtitles</string>
+    <string name="video_button_queue">Queue</string>
+    <string name="video_button_more">More</string>
+    <string name="video_button_previous">Previous video</string>
+    <string name="video_button_step_back">Step back</string>
+    <string name="video_button_play">Play and pause</string>
+    <string name="video_button_step_forward">Step forward</string>
+    <string name="video_button_next">Next video</string>
+    <string name="video_button_lock">Lock the screen</string>
+    <string name="video_button_fullscreen">Leave full screen</string>
+    <string name="video_button_rotate">Rotate</string>
+    <string name="video_button_background">Sound only</string>
+    <string name="video_button_pip">Small window</string>
+    <string name="video_levels_subtitle">Swipe zones and the indicator over a video</string>
+    <string name="video_levels_preview">Example of a video with the brightness and volume zones</string>
+    <string name="video_levels_gestures">Swipes</string>
+    <string name="video_levels_zones">Zones</string>
+    <string name="video_levels_zone_width">Zone width</string>
+    <string name="video_levels_zone_width_description">At each edge. The edges of the zones can also be pulled in the example.</string>
+    <string name="video_levels_zone_height">Zone height</string>
+    <string name="video_levels_hud">Indicator</string>
+    <string name="video_levels_hud_size">Size</string>
+    <string name="video_levels_hud_small">Small</string>
+    <string name="video_levels_hud_medium">Medium</string>
+    <string name="video_levels_hud_large">Large</string>
+    <string name="video_levels_hud_place">Place</string>
+    <string name="video_levels_hud_top">At the top</string>
+    <string name="video_levels_hud_edge">Next to the finger</string>
+    <string name="video_levels_hud_center">In the middle</string>
+    <string name="video_levels_hud_style">Look</string>
+    <string name="video_levels_hud_bar">Bar and percent</string>
+    <string name="video_levels_hud_number">Number only</string>
+    <!-- /settings: video buttons and levels -->
+
+    <!-- settings: sponsorblock -->
+    <string name="settings_sponsorblock_subtitle">Actions, colors, own marks</string>
+    <string name="settings_sponsorblock_kinds">What to do with each kind</string>
+    <string name="settings_sponsorblock_kinds_hint">Tap a line to choose an action and a color</string>
+    <string name="settings_sponsorblock_hook">Teaser at the start</string>
+    <string name="settings_sponsorblock_poi_highlight">The main moment</string>
+    <string name="settings_sponsorblock_sponsor_desc">Paid advertising inside the video</string>
+    <string name="settings_sponsorblock_selfpromo_desc">The author’s own goods, channels and thanks</string>
+    <string name="settings_sponsorblock_interaction_desc">Requests to like and subscribe</string>
+    <string name="settings_sponsorblock_intro_desc">A pause or animation without content</string>
+    <string name="settings_sponsorblock_outro_desc">Titles and cards at the end</string>
+    <string name="settings_sponsorblock_preview_desc">What was before or what will be later</string>
+    <string name="settings_sponsorblock_hook_desc">Words that only keep you watching</string>
+    <string name="settings_sponsorblock_filler_desc">Jokes and talk away from the subject</string>
+    <string name="settings_sponsorblock_music_offtopic_desc">Parts of music videos without music</string>
+    <string name="settings_sponsorblock_poi_highlight_desc">What the video is watched for. A button takes you there</string>
+    <string name="settings_sponsorblock_behavior_always">Always skip</string>
+    <string name="settings_sponsorblock_behavior_once">Skip once</string>
+    <string name="settings_sponsorblock_behavior_once_desc">If you go back, there will be a button</string>
+    <string name="settings_sponsorblock_behavior_button">Offer a button</string>
+    <string name="settings_sponsorblock_behavior_mark">Only mark</string>
+    <string name="settings_sponsorblock_behavior_off">Off</string>
+    <string name="settings_sponsorblock_color">Color on the bar</string>
+    <string name="settings_sponsorblock_color_item">Color %1$s</string>
+    <string name="settings_sponsorblock_button_group">Button and message</string>
+    <string name="settings_sponsorblock_small_button">Small “Skip” button</string>
+    <string name="settings_sponsorblock_button_seconds">Hide the button after</string>
+    <string name="settings_sponsorblock_button_seconds_desc">It comes back with the other buttons of the player</string>
+    <string name="settings_sponsorblock_button_never">Don’t hide</string>
+    <string name="settings_sponsorblock_shortest">Don’t skip parts shorter than</string>
+    <string name="settings_sponsorblock_shortest_any">Skip all</string>
+    <string name="settings_sponsorblock_real_length">Length without marked parts</string>
+    <string name="settings_sponsorblock_real_length_desc">Shown next to the length of the video</string>
+    <string name="settings_sponsorblock_podcasts_group">Podcasts</string>
+    <string name="settings_sponsorblock_contribute_group">Taking part</string>
+    <string name="settings_sponsorblock_contribute">Mark parts and vote</string>
+    <string name="settings_sponsorblock_contribute_desc">Adds “Marks” to the video settings in the player. What you send goes to the SponsorBlock server under a random ID</string>
+    <string name="settings_sponsorblock_server_stats">My marks on the server</string>
+    <string name="settings_sponsorblock_server_stats_ask">Tap to ask the server</string>
+    <string name="settings_sponsorblock_server_stats_none">You have not sent anything yet</string>
+    <string name="settings_sponsorblock_server_stats_result">Marks: %1$s. They were skipped %2$s times and saved others %3$s min</string>
+    <string name="settings_sponsorblock_server_stats_failed">The server did not answer. Tap to try again</string>
+    <string name="settings_sponsorblock_stats_group">On this phone</string>
+    <string name="settings_sponsorblock_stats_count">Parts skipped</string>
+    <string name="settings_sponsorblock_stats_time">Time saved</string>
+    <string name="settings_sponsorblock_stats_reset">Reset the counters</string>
+    <string name="settings_sponsorblock_stats_reset_confirm">The number of skipped parts and the saved time will start from zero.</string>
+    <string name="settings_sponsorblock_advanced_group">For the experienced</string>
+    <string name="settings_sponsorblock_user_id">My ID</string>
+    <string name="settings_sponsorblock_user_id_desc">Keep it secret like a password. It is made by itself before the first mark</string>
+    <string name="settings_sponsorblock_server">Server address</string>
+    <string name="settings_sponsorblock_server_error">The address must start with https://</string>
+    <string name="settings_sponsorblock_server_reset">Use the usual server</string>
+    <string name="settings_sponsorblock_export">Copy the settings</string>
+    <string name="settings_sponsorblock_export_desc">As text the SponsorBlock browser extension understands</string>
+    <string name="settings_sponsorblock_export_id">Copy the settings with my ID</string>
+    <string name="settings_sponsorblock_export_id_confirm">The text will contain your personal ID. Whoever has it can send marks as you. Don’t show it to anyone.</string>
+    <string name="settings_sponsorblock_import">Paste settings</string>
+    <string name="settings_sponsorblock_import_desc">Replaces the actions and colors. If the text has a server address or an ID, they are replaced too</string>
+    <string name="settings_sponsorblock_import_error">This is not SponsorBlock settings</string>
+    <string name="settings_sponsorblock_preview_highlight">To the main moment</string>
+    <!-- /settings: sponsorblock -->
+    <!-- settings: notifications -->
+    <string name="settings_notifications_title">Notifications</string>
+    <string name="settings_notifications_subtitle">New videos from your subscriptions</string>
+    <string name="settings_notifications_group_main">New videos</string>
+    <string name="settings_notifications_enabled">Notify about new videos</string>
+    <string name="settings_notifications_enabled_desc">As chosen with the bell of each channel</string>
+    <string name="settings_notifications_sign_in">Sign in to your Google account first</string>
+    <string name="settings_notifications_group_check">Checking</string>
+    <string name="settings_notifications_interval">How often to check</string>
+    <string name="settings_notifications_interval_desc">More often uses more battery. Android may check later</string>
+    <string name="settings_notifications_minutes">%1$d min</string>
+    <string name="settings_notifications_hours">%1$d h</string>
+    <string name="settings_notifications_wifi">Only on Wi-Fi</string>
+    <string name="settings_notifications_quiet">Quiet hours</string>
+    <string name="settings_notifications_quiet_title">Do not disturb at these hours</string>
+    <string name="settings_notifications_quiet_desc">New videos will come when they end</string>
+    <string name="settings_notifications_quiet_start">Start</string>
+    <string name="settings_notifications_quiet_end">End</string>
+    <string name="settings_notifications_group_look">Look</string>
+    <string name="settings_notifications_thumbnail">Show the picture of the video</string>
+    <string name="settings_notifications_system">Sound and other settings of Android</string>
+    <string name="settings_notifications_preview_channel">Channel name</string>
+    <string name="settings_notifications_preview_text">Title of the new video</string>
+    <string name="settings_notifications_preview_off">Notifications are off</string>
+    <string name="settings_notifications_preview_every">Check every %1$s</string>
+    <string name="settings_notifications_preview_quiet">quiet from %1$s to %2$s</string>
+    <string name="settings_search_notifications">notifications bell alerts new videos quiet night</string>
+    <!-- /settings: notifications -->
+    <!-- settings: mini player -->
+    <string name="mini_player_window_button">Small window</string>
+    <string name="mini_player_page_subtitle">Size, background, buttons and gestures</string>
+    <string name="mini_player_size_group">Size and shape</string>
+    <string name="mini_player_height">Height</string>
+    <string name="mini_player_corner">Rounded corners</string>
+    <string name="mini_player_margin">Distance from the edges</string>
+    <string name="mini_player_look_group">Background and progress</string>
+    <string name="mini_player_opacity">Opacity</string>
+    <string name="mini_player_progress">Playback progress</string>
+    <string name="mini_player_progress_none">Off</string>
+    <string name="mini_player_progress_bottom">Line at the bottom</string>
+    <string name="mini_player_progress_top">Line at the top</string>
+    <string name="mini_player_progress_background">Fills the background</string>
+    <string name="mini_player_cover_group">Cover</string>
+    <string name="mini_player_buttons_group">Buttons</string>
+    <string name="mini_player_buttons_footer">On a narrow screen the buttons that do not fit are hidden. Play and Close stay the longest</string>
+    <string name="mini_player_desktop_group">Large screen</string>
+    <string name="mini_player_desktop_card">Card</string>
+    <string name="mini_player_desktop_panel">Wide panel</string>
+    <!-- /settings: mini player -->
 </resources>

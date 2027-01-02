@@ -56,7 +56,9 @@ import com.megaplayer.android.ui.screens.settings.StorageSettingsScreen
 import com.megaplayer.android.ui.screens.settings.UpdateDetailsScreen
 import com.megaplayer.android.ui.screens.settings.UpdatesScreen
 import com.megaplayer.android.ui.screens.settings.appUpdateSettings
+import com.megaplayer.android.ui.screens.settings.openNewVideoChannel
 import com.megaplayer.android.ui.screens.settings.videoDownloadSettings
+import com.megaplayer.android.ui.screens.settings.videoNotificationSettings
 import com.megaplayer.android.update.AppUpdateManager
 import com.megaplayer.android.update.pendingRelease
 import com.megaplayer.android.utils.AppFontManager
@@ -425,6 +427,8 @@ fun SettingsScreen(
                     onOpenPlaylistImport = onOpenPlaylistImport,
                     onOpenStatistics = onOpenStatistics,
                     downloadSettings = { videoDownloadSettings() },
+                    notificationSettings = { videoNotificationSettings() },
+                    onOpenNotificationChannel = { openNewVideoChannel(context) },
                     updateSettings = if (BuildConfig.UPDATER_ENABLED) ({ appUpdateSettings() }) else null,
                     homeSections = settingsHomeSections(homeState),
                     onHomeSectionVisibilityChanged = SharedPreferences.shared::toggleHomeSectionVisibility,

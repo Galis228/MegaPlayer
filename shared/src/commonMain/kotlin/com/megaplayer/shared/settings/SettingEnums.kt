@@ -304,10 +304,35 @@ enum class VideoRepeatMode {
     ALL,
 }
 
-enum class SponsorBlockAction {
-    AUTO,
+/** What brightness and volume show while they change. LARGE is as big as it was before the choice. */
+enum class VideoLevelHudSize {
+    SMALL,
+    MEDIUM,
+    LARGE,
+}
+
+enum class VideoLevelHudPlace {
+    TOP,
+
+    /** On the side of the finger. */
+    EDGE,
+    CENTER,
+}
+
+enum class VideoLevelHudStyle {
+    BAR,
+    NUMBER,
+}
+
+/** What happens to a part of a video marked in SponsorBlock. Saved by name. */
+enum class SponsorBlockBehavior {
+    ALWAYS,
+
+    /** Once in a playback; when the user goes back to it, a button is offered instead. */
+    ONCE,
     BUTTON,
     MARK,
+    OFF,
 }
 
 enum class ShortsEndAction {

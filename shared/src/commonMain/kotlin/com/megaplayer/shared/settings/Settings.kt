@@ -211,6 +211,7 @@ import com.megaplayer.shared.constants.SongShareLinkKey
 import com.megaplayer.shared.constants.SpeedDialArtworkRefreshTimesKey
 import com.megaplayer.shared.constants.SpeedDialSurprisePinnedKey
 import com.megaplayer.shared.constants.SponsorBlockEnabledKey
+import com.megaplayer.shared.constants.SponsorBlockUserIdKey
 import com.megaplayer.shared.constants.SupportPromptDismissedKey
 import com.megaplayer.shared.constants.SupportPromptLaunchThresholdKey
 import com.megaplayer.shared.constants.SupportPromptLaunchesKey
@@ -233,6 +234,8 @@ import com.megaplayer.shared.model.PlaylistPickerSort
 import com.megaplayer.shared.model.PlaylistSongSort
 import com.megaplayer.shared.model.SortDirection
 import com.megaplayer.shared.playback.SleepTimerDefaults
+import com.megaplayer.shared.playback.sponsorblock.SPONSOR_BLOCK_SERVER
+import com.megaplayer.shared.playback.sponsorblock.convertSharedSponsorBlockAction
 import com.megaplayer.shared.update.ReleaseVersion
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkState
 import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
@@ -285,7 +288,18 @@ class Settings(
         if (!settings.hasKey(ResumeOnOpenModeKey) && settings.getBoolean(PromptContinuePlaybackKey, false)) {
             settings.putInt(ResumeOnOpenModeKey, ResumeOnOpenMode.ASK.ordinal)
         }
+        // Every kind of marks has its own action now, and podcasts keep their own choice.
+        val sharedCategories = settings.getStringOrNull(SHARED_SPONSOR_CATEGORIES_KEY)
+        val sharedAction = settings.getIntOrNull(SHARED_SPONSOR_ACTION_KEY)
+        if (sharedCategories != null && !settings.hasKey("sponsorBlockPodcastCategories")) {
+            settings.putString("sponsorBlockPodcastCategories", sharedCategories)
+        }
+        if ((sharedCategories != null || sharedAction != null) && !settings.hasKey("sponsorBlockActions")) {
+            settings.putString("sponsorBlockActions", convertSharedSponsorBlockAction(sharedCategories, sharedAction))
+        }
         settings.removeExisting(
+            SHARED_SPONSOR_CATEGORIES_KEY,
+            SHARED_SPONSOR_ACTION_KEY,
             PromptContinuePlaybackKey,
             "keepScreenOn",
             "listenTogetherPairedRoomCode",
@@ -389,7 +403,7 @@ class Settings(
     var showMiniPlayerPlaylistButton by preference(ShowMiniPlayerPlaylistButtonKey, true)
     var showMiniPlayerLikeButton by preference(ShowMiniPlayerLikeButtonKey, true)
     var showMiniPlayerSubscribeButton by preference(ShowMiniPlayerSubscribeButtonKey, false)
-    var showExpressiveMiniPlayerPreviousButton by preference(ShowExpressiveMiniPlayerPreviousButtonKey, true)
+    var showExpressiveMiniPlayerPreviousButton by preference(ShowExpressiveMiniPlayerPreviousButtonKey, false)
     var showExpressiveMiniPlayerPlayPauseButton by preference(ShowExpressiveMiniPlayerPlayPauseButtonKey, true)
     var showExpressiveMiniPlayerNextButton by preference(ShowExpressiveMiniPlayerNextButtonKey, true)
     var showExpressiveMiniPlayerPlaylistButton by preference(ShowExpressiveMiniPlayerPlaylistButtonKey, false)
@@ -397,10 +411,27 @@ class Settings(
     var showExpressiveMiniPlayerLikeButton by preference(ShowExpressiveMiniPlayerLikeButtonKey, false)
     var showExpressiveMiniPlayerProgress by preference(ShowExpressiveMiniPlayerProgressKey, false)
     var expressiveMiniPlayerArtworkPlayback by preference(ExpressiveMiniPlayerArtworkPlaybackKey, false)
-    var expressiveMiniPlayerCookieArtwork by preference(ExpressiveMiniPlayerCookieArtworkKey, true)
+    var expressiveMiniPlayerCookieArtwork by preference(ExpressiveMiniPlayerCookieArtworkKey, false)
 
     var miniplayerFocusMode by preference(false)
     var miniPlayerBackgroundStyle by preference("DEFAULT")
+    var showMiniPlayerCloseButton by preference(true)
+    var miniPlayerHeightDp by preference(64)
+    var miniPlayerCornerDp by preference(20)
+    var miniPlayerMarginDp by preference(8)
+    var miniPlayerOpacityPercent by preference(100)
+    var miniPlayerProgress by preference(MiniPlayerProgress.BOTTOM)
+
+    // Names of MiniPlayerButton with commas between them; empty is the usual order.
+    var miniPlayerButtonOrder by preference("")
+    var videoMiniHeightDp by preference(64)
+    var videoMiniCornerDp by preference(20)
+    var videoMiniMarginDp by preference(8)
+    var videoMiniBackgroundStyle by preference("DEFAULT")
+    var videoMiniOpacityPercent by preference(100)
+    var videoMiniProgress by preference(MiniPlayerProgress.BOTTOM)
+    var videoMiniButtonOrder by preference("")
+    var videoMiniButtons by preference("PLAY,CLOSE")
     var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
     var showPlayerCollapseButton by preference(ShowPlayerCollapseButtonKey, defaultShowPlayerCollapseButton)
     var showPlayerVideoButton by preference(ShowPlayerVideoButtonKey, true)
@@ -1090,6 +1121,17 @@ class Settings(
     var videoGestureVolume by preference(true)
     var videoGestureSwapSides by preference(false)
     var videoGestureVerticalSensitivity by preference(100f)
+
+    // Of the picture: the width of the zone at each side, and its height around the middle.
+    var videoLevelZoneWidthPercent by preference(20)
+    var videoLevelZoneHeightPercent by preference(70)
+    var videoLevelHudSize by preference(VideoLevelHudSize.MEDIUM)
+    var videoLevelHudPlace by preference(VideoLevelHudPlace.TOP)
+    var videoLevelHudStyle by preference(VideoLevelHudStyle.BAR)
+    var videoLevelHudOpacity by preference(65)
+
+    // A saved VideoButtonLayout; empty is the usual one.
+    var videoButtons by preference("")
     var videoGestureSwipeSeek by preference(true)
     var videoSwipeSeekSpanSeconds by preference(90)
     var videoGestureLongPressSpeed by preference(true)
@@ -1137,13 +1179,43 @@ class Settings(
     // Of the videos on the phone: Date, Name, Size or Length.
     var videoLibrarySort by preference("Date")
 
+    // New videos of the subscriptions in the notification shade. Quiet hours can go past midnight.
+    var videoNotifications by preference(false)
+    var videoNotificationsIntervalMinutes by preference(30)
+    var videoNotificationsOnlyWifi by preference(false)
+    var videoNotificationsQuietHours by preference(false)
+    var videoNotificationsQuietStartHour by preference(23)
+    var videoNotificationsQuietEndHour by preference(8)
+    var videoNotificationsThumbnail by preference(true)
+
     // For YouTube videos; sponsorBlockEnabled is for podcasts.
     var youtubeSponsorBlock by preference(true)
 
-    // SponsorBlock category ids, comma-separated.
-    var sponsorBlockCategories by preference("sponsor,selfpromo,interaction")
-    var sponsorBlockAction by preference(SponsorBlockAction.AUTO)
+    // SponsorBlock category ids that podcasts skip, comma-separated.
+    var sponsorBlockPodcastCategories by preference("sponsor,selfpromo,interaction")
+
+    // For videos, "category:SponsorBlockBehavior" and "category:RRGGBB"; what is missing is the usual one.
+    var sponsorBlockActions by preference("")
+    var sponsorBlockColors by preference("")
+
+    // Zero shows no message about a skip.
     var sponsorBlockUndoSeconds by preference(5)
+
+    // Zero keeps the button as long as the part plays.
+    var sponsorBlockButtonSeconds by preference(5)
+    var sponsorBlockSmallButton by preference(false)
+    var sponsorBlockShortestSeconds by preference(0)
+    var sponsorBlockShowRealLength by preference(false)
+    var sponsorBlockServer by preference(SPONSOR_BLOCK_SERVER)
+
+    // Taking part: own marks and votes. The ID is made only when something is sent for the first time.
+    var sponsorBlockContribute by preference(false)
+    var sponsorBlockRulesAccepted by preference(false)
+    var sponsorBlockUserId by preference(SponsorBlockUserIdKey, "")
+
+    // Counted on the phone.
+    var sponsorBlockSkippedCount by preference(0)
+    var sponsorBlockSavedMs by preference(0L)
     var sponsorBlockShowOnBar by preference(true)
     var youtubeHideShorts by preference(false)
     var youtubeHideShortsSection by preference(false)
@@ -1355,6 +1427,16 @@ class Settings(
                     SettingType.INT,
                     combinedAnimatedArtworkCacheLimit(legacyCanvasLimit, legacyCoverLimit).toString(),
                 )
+        }
+        val sharedCategories = supported[SHARED_SPONSOR_CATEGORIES_KEY]?.value
+        val sharedAction = supported[SHARED_SPONSOR_ACTION_KEY]?.value?.toInt()
+        if (sharedCategories != null && "sponsorBlockPodcastCategories" !in entries) {
+            entries["sponsorBlockPodcastCategories"] =
+                PortableSetting("sponsorBlockPodcastCategories", SettingType.STRING, sharedCategories)
+        }
+        if ((sharedCategories != null || sharedAction != null) && "sponsorBlockActions" !in entries) {
+            val actions = convertSharedSponsorBlockAction(sharedCategories, sharedAction)
+            entries["sponsorBlockActions"] = PortableSetting("sponsorBlockActions", SettingType.STRING, actions)
         }
         if (supported["pureBlack"]?.value == "true") {
             entries["themeMode"] = PortableSetting("themeMode", SettingType.INT, ThemeMode.PURE_BLACK.ordinal.toString())
@@ -1670,6 +1752,10 @@ data class PortableSetting(
 @Serializable
 enum class SettingType { STRING, BOOLEAN, INT, LONG, FLOAT }
 
+// One action for all kinds of SponsorBlock marks, in videos and podcasts alike.
+private const val SHARED_SPONSOR_CATEGORIES_KEY = "sponsorBlockCategories"
+private const val SHARED_SPONSOR_ACTION_KEY = "sponsorBlockAction"
+
 // Removed settings that importSettings still converts to their replacements.
 private val convertedPortableSettingTypes =
     mapOf(
@@ -1678,6 +1764,8 @@ private val convertedPortableSettingTypes =
         "keepScreenOn" to SettingType.BOOLEAN,
         PromptContinuePlaybackKey to SettingType.BOOLEAN,
         "pureBlack" to SettingType.BOOLEAN,
+        SHARED_SPONSOR_CATEGORIES_KEY to SettingType.STRING,
+        SHARED_SPONSOR_ACTION_KEY to SettingType.INT,
     )
 
 private fun PortableSetting.isValidValue(): Boolean =

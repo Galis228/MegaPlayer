@@ -2,6 +2,7 @@ package com.megaplayer.android.youtube
 
 import android.content.Context
 import android.net.Uri
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -19,14 +20,16 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import com.megaplayer.android.playback.androidVideoMaxHeight
 import com.megaplayer.android.playback.buildMediaSource
 import com.megaplayer.android.playback.closePlaybackSource
+import com.megaplayer.android.playback.withSabrVideoVariant
 import com.megaplayer.android.video.ResumeStore
+import com.megaplayer.android.video.VideoPlayback
 import com.megaplayer.android.video.isGoing
 import com.megaplayer.android.youtube.download.YouTubeDownloads
 import com.megaplayer.shared.model.SongItem
+import com.megaplayer.shared.playback.PlaybackFailureCategory
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
 import com.megaplayer.shared.playback.SeekableMediaSource
 import com.megaplayer.shared.settings.MusicVideoQuality
-import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.state.GlobalYouTube
 import com.megaplayer.shared.utils.Logger
 import com.megaplayer.shared.youtube.extraction.models.automaticVideoMaxHeight
@@ -35,6 +38,7 @@ import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import com.megaplayer.shared.youtube.playback.PlaybackResource
 import com.megaplayer.shared.youtube.playback.StreamResolver
 import com.metrolist.innertubex.extraction.ContentHints
+import com.metrolist.innertubex.extraction.StreamResolveException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,11 +53,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
+import java.net.SocketTimeoutException
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Heights the current video is available in and the one being played. */
+/** Qualities the current video is available in and the one being played, as [qualityStep] names them. */
 data class YouTubeQuality(
     val available: List<Int>,
     val current: Int?,
@@ -62,16 +67,27 @@ data class YouTubeQuality(
 /** Finds and opens the streams of ordinary YouTube videos for the video player. */
 @UnstableApi
 object YouTubeStreams {
+    private class Found(
+        val resolver: StreamResolver,
+        val resource: PlaybackResource,
+        val hints: ContentHints,
+    )
+
     private class Playing(
+        val resolver: StreamResolver,
         val resource: PlaybackResource,
         val hints: ContentHints,
         val sources: List<SeekableMediaSource>,
+        val network: String,
     ) {
         @Volatile var status: Int? = null
     }
 
     private val playing = ConcurrentHashMap<String, Playing>()
     private val needsFreshAddress: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap())
+
+    /** Given up on: the next opening ends with an error, which the screens show with a button to try again. */
+    private val stuck: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val quality = mutableStateMapOf<String, YouTubeQuality>()
@@ -102,8 +118,20 @@ object YouTubeStreams {
     private class Ahead(
         val chosenHeight: Int?,
         val audioOnly: Boolean,
+        val limit: Int?,
         val hints: ContentHints,
     )
+
+    /** What the pictures of videos opened before look like. */
+    private val sizes = ConcurrentHashMap<String, PictureSizes>()
+
+    /** Shorts, which are nearly always tall. */
+    private val tall: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap())
+
+    internal fun expectTall(videoIds: List<String>) {
+        if (tall.size > 500) tall.clear()
+        tall += videoIds
+    }
 
     private val ahead = ConcurrentHashMap<String, Ahead>()
 
@@ -113,9 +141,10 @@ object YouTubeStreams {
         videoId: String,
     ) {
         val app = context.applicationContext
-        val hints = hints(app, videoId, isLive = false)
+        val limit = qualityLimit(app)
+        val hints = hints(videoId, limit, isLive = false)
         if (ahead.size > 20) ahead.clear()
-        ahead[videoId] = Ahead(maxHeight(app), audioOnly, hints)
+        ahead[videoId] = Ahead(maxHeight(app), audioOnly, limit, hints)
         scope.launch {
             try {
                 KoinPlatform.getKoin().get<StreamResolver>().resolve(videoId, hints)
@@ -139,23 +168,88 @@ object YouTubeStreams {
         height: Int?,
     ) = YouTubeQualityChoice.choose(YouTubeQualityChoice.onMobile(context), height)
 
-    private fun hints(
-        context: Context,
-        videoId: String,
-        isLive: Boolean,
-    ): ContentHints {
+    /** The best quality to play now, as [qualityStep] names it. */
+    private fun qualityLimit(context: Context): Int? {
         val mobile = YouTubeQualityChoice.onMobile(context)
         val chosen = YouTubeQualityChoice.maxHeight(mobile)
-        val height =
-            if (chosen == null) {
-                val limit = if (mobile) YouTubeQualityChoice.AUTO_MOBILE_MAX_HEIGHT else Int.MAX_VALUE
-                androidVideoMaxHeight(MusicVideoQuality.AUTO, automaticVideoMaxHeight().coerceAtMost(limit))
-            } else {
-                androidVideoMaxHeight(MusicVideoQuality.P1080, chosen)
-            }
+        if (chosen != null) return androidVideoMaxHeight(MusicVideoQuality.P1080, chosen)
+        val limit = if (mobile) YouTubeQualityChoice.AUTO_MOBILE_MAX_HEIGHT else Int.MAX_VALUE
+        return androidVideoMaxHeight(MusicVideoQuality.AUTO, automaticVideoMaxHeight().coerceAtMost(limit))
+    }
+
+    private fun hints(
+        videoId: String,
+        limit: Int?,
+        isLive: Boolean,
+    ): ContentHints {
+        // The streams are picked by the height of the picture, which is the quality only for ordinary shapes.
+        val height = limit?.let { sizes[videoId]?.heightWithin(it) ?: if (videoId in tall) tallHeight(it) else it }
         return SongItem(id = videoId, title = "", thumbnail = null, artists = emptyList(), album = null)
             .toContentHints(wantVideo = !audioOnly)
             .copy(maxVideoHeight = height, isLive = true.takeIf { isLive })
+    }
+
+    /** Looks the streams up with the chosen voice, or with the original one when YouTube does not give the chosen. */
+    private suspend fun find(
+        context: Context,
+        videoId: String,
+        hints: ContentHints,
+        limit: Int?,
+        isLive: Boolean,
+    ): Found {
+        val refresh = needsFreshAddress.remove(videoId)
+        val track = YouTubeAudioTracks.chosenId(videoId).takeIf { !isLive }
+        if (track != null) {
+            try {
+                val dubbed = hints.withStreamCapabilities(allowHls = false, allowWebmVideo = hints.allowWebmVideo)
+                return find(YouTubeAudioTracks.resolver(videoId, track), videoId, dubbed, limit, refresh)
+            } catch (error: StreamResolveException) {
+                if (error.reason == StreamResolveException.Reason.NETWORK) throw error
+                Logger.w("YouTubeStreams", "The chosen sound track was not found: ${error.reason}")
+                YouTubeAudioTracks.giveUp(context, videoId, track)
+            }
+        }
+        return find(KoinPlatform.getKoin().get<StreamResolver>(), videoId, hints, limit, refresh)
+    }
+
+    private suspend fun find(
+        resolver: StreamResolver,
+        videoId: String,
+        hints: ContentHints,
+        limit: Int?,
+        refresh: Boolean,
+    ): Found {
+        val found = if (refresh) resolver.refresh(videoId, hints) else resolver.resolve(videoId, hints)
+        val (resource, used) = fitted(resolver, videoId, found, hints, limit)
+        return Found(resolver, resource, used)
+    }
+
+    /** Takes the right picture when the shape of the video, unknown before, made the wrong one come. */
+    private suspend fun fitted(
+        resolver: StreamResolver,
+        videoId: String,
+        found: PlaybackResource,
+        hints: ContentHints,
+        limit: Int?,
+    ): Pair<PlaybackResource, ContentHints> {
+        val height = found.videoHeight ?: return found to hints
+        val pictures = found.pictureSizes()
+        if (sizes.size > 100) sizes.clear()
+        sizes[videoId] = pictures
+        val wanted = limit?.let(pictures::heightWithin)
+        if (wanted == null || pictures.stepOf(wanted) == pictures.stepOf(height)) return found to hints
+        val variant = found.sabrVideoBootstrap?.videoVariants?.firstOrNull { it.height == wanted }
+        if (variant != null) return found.withSabrVideoVariant(variant) to hints
+        if (hints.maxVideoHeight == wanted) return found to hints
+        val exact = hints.copy(maxVideoHeight = wanted)
+        return try {
+            resolver.resolve(videoId, exact) to exact
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Logger.d("YouTubeStreams", "The other quality was not found: ${error::class.simpleName}")
+            found to hints
+        }
     }
 
     internal suspend fun open(
@@ -163,22 +257,22 @@ object YouTubeStreams {
         videoId: String,
         isLive: Boolean,
     ): OpenedYouTubeVideo {
-        YouTubeDownloads.open(context, videoId, audioOnly)?.let { (saved, height) ->
-            scope.launch(Dispatchers.Main) { quality[videoId] = YouTubeQuality(listOfNotNull(height), height) }
+        if (stuck.remove(videoId)) throw SocketTimeoutException("No data arrived")
+        YouTubeDownloads.open(context, videoId, audioOnly)?.let { (saved, step) ->
+            scope.launch(Dispatchers.Main) { quality[videoId] = YouTubeQuality(listOfNotNull(step), step) }
             return saved
         }
-        val resolver = KoinPlatform.getKoin().get<StreamResolver>()
         // The measured speed changes all the time, and a lookup for another height would start from the beginning.
-        val hints =
-            ahead
-                .remove(videoId)
-                ?.takeIf { !isLive && it.chosenHeight == maxHeight(context) && it.audioOnly == audioOnly }
-                ?.hints ?: hints(context, videoId, isLive)
-        val resource =
-            if (needsFreshAddress.remove(videoId)) resolver.refresh(videoId, hints) else resolver.resolve(videoId, hints)
+        val known =
+            ahead.remove(videoId)?.takeIf { !isLive && it.chosenHeight == maxHeight(context) && it.audioOnly == audioOnly }
+        val limit = if (known != null) known.limit else qualityLimit(context)
+        val asked = known?.hints ?: hints(videoId, limit, isLive)
+        val network = PlaybackNetworkStateStore.current.scope
+        val found = find(context, videoId, asked, limit, isLive)
+        val resource = found.resource
         val sources = CopyOnWriteArrayList<SeekableMediaSource>()
         lateinit var entry: Playing
-        entry = Playing(resource, hints, sources)
+        entry = Playing(found.resolver, resource, found.hints, sources, network)
         val source =
             buildMediaSource(
                 context = context,
@@ -193,7 +287,8 @@ object YouTubeStreams {
             )
         playing[videoId] = entry
         scope.launch(Dispatchers.Main) {
-            quality[videoId] = YouTubeQuality(resource.availableVideoHeights.distinct().sortedDescending(), resource.videoHeight)
+            val pictures = if (resource.videoHeight == null) sizes[videoId] ?: resource.pictureSizes() else resource.pictureSizes()
+            quality[videoId] = YouTubeQuality(pictures.steps, pictures.current.takeIf { resource.videoHeight != null })
         }
         return OpenedYouTubeVideo(source) {
             playing.remove(videoId, entry)
@@ -201,7 +296,7 @@ object YouTubeStreams {
         }
     }
 
-    /** Where the last video is, for opening it again when the saved places are not to be used. */
+    /** Where the video in the player is. The saved place may be some seconds off, and streams opened there never get to it. */
     @Volatile private var lastPosition: Pair<String, Long>? = null
 
     /** A video opened by the user starts anew instead of where it was last. */
@@ -209,15 +304,29 @@ object YouTubeStreams {
         lastPosition = null
     }
 
-    private fun openingPosition(
+    /** The place kept while a video is opened again, when the player itself is at its beginning for a moment. */
+    @Volatile private var reopening: Pair<String, Long>? = null
+
+    internal fun reopenAt(
+        videoId: String?,
+        positionMs: Long,
+        reopen: () -> Unit,
+    ) {
+        reopening = videoId?.let { it to positionMs }
+        try {
+            reopen()
+        } finally {
+            reopening = null
+        }
+    }
+
+    internal fun openingPosition(
         context: Context,
         videoId: String,
     ): Long =
-        if (Settings.shared.videoResume) {
-            ResumeStore.startPosition(context, youTubeVideoUri(videoId))
-        } else {
-            lastPosition?.takeIf { it.first == videoId }?.second ?: 0L
-        }
+        (reopening ?: lastPosition)?.takeIf { it.first == videoId }?.second
+            // Loaded ahead, while another video plays.
+            ?: ResumeStore.startPosition(context, youTubeVideoUri(videoId))
 
     /** Streams are downloaded only a little ahead of the position, so they have to know it. */
     internal fun updatePosition(
@@ -230,9 +339,47 @@ object YouTubeStreams {
 
     internal fun isOpen(videoId: String): Boolean = playing.containsKey(videoId)
 
+    /** How far each stream of the video has got, or null while they are still looked up. */
+    internal fun arrived(videoId: String): List<Long>? = playing[videoId]?.sources?.map { it.bufferedBytePosition }
+
+    /** Whether the video needs new addresses to go on after a pause of [pausedMs]. */
+    internal fun isStale(
+        videoId: String,
+        pausedMs: Long,
+    ): Boolean {
+        val entry = playing[videoId] ?: return false
+        if (entry.resource.isLive) return false
+        val network = PlaybackNetworkStateStore.current
+        return streamsAreStale(
+            nowMs = System.currentTimeMillis(),
+            expiresAtMs = entry.resource.expiresAt?.toEpochMilliseconds(),
+            openedOn = entry.network,
+            network = network.scope,
+            connected = network.connected,
+            pausedMs = pausedMs,
+        )
+    }
+
+    /** The next opening looks the addresses up again. With [avoidSource] it also asks YouTube in another way. */
+    internal fun refresh(
+        videoId: String,
+        avoidSource: Boolean = false,
+    ) {
+        needsFreshAddress += videoId
+        if (avoidSource) playing[videoId]?.let { reportFailure(videoId, it, PlaybackFailureCategory.TIMEOUT) }
+    }
+
+    internal fun giveUp(videoId: String) {
+        stuck += videoId
+    }
+
+    internal fun forgetGivenUp(videoId: String) {
+        stuck -= videoId
+    }
+
     internal fun reportWorking(videoId: String) {
         val entry = playing[videoId] ?: return
-        scope.launch { KoinPlatform.getKoin().get<StreamResolver>().reportPlaybackSuccess(entry.resource.profileId, entry.hints) }
+        scope.launch { entry.resolver.reportPlaybackSuccess(entry.resource.profileId, entry.hints) }
     }
 
     /** The next opening looks the addresses up again instead of taking the rejected ones. */
@@ -242,15 +389,22 @@ object YouTubeStreams {
     ) {
         if (YouTubeDownloads.reject(videoId)) return
         needsFreshAddress += videoId
-        val entry = playing[videoId] ?: return
+        playing[videoId]?.let { reportFailure(videoId, it, PlaybackFailureClassifier.fromThrowable(error)) }
+    }
+
+    private fun reportFailure(
+        videoId: String,
+        entry: Playing,
+        category: PlaybackFailureCategory,
+    ) {
         scope.launch {
-            KoinPlatform.getKoin().get<StreamResolver>().reportPlaybackFailure(
+            entry.resolver.reportPlaybackFailure(
                 videoId = videoId,
                 clientName = entry.resource.clientName,
                 responseCode = entry.status?.takeIf { it >= 400 },
                 profileId = entry.resource.profileId,
                 hints = entry.hints,
-                category = PlaybackFailureClassifier.fromThrowable(error),
+                category = category,
             )
         }
     }
@@ -307,6 +461,15 @@ internal class YouTubePlaybackListener(
     private val reporter = YouTubeWatchReporter(scope)
     private var ticker: Job? = null
     private var retries = emptyList<Long>()
+    private val stall = StallWatch()
+    private var watching: Job? = null
+    private var pausedAt: Long? = null
+
+    /** The video the attempts of [stall] belong to. */
+    private var watched: String? = null
+
+    /** The video that is already in the history. */
+    private var recorded: String? = null
 
     private val videoId get() =
         player.currentMediaItem
@@ -317,6 +480,7 @@ internal class YouTubePlaybackListener(
     override fun onIsPlayingChanged(isPlaying: Boolean) {
         ticker?.cancel()
         if (!isPlaying) {
+            updatePosition()
             reporter.flush()
             return
         }
@@ -327,9 +491,70 @@ internal class YouTubePlaybackListener(
                     YouTubeStreams.updatePosition(id, player.currentPosition)
                     reporter.playing(id, player.currentPosition)
                     if (!shorts) YouTubeSponsorBlock.skip(player, id)
-                    delay(500)
+                    delay(TICK_MS)
+                    stall.played(TICK_MS)
                 }
             }
+    }
+
+    private fun updatePosition() {
+        videoId?.let { YouTubeStreams.updatePosition(it, player.currentPosition) }
+    }
+
+    /** Looks after a video that loads: with no data coming in it would otherwise load forever. */
+    private fun watchLoading(loading: Boolean) {
+        watching?.cancel()
+        if (!loading) return
+        stall.restart()
+        watching =
+            scope.launch {
+                while (isActive && player.playbackState == Player.STATE_BUFFERING) {
+                    // Streams that do not know the place never load it, and they are told of it only during playback.
+                    updatePosition()
+                    val id = videoId
+                    // Nobody waits for a paused video that is out of sight.
+                    if (id != null && (player.playWhenReady || (!shorts && VideoPlayback.onScreen))) checkLoading(id) else stall.restart()
+                    delay(TICK_MS)
+                }
+            }
+    }
+
+    private fun checkLoading(id: String) {
+        val arrived = YouTubeStreams.arrived(id)?.let { it + player.bufferedPosition }
+        when (stall.check(SystemClock.elapsedRealtime(), arrived, PlaybackNetworkStateStore.current.connected)) {
+            StallWatch.Step.WAIT -> {
+                return
+            }
+
+            StallWatch.Step.REFRESH -> {
+                Logger.w("YouTubeStreams", "No data arrives, asking for fresh addresses (${stall.refreshes})")
+                YouTubeStreams.refresh(id, avoidSource = stall.refreshes > 1)
+            }
+
+            StallWatch.Step.GIVE_UP -> {
+                Logger.w("YouTubeStreams", "No data arrives, giving up")
+                YouTubeStreams.giveUp(id)
+            }
+        }
+        VideoPlayback.reloadStreams(player)
+    }
+
+    override fun onPlayWhenReadyChanged(
+        playWhenReady: Boolean,
+        reason: Int,
+    ) {
+        if (!playWhenReady) {
+            pausedAt = SystemClock.elapsedRealtime()
+            return
+        }
+        val paused = pausedAt?.let { SystemClock.elapsedRealtime() - it } ?: 0L
+        pausedAt = null
+        val id = videoId ?: return
+        val loaded = player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_BUFFERING
+        if (loaded && YouTubeStreams.isStale(id, paused)) {
+            YouTubeStreams.refresh(id)
+            VideoPlayback.reloadStreams(player)
+        }
     }
 
     override fun onPositionDiscontinuity(
@@ -337,21 +562,35 @@ internal class YouTubePlaybackListener(
         newPosition: Player.PositionInfo,
         reason: Int,
     ) {
-        videoId?.let { YouTubeStreams.updatePosition(it, newPosition.positionMs) }
+        updatePosition()
+        stall.restart()
     }
 
     override fun onMediaItemTransition(
         mediaItem: MediaItem?,
         reason: Int,
     ) {
-        if (!shorts) {
-            mediaItem?.youTubeVideo?.let {
-                YouTubeHistory.add(context, it)
-                YouTubeSponsorBlock.load(it.id, scope)
-            }
+        val id = videoId
+        if (id != watched) {
+            stall.reset()
+            id?.let(YouTubeStreams::forgetGivenUp)
         }
+        watched = id
+        recorded = null
+        pausedAt = if (player.playWhenReady) null else SystemClock.elapsedRealtime()
+        updatePosition()
+        if (player.playbackState != Player.STATE_IDLE) record()
         if (videoId != null && player.isPlaying) onIsPlayingChanged(true)
         closeOtherStreams()
+    }
+
+    /** A video that only waits in the bar after a start of the app is not watched yet. */
+    private fun record() {
+        val video = player.currentMediaItem?.youTubeVideo ?: return
+        if (shorts || recorded == video.id) return
+        recorded = video.id
+        YouTubeHistory.add(context, video)
+        YouTubeSponsorBlock.load(video.id, scope)
     }
 
     /** The player keeps the streams of watched queue entries open; a fresh entry in the same place has none. */
@@ -375,11 +614,14 @@ internal class YouTubePlaybackListener(
     }
 
     override fun onPlaybackStateChanged(playbackState: Int) {
+        if (playbackState != Player.STATE_IDLE) record()
+        watchLoading(playbackState == Player.STATE_BUFFERING)
         if (playbackState == Player.STATE_READY) videoId?.let(YouTubeStreams::reportWorking)
     }
 
     override fun onPlayerError(error: PlaybackException) {
         val id = videoId ?: return
+        updatePosition()
         YouTubeStreams.reject(id, error)
         // Without any streams a second look right away ends the same; the screen offers to try again.
         if (generateSequence<Throwable>(error) { it.cause }.any { it is YouTubeOpenException }) return
@@ -388,5 +630,9 @@ internal class YouTubePlaybackListener(
         if (retries.size >= 2) return
         retries = retries + now
         player.prepare()
+    }
+
+    private companion object {
+        const val TICK_MS = 500L
     }
 }

@@ -18,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.put
 import java.io.IOException
 
 /** What the signed-in Google account does on YouTube. The login is the one used for music. */
@@ -28,6 +29,7 @@ object YouTubeAccount {
     /** Changes made in the app since a page was loaded; they win over what the page says. */
     private val subscriptions = mutableStateMapOf<String, Boolean>()
     private val ratings = mutableStateMapOf<String, YouTubeRating>()
+    private val bells = mutableStateMapOf<String, YouTubeBell>()
 
     var unseenNotifications by mutableIntStateOf(0)
         private set
@@ -41,6 +43,7 @@ object YouTubeAccount {
     fun reset() {
         subscriptions.clear()
         ratings.clear()
+        bells.clear()
         unseenNotifications = 0
     }
 
@@ -59,15 +62,62 @@ object YouTubeAccount {
         context: Context,
         channel: YouTubeChannel,
         subscribed: Boolean,
-    ) = change(
-        context,
-        apply = { subscriptions[channel.id] = subscribed },
-        revert = { subscriptions[channel.id] = !subscribed },
     ) {
-        if (subscribed) {
-            innerTube.subscribeChannel(YouTubeClient.WEB, channel.id)
-        } else {
-            innerTube.unsubscribeChannel(YouTubeClient.WEB, channel.id)
+        val bell = bells[channel.id]
+        change(
+            context,
+            apply = {
+                subscriptions[channel.id] = subscribed
+                // A new subscription starts with this choice.
+                val fresh = (bell ?: channel.bell)?.copy(current = YouTubeBellLevel.Personalized)
+                if (subscribed && fresh != null) bells[channel.id] = fresh
+            },
+            revert = {
+                subscriptions[channel.id] = !subscribed
+                if (bell == null) bells.remove(channel.id) else bells[channel.id] = bell
+            },
+            after = { if (subscribed) loadBell(channel.id) },
+        ) {
+            if (subscribed) {
+                innerTube.subscribeChannel(YouTubeClient.WEB, channel.id)
+            } else {
+                innerTube.unsubscribeChannel(YouTubeClient.WEB, channel.id)
+            }
+        }
+    }
+
+    /** Null when there is nothing to choose: no account, no subscription, or YouTube did not send the choices. */
+    fun bell(channel: YouTubeChannel): YouTubeBell? = if (isSignedIn && isSubscribed(channel)) bells[channel.id] ?: channel.bell else null
+
+    fun setBell(
+        context: Context,
+        channel: YouTubeChannel,
+        level: YouTubeBellLevel,
+    ) {
+        val before = bell(channel) ?: return
+        val params = before.commands[level] ?: return
+        if (level == before.current) return
+        change(
+            context,
+            apply = { bells[channel.id] = before.copy(current = level) },
+            // A choice made meanwhile stays.
+            revert = { if (bells[channel.id]?.current == level) bells[channel.id] = before },
+        ) { YouTubeRequests.post("notification/modify_channel_preference") { put("params", params) } }
+    }
+
+    private suspend fun loadBell(channelId: String) {
+        val account = key
+        val loaded =
+            try {
+                YouTubeApi.channel(channelId).channel.bell
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Logger.w("YouTubeAccount", "No bell: ${error::class.simpleName}")
+                null
+            } ?: return
+        if (key == account && subscriptions[channelId] == true) {
+            bells[channelId] = loaded.copy(current = loaded.current ?: YouTubeBellLevel.Personalized)
         }
     }
 
@@ -141,6 +191,7 @@ object YouTubeAccount {
         apply: () -> Unit = {},
         revert: () -> Unit = {},
         done: String? = null,
+        after: suspend () -> Unit = {},
         request: suspend () -> HttpResponse,
     ) {
         if (!requireLogin(context)) {
@@ -153,6 +204,7 @@ object YouTubeAccount {
             try {
                 request().check()
                 done?.let { toast(app, it) }
+                after()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {

@@ -1194,6 +1194,10 @@ fun PlaylistScreen(
             CollectionExportDialog(
                 title = playlistInfo?.title.orEmpty(),
                 onDismiss = { exportSongs = null },
+                onBack = {
+                    exportSongs = null
+                    showMenu = true
+                },
                 loadSongs = { collection },
             )
         }

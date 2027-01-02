@@ -18,8 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -141,7 +141,7 @@ fun YouTubeSubscriptionsScreen(
         viewModel.update()
         onPauseOrDispose { }
     }
-    val listState = rememberLazyListState()
+    val listState = rememberLazyGridState()
     val header = LocalAppHeaderState.current
     val strip = remember(header) { ChannelStripState(header) }
     val stripHeight = if (viewModel.channels.isEmpty()) 0.dp else channelStripHeight()
@@ -178,13 +178,13 @@ fun YouTubeSubscriptionsScreen(
             return@Column
         }
         Box(Modifier.nestedScroll(strip.connection)) {
-            RefreshableList(
+            RefreshableGrid(
                 listState,
                 onRefresh = { viewModel.update(force = true) },
                 refreshing = viewModel.feed.refreshing,
                 topPadding = topPadding + stripHeight,
-            ) {
-                item(key = "filters") {
+            ) { layout ->
+                fullLine("filters") {
                     val channel = viewModel.channel
                     if (channel == null) {
                         PillChips(
@@ -206,6 +206,7 @@ fun YouTubeSubscriptionsScreen(
                 feedItems(
                     viewModel.feed,
                     actions,
+                    layout,
                     largeVideos = true,
                     emptyText =
                         if (viewModel.filter == SubscriptionFilter.All) {
@@ -216,7 +217,7 @@ fun YouTubeSubscriptionsScreen(
                     filter = viewModel.filter.matches,
                 )
                 if (viewModel.filter != SubscriptionFilter.All && viewModel.feed.hasMore && !viewModel.feed.loading) {
-                    item(key = "search_on") {
+                    fullLine("search_on") {
                         Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                             FilledTonalButton(onClick = viewModel.feed::loadMore) { Text("Искать дальше") }
                         }

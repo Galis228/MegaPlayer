@@ -58,7 +58,12 @@ private fun OfflineMode.description(): StringResource? =
 @Composable
 internal fun OfflineModeDialog(onDismiss: () -> Unit) {
     val settings = Settings.shared
-    GroupSheet(onDismiss, title = stringResource(Res.string.offline_mode), icon = MegaPlayerIcons.Outlined.CloudOff) {
+    GroupSheet(
+        onDismissRequest = onDismiss,
+        title = stringResource(Res.string.offline_mode),
+        icon = MegaPlayerIcons.Outlined.CloudOff,
+        onBack = onDismiss,
+    ) {
         SheetChoices(
             options =
                 OfflineMode.entries.map { mode ->

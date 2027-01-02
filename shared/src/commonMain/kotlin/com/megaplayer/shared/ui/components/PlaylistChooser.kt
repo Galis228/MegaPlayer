@@ -71,6 +71,7 @@ internal fun PlaylistChooser(
     failed: Boolean = false,
     readOnlyPlaylists: List<Playlist> = emptyList(),
     removableIds: Set<String> = emptySet(),
+    onBack: (() -> Unit)? = null,
 ) {
     val sort = Settings.shared.playlistPickerSort
     val direction = Settings.shared.playlistPickerSortDirection
@@ -123,6 +124,7 @@ internal fun PlaylistChooser(
         failed = failed,
         readOnlyIds = remember(readOnlyPlaylists) { readOnlyPlaylists.mapTo(mutableSetOf()) { it.id } },
         removableIds = removableIds,
+        onBack = onBack,
     )
 }
 
@@ -151,6 +153,7 @@ fun PlaylistChooserContent(
     readOnlyIds: Set<String> = emptySet(),
     // Already contain the song and start checked; confirming with one unchecked removes the song from it.
     removableIds: Set<String> = emptySet(),
+    onBack: (() -> Unit)? = null,
 ) {
     var searchOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -170,6 +173,7 @@ fun PlaylistChooserContent(
         modifier = modifier,
         icon = MegaPlayerIcons.AutoMirrored.Outlined.PlaylistAdd,
         scrolls = false,
+        onBack = onBack,
     ) {
         if (busy) {
             LinearWavyProgressIndicator(Modifier.fillMaxWidth())

@@ -34,6 +34,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.megaplayer.shared.ui.LocalPlayerImmersiveMode
 import com.megaplayer.shared.ui.components.ModalBottomSheet
 import com.megaplayer.shared.ui.components.ModalSheetState
+import com.megaplayer.shared.ui.components.SheetBackButton
 import com.megaplayer.shared.ui.components.SheetHeader
 import com.megaplayer.shared.ui.components.rememberModalSheetState
 
@@ -97,6 +98,7 @@ fun TaskBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     supportingText: String? = null,
+    onBack: (() -> Unit)? = null,
     header: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -108,7 +110,11 @@ fun TaskBottomSheet(
     ) {
         Column(modifier = modifier.fillMaxWidth().fillMaxHeight()) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                SheetHeader(title = title, supportingText = supportingText)
+                SheetHeader(
+                    title = title,
+                    supportingText = supportingText,
+                    navigationIcon = onBack?.let { { SheetBackButton(it) } },
+                )
                 header()
             }
             content()

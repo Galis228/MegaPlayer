@@ -14,6 +14,7 @@ val DelegatedSessionDataSyncIdKey = "delegatedSessionDataSyncId"
 val MusicMembershipKey = "musicMembership"
 
 val SponsorBlockEnabledKey = "sponsorBlockEnabled"
+val SponsorBlockUserIdKey = "sponsorBlockUserId"
 
 val SleepTimerDefaultMinutesKey = "sleepTimerDefaultMinutes"
 val SleepTimerDefaultFinishCurrentSongKey = "sleepTimerDefaultFinishCurrentSong"

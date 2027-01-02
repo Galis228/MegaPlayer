@@ -1,5 +1,6 @@
 package com.megaplayer.shared.playback.sponsorblock
 
+import com.megaplayer.shared.settings.SponsorBlockBehavior
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -30,6 +31,51 @@ class SponsorBlockTest {
     fun ignoresUnknownCategories() {
         assertEquals(setOf("sponsor", "filler"), chosenSponsorBlockCategories("sponsor,old,filler"))
         assertEquals(emptySet(), chosenSponsorBlockCategories(""))
+    }
+
+    @Test
+    fun everyKindIsLeftInItsOwnWay() {
+        val parts =
+            listOf(
+                SponsorBlockPart(0L..1_000L, "sponsor"),
+                SponsorBlockPart(10_000L..20_000L, "sponsor"),
+                SponsorBlockPart(15_000L..25_000L, "intro"),
+                SponsorBlockPart(30_000L..40_000L, "outro"),
+                SponsorBlockPart(50_000L..50_000L, SPONSOR_BLOCK_HIGHLIGHT),
+            )
+        val behaviors =
+            mapOf(
+                "sponsor" to SponsorBlockBehavior.ALWAYS,
+                "intro" to SponsorBlockBehavior.BUTTON,
+                "outro" to SponsorBlockBehavior.MARK,
+                SPONSOR_BLOCK_HIGHLIGHT to SponsorBlockBehavior.BUTTON,
+            )
+        val stretches = parts.toLeave(behaviors, shortestMs = 2_000)
+        assertEquals(
+            listOf(
+                SponsorBlockStretch(10_000L..20_000L, SponsorBlockBehavior.ALWAYS),
+                SponsorBlockStretch(15_000L..25_000L, SponsorBlockBehavior.BUTTON),
+            ),
+            stretches,
+        )
+        // What lies over each other is counted once.
+        assertEquals(45_000L, stretches.lengthWithout(60_000))
+    }
+
+    @Test
+    fun readsPartsAndTheMainMoment() {
+        val body =
+            """
+            [{"videoID":"other","segments":[]},{"videoID":"video","segments":[
+            {"segment":[30.5,30.5],"category":"poi_highlight","actionType":"poi","UUID":"b"},
+            {"segment":[1,2.5],"category":"hook","actionType":"skip","UUID":"a"},
+            {"segment":[3,4],"category":"sponsor","actionType":"mute","UUID":"c"},
+            {"segment":[5,5],"category":"sponsor","actionType":"skip","UUID":"d"}]}]
+            """.trimIndent()
+        assertEquals(
+            listOf(SponsorBlockPart(1_000L..2_500L, "hook", "a"), SponsorBlockPart(30_500L..30_500L, SPONSOR_BLOCK_HIGHLIGHT, "b")),
+            parseSponsorBlockSegments(body, "video"),
+        )
     }
 
     @Test

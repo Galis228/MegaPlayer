@@ -19,25 +19,15 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -52,18 +42,13 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -78,11 +63,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -94,13 +78,9 @@ import com.megaplayer.android.LocalPlaylistAdder
 import com.megaplayer.android.playback.LocalPlayerConnection
 import com.megaplayer.android.ui.player.MusicVideoSurface
 import com.megaplayer.android.ui.theme.PlayerColorExtractor
-import com.megaplayer.android.video.VideoMiniPlayerHeight
-import com.megaplayer.android.youtube.YouTubeRed
 import com.megaplayer.shared.db.MusicDatabase
 import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.error_occurred
-import com.megaplayer.shared.generated.resources.loading
-import com.megaplayer.shared.generated.resources.menu_stop
 import com.megaplayer.shared.generated.resources.next
 import com.megaplayer.shared.generated.resources.pause
 import com.megaplayer.shared.generated.resources.play
@@ -111,9 +91,14 @@ import com.megaplayer.shared.model.SongItem
 import com.megaplayer.shared.model.isLive
 import com.megaplayer.shared.model.previewThumbnailUrl
 import com.megaplayer.shared.playback.interpolatePlaybackPosition
+import com.megaplayer.shared.settings.MiniPlayerBackground
+import com.megaplayer.shared.settings.MiniPlayerButton
+import com.megaplayer.shared.settings.MiniPlayerLook
+import com.megaplayer.shared.settings.MiniPlayerProgress
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.displayName
 import com.megaplayer.shared.settings.displayNames
+import com.megaplayer.shared.settings.musicMiniLook
 import com.megaplayer.shared.state.GlobalYouTubeRepository
 import com.megaplayer.shared.state.SongLikeState
 import com.megaplayer.shared.state.SongMetadataState
@@ -122,21 +107,28 @@ import com.megaplayer.shared.state.toggleArtistSubscription
 import com.megaplayer.shared.ui.components.BlurredArtworkBackground
 import com.megaplayer.shared.ui.components.BottomSheetState
 import com.megaplayer.shared.ui.components.CrossfadeArtwork
-import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.LiveBadge
 import com.megaplayer.shared.ui.components.MiniPlayerActions
+import com.megaplayer.shared.ui.components.MiniPlayerBackdrop
+import com.megaplayer.shared.ui.components.MiniPlayerButtonState
+import com.megaplayer.shared.ui.components.MiniPlayerProgressBar
+import com.megaplayer.shared.ui.components.MiniPlayerRow
 import com.megaplayer.shared.ui.components.PlayerSheetSurface
+import com.megaplayer.shared.ui.components.currentSongArtworkShape
 import com.megaplayer.shared.ui.components.focusOutline
 import com.megaplayer.shared.ui.components.isLikedAsState
+import com.megaplayer.shared.ui.components.miniPlayerColors
+import com.megaplayer.shared.ui.components.pictureCorner
+import com.megaplayer.shared.ui.components.pictureHeight
 import com.megaplayer.shared.ui.components.rememberMiniPlayerPressScale
 import com.megaplayer.shared.ui.components.rememberTrackMarquee
 import com.megaplayer.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.megaplayer.shared.ui.components.sliders.progressAtPixel
 import com.megaplayer.shared.ui.components.sliders.progressStepDelayMs
+import com.megaplayer.shared.ui.components.withArtwork
 import com.megaplayer.shared.ui.haptics.HapticEvent
 import com.megaplayer.shared.ui.haptics.MegaPlayerHaptics
 import com.megaplayer.shared.ui.haptics.rememberMegaPlayerHaptics
-import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.player.shouldShowMusicVideoSurface
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -146,9 +138,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import timber.log.Timber
 import kotlin.math.absoluteValue
-
-/** The bar of a song is as high as the one of a collapsed video. */
-internal val MiniPlayerHeight = VideoMiniPlayerHeight
 
 @UnstableApi
 @Composable
@@ -176,7 +165,8 @@ fun MiniPlayer(
         derivedStateOf { bottomSheetState?.isExpanded == true }
     }
     val miniPlayerActive = !isSheetExpanded && lifecycleState == Lifecycle.State.RESUMED
-    val progressActive = miniPlayerActive && !useDesktopLayout && !isLive
+    val look = Settings.shared.musicMiniLook()
+    val progressActive = miniPlayerActive && !useDesktopLayout && !isLive && look.progress != MiniPlayerProgress.NONE
     var progressLengthPx by remember { mutableIntStateOf(0) }
     val duration by playerConnection.duration.collectAsState(initial = 0L)
     val playbackSpeed by playerConnection.playbackSpeedFlow.collectPlaybackDisplayState(progressActive) { it }
@@ -291,7 +281,8 @@ fun MiniPlayer(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(if (useDesktopLayout) DesktopMiniPlayerHeight else MiniPlayerHeight)
+                .then(if (useDesktopLayout) Modifier else Modifier.padding(horizontal = look.marginDp.dp))
+                .height(if (useDesktopLayout) DesktopMiniPlayerHeight else look.heightDp.dp)
                 .then(
                     if (Settings.shared.miniPlayerSwipeTracks) {
                         Modifier.miniPlayerGestures(
@@ -476,36 +467,22 @@ internal fun MiniPlayerCard(
     showVideo: Boolean,
     focusRequester: FocusRequester?,
 ) {
+    val look = Settings.shared.musicMiniLook().withArtwork(currentSong.previewThumbnailUrl != null)
+    val colors = miniPlayerColors(look)
     val miniPlayerBlurRadiusPx = with(LocalDensity.current) { 60.dp.toPx() }
     val previousLabel = stringResource(Res.string.previous)
     val nextLabel = stringResource(Res.string.next)
     val artworkUrl = currentSong.previewThumbnailUrl
-    val useBlurMiniPlayer =
-        useDesktopLayout && Settings.shared.miniPlayerBackgroundStyle == "BLURRED_ARTWORK" && artworkUrl != null
-    val useGradientMiniPlayer =
-        useDesktopLayout && Settings.shared.miniPlayerBackgroundStyle == "GRADIENT" && artworkUrl != null
-    val useSolidBlackMiniPlayer = useDesktopLayout && Settings.shared.miniPlayerBackgroundStyle == "SOLID_BLACK"
+    val useBlurMiniPlayer = useDesktopLayout && look.background == MiniPlayerBackground.BLURRED_ARTWORK
+    val useGradientMiniPlayer = useDesktopLayout && look.background == MiniPlayerBackground.GRADIENT
+    val useSolidBlackMiniPlayer = useDesktopLayout && look.background == MiniPlayerBackground.SOLID_BLACK
     val context = LocalContext.current
-    var gradientColors by remember(artworkUrl) { mutableStateOf<List<Color>>(emptyList()) }
-    LaunchedEffect(artworkUrl, useGradientMiniPlayer, active) {
-        if (!useGradientMiniPlayer) {
-            gradientColors = emptyList()
-        } else if (active) {
-            gradientColors =
-                try {
-                    PlayerColorExtractor.extractColors(context, context.imageLoader, artworkUrl, Color.Black)?.gradient.orEmpty()
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    emptyList()
-                }
-        }
-    }
+    val gradientColors = rememberMiniPlayerGradient(look, artworkUrl, active)
     val backgroundColor =
         when {
             useSolidBlackMiniPlayer -> Color.Black
             useDesktopLayout -> MaterialTheme.colorScheme.surfaceContainer
-            else -> MaterialTheme.colorScheme.surfaceContainerLow
+            else -> colors.container
         }
     val contentColor =
         if (useSolidBlackMiniPlayer || useGradientMiniPlayer || useBlurMiniPlayer) Color.White else MaterialTheme.colorScheme.onSurface
@@ -522,19 +499,21 @@ internal fun MiniPlayerCard(
             label = "miniPlayerScale",
         )
 
+    val cornerRadius = if (useDesktopLayout) 0.dp else look.cornerDp.dp
+    val cardShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
+
     PlayerSheetSurface(
         modifier =
             modifier
-                .fillMaxWidth()
-                .height(if (useDesktopLayout) DesktopMiniPlayerHeight else MiniPlayerHeight)
+                .fillMaxSize()
                 .graphicsLayer {
                     translationX = dragOffset.value.x
                     scaleX = animatedScale.value
                     scaleY = animatedScale.value
-                }.clip(RectangleShape)
+                }.clip(cardShape)
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .testTag("mini_player_card")
-                .focusOutline(RectangleShape, borderWidth = 4.dp)
+                .focusOutline(cardShape, borderWidth = 4.dp)
                 .semantics { selected = isFocused }
                 .onPreviewKeyEvent { event ->
                     if (isFocused && event.type == KeyEventType.KeyUp && (event.key == Key.Enter || event.key == Key.DirectionCenter)) {
@@ -568,8 +547,14 @@ internal fun MiniPlayerCard(
                             }
                         }
                 },
-        cornerRadius = 0.dp,
-        elevation = 8.dp,
+        cornerRadius = cornerRadius,
+        // A shadow would show through a card that is not solid.
+        elevation =
+            when {
+                useDesktopLayout -> 8.dp
+                look.opacityPercent < 100 -> 0.dp
+                else -> 3.dp
+            },
         color = backgroundColor,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -591,7 +576,7 @@ internal fun MiniPlayerCard(
             }
 
             if (useGradientMiniPlayer) {
-                val colors =
+                val gradient =
                     if (gradientColors.isNotEmpty()) {
                         gradientColors
                     } else {
@@ -604,7 +589,7 @@ internal fun MiniPlayerCard(
                     Modifier
                         .fillMaxSize()
                         .background(
-                            Brush.horizontalGradient(colors),
+                            Brush.horizontalGradient(gradient),
                         ).background(Color.Black.copy(alpha = 0.15f)),
                 )
             }
@@ -612,8 +597,10 @@ internal fun MiniPlayerCard(
             val subscribeDatabase: MusicDatabase = koinInject()
             val subscribeArtist = currentSong.artists.firstOrNull { !it.id.isNullOrBlank() }
             val subscribeArtistId = subscribeArtist?.id
+            val showsSubscribe =
+                if (useDesktopLayout) Settings.shared.showMiniPlayerSubscribeButton else MiniPlayerButton.SUBSCRIBE in look.buttons
             val isArtistSubscribed =
-                if (active && useDesktopLayout && Settings.shared.showMiniPlayerSubscribeButton) {
+                if (active && showsSubscribe) {
                     rememberArtistSubscription(subscribeDatabase, subscribeArtistId)
                 } else {
                     false
@@ -624,116 +611,32 @@ internal fun MiniPlayerCard(
             val subscriptionError = stringResource(Res.string.error_occurred)
             val addToPlaylist = LocalPlaylistAdder.current
 
-            MiniPlayerContent(
-                useDesktopLayout = useDesktopLayout,
-                active = active,
-                isLive = isLive,
-                currentSong = currentSong,
-                marqueeModifier = marqueeModifier,
-                artworkUrl = artworkUrl,
-                nextArtworkUrl = nextArtworkUrl,
-                artworkCrossfadeProgress = artworkCrossfadeProgress,
-                isPlaying = isPlaying,
-                isPlaybackLoading = isPlaybackLoading,
-                contentColor = contentColor,
-                secondaryContentColor = secondaryContentColor,
-                buttonBorderColor = buttonBorderColor,
-                onTogglePlayPause = onTogglePlayPause,
-                canSkipNext = canSkipNext,
-                onSkipNext = onSkipNext,
-                onClose = onClose,
-                isMuted = isMuted,
-                onLike = onLike,
-                onAddToPlaylist = { addToPlaylist(listOf(currentSong)) },
-                artistId = subscribeArtistId,
-                isArtistSubscribed = isArtistSubscribed,
-                onSubscribeToggle =
-                    if (subscribeArtistId != null) {
-                        {
-                            subscribeHaptics.toggle(!isArtistSubscribed)
-                            toggleArtistSubscription(
-                                subscribeScope,
-                                subscribeDatabase,
-                                GlobalYouTubeRepository.instance,
-                                subscribeArtistId,
-                                subscribeArtist.displayName,
-                                onSubscriptionChanged = { subscribed ->
-                                    if (subscribed) Toast.makeText(context, subscribedMessage, Toast.LENGTH_SHORT).show()
-                                },
-                                onError = { Toast.makeText(context, subscriptionError, Toast.LENGTH_SHORT).show() },
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                videoPlayer = videoPlayer,
-                showVideo = showVideo,
-            )
-
-            if (!useDesktopLayout) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
-                Box(
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .fillMaxWidth()
-                        .height(2.dp)
-                        .graphicsLayer()
-                        .drawBehind { drawRect(YouTubeRed, size = Size(size.width * progress().coerceIn(0f, 1f), size.height)) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MiniPlayerContent(
-    useDesktopLayout: Boolean,
-    active: Boolean,
-    modifier: Modifier = Modifier,
-    isLive: Boolean = false,
-    currentSong: SongItem,
-    marqueeModifier: Modifier,
-    artworkUrl: String?,
-    nextArtworkUrl: String?,
-    artworkCrossfadeProgress: () -> Float,
-    isPlaying: Boolean,
-    isPlaybackLoading: Boolean,
-    contentColor: Color,
-    secondaryContentColor: Color,
-    buttonBorderColor: Color,
-    onTogglePlayPause: () -> Unit,
-    canSkipNext: Boolean,
-    onSkipNext: () -> Unit,
-    onClose: () -> Unit,
-    isMuted: Boolean,
-    onLike: (songId: String) -> Unit,
-    onAddToPlaylist: () -> Unit,
-    artistId: String?,
-    isArtistSubscribed: Boolean,
-    onSubscribeToggle: (() -> Unit)?,
-    videoPlayer: androidx.media3.common.Player?,
-    showVideo: Boolean,
-) {
-    if (useDesktopLayout) {
-        DesktopMiniPlayerContent(
-            song = currentSong,
-            isPlaying = isPlaying,
-            isLoading = isPlaybackLoading,
-            isMuted = isMuted,
-            active = active,
-            onTogglePlayPause = onTogglePlayPause,
-            marqueeModifier = marqueeModifier,
-            contentColor = contentColor,
-            secondaryContentColor = secondaryContentColor,
-            modifier = modifier,
-            artwork = {
+            val onSubscribeToggle: (() -> Unit)? =
+                subscribeArtistId?.let { artistId ->
+                    {
+                        subscribeHaptics.toggle(!isArtistSubscribed)
+                        toggleArtistSubscription(
+                            subscribeScope,
+                            subscribeDatabase,
+                            GlobalYouTubeRepository.instance,
+                            artistId,
+                            subscribeArtist?.displayName.orEmpty(),
+                            onSubscriptionChanged = { subscribed ->
+                                if (subscribed) Toast.makeText(context, subscribedMessage, Toast.LENGTH_SHORT).show()
+                            },
+                            onError = { Toast.makeText(context, subscriptionError, Toast.LENGTH_SHORT).show() },
+                        )
+                    }
+                }
+            val artwork: @Composable (Modifier) -> Unit = { artworkModifier ->
                 if (showVideo) {
                     MusicVideoSurface(
                         player = videoPlayer,
                         artworkUrl = artworkUrl,
                         fillContainer = true,
                         showControls = false,
-                        modifier = Modifier.size(48.dp),
+                        cornerRadius = 0.dp,
+                        modifier = artworkModifier,
                     )
                 } else {
                     CrossfadeArtwork(
@@ -742,174 +645,116 @@ private fun MiniPlayerContent(
                         progress = artworkCrossfadeProgress,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)),
+                        modifier = artworkModifier,
                         animate = active,
                     )
                 }
-            },
-            actions = {
-                MiniPlayerActions(
-                    isLiked = SongLikeState.isLikedAsState(currentSong.id),
-                    isArtistSubscribed = isArtistSubscribed,
-                    onAddToPlaylist = onAddToPlaylist,
-                    onLike = { onLike(currentSong.id) },
-                    onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
-                    borderColor = buttonBorderColor,
-                    contentColor = secondaryContentColor,
+            }
+
+            if (useDesktopLayout) {
+                DesktopMiniPlayerContent(
+                    song = currentSong,
+                    isPlaying = isPlaying,
+                    isLoading = isPlaybackLoading,
+                    isMuted = isMuted,
+                    active = active,
+                    onTogglePlayPause = onTogglePlayPause,
+                    marqueeModifier = marqueeModifier,
+                    contentColor = contentColor,
+                    secondaryContentColor = secondaryContentColor,
+                    artwork = { artwork(Modifier.size(48.dp).clip(RoundedCornerShape(8.dp))) },
+                    actions = {
+                        MiniPlayerActions(
+                            isLiked = SongLikeState.isLikedAsState(currentSong.id),
+                            isArtistSubscribed = isArtistSubscribed,
+                            onAddToPlaylist = { addToPlaylist(listOf(currentSong)) },
+                            onLike = { onLike(currentSong.id) },
+                            onSubscribeToggle = onSubscribeToggle,
+                            borderColor = buttonBorderColor,
+                            contentColor = secondaryContentColor,
+                        )
+                    },
                 )
-            },
-        )
-    } else {
-        FlatMiniPlayerContent(
-            modifier = modifier,
-            currentSong = currentSong,
-            isLive = isLive,
-            marqueeModifier = marqueeModifier,
-            artworkUrl = artworkUrl,
-            nextArtworkUrl = nextArtworkUrl,
-            artworkCrossfadeProgress = artworkCrossfadeProgress,
-            isPlaying = isPlaying,
-            isPlaybackLoading = isPlaybackLoading,
-            contentColor = contentColor,
-            secondaryContentColor = secondaryContentColor,
-            onTogglePlayPause = onTogglePlayPause,
-            canSkipNext = canSkipNext,
-            onSkipNext = onSkipNext,
-            onClose = onClose,
-            isMuted = isMuted,
-            videoPlayer = videoPlayer,
-            showVideo = showVideo,
-        )
+            } else {
+                MiniPlayerBackdrop(look, gradientColors) {
+                    BlurredArtworkBackground(artworkUrl, it, blurRadiusPx = miniPlayerBlurRadiusPx, crossfade = true)
+                }
+                MiniPlayerProgressBar(look, colors.progress, progress)
+                MiniPlayerRow(
+                    look = look,
+                    colors = colors,
+                    title = currentSong.title,
+                    subtitle = currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) },
+                    state =
+                        MiniPlayerButtonState(
+                            playing = isPlaying,
+                            loading = isPlaybackLoading,
+                            liked = SongLikeState.isLikedAsState(currentSong.id),
+                            subscribed = isArtistSubscribed,
+                            canGoBack = canSkipPrevious,
+                            canGoOn = canSkipNext,
+                        ),
+                    onButton = { button ->
+                        when (button) {
+                            MiniPlayerButton.PLAY -> onTogglePlayPause()
+                            MiniPlayerButton.CLOSE -> onClose()
+                            MiniPlayerButton.NEXT -> onSkipNext()
+                            MiniPlayerButton.PREVIOUS -> onSkipPrevious()
+                            MiniPlayerButton.LIKE -> onLike(currentSong.id)
+                            MiniPlayerButton.PLAYLIST -> addToPlaylist(listOf(currentSong))
+                            MiniPlayerButton.SUBSCRIBE -> onSubscribeToggle?.invoke()
+                            MiniPlayerButton.WINDOW -> Unit
+                        }
+                    },
+                    pictureWidth = look.pictureHeight,
+                    textModifier = marqueeModifier,
+                    badge =
+                        if (isLive || currentSong.isLive) {
+                            { LiveBadge(compact = true) }
+                        } else {
+                            null
+                        },
+                ) {
+                    val cookie = Settings.shared.expressiveMiniPlayerCookieArtwork
+                    val shape = if (cookie) currentSongArtworkShape() else RoundedCornerShape(look.pictureCorner)
+                    val playLabel = stringResource(if (isPlaying) Res.string.pause else Res.string.play)
+                    artwork(
+                        Modifier
+                            .fillMaxSize()
+                            .clip(shape)
+                            .then(
+                                if (Settings.shared.expressiveMiniPlayerArtworkPlayback) {
+                                    Modifier.clickable(onClickLabel = playLabel, role = Role.Button, onClick = onTogglePlayPause)
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                    )
+                }
+            }
+        }
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** The colours of the artwork, once they are known and while [look] asks for them. */
 @Composable
-private fun FlatMiniPlayerContent(
-    modifier: Modifier = Modifier,
-    currentSong: SongItem,
-    isLive: Boolean = false,
-    marqueeModifier: Modifier,
+internal fun rememberMiniPlayerGradient(
+    look: MiniPlayerLook,
     artworkUrl: String?,
-    nextArtworkUrl: String?,
-    artworkCrossfadeProgress: () -> Float,
-    isPlaying: Boolean,
-    isPlaybackLoading: Boolean,
-    contentColor: Color,
-    secondaryContentColor: Color,
-    onTogglePlayPause: () -> Unit,
-    canSkipNext: Boolean,
-    onSkipNext: () -> Unit,
-    onClose: () -> Unit,
-    isMuted: Boolean,
-    videoPlayer: androidx.media3.common.Player?,
-    showVideo: Boolean,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            modifier
-                .fillMaxSize(),
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier =
-                Modifier.size(MiniPlayerHeight),
-        ) {
-            if (showVideo) {
-                MusicVideoSurface(
-                    player = videoPlayer,
-                    artworkUrl = artworkUrl,
-                    modifier = Modifier.fillMaxSize(),
-                    cornerRadius = 0.dp,
-                    fillContainer = true,
-                )
-            } else {
-                CrossfadeArtwork(
-                    currentUrl = artworkUrl,
-                    nextUrl = nextArtworkUrl,
-                    progress = artworkCrossfadeProgress,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                if (isLive || currentSong.isLive) {
-                    LiveBadge(compact = true)
-                }
-                Text(
-                    text = currentSong.title,
-                    color = contentColor,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = marqueeModifier,
-                )
-            }
-
-            Text(
-                text = currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) },
-                color = secondaryContentColor,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = marqueeModifier,
-            )
-        }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(
-                onClick = onTogglePlayPause,
-                modifier = Modifier.testTag("mini_player_play").focusOutline(CircleShape),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                if (isPlaybackLoading) {
-                    val loadingText = stringResource(Res.string.loading)
-                    LoadingIndicator(
-                        modifier = Modifier.size(32.dp).semantics { contentDescription = loadingText },
-                        color = contentColor,
-                    )
-                } else {
-                    Icon(
-                        imageVector =
-                            when {
-                                isPlaying -> MegaPlayerIcons.Rounded.Pause
-                                else -> MegaPlayerIcons.Rounded.PlayArrow
-                            },
-                        contentDescription =
-                            stringResource(
-                                when {
-                                    isPlaying -> Res.string.pause
-                                    else -> Res.string.play
-                                },
-                            ),
-                        modifier = Modifier.size(28.dp),
-                        tint = contentColor,
-                    )
-                }
-            }
-
-            IconButton(
-                onClick = onClose,
-                modifier = Modifier.testTag("mini_player_close"),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                Icon(MegaPlayerIcons.Outlined.Close, stringResource(Res.string.menu_stop), tint = contentColor)
-            }
+    active: Boolean,
+): List<Color> {
+    val context = LocalContext.current
+    val wanted = look.background == MiniPlayerBackground.GRADIENT
+    var colors by remember(artworkUrl, wanted) { mutableStateOf<List<Color>>(emptyList()) }
+    LaunchedEffect(artworkUrl, wanted, active) {
+        if (!wanted || !active || artworkUrl == null) return@LaunchedEffect
+        try {
+            colors = PlayerColorExtractor.extractColors(context, context.imageLoader, artworkUrl, Color.Black)?.gradient.orEmpty()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            colors = emptyList()
         }
     }
+    return colors
 }

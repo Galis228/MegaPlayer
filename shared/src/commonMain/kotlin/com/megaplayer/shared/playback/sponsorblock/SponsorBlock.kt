@@ -7,7 +7,7 @@ import com.megaplayer.shared.model.parseMusicVideoType
 import com.megaplayer.shared.network.ExpectedHttpFailureStatusCodes
 import com.megaplayer.shared.network.createHttpClient
 import com.megaplayer.shared.network.readTextLimited
-import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.settings.SponsorBlockBehavior
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.parameter
@@ -27,18 +27,50 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-/** Everything viewers mark that can be skipped, in the order the settings show it. */
-val sponsorBlockCategoryIds = listOf("sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "filler", "music_offtopic")
-
-/** What the user wants to be skipped, in videos and podcasts alike. */
-fun chosenSponsorBlockCategories(saved: String = Settings.shared.sponsorBlockCategories): Set<String> =
-    saved.split(',').filterTo(linkedSetOf()) { it in sponsorBlockCategoryIds }
-
-/** A part of a video that viewers marked, in milliseconds. */
+/** A part of a video that viewers marked, in milliseconds. A highlight starts and ends at the same moment. */
 data class SponsorBlockPart(
     val range: LongRange,
     val category: String,
+    /** By which the server knows the mark. */
+    val uuid: String = "",
 )
+
+/** A part to leave, by itself or with a button. */
+data class SponsorBlockStretch(
+    val range: LongRange,
+    val behavior: SponsorBlockBehavior,
+)
+
+private val leavingBehaviors = listOf(SponsorBlockBehavior.ALWAYS, SponsorBlockBehavior.ONCE, SponsorBlockBehavior.BUTTON)
+
+/**
+ * What to leave in a video. Where marks lie over each other, the one that asks less of the user comes first.
+ * Marks shorter than [shortestMs] stay on the bar but are not skipped.
+ */
+fun List<SponsorBlockPart>.toLeave(
+    behaviors: Map<String, SponsorBlockBehavior>,
+    shortestMs: Long,
+): List<SponsorBlockStretch> {
+    val long = filter { it.category != SPONSOR_BLOCK_HIGHLIGHT && it.range.last - it.range.first >= shortestMs }
+    return leavingBehaviors.flatMap { behavior ->
+        long.toSkip(behaviors.filterValues { it == behavior }.keys).map { SponsorBlockStretch(it, behavior) }
+    }
+}
+
+/** How long a video is without the parts that can be left. */
+fun List<SponsorBlockStretch>.lengthWithout(durationMs: Long): Long {
+    var watchedTo = 0L
+    var left = 0L
+    for (range in map { it.range }.sortedBy { it.first }) {
+        // One reaching past the end belongs to another cut of the video.
+        if (range.last > durationMs + 1_000) continue
+        val from = maxOf(range.first, watchedTo)
+        val to = minOf(range.last, durationMs)
+        if (to > from) left += to - from
+        watchedTo = maxOf(watchedTo, to)
+    }
+    return durationMs - left
+}
 
 /** The parts of the [chosen] categories in order. Those that touch become one, so that nothing is skipped twice. */
 fun List<SponsorBlockPart>.toSkip(chosen: Set<String>): List<LongRange> {
@@ -85,18 +117,19 @@ internal fun parseSponsorBlockSegments(
         .mapNotNull { element ->
             val segment = element as? JsonObject ?: return@mapNotNull null
             val category = (segment["category"] as? JsonPrimitive)?.contentOrNull
-            if (category !in sponsorBlockCategoryIds || (segment["actionType"] as? JsonPrimitive)?.contentOrNull != "skip") {
-                return@mapNotNull null
-            }
+            val highlight = category == SPONSOR_BLOCK_HIGHLIGHT
+            val action = (segment["actionType"] as? JsonPrimitive)?.contentOrNull
+            if (category !in sponsorBlockKindIds || action != if (highlight) "poi" else "skip") return@mapNotNull null
             val range = segment["segment"] as? JsonArray ?: return@mapNotNull null
             if (range.size != 2) return@mapNotNull null
             val start = (range[0] as? JsonPrimitive)?.doubleOrNull ?: return@mapNotNull null
             val end = (range[1] as? JsonPrimitive)?.doubleOrNull ?: return@mapNotNull null
-            if (!start.isFinite() || !end.isFinite() || start < 0 || end <= start || end * 1000 >= Long.MAX_VALUE.toDouble()) {
+            if (!start.isFinite() || !end.isFinite() || start < 0 || end < start || end * 1000 >= Long.MAX_VALUE.toDouble()) {
                 return@mapNotNull null
             }
             val ms = (start * 1000).toLong()..(end * 1000).toLong()
-            SponsorBlockPart(ms, category.orEmpty()).takeIf { ms.last > ms.first }
+            val uuid = (segment["UUID"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+            SponsorBlockPart(ms, category.orEmpty(), uuid).takeIf { highlight || ms.last > ms.first }
         }.sortedBy { it.range.first }
 }
 
@@ -108,6 +141,7 @@ internal fun List<SponsorBlockSegment>.skipTarget(
 class SponsorBlockClient internal constructor(
     private val httpClient: HttpClient,
     private val timeSource: TimeSource = TimeSource.Monotonic,
+    private val server: () -> String = { SPONSOR_BLOCK_SERVER },
 ) {
     private data class CachedSegments(
         /** Null when the server could not be asked, which says nothing about the video. */
@@ -131,9 +165,14 @@ class SponsorBlockClient internal constructor(
     /** The parts of a YouTube video that viewers marked, of every category: the choice may change while it plays. */
     suspend fun videoParts(videoId: String): List<SponsorBlockPart> = partsOrNull(videoId).orEmpty()
 
+    /** The next question about [videoId] goes to the server: something was sent there. */
+    suspend fun forget(videoId: String) = mutex.withLock { cache.keys.removeAll { it.endsWith("|$videoId") } }
+
     private suspend fun partsOrNull(videoId: String): List<SponsorBlockPart>? =
         mutex.withLock {
-            cache[videoId]?.let {
+            val address = server()
+            val key = "$address|$videoId"
+            cache[key]?.let {
                 val lifetime =
                     when {
                         it.parts == null -> SPONSOR_BLOCK_RETRY_DELAY
@@ -141,7 +180,7 @@ class SponsorBlockClient internal constructor(
                         else -> 1.hours
                     }
                 if (it.fetchedAt.elapsedNow() < lifetime) return@withLock it.parts
-                cache.remove(videoId)
+                cache.remove(key)
             }
             val parts =
                 try {
@@ -151,10 +190,11 @@ class SponsorBlockClient internal constructor(
                         }
                     val response =
                         httpClient
-                            .prepareGet("https://sponsor.ajay.app/api/skipSegments/$prefix") {
+                            .prepareGet("$address/api/skipSegments/$prefix") {
                                 attributes.put(ExpectedHttpFailureStatusCodes, setOf(HttpStatusCode.NotFound.value))
-                                sponsorBlockCategoryIds.forEach { parameter("category", it) }
+                                sponsorBlockKindIds.forEach { parameter("category", it) }
                                 parameter("actionType", "skip")
+                                parameter("actionType", "poi")
                                 timeout { requestTimeoutMillis = 5_000 }
                             }.readTextLimited(MAX_RESPONSE_BYTES)
                     when (response.status) {
@@ -168,11 +208,11 @@ class SponsorBlockClient internal constructor(
                     null
                 }
             if (cache.size >= 64) cache.remove(cache.keys.first())
-            cache[videoId] = CachedSegments(parts, timeSource.markNow())
+            cache[key] = CachedSegments(parts, timeSource.markNow())
             parts
         }
 
     companion object {
-        val shared: SponsorBlockClient by lazy { SponsorBlockClient(createHttpClient()) }
+        val shared: SponsorBlockClient by lazy { SponsorBlockClient(createHttpClient(), server = { sponsorBlockServer() }) }
     }
 }

@@ -75,6 +75,15 @@ enum class SettingsPageId {
     HIDDEN_CONTENT,
     DATA,
     APPLICATION,
+    VIDEO_BUTTONS,
+    VIDEO_LEVELS,
+    SPONSOR_BLOCK,
+    MINI_PLAYER,
+    NOTIFICATIONS,
+    QUEUE,
+    SHORTS,
+    HISTORY,
+    BACKUP,
 }
 
 enum class SettingsChangeEffect {
@@ -117,6 +126,9 @@ data class SharedSettingsHost(
     // Controls that need Android services: downloads for the data section, updates for the app section.
     val downloadSettings: (@Composable SettingsGroupRegistryBuilder.() -> Unit)? = null,
     val updateSettings: (@Composable SettingsGroupRegistryBuilder.() -> Unit)? = null,
+    // The switch that asks Android for the permission, and the way to the sound of the notifications.
+    val notificationSettings: (@Composable SettingsGroupRegistryBuilder.() -> Unit)? = null,
+    val onOpenNotificationChannel: (() -> Unit)? = null,
     val onOpenAccount: (() -> Unit)? = null,
     val onOpenPlaylistImport: (() -> Unit)? = null,
     val onOpenStatistics: (() -> Unit)? = null,

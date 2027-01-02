@@ -1,5 +1,6 @@
 package com.megaplayer.android.youtube.download
 
+import com.megaplayer.android.youtube.qualityStep
 import com.megaplayer.shared.playback.ffmpeg.HttpRangeInputStream
 import com.megaplayer.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.innertubex.extraction.StreamResolveException
@@ -50,6 +51,7 @@ class DownloadPlan(
     val sources: List<DownloadSource>,
     val durationMs: Long,
     val height: Int?,
+    val step: Int? = height?.let { qualityStep(it) },
     /** Told about an error before the next try; [moved] means that the same plan had worked for a while. */
     val onFailure: suspend (error: Exception, moved: Boolean) -> Unit = { _, _ -> },
 )
@@ -103,7 +105,7 @@ class DownloadEngine(
                         if (++restarts > MAX_RESTARTS) throw DownloadException(DownloadError.Network)
                         askedAgain = false
                     }
-                    transfer = transfer.adopt(offered).copy(durationMs = fresh.durationMs, height = fresh.height)
+                    transfer = transfer.adopt(offered).copy(durationMs = fresh.durationMs, height = fresh.height, step = fresh.step)
                     saved()
                     transfer.total?.let { checkSpace(it - transfer.received) }
                     fresh.sources.forEach { receive(it) }

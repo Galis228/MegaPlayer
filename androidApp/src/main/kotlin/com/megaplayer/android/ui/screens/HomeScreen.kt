@@ -431,6 +431,7 @@ fun HomeScreen(
     HomeItemMenu(
         selectedItem = selectedMenuItem,
         onDismiss = { selectedMenuItem = null },
+        onReopen = { selectedMenuItem = it },
         onNavigateToAlbum = onNavigateToAlbum,
         onNavigateToArtist = onNavigateToArtist,
         onNavigateToPodcast = onNavigateToPodcast,

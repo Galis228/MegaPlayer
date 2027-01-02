@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import com.megaplayer.shared.settings.Settings
+import com.megaplayer.shared.settings.inVideoLevelZone
 import kotlin.math.abs
 
 internal enum class DragMode { None, Seek, Brightness, Volume }
@@ -46,22 +47,31 @@ internal fun tapZone(
         else -> TapZone.Middle
     }
 
-internal fun Settings.takesDoubleTap(zone: TapZone): Boolean =
-    if (zone == TapZone.Middle) videoGestureDoubleTapPause else videoGestureDoubleTapSeek
+/** The middle always answers when there is no [playButton] to stop the video with. */
+internal fun Settings.takesDoubleTap(
+    zone: TapZone,
+    playButton: Boolean,
+): Boolean = if (zone == TapZone.Middle) videoGestureDoubleTapPause || !playButton else videoGestureDoubleTapSeek
 
-/** What a drag from [startX] by [moved] does; [DragMode.None] leaves it to whatever lies under the picture. */
+/**
+ * What a drag from [start] by [moved] does; [DragMode.None] leaves it to whatever lies under the picture. Brightness and volume
+ * answer only in their zones: [zoneWidth] percent of the picture at each side, [zoneHeight] percent around the middle.
+ */
 internal fun videoDragMode(
     moved: Offset,
-    startX: Float,
-    width: Int,
+    start: Offset,
+    size: IntSize,
     seek: Boolean,
     brightness: Boolean,
     volume: Boolean,
     swapSides: Boolean,
+    zoneWidth: Int,
+    zoneHeight: Int,
 ): DragMode =
     when {
         abs(moved.x) > abs(moved.y) -> if (seek) DragMode.Seek else DragMode.None
-        (startX < width / 2f) != swapSides -> if (brightness) DragMode.Brightness else DragMode.None
+        !inVideoLevelZone(start.x, start.y, size.width.toFloat(), size.height.toFloat(), zoneWidth, zoneHeight) -> DragMode.None
+        (start.x < size.width / 2f) != swapSides -> if (brightness) DragMode.Brightness else DragMode.None
         else -> if (volume) DragMode.Volume else DragMode.None
     }
 

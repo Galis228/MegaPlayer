@@ -81,11 +81,12 @@ internal fun ChapterList(
     chapters: List<YouTubeChapter>,
     seek: VideoSeekState,
     frames: StoryboardFrames?,
+    onBack: (() -> Unit)? = null,
     onSelect: (YouTubeChapter) -> Unit,
 ) {
     val current by remember(chapters, seek) { derivedStateOf { chapters.indexAt(seek.position) } }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (current - 1).coerceAtLeast(0))
-    GroupSheetContent("Главы", icon = MegaPlayerIcons.AutoMirrored.Outlined.List, scrolls = false) {
+    GroupSheetContent("Главы", icon = MegaPlayerIcons.AutoMirrored.Outlined.List, scrolls = false, onBack = onBack) {
         LazyColumn(
             state = listState,
             verticalArrangement = Arrangement.spacedBy(2.dp),

@@ -32,6 +32,7 @@ import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
 import com.megaplayer.shared.ui.components.SheetButtons
 import com.megaplayer.shared.ui.components.SheetCard
+import com.megaplayer.shared.ui.components.rememberSheetBack
 import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import kotlinx.coroutines.CancellationException
@@ -85,17 +86,21 @@ internal sealed interface DownloadChoice {
 internal fun DownloadSheet(
     video: YouTubeVideo,
     description: String? = null,
+    onBack: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val downloads by YouTubeDownloads.all.collectAsState()
     val waiting by YouTubeDownloads.waiting.collectAsState()
     val download = downloads.firstOrNull { it.id == video.id }
     val allowNotification = rememberDownloadPermissionGate()
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) {
+    val sheetState = rememberWholeSheetState()
+    val back = rememberSheetBack(sheetState, onBack)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         if (download != null) {
             SavedContent(
                 download = download,
                 waiting = waiting,
+                onBack = back,
                 onRetry = { YouTubeDownloads.retry(video.id) },
                 onRemove = {
                     YouTubeDownloads.remove(video.id)
@@ -114,6 +119,7 @@ internal fun DownloadSheet(
                 choice = choice,
                 onlyWiFi = YouTubeDownloads.onlyWiFi,
                 onOnlyWiFi = YouTubeDownloads::allowOnlyWiFi,
+                onBack = back,
                 onRetry = { attempt++ },
                 onChoose = { option ->
                     allowNotification {
@@ -142,9 +148,10 @@ internal fun ChoiceContent(
     choice: DownloadChoice,
     onlyWiFi: Boolean,
     onOnlyWiFi: (Boolean) -> Unit,
+    onBack: (() -> Unit)? = null,
     onRetry: () -> Unit,
     onChoose: (DownloadOption) -> Unit,
-) = GroupSheetContent("Скачать видео", icon = MegaPlayerIcons.Outlined.Download, supportingText = title) {
+) = GroupSheetContent("Скачать видео", icon = MegaPlayerIcons.Outlined.Download, supportingText = title, onBack = onBack) {
     when (choice) {
         DownloadChoice.Loading -> {
             Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
@@ -179,7 +186,7 @@ private fun optionAction(
     val fits = fitsInto(freeBytes, option.bytes ?: 0)
     return PlayerMenuAction(
         icon = if (option.height == null) MegaPlayerIcons.Outlined.Headphones else MegaPlayerIcons.Outlined.SmartDisplay,
-        title = qualityName(option.height),
+        title = qualityName(option.step),
         description = if (fits) null else "Не хватит места",
         enabled = fits,
         value = option.bytes?.let { if (option.exact) sizeText(it) else "≈ ${sizeText(it)}" },
@@ -208,6 +215,7 @@ internal fun WiFiLine(
 internal fun SavedContent(
     download: VideoDownload,
     waiting: DownloadWait?,
+    onBack: (() -> Unit)? = null,
     onRetry: () -> Unit,
     onRemove: () -> Unit,
 ) {
@@ -217,7 +225,7 @@ internal fun SavedContent(
             DownloadState.Done -> "Видео скачано" to MegaPlayerIcons.Outlined.CheckCircle
             DownloadState.Failed -> "Видео не скачалось" to MegaPlayerIcons.Outlined.Info
         }
-    GroupSheetContent(title, icon = icon, supportingText = download.video.title) {
+    GroupSheetContent(title, icon = icon, supportingText = download.video.title, onBack = onBack) {
         SheetCard {
             if (download.active) DownloadProgress(download, running = waiting == null, Modifier.padding(vertical = 8.dp))
             Text(

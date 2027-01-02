@@ -114,6 +114,7 @@ fun SongDetailsContent(
     durationMs: Long? = null,
     modifier: Modifier = Modifier,
     onShare: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
 ) {
     if (song == null) {
         Text(stringResource(Res.string.no_song_selected), modifier = modifier.padding(24.dp))
@@ -315,6 +316,7 @@ fun SongDetailsContent(
                 modifier = modifier,
                 supportingText = artistText,
                 leading = { SongDetailsThumbnail(thumbnail) },
+                onBack = onBack,
             ) {
                 sections.forEach { (sectionTitle, rows) ->
                     SheetLabel(sectionTitle)

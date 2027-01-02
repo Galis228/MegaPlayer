@@ -329,6 +329,7 @@ class YouTubeRepository(
         private const val UPLOAD_TRACKS_BROWSE_ID = "FEmusic_library_privately_owned_tracks"
         private const val MAX_UPLOAD_BYTES = 314_572_800L
         private const val HTTP_CONFLICT = 409
+        private val REFUSED_VOTE_STATUSES = setOf(400, 404, 410)
         private const val UPLOAD_PROCESSING_POLLS = 12
         private val UPLOAD_PROCESSING_POLL_INTERVAL = 10.seconds
         val SUPPORTED_UPLOAD_EXTENSIONS = setOf("mp3", "m4a", "wma", "flac", "ogg", "opus")
@@ -360,16 +361,9 @@ class YouTubeRepository(
         innerTube.cookie = cookie
     }
 
+    /** Null when it could not be read. Whoever asked decides whether that is worth repeating. */
     suspend fun getAccountInfo(publishExpiredSessionNotice: Boolean = true): AccountInfo? {
         val requestSession = innerTube.sessionSnapshot()
-
-        fun failed() {
-            if (publishExpiredSessionNotice && innerTube.hasSapCookieAuth(requestSession) &&
-                innerTube.sessionSnapshot() == requestSession
-            ) {
-                YouTubeSyncState.failed("account") { if (innerTube.sessionSnapshot() == requestSession) getAccountInfo() }
-            }
-        }
         return try {
             var menu = readAccountMenu(requestSession)
             if (menu.rejection != null) {
@@ -381,11 +375,7 @@ class YouTubeRepository(
                 expireSession(requestSession, reason, publishExpiredSessionNotice)
                 return null
             }
-            val raw =
-                menu.body ?: run {
-                    failed()
-                    return null
-                }
+            val raw = menu.body ?: return null
             val (info, membership) = withContext(responseDecodeDispatcher) { parseAccountInfoResponse(raw) to parseMusicMembership(raw) }
             if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("YouTube session changed")
             if (info != null) {
@@ -395,7 +385,6 @@ class YouTubeRepository(
                 if (publishExpiredSessionNotice) YouTubeSyncState.succeeded("account")
             } else {
                 YtLogger.w(TAG, "getAccountInfo: active account details unavailable")
-                failed()
             }
             info
         } catch (e: CancellationException) {
@@ -403,7 +392,6 @@ class YouTubeRepository(
             throw e
         } catch (e: Exception) {
             YtLogger.e(TAG, "getAccountInfo failed type=${e::class.simpleName}")
-            failed()
             null
         }
     }
@@ -2244,6 +2232,10 @@ class YouTubeRepository(
                     recheckRejectedAuthentication(requestSession)
                     if (innerTube.sessionSnapshot() != requestSession) return false
                 }
+                if (error.response.status.value in REFUSED_VOTE_STATUSES) throw SongVoteRefusedException(error.response.status.value)
+                throw error
+            } catch (error: InnerTubeHttpException) {
+                if (error.status.value in REFUSED_VOTE_STATUSES) throw SongVoteRefusedException(error.status.value)
                 throw error
             }
         if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("YouTube session changed")
@@ -2251,6 +2243,7 @@ class YouTubeRepository(
             recheckRejectedAuthentication(requestSession)
             if (innerTube.sessionSnapshot() != requestSession) return false
         }
+        if (response.status.value in REFUSED_VOTE_STATUSES) throw SongVoteRefusedException(response.status.value)
         check(response.status.isSuccess()) { "Song vote failed with HTTP ${response.status.value}" }
         return true
     }

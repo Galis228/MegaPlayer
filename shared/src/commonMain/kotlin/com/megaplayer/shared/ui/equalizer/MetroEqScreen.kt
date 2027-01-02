@@ -338,6 +338,7 @@ private fun ProfilesPage(
                             onDismissRequest = { selectingProfile = false },
                             title = stringResource(Res.string.equalizer),
                             icon = MegaPlayerIcons.Outlined.BarChart,
+                            onBack = { selectingProfile = false },
                         ) {
                             SheetLabel(stringResource(Res.string.metroeq_presets))
                             SheetChoices(EqualizerPreset.entries.map { SheetChoice(it, presetName(it)) }, preset) { choice ->
@@ -437,6 +438,7 @@ private fun ProfilesPage(
                         onDismissRequest = { actionsExpanded = false },
                         title = currentTitle ?: equalizerLabel,
                         icon = MegaPlayerIcons.Outlined.BarChart,
+                        onBack = { actionsExpanded = false },
                         groups =
                             listOf(
                                 listOfNotNull(
@@ -946,6 +948,7 @@ private fun EqualizerGraph(
                                 )
                             },
                         selected = selectedBand,
+                        onBack = { choosingBand = false },
                     ) { selectedBand = it }
                 }
                 if (editableBand(selectedBand)) {

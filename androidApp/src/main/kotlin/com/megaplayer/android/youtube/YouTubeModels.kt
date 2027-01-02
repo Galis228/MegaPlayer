@@ -40,7 +40,25 @@ data class YouTubeChannel(
     val subscribers: String = "",
     val hasNew: Boolean = false,
     val subscribed: Boolean = false,
+    /** Only pages loaded for a signed-in account have it. */
+    @Transient val bell: YouTubeBell? = null,
 ) : YouTubeItem
+
+/** What the bell next to the subscription tells about. */
+enum class YouTubeBellLevel(
+    val title: String,
+    val description: String,
+) {
+    All("Все", "О каждом новом видео"),
+    Personalized("По рекомендациям", "О том, что YouTube выберет для вас"),
+    Off("Выключены", "Уведомлений от канала не будет"),
+}
+
+/** [current] is null when YouTube did not say it; [commands] are what it wants to be sent for each choice. */
+data class YouTubeBell(
+    val current: YouTubeBellLevel?,
+    val commands: Map<YouTubeBellLevel, String>,
+)
 
 /** A vertical video of the Shorts section. */
 @Serializable
@@ -203,6 +221,7 @@ data class YouTubeNotification(
     val thumbnail: String?,
     val videoId: String?,
     val unread: Boolean,
+    val aboutComment: Boolean = false,
 )
 
 /** One of the account's playlists, offered when saving a video. */

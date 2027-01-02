@@ -3,6 +3,7 @@ package com.megaplayer.android.video
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.megaplayer.android.youtube.qualityStep
 import com.megaplayer.shared.settings.Settings
 
 /** Moves what the video player used to keep in preferences of its own to [Settings], once. The saved value wins. */
@@ -24,6 +25,11 @@ internal object VideoSettingsMigration {
                 settings.videoQualityWifi = it
                 settings.videoQualityMobile = it
             }
+        }
+        // The height of the picture itself used to be kept, such as 640 for a wide one.
+        with(settings) {
+            if (videoQualityWifi > 0) videoQualityWifi = qualityStep(videoQualityWifi)
+            if (videoQualityMobile > 0) videoQualityMobile = qualityStep(videoQualityMobile)
         }
     }
 

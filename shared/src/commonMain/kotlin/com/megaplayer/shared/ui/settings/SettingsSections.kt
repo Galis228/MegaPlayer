@@ -2,26 +2,30 @@ package com.megaplayer.shared.ui.settings
 
 import androidx.compose.runtime.Composable
 import com.megaplayer.shared.generated.resources.Res
-import com.megaplayer.shared.generated.resources.appearance_mini_player
 import com.megaplayer.shared.generated.resources.appearance_theme
 import com.megaplayer.shared.generated.resources.automatic_backup
 import com.megaplayer.shared.generated.resources.display_settings
 import com.megaplayer.shared.generated.resources.equalizer
 import com.megaplayer.shared.generated.resources.library
-import com.megaplayer.shared.generated.resources.privacy_diagnostics
 import com.megaplayer.shared.generated.resources.queue
-import com.megaplayer.shared.generated.resources.settings_group_app
 import com.megaplayer.shared.generated.resources.settings_group_bar
 import com.megaplayer.shared.generated.resources.settings_group_behavior
 import com.megaplayer.shared.generated.resources.settings_group_cache
+import com.megaplayer.shared.generated.resources.settings_group_continue
 import com.megaplayer.shared.generated.resources.settings_group_downloads
 import com.megaplayer.shared.generated.resources.settings_group_hide
-import com.megaplayer.shared.generated.resources.settings_group_history
 import com.megaplayer.shared.generated.resources.settings_group_home
+import com.megaplayer.shared.generated.resources.settings_group_links
+import com.megaplayer.shared.generated.resources.settings_group_listening
 import com.megaplayer.shared.generated.resources.settings_group_look
 import com.megaplayer.shared.generated.resources.settings_group_more
+import com.megaplayer.shared.generated.resources.settings_group_personal
 import com.megaplayer.shared.generated.resources.settings_group_quality
+import com.megaplayer.shared.generated.resources.settings_group_search
+import com.megaplayer.shared.generated.resources.settings_group_shuffle
 import com.megaplayer.shared.generated.resources.settings_group_size_font
+import com.megaplayer.shared.generated.resources.settings_group_tempo
+import com.megaplayer.shared.generated.resources.settings_group_transfer
 import com.megaplayer.shared.generated.resources.settings_group_transitions
 import com.megaplayer.shared.generated.resources.settings_group_translation
 import com.megaplayer.shared.generated.resources.settings_updates_title
@@ -42,6 +46,8 @@ internal class SettingsSectionLayout(
     val borrowed: Set<String> = emptySet(),
     /** Groups that stay as registered, below "More". */
     val keptGroups: Set<String> = emptySet(),
+    /** Groups of other pages that move here as registered. */
+    val borrowedGroups: Set<String> = emptySet(),
 )
 
 internal class SettingsSectionGroup(
@@ -49,8 +55,69 @@ internal class SettingsSectionGroup(
     vararg val items: String,
 )
 
+/** A section that consists of settings registered on other pages. */
+private fun borrowingLayout(
+    page: SettingsPageId,
+    vararg groups: SettingsSectionGroup,
+    borrowedGroups: Set<String> = emptySet(),
+) = SettingsSectionLayout(
+    page = page,
+    groups = groups.asList(),
+    borrowed = groups.flatMap { it.items.asList() }.toSet(),
+    borrowedGroups = borrowedGroups,
+)
+
 internal val settingsSectionLayouts =
     listOf(
+        // These take settings from the long sections, so they come before them.
+        borrowingLayout(
+            SettingsPageId.QUEUE,
+            SettingsSectionGroup(
+                Res.string.queue,
+                "persistentQueue",
+                "resumeOnOpenMode",
+                "addToQueueBeforeUpcoming",
+                "preventDuplicates",
+                "queueLocked",
+            ),
+            SettingsSectionGroup(
+                Res.string.settings_group_shuffle,
+                "legacyShuffle",
+                "persistentShuffle",
+                "rememberShuffleRepeat",
+            ),
+            SettingsSectionGroup(Res.string.settings_group_continue, "autoLoadMore", "classicRecommendations"),
+            SettingsSectionGroup(Res.string.sleep_timer, "sleepTimerMinutes", "sleepTimerFinishSong", "sleepTimerFadeOut"),
+            borrowedGroups = setOf("mix"),
+        ),
+        borrowingLayout(
+            SettingsPageId.SHORTS,
+            SettingsSectionGroup(Res.string.settings_group_behavior, "shortsEndAction", "shortsHideHeader"),
+            SettingsSectionGroup(Res.string.settings_group_hide, "youtubeHideShorts", "youtubeHideShortsSection"),
+        ),
+        borrowingLayout(
+            SettingsPageId.HISTORY,
+            SettingsSectionGroup(
+                Res.string.settings_group_listening,
+                "pauseListenHistory",
+                "historyDuration",
+                "historyPlaylists",
+                "ytmSync",
+                "queueOfflineHistory",
+            ),
+            SettingsSectionGroup(
+                Res.string.settings_group_search,
+                "pauseSearchHistory",
+                "hideRecentSearches",
+                "clearSearchHistory",
+            ),
+            SettingsSectionGroup(Res.string.settings_group_personal, "blockScreenshots", "sentry", "diagnosticLogging"),
+        ),
+        borrowingLayout(
+            SettingsPageId.BACKUP,
+            SettingsSectionGroup(Res.string.automatic_backup, "autoBackupEnabled", "autoBackupFrequency", "backupRestore"),
+            SettingsSectionGroup(Res.string.settings_group_transfer, "importPlaylists"),
+        ),
         SettingsSectionLayout(
             page = SettingsPageId.APPEARANCE,
             groups =
@@ -81,27 +148,9 @@ internal val settingsSectionLayouts =
                         "monochromePlayerControls",
                     ),
                     SettingsSectionGroup(Res.string.settings_group_bar, "sliderStyle", "sliderThickness"),
-                    SettingsSectionGroup(
-                        Res.string.appearance_mini_player,
-                        "playVideosInMiniPlayer",
-                        "miniPlayerType",
-                        "miniPlayerBackground",
-                        "expressiveMiniPlayerCookieArtwork",
-                        "showExpressiveMiniPlayerProgress",
-                        "expressiveMiniPlayerArtworkPlayback",
-                        "showExpressiveMiniPlayerPreviousButton",
-                        "showExpressiveMiniPlayerPlayPauseButton",
-                        "showExpressiveMiniPlayerNextButton",
-                        "showExpressiveMiniPlayerLikeButton",
-                        "showExpressiveMiniPlayerPlaylistButton",
-                        "showExpressiveMiniPlayerSubscribeButton",
-                        "showMiniPlayerLikeButton",
-                        "showMiniPlayerPlaylistButton",
-                        "showMiniPlayerSubscribeButton",
-                    ),
                 ),
-            absorbed = setOf(SettingsPageId.PLAYER_ARTWORK, SettingsPageId.MINI_PLAYER_STYLE),
-            borrowed = setOf("playVideosInMiniPlayer", "keepScreenOnMode"),
+            absorbed = setOf(SettingsPageId.PLAYER_ARTWORK),
+            borrowed = setOf("keepScreenOnMode"),
             keptGroups = setOf("sources"),
         ),
         SettingsSectionLayout(
@@ -123,15 +172,13 @@ internal val settingsSectionLayouts =
                     ),
                     SettingsSectionGroup(Res.string.equalizer, "equalizerEnabled", "equalizer"),
                     SettingsSectionGroup(
-                        Res.string.queue,
-                        "autoLoadMore",
-                        "persistentQueue",
-                        "resumeOnOpenMode",
-                        "preventDuplicates",
+                        Res.string.settings_group_tempo,
+                        "playbackSpeed",
+                        "playbackPitch",
+                        "varispeed",
+                        "audioTrackPlaybackParams",
                     ),
-                    SettingsSectionGroup(Res.string.sleep_timer, "sleepTimerMinutes", "sleepTimerFinishSong", "sleepTimerFadeOut"),
                 ),
-            keptGroups = setOf("mix"),
         ),
         SettingsSectionLayout(
             page = SettingsPageId.LYRICS,
@@ -190,7 +237,6 @@ internal val settingsSectionLayouts =
                         "gridItemSize",
                         "showLiked",
                         "showDownloaded",
-                        "importPlaylists",
                         "statistics",
                     ),
                 ),
@@ -204,8 +250,10 @@ internal val settingsSectionLayouts =
                         Res.string.settings_group_downloads,
                         "autoDownloadOnLike",
                         "autoDownloadSavedCollections",
+                        "autoDownloadPlaylistAdditions",
                         "downloadVideosOnlyOnWifi",
                         "downloadLocation",
+                        "offlineMode",
                     ),
                     SettingsSectionGroup(
                         Res.string.settings_group_cache,
@@ -214,15 +262,8 @@ internal val settingsSectionLayouts =
                         "animatedArtworkCacheSize",
                         "storage",
                     ),
-                    SettingsSectionGroup(Res.string.automatic_backup, "autoBackupEnabled", "autoBackupFrequency", "backupRestore"),
-                    SettingsSectionGroup(
-                        Res.string.settings_group_history,
-                        "pauseListenHistory",
-                        "pauseSearchHistory",
-                        "blockScreenshots",
-                    ),
                 ),
-            borrowed = setOf("autoDownloadOnLike", "autoDownloadSavedCollections", "autoDownloadPlaylistAdditions"),
+            borrowed = setOf("autoDownloadOnLike", "autoDownloadSavedCollections", "autoDownloadPlaylistAdditions", "offlineMode"),
         ),
         SettingsSectionLayout(
             page = SettingsPageId.APPLICATION,
@@ -235,8 +276,7 @@ internal val settingsSectionLayouts =
                         "updateNotifications",
                         "updates",
                     ),
-                    SettingsSectionGroup(Res.string.settings_group_app, "supportedLinks", "about"),
-                    SettingsSectionGroup(Res.string.privacy_diagnostics, "sentry", "diagnosticLogging"),
+                    SettingsSectionGroup(Res.string.settings_group_links, "supportedLinks"),
                 ),
         ),
     )
@@ -245,10 +285,11 @@ internal val settingsSectionLayouts =
 internal fun SettingsPageId.currentPage(): SettingsPageId =
     when (this) {
         SettingsPageId.APPEARANCE_NAVIGATION -> SettingsPageId.APPEARANCE
-        SettingsPageId.PLAYER_STYLE, SettingsPageId.PLAYER_ARTWORK, SettingsPageId.MINI_PLAYER_STYLE -> SettingsPageId.PLAYER
-        SettingsPageId.PLAYER_QUEUE, SettingsPageId.PLAYER_MIX -> SettingsPageId.SOUND
+        SettingsPageId.PLAYER_STYLE, SettingsPageId.PLAYER_ARTWORK -> SettingsPageId.PLAYER
+        SettingsPageId.MINI_PLAYER_STYLE -> SettingsPageId.MINI_PLAYER
+        SettingsPageId.PLAYER_QUEUE, SettingsPageId.PLAYER_MIX -> SettingsPageId.QUEUE
         SettingsPageId.CONTENT, SettingsPageId.CONTENT_HOME -> SettingsPageId.LIBRARY
-        SettingsPageId.PRIVACY -> SettingsPageId.DATA
+        SettingsPageId.PRIVACY -> SettingsPageId.HISTORY
         else -> this
     }
 
@@ -268,6 +309,7 @@ internal fun SettingsUiRegistry.arranged(
     val sources = listOf(target) + pages.filter { it.id in layout.absorbed }
     val sourceIds = sources.map { it.id }.toSet()
     val kept = sources.flatMap { it.groups }.filter { it.id in layout.keptGroups && it.items.isNotEmpty() }
+    val moved = pages.filterNot { it.id in sourceIds }.flatMap { it.groups }.filter { it.id in layout.borrowedGroups }
     val own = sources.flatMap { it.groups }.filterNot { it.id in layout.keptGroups }
     val borrowed =
         pages
@@ -281,7 +323,7 @@ internal fun SettingsUiRegistry.arranged(
     val groups =
         layout.groups.map { group ->
             SettingsGroupRegistration(group.title.key, titleOf(group.title), items = group.items.mapNotNull(poolById::get))
-        } + SettingsGroupRegistration(MORE_SETTINGS_GROUP, moreTitle, items = pool.filterNot { it.id in placed }) + kept
+        } + SettingsGroupRegistration(MORE_SETTINGS_GROUP, moreTitle, items = pool.filterNot { it.id in placed }) + kept + moved
     val section = target.copy(groups = groups.filter { it.items.isNotEmpty() })
     return copy(
         pages =
@@ -289,10 +331,17 @@ internal fun SettingsUiRegistry.arranged(
                 if (page.id == layout.page) {
                     section
                 } else {
-                    page.copy(groups = page.groups.map { group -> group.copy(items = group.items.filterNot { it.id in layout.borrowed }) })
+                    page.copy(groups = page.groups.mapNotNull { it.without(layout) })
                 }
             },
     )
+}
+
+/** What is left of a group, or null when nothing is. */
+private fun SettingsGroupRegistration.without(layout: SettingsSectionLayout): SettingsGroupRegistration? {
+    if (id in layout.borrowedGroups) return null
+    val left = items.filterNot { it.id in layout.borrowed }
+    return if (left.size == items.size) this else copy(items = left).takeIf { left.isNotEmpty() }
 }
 
 private const val MORE_SETTINGS_GROUP = "more"

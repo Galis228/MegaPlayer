@@ -6,6 +6,7 @@ import com.megaplayer.shared.constants.LyricsOpenRouterOAuthKey
 import com.megaplayer.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.megaplayer.shared.constants.RemoteApiClientsKey
 import com.megaplayer.shared.constants.SendspinCredentialsKey
+import com.megaplayer.shared.constants.SponsorBlockUserIdKey
 
 internal val secureSettingsKeys =
     setOf(
@@ -33,4 +34,5 @@ internal val secureSettingsKeys =
         "listenTogetherPairedRoomCode",
         "spotifySession",
         SendspinCredentialsKey,
+        SponsorBlockUserIdKey,
     ) + retiredDiscordSecretKeys + retiredScrobblerSecretKeys

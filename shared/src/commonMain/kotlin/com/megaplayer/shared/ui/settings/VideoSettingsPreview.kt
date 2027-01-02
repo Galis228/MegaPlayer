@@ -5,13 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -33,42 +30,11 @@ import com.megaplayer.shared.generated.resources.Res
 import com.megaplayer.shared.generated.resources.audio_quality_auto
 import com.megaplayer.shared.generated.resources.settings_video_preview_countdown
 import com.megaplayer.shared.generated.resources.settings_video_preview_next
-import com.megaplayer.shared.generated.resources.settings_video_preview_nothing
 import com.megaplayer.shared.generated.resources.settings_video_preview_quality
-import com.megaplayer.shared.generated.resources.settings_video_preview_skip
-import com.megaplayer.shared.generated.resources.settings_video_preview_skipped
 import com.megaplayer.shared.generated.resources.settings_video_preview_stop
-import com.megaplayer.shared.playback.sponsorblock.chosenSponsorBlockCategories
 import com.megaplayer.shared.settings.Settings
-import com.megaplayer.shared.settings.SponsorBlockAction
 import com.megaplayer.shared.settings.VideoResizeMode
 import org.jetbrains.compose.resources.stringResource
-
-/** How a kind of marked part is painted on the seek bar. */
-fun sponsorBlockColor(category: String): Color =
-    when (category) {
-        "sponsor" -> Color(0xFF1FC46A)
-        "selfpromo" -> Color(0xFFE8D33C)
-        "interaction" -> Color(0xFFD56BFF)
-        "intro" -> Color(0xFF00C9D6)
-        "outro" -> Color(0xFF5560FF)
-        "preview" -> Color(0xFF3C8CFF)
-        "filler" -> Color(0xFF8A6CFF)
-        else -> Color(0xFFFF9A3C)
-    }
-
-/** Where the parts are in the example: start and length in percent. */
-private val sampleParts =
-    listOf(
-        Triple("intro", 0, 5),
-        Triple("sponsor", 12, 12),
-        Triple("selfpromo", 30, 6),
-        Triple("filler", 42, 8),
-        Triple("interaction", 56, 4),
-        Triple("music_offtopic", 66, 7),
-        Triple("preview", 78, 5),
-        Triple("outro", 91, 9),
-    )
 
 /** A drawn picture instead of a real video: sky, sun and hills. */
 internal fun DrawScope.drawSampleScene(size: Size = this.size) {
@@ -111,7 +77,6 @@ internal fun PreviewPill(
 internal fun VideoSettingsPreview(modifier: Modifier = Modifier) {
     val settings = Settings.shared
     val auto = stringResource(Res.string.audio_quality_auto)
-    val chosen = if (settings.youtubeSponsorBlock) chosenSponsorBlockCategories() else emptySet()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(
             Modifier
@@ -139,56 +104,16 @@ internal fun VideoSettingsPreview(modifier: Modifier = Modifier) {
                 ),
                 Modifier.align(Alignment.TopEnd).padding(8.dp),
             )
-            val notice =
-                when {
-                    chosen.isEmpty() -> {
-                        null
-                    }
-
-                    settings.sponsorBlockAction == SponsorBlockAction.BUTTON -> {
-                        Res.string.settings_video_preview_skip
-                    }
-
-                    settings.sponsorBlockAction == SponsorBlockAction.AUTO && settings.sponsorBlockUndoSeconds > 0 -> {
-                        Res.string.settings_video_preview_skipped
-                    }
-
-                    else -> {
-                        null
-                    }
-                }
-            notice?.let { PreviewPill(stringResource(it), Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 20.dp)) }
-            val shown = if (settings.sponsorBlockShowOnBar) sampleParts.filter { it.first in chosen } else emptyList()
             Canvas(
                 Modifier
-                    .align(
-                        Alignment.BottomCenter,
-                    ).padding(horizontal = 10.dp, vertical = 8.dp)
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(CircleShape),
             ) {
                 drawRect(Color.White.copy(alpha = 0.3f))
                 drawRect(Color(0xFFFF0033), size = Size(size.width * 0.1f, size.height))
-                shown.forEach { (category, start, length) ->
-                    drawRect(
-                        sponsorBlockColor(category),
-                        Offset(size.width * start / 100, 0f),
-                        Size(size.width * length / 100, size.height),
-                    )
-                }
-            }
-        }
-        if (chosen.isEmpty()) {
-            Text(stringResource(Res.string.settings_video_preview_nothing), style = MaterialTheme.typography.labelMedium)
-        } else {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                sampleParts.filter { it.first in chosen }.forEach { (category) ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Box(Modifier.size(8.dp).background(sponsorBlockColor(category), CircleShape))
-                        Text(sponsorBlockLabel(category), style = MaterialTheme.typography.labelMedium)
-                    }
-                }
             }
         }
         Text(
