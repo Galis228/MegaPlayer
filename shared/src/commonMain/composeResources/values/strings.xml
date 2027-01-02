@@ -5446,6 +5446,7 @@
     <string name="gestures_reselect">Tap a tab again to go to the top</string>
     <string name="gestures_short_videos">Short videos</string>
     <string name="gestures_shorts_tap">Tap to pause</string>
+    <string name="gestures_shorts_seek">Double tap at the sides to seek</string>
     <string name="gestures_shorts_like">Double tap to like</string>
     <string name="gestures_shorts_speed">Hold to speed up</string>
     <string name="gestures_zone_two_taps">2 taps</string>
@@ -5607,6 +5608,8 @@
     <string name="settings_search_video_levels">brightness volume swipe zone area hitbox width height indicator</string>
     <string name="video_buttons_title">Player buttons</string>
     <string name="video_buttons_subtitle">Place, size and icon of each button over a video</string>
+    <string name="video_buttons_tab_full">Full screen</string>
+    <string name="video_buttons_tab_compact">Small player</string>
     <string name="video_buttons_pick">Choose a button</string>
     <string name="video_buttons_pick_hint">Tap a button in the example or here. In the example it can also be dragged.</string>
     <string name="video_buttons_expand">Enlarge the example</string>
@@ -5645,6 +5648,7 @@
     <string name="video_button_next">Next video</string>
     <string name="video_button_lock">Lock the screen</string>
     <string name="video_button_fullscreen">Leave full screen</string>
+    <string name="video_button_to_fullscreen">Full screen button</string>
     <string name="video_button_rotate">Rotate</string>
     <string name="video_button_background">Sound only</string>
     <string name="video_button_pip">Small window</string>

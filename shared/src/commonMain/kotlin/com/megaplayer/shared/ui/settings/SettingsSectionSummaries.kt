@@ -144,6 +144,7 @@ private fun Settings.enabledGestureCount(): Int =
         swipeBetweenSections,
         tabReselectScrollTop,
         shortsTapPause,
+        shortsDoubleTapSeek,
         shortsDoubleTapLike,
         shortsLongPressSpeed,
     ).count { it }

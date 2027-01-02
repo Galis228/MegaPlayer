@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.absolutePadding
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
@@ -42,6 +45,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.megaplayer.shared.settings.COMPACT_SEEK_HEIGHT
+import com.megaplayer.shared.settings.COMPACT_TIME_HEIGHT
+import com.megaplayer.shared.settings.COMPACT_TIME_MARGIN
 import com.megaplayer.shared.settings.VIDEO_ROW_MARGIN
 import com.megaplayer.shared.settings.VideoButton
 import com.megaplayer.shared.settings.VideoButtonLayout
@@ -49,6 +55,7 @@ import com.megaplayer.shared.settings.VideoButtonRow
 import com.megaplayer.shared.settings.VideoButtonSpace
 import com.megaplayer.shared.settings.VideoEdges
 import com.megaplayer.shared.settings.arrange
+import com.megaplayer.shared.settings.compactTimeEnd
 import com.megaplayer.shared.settings.rowHeight
 import com.megaplayer.shared.settings.seekBottom
 import com.megaplayer.shared.settings.titleSpan
@@ -126,6 +133,45 @@ internal fun FullControls(
         key(which) {
             val beside = if (which.row == VideoButtonRow.BOTTOM && layout[which].place == null) Modifier else besidePreview
             Box(Modifier.absoluteOffset(box.left.dp, box.top.dp).then(beside)) { button(which, box.size.dp) }
+        }
+    }
+}
+
+/** The same over a small picture above the video's page, where the seek bar lies at the edge and [time] stands beside the lower buttons. */
+@Composable
+internal fun CompactControls(
+    layout: VideoButtonLayout,
+    present: Set<VideoButton>,
+    besidePreview: Modifier,
+    time: @Composable RowScope.() -> Unit,
+    seekBar: @Composable () -> Unit,
+    button: @Composable (VideoButton, size: Dp) -> Unit,
+) = BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
+    var seekHeight by remember { mutableFloatStateOf(COMPACT_SEEK_HEIGHT) }
+    val density = LocalDensity.current
+    val space = VideoButtonSpace(maxWidth.value, maxHeight.value, seekHeight = seekHeight, compact = true)
+    val boxes = remember(layout, present, space) { layout.arrange(present, space) }
+    val timeHeight = layout.rowHeight(VideoButtonRow.BOTTOM, present, space).coerceAtLeast(COMPACT_TIME_HEIGHT)
+    val timeEnd = compactTimeEnd(layout, boxes, space)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .absoluteOffset(COMPACT_TIME_MARGIN.dp, (space.height - seekHeight - timeHeight).dp)
+                .size((timeEnd - COMPACT_TIME_MARGIN).coerceAtLeast(0f).dp, timeHeight.dp)
+                .then(besidePreview),
+        content = time,
+    )
+    Box(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp)
+            .onSizeChanged { seekHeight = with(density) { it.height.toDp().value } },
+    ) { seekBar() }
+    boxes.forEach { (which, box) ->
+        key(which) {
+            Box(Modifier.absoluteOffset(box.left.dp, box.top.dp).then(besidePreview)) { button(which, box.size.dp) }
         }
     }
 }

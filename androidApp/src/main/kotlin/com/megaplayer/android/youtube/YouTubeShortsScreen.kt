@@ -103,8 +103,10 @@ import com.megaplayer.android.video.formatDuration
 import com.megaplayer.android.video.isGoing
 import com.megaplayer.android.video.qualityTitle
 import com.megaplayer.android.video.quickStartLoadControl
+import com.megaplayer.android.video.seekBy
 import com.megaplayer.android.video.speedLabel
 import com.megaplayer.android.video.speedText
+import com.megaplayer.shared.settings.SHORTS_SEEK_SECONDS
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.ShortsEndAction
 import com.megaplayer.shared.ui.components.GroupSheetContent
@@ -113,6 +115,7 @@ import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
 import com.megaplayer.shared.ui.components.PlayerMenuPrimaryActions
 import com.megaplayer.shared.ui.components.SheetChoice
+import com.megaplayer.shared.ui.components.SheetPages
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -410,6 +413,7 @@ private fun ShortPage(
     val context = LocalContext.current
     val settings = Settings.shared
     val heart = remember { LikeHeart() }
+    val seekFlash = remember { ShortsSeekFlash() }
     Box(
         Modifier
             .fillMaxSize()
@@ -432,6 +436,12 @@ private fun ShortPage(
                         heart.show(at)
                         val before = YouTubeAccount.rating(short.id, details?.rating)
                         if (before != YouTubeRating.Like) YouTubeAccount.rate(context, short.id, YouTubeRating.Like, before)
+                    }
+                },
+                onSeek = { direction ->
+                    if (active) {
+                        player.seekBy(direction * SHORTS_SEEK_SECONDS * 1000L)
+                        seekFlash.next(direction)
                     }
                 },
                 onHold = {
@@ -524,6 +534,7 @@ private fun ShortPage(
             actions,
             Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 14.dp, end = 76.dp, bottom = bottom + 28.dp),
         )
+        ShortsSeekFlashOverlay(seekFlash)
         LikeHeartOverlay(heart)
         if (active && playback.boosted) {
             Text(
@@ -730,79 +741,81 @@ private fun ShortSettings(
     var opened by remember { mutableStateOf<ShortSetting?>(null) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberWholeSheetState()) {
         val back = { opened = null }
-        when (opened) {
-            null -> {
-                GroupSheetContent(
-                    "Настройки Shorts",
-                    icon = MegaPlayerIcons.Outlined.Tune,
-                    supportingText = "${qualityTitle()} · ${speedText(playback.speed)}",
-                ) {
-                    PlayerMenuPrimaryActions(
-                        listOf(
-                            PlayerMenuAction(MegaPlayerIcons.Outlined.HighQuality, "Качество") { opened = ShortSetting.Quality },
-                            PlayerMenuAction(MegaPlayerIcons.Outlined.Speed, "Скорость", selected = playback.speed != 1f) {
-                                opened = ShortSetting.Speed
-                            },
-                            PlayerMenuAction(
-                                MegaPlayerIcons.Outlined.ClosedCaption,
-                                "Субтитры",
-                                selected = YouTubeCaptions.choice(context, videoId) != null,
-                            ) { opened = ShortSetting.Captions },
-                        ),
-                    )
-                    PlayerMenuActionGroup(
-                        listOfNotNull(
-                            audioTrackAction(videoId) { opened = ShortSetting.Voice },
-                            PlayerMenuAction(
-                                MegaPlayerIcons.Outlined.Repeat,
-                                "Когда ролик кончился",
-                                value = endName(Settings.shared.shortsEndAction),
-                                opensMenu = true,
-                            ) { opened = ShortSetting.End },
-                        ),
-                    )
+        SheetPages(opened, isFirst = { it == null }) { page ->
+            when (page) {
+                null -> {
+                    GroupSheetContent(
+                        "Настройки Shorts",
+                        icon = MegaPlayerIcons.Outlined.Tune,
+                        supportingText = "${qualityTitle()} · ${speedText(playback.speed)}",
+                    ) {
+                        PlayerMenuPrimaryActions(
+                            listOf(
+                                PlayerMenuAction(MegaPlayerIcons.Outlined.HighQuality, "Качество") { opened = ShortSetting.Quality },
+                                PlayerMenuAction(MegaPlayerIcons.Outlined.Speed, "Скорость", selected = playback.speed != 1f) {
+                                    opened = ShortSetting.Speed
+                                },
+                                PlayerMenuAction(
+                                    MegaPlayerIcons.Outlined.ClosedCaption,
+                                    "Субтитры",
+                                    selected = YouTubeCaptions.choice(context, videoId) != null,
+                                ) { opened = ShortSetting.Captions },
+                            ),
+                        )
+                        PlayerMenuActionGroup(
+                            listOfNotNull(
+                                audioTrackAction(videoId) { opened = ShortSetting.Voice },
+                                PlayerMenuAction(
+                                    MegaPlayerIcons.Outlined.Repeat,
+                                    "Когда ролик кончился",
+                                    value = endName(Settings.shared.shortsEndAction),
+                                    opensMenu = true,
+                                ) { opened = ShortSetting.End },
+                            ),
+                        )
+                    }
                 }
-            }
 
-            ShortSetting.End -> {
-                OptionPage(
-                    title = "Когда ролик кончился",
-                    icon = MegaPlayerIcons.Outlined.Repeat,
-                    options = ShortsEndAction.entries.map { SheetChoice(it, endName(it)) },
-                    selected = Settings.shared.shortsEndAction,
-                    onBack = back,
-                ) {
-                    Settings.shared.shortsEndAction = it
-                    opened = null
+                ShortSetting.End -> {
+                    OptionPage(
+                        title = "Когда ролик кончился",
+                        icon = MegaPlayerIcons.Outlined.Repeat,
+                        options = ShortsEndAction.entries.map { SheetChoice(it, endName(it)) },
+                        selected = Settings.shared.shortsEndAction,
+                        onBack = back,
+                    ) {
+                        Settings.shared.shortsEndAction = it
+                        opened = null
+                    }
                 }
-            }
 
-            ShortSetting.Quality -> {
-                QualityOptions(videoId, back) {
-                    VideoPlayback.reloadStreams(player)
-                    // The next video may be open already, with the old quality.
-                    val next = player.currentMediaItemIndex + 1
-                    if (next < player.mediaItemCount) player.replaceMediaItem(next, player.getMediaItemAt(next))
-                    onDismiss()
+                ShortSetting.Quality -> {
+                    QualityOptions(videoId, back) {
+                        VideoPlayback.reloadStreams(player)
+                        // The next video may be open already, with the old quality.
+                        val next = player.currentMediaItemIndex + 1
+                        if (next < player.mediaItemCount) player.replaceMediaItem(next, player.getMediaItemAt(next))
+                        onDismiss()
+                    }
                 }
-            }
 
-            ShortSetting.Speed -> {
-                SpeedOptions(playback.speed, back) {
-                    player.setPlaybackSpeed(it)
-                    playback.speed = it
+                ShortSetting.Speed -> {
+                    SpeedOptions(playback.speed, back) {
+                        player.setPlaybackSpeed(it)
+                        playback.speed = it
+                    }
                 }
-            }
 
-            ShortSetting.Voice -> {
-                AudioTrackOptions(videoId, back) {
-                    VideoPlayback.reloadStreams(player)
-                    onDismiss()
+                ShortSetting.Voice -> {
+                    AudioTrackOptions(videoId, back) {
+                        VideoPlayback.reloadStreams(player)
+                        onDismiss()
+                    }
                 }
-            }
 
-            ShortSetting.Captions -> {
-                CaptionOptions(videoId, back, onDismiss)
+                ShortSetting.Captions -> {
+                    CaptionOptions(videoId, back, onDismiss)
+                }
             }
         }
     }

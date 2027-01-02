@@ -53,8 +53,9 @@ import com.megaplayer.shared.generated.resources.video_buttons_pick_hint
 import com.megaplayer.shared.generated.resources.video_buttons_reset_all
 import com.megaplayer.shared.generated.resources.video_buttons_reset_all_confirm
 import com.megaplayer.shared.generated.resources.video_buttons_subtitle
+import com.megaplayer.shared.generated.resources.video_buttons_tab_compact
+import com.megaplayer.shared.generated.resources.video_buttons_tab_full
 import com.megaplayer.shared.generated.resources.video_buttons_title
-import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.VideoButton
 import com.megaplayer.shared.settings.VideoButtonLook
 import com.megaplayer.shared.settings.VideoButtonOpacities
@@ -70,13 +71,21 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 private val UsualLook = VideoButtonLook()
+private const val FULL_PLAYER = "full"
+private const val COMPACT_PLAYER = "compact"
 
-/** The buttons over a video in full screen: each has a look and a place of its own. */
+/** The buttons over a video, in full screen and in the small player: each has a look and a place of its own. */
 @Composable
 internal fun SettingsUiRegistryBuilder.registerVideoButtonSettings(
     @Suppress("UNUSED_PARAMETER") host: SharedSettingsHost,
 ) {
-    val editor = remember { VideoButtonEditor() }
+    val tabNames =
+        listOf(
+            SettingsChoice(FULL_PLAYER, stringResource(Res.string.video_buttons_tab_full)),
+            SettingsChoice(COMPACT_PLAYER, stringResource(Res.string.video_buttons_tab_compact)),
+        )
+    val tabs = remember(tabNames.map { it.label }) { SettingsPageTabs(tabNames) }
+    val editor = remember(tabs) { VideoButtonEditor { tabs.selected == COMPACT_PLAYER } }
     page(
         id = SettingsPageId.VIDEO_BUTTONS,
         title = stringResource(Res.string.video_buttons_title),
@@ -84,6 +93,7 @@ internal fun SettingsUiRegistryBuilder.registerVideoButtonSettings(
         icon = MegaPlayerIcons.Outlined.GridView,
         tone = SettingsTone.ORANGE,
         preview = { modifier -> VideoButtonsScreen(editor, modifier) },
+        tabs = tabs,
     ) {
         group("videoButtonsPick", stringResource(Res.string.video_buttons_pick)) {
             custom("videoButtonPick", stringResource(Res.string.video_buttons_pick)) { ButtonPicker(editor) }
@@ -94,8 +104,8 @@ internal fun SettingsUiRegistryBuilder.registerVideoButtonSettings(
                 id = "videoButtonsReset",
                 title = stringResource(Res.string.video_buttons_reset_all),
                 confirmationMessage = stringResource(Res.string.video_buttons_reset_all_confirm),
-                enabled = Settings.shared.videoButtons.isNotEmpty(),
-            ) { Settings.shared.videoButtons = "" }
+                enabled = editor.isChanged,
+            ) { editor.resetAll() }
         }
     }
 }
@@ -105,7 +115,7 @@ private fun SettingsPageRegistryBuilder.ChosenButton(editor: VideoButtonEditor) 
     val button = editor.selected
     val look = editor.look
     val percent = stringResource(Res.string.percent_symbol)
-    group("videoButtonsChosen", stringResource(button.label)) {
+    group("videoButtonsChosen", stringResource(button.label(editor.compact))) {
         switch(
             id = "videoButtonVisible",
             title = stringResource(Res.string.video_button_visible),
@@ -138,7 +148,7 @@ private fun SettingsPageRegistryBuilder.ChosenButton(editor: VideoButtonEditor) 
             enabled = look.visible,
         ) { editor.change(editor.look.copy(opacityPercent = it.roundToInt())) }
         custom("videoButtonIcon", stringResource(Res.string.video_button_icon), enabled = look.visible) {
-            IconChoice(button, look.icon, enabled = look.visible) { editor.change(editor.look.copy(icon = it)) }
+            IconChoice(button.icons(editor.compact), look.icon, enabled = look.visible) { editor.change(editor.look.copy(icon = it)) }
         }
         custom("videoButtonPlace", stringResource(Res.string.video_button_place), enabled = look.visible) { PlaceControls(editor) }
         action(
@@ -165,11 +175,11 @@ private fun ButtonPicker(editor: VideoButtonEditor) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            VideoButton.entries.forEach { button ->
+            editor.buttons.forEach { button ->
                 val look = editor.layout[button]
                 IconTile(
-                    icon = button.icon(look.icon),
-                    name = stringResource(button.label),
+                    icon = button.icon(look.icon, editor.compact),
+                    name = stringResource(button.label(editor.compact)),
                     chosen = button == editor.selected,
                     enabled = true,
                     modifier = if (look.visible) Modifier else Modifier.semantics { stateDescription = off },
@@ -184,7 +194,7 @@ private fun ButtonPicker(editor: VideoButtonEditor) {
 
 @Composable
 private fun IconChoice(
-    button: VideoButton,
+    icons: List<ImageVector>,
     chosen: Int,
     enabled: Boolean,
     onChosen: (Int) -> Unit,
@@ -193,8 +203,8 @@ private fun IconChoice(
         Text(stringResource(Res.string.video_button_icon), style = MaterialTheme.typography.bodyLarge)
         FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // A saved number without an icon shows the first one, as the player does.
-            val shown = chosen.takeIf { it in button.icons.indices } ?: 0
-            button.icons.forEachIndexed { index, icon ->
+            val shown = chosen.takeIf { it in icons.indices } ?: 0
+            icons.forEachIndexed { index, icon ->
                 IconTile(
                     icon = icon,
                     name = stringResource(Res.string.video_button_icon_variant, index + 1),

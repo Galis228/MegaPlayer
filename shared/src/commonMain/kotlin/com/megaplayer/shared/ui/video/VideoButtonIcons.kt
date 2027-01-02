@@ -18,12 +18,13 @@ import com.megaplayer.shared.generated.resources.video_button_rotate
 import com.megaplayer.shared.generated.resources.video_button_speed
 import com.megaplayer.shared.generated.resources.video_button_step_back
 import com.megaplayer.shared.generated.resources.video_button_step_forward
+import com.megaplayer.shared.generated.resources.video_button_to_fullscreen
 import com.megaplayer.shared.settings.VideoButton
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
 import com.megaplayer.shared.ui.icons.materialSymbol
 import org.jetbrains.compose.resources.StringResource
 
-val VideoButton.label: StringResource
+private val VideoButton.label: StringResource
     get() =
         when (this) {
             VideoButton.BACK -> Res.string.video_button_back
@@ -45,7 +46,7 @@ val VideoButton.label: StringResource
         }
 
 /** The icons to choose from. The first is the usual one; the order is saved, so new ones go to the end. */
-val VideoButton.icons: List<ImageVector>
+private val VideoButton.icons: List<ImageVector>
     get() =
         when (this) {
             VideoButton.BACK -> {
@@ -157,7 +158,50 @@ val VideoButton.icons: List<ImageVector>
             }
         }
 
-fun VideoButton.icon(choice: Int): ImageVector = icons.let { it.getOrElse(choice) { _ -> it.first() } }
+/** The same for the small player, where three buttons lead somewhere else. */
+private val VideoButton.compactIcons: List<ImageVector>
+    get() =
+        when (this) {
+            VideoButton.BACK -> {
+                listOf(
+                    MegaPlayerIcons.Rounded.KeyboardArrowDown,
+                    MegaPlayerIcons.AutoMirrored.Filled.ArrowBack,
+                    MegaPlayerIcons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    MegaPlayerIcons.Filled.Close,
+                )
+            }
+
+            VideoButton.MORE -> {
+                listOf(
+                    MegaPlayerIcons.Outlined.Tune,
+                    MegaPlayerIcons.Outlined.Settings,
+                    MegaPlayerIcons.Filled.MoreVert,
+                    MegaPlayerIcons.Filled.MoreHoriz,
+                )
+            }
+
+            VideoButton.FULLSCREEN -> {
+                listOf(
+                    MegaPlayerIcons.Filled.Fullscreen,
+                    MegaPlayerIcons.Outlined.AspectRatio,
+                    MegaPlayerIcons.Outlined.ScreenRotation,
+                )
+            }
+
+            else -> {
+                icons
+            }
+        }
+
+fun VideoButton.icons(compact: Boolean): List<ImageVector> = if (compact) compactIcons else icons
+
+fun VideoButton.label(compact: Boolean): StringResource =
+    if (compact && this == VideoButton.FULLSCREEN) Res.string.video_button_to_fullscreen else label
+
+fun VideoButton.icon(
+    choice: Int,
+    compact: Boolean = false,
+): ImageVector = icons(compact).let { it.getOrElse(choice) { _ -> it.first() } }
 
 /** What the play button shows while the video plays. */
 fun pauseIcon(choice: Int): ImageVector = if (choice == 0) MegaPlayerIcons.Rounded.Pause else MegaPlayerIcons.Filled.Pause

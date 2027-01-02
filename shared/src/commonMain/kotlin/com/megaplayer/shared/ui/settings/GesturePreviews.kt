@@ -90,6 +90,7 @@ import com.megaplayer.shared.generated.resources.gestures_zone_up_to
 import com.megaplayer.shared.generated.resources.gestures_zone_volume
 import com.megaplayer.shared.generated.resources.home
 import com.megaplayer.shared.generated.resources.percent_symbol
+import com.megaplayer.shared.settings.SHORTS_SEEK_SECONDS
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.inVideoLevelZone
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -403,8 +404,13 @@ private fun ShortsGesturePreview() {
                 ZoneIcon(MegaPlayerIcons.Filled.Pause)
                 ZoneText(stringResource(Res.string.gestures_zone_tap))
             }
-            Zone(settings.shortsDoubleTapLike) {
-                ZoneIcon(MegaPlayerIcons.Filled.Favorite)
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
+                val step = stringResource(Res.string.gestures_seconds, SHORTS_SEEK_SECONDS)
+                Zone(settings.shortsDoubleTapSeek) { ZoneText("−$step", bold = true) }
+                Zone(settings.shortsDoubleTapLike) { ZoneIcon(MegaPlayerIcons.Filled.Favorite) }
+                Zone(settings.shortsDoubleTapSeek) { ZoneText("+$step", bold = true) }
+            }
+            Zone(settings.shortsDoubleTapSeek || settings.shortsDoubleTapLike) {
                 ZoneText(stringResource(Res.string.gestures_zone_two_taps))
             }
             Zone(settings.shortsLongPressSpeed) {

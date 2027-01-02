@@ -31,6 +31,7 @@ import com.megaplayer.shared.generated.resources.gestures_seconds
 import com.megaplayer.shared.generated.resources.gestures_seek_and_speed
 import com.megaplayer.shared.generated.resources.gestures_short_videos
 import com.megaplayer.shared.generated.resources.gestures_shorts_like
+import com.megaplayer.shared.generated.resources.gestures_shorts_seek
 import com.megaplayer.shared.generated.resources.gestures_shorts_speed
 import com.megaplayer.shared.generated.resources.gestures_shorts_tap
 import com.megaplayer.shared.generated.resources.gestures_song_left
@@ -293,6 +294,11 @@ internal fun SettingsUiRegistryBuilder.registerGestureSettings(host: SharedSetti
                 title = stringResource(Res.string.gestures_shorts_tap),
                 checked = settings.shortsTapPause,
             ) { settings.shortsTapPause = it }
+            switch(
+                id = "shortsDoubleTapSeek",
+                title = stringResource(Res.string.gestures_shorts_seek),
+                checked = settings.shortsDoubleTapSeek,
+            ) { settings.shortsDoubleTapSeek = it }
             switch(
                 id = "shortsDoubleTapLike",
                 title = stringResource(Res.string.gestures_shorts_like),

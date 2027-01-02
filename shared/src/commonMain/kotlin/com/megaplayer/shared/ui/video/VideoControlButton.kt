@@ -12,11 +12,13 @@ import androidx.compose.ui.unit.Dp
 import com.megaplayer.shared.settings.VideoButton
 import com.megaplayer.shared.settings.VideoButtonLook
 import com.megaplayer.shared.settings.VideoButtonRow
+import com.megaplayer.shared.settings.usualIconSize
+import com.megaplayer.shared.settings.usualSize
 import com.megaplayer.shared.ui.components.FilledIconButton
 import com.megaplayer.shared.ui.components.IconButton
 
 /**
- * A button over a video in full screen, with the look that was chosen for it. [size] is what its place in the layout gives it.
+ * A button over a video, with the look that was chosen for it. [size] is what its place in the layout gives it.
  * [content] replaces the icon and gets the size that the icon would have.
  */
 @Composable
@@ -28,11 +30,12 @@ fun VideoControlButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     tint: Color = Color.White,
-    icon: ImageVector = button.icon(look.icon),
+    compact: Boolean = false,
+    icon: ImageVector = button.icon(look.icon, compact),
     content: (@Composable (iconSize: Dp) -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    val iconSize = size * (button.baseIcon / button.baseSize)
+    val iconSize = size * (button.usualIconSize(compact) / button.usualSize(compact))
     val place =
         modifier
             .size(size)

@@ -3092,6 +3092,7 @@
     <string name="gestures_reselect">Повторный тап по вкладке — наверх</string>
     <string name="gestures_short_videos">Короткие видео</string>
     <string name="gestures_shorts_tap">Тап ставит на паузу</string>
+    <string name="gestures_shorts_seek">Двойной тап по краям — перемотка</string>
     <string name="gestures_shorts_like">Двойной тап — лайк</string>
     <string name="gestures_shorts_speed">Долгое нажатие — ускорение</string>
     <string name="gestures_zone_two_taps">2 тапа</string>
@@ -3253,6 +3254,8 @@
     <string name="settings_search_video_levels">яркость громкость свайп зона область хитбокс ширина высота табличка индикатор</string>
     <string name="video_buttons_title">Кнопки плеера</string>
     <string name="video_buttons_subtitle">Место, размер и значок каждой кнопки поверх видео</string>
+    <string name="video_buttons_tab_full">На весь экран</string>
+    <string name="video_buttons_tab_compact">Маленький плеер</string>
     <string name="video_buttons_pick">Выбор кнопки</string>
     <string name="video_buttons_pick_hint">Нажмите кнопку на примере или здесь. На примере её можно и перетащить.</string>
     <string name="video_buttons_expand">Увеличить пример</string>
@@ -3291,6 +3294,7 @@
     <string name="video_button_next">Следующее видео</string>
     <string name="video_button_lock">Блокировка экрана</string>
     <string name="video_button_fullscreen">Выход из полного экрана</string>
+    <string name="video_button_to_fullscreen">На весь экран</string>
     <string name="video_button_rotate">Поворот</string>
     <string name="video_button_background">Только звук</string>
     <string name="video_button_pip">Маленькое окно</string>

@@ -1132,6 +1132,7 @@ class Settings(
 
     // A saved VideoButtonLayout; empty is the usual one.
     var videoButtons by preference("")
+    var videoCompactButtons by preference("")
     var videoGestureSwipeSeek by preference(true)
     var videoSwipeSeekSpanSeconds by preference(90)
     var videoGestureLongPressSpeed by preference(true)
@@ -1154,8 +1155,9 @@ class Settings(
     var swipeBetweenSections by preference(false)
     var tabReselectScrollTop by preference(true)
     var shortsTapPause by preference(true)
-    var shortsDoubleTapLike by preference(false)
-    var shortsLongPressSpeed by preference(false)
+    var shortsDoubleTapSeek by preference(true)
+    var shortsDoubleTapLike by preference(true)
+    var shortsLongPressSpeed by preference(true)
 
     var audioQualityMobile by preference(MobileAudioQuality.SAME)
 

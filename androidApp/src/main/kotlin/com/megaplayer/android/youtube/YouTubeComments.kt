@@ -242,7 +242,8 @@ internal fun CommentsList(
                     ThreadState(replies, onLoad = { viewModel.moreReplies(comment) }, more = "Ещё ответы")
                 }
             }
-            item(key = "state") {
+            // With a key of its own the list would stay at it, and the comments that load would all end up above.
+            item(key = if (viewModel.main.comments.isEmpty()) "loading" else "state") {
                 val main = viewModel.main
                 if (main.comments.isEmpty() && !main.loading && !main.failed && main.continuation == null) {
                     Text(

@@ -7,18 +7,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.FilteringMediaSource
 import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import com.megaplayer.android.playback.androidVideoMaxHeight
 import com.megaplayer.android.playback.buildMediaSource
+import com.megaplayer.android.playback.buildStreamingMediaSource
 import com.megaplayer.android.playback.closePlaybackSource
 import com.megaplayer.android.playback.withSabrVideoVariant
 import com.megaplayer.android.video.ResumeStore
@@ -44,6 +50,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,6 +79,8 @@ object YouTubeStreams {
         val resolver: StreamResolver,
         val resource: PlaybackResource,
         val hints: ContentHints,
+        /** Plays instead of the sound in [resource]. */
+        val voice: YouTubeVoicePlaylist? = null,
     )
 
     private class Playing(
@@ -79,6 +89,7 @@ object YouTubeStreams {
         val hints: ContentHints,
         val sources: List<SeekableMediaSource>,
         val network: String,
+        val voice: YouTubeVoicePlaylist?,
     ) {
         @Volatile var status: Int? = null
     }
@@ -199,17 +210,24 @@ object YouTubeStreams {
     ): Found {
         val refresh = needsFreshAddress.remove(videoId)
         val track = YouTubeAudioTracks.chosenId(videoId).takeIf { !isLive }
-        if (track != null) {
+        if (track != null && YouTubeAudioTracks.isSeparate(videoId, track)) {
             try {
                 val dubbed = hints.withStreamCapabilities(allowHls = false, allowWebmVideo = hints.allowWebmVideo)
                 return find(YouTubeAudioTracks.resolver(videoId, track), videoId, dubbed, limit, refresh)
             } catch (error: StreamResolveException) {
                 if (error.reason == StreamResolveException.Reason.NETWORK) throw error
                 Logger.w("YouTubeStreams", "The chosen sound track was not found: ${error.reason}")
-                YouTubeAudioTracks.giveUp(context, videoId, track)
             }
         }
-        return find(KoinPlatform.getKoin().get<StreamResolver>(), videoId, hints, limit, refresh)
+        val resolver = KoinPlatform.getKoin().get<StreamResolver>()
+        if (track == null) return find(resolver, videoId, hints, limit, refresh)
+        return coroutineScope {
+            val voice = async { YouTubeAudioTracks.playlist(videoId, track) }
+            val found = find(resolver, videoId, hints, limit, refresh)
+            val playlist = voice.await()
+            if (playlist == null) YouTubeAudioTracks.giveUp(context, videoId, track)
+            Found(found.resolver, found.resource, found.hints, playlist)
+        }
     }
 
     private suspend fun find(
@@ -272,8 +290,8 @@ object YouTubeStreams {
         val resource = found.resource
         val sources = CopyOnWriteArrayList<SeekableMediaSource>()
         lateinit var entry: Playing
-        entry = Playing(found.resolver, resource, found.hints, sources, network)
-        val source =
+        entry = Playing(found.resolver, resource, found.hints, sources, network, found.voice)
+        val streams =
             buildMediaSource(
                 context = context,
                 resource = resource,
@@ -285,6 +303,7 @@ object YouTubeStreams {
                 // Long videos would push the songs out of the music cache.
                 useSongCache = false,
             )
+        val source = if (found.voice == null) streams else withVoice(streams, found.voice, hasPicture = resource.hasVideo)
         playing[videoId] = entry
         scope.launch(Dispatchers.Main) {
             val pictures = if (resource.videoHeight == null) sizes[videoId] ?: resource.pictureSizes() else resource.pictureSizes()
@@ -294,6 +313,18 @@ object YouTubeStreams {
             playing.remove(videoId, entry)
             sources.forEach { it.closePlaybackSource() }
         }
+    }
+
+    /** The picture of [streams] with the sound of [voice]. */
+    private fun withVoice(
+        streams: MediaSource,
+        voice: YouTubeVoicePlaylist,
+        hasPicture: Boolean,
+    ): MediaSource {
+        val network = DefaultHttpDataSource.Factory().setUserAgent(voice.client.userAgent)
+        val sound = buildStreamingMediaSource(network, voice.url, MimeTypes.APPLICATION_M3U8)
+        if (!hasPicture) return sound
+        return MergingMediaSource(true, true, FilteringMediaSource(streams, C.TRACK_TYPE_VIDEO), sound)
     }
 
     /** Where the video in the player is. The saved place may be some seconds off, and streams opened there never get to it. */
@@ -366,7 +397,7 @@ object YouTubeStreams {
         avoidSource: Boolean = false,
     ) {
         needsFreshAddress += videoId
-        if (avoidSource) playing[videoId]?.let { reportFailure(videoId, it, PlaybackFailureCategory.TIMEOUT) }
+        if (avoidSource) playing[videoId]?.let { failed(videoId, it, PlaybackFailureCategory.TIMEOUT) }
     }
 
     internal fun giveUp(videoId: String) {
@@ -389,7 +420,20 @@ object YouTubeStreams {
     ) {
         if (YouTubeDownloads.reject(videoId)) return
         needsFreshAddress += videoId
-        playing[videoId]?.let { reportFailure(videoId, it, PlaybackFailureClassifier.fromThrowable(error)) }
+        playing[videoId]?.let { failed(videoId, it, PlaybackFailureClassifier.fromThrowable(error)) }
+    }
+
+    /** Anything that breaks off with a voice from a playlist is most likely the fault of the playlist. */
+    private fun failed(
+        videoId: String,
+        entry: Playing,
+        category: PlaybackFailureCategory,
+    ) {
+        if (entry.voice != null && PlaybackNetworkStateStore.current.connected) {
+            YouTubeAudioTracks.avoid(videoId, entry.voice)
+        } else {
+            reportFailure(videoId, entry, category)
+        }
     }
 
     private fun reportFailure(

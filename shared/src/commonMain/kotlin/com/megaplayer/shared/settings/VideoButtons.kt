@@ -45,6 +45,31 @@ enum class VideoButton(
     PIP("pip", VideoButtonRow.BOTTOM, 40f, 20f, atEnd = true),
 }
 
+/** The ones that the small player over the page of a video has. */
+val CompactVideoButtons =
+    setOf(
+        VideoButton.BACK,
+        VideoButton.CAPTIONS,
+        VideoButton.MORE,
+        VideoButton.PREVIOUS,
+        VideoButton.PLAY,
+        VideoButton.NEXT,
+        VideoButton.FULLSCREEN,
+    )
+
+/** The size of a button that was not changed; the small player has less room. */
+fun VideoButton.usualSize(compact: Boolean): Float =
+    when {
+        !compact -> baseSize
+        this == VideoButton.PLAY -> 48f
+        this == VideoButton.BACK -> 40f
+        else -> baseSize
+    }
+
+fun VideoButton.usualIconSize(compact: Boolean): Float = if (compact && this == VideoButton.BACK) 20f else baseIcon
+
+private fun VideoButton.standsAtEnd(compact: Boolean) = atEnd || (compact && this == VideoButton.FULLSCREEN)
+
 /** The middle of a moved button, in thousandths of the screen. */
 data class VideoButtonPlace(
     val x: Int,
@@ -142,8 +167,10 @@ data class VideoButtonSpace(
     val bars: VideoEdges = VideoEdges(),
     /** What the bars and the cutout take from the buttons that were moved. */
     val safe: VideoEdges = bars,
-    /** The seek bar with the time above it. */
+    /** The seek bar with the time above it. In the small player the time stands in the lower row, above the bar. */
     val seekHeight: Float = 0f,
+    /** The small player, where the seek bar lies at the very edge, below the lower row. */
+    val compact: Boolean = false,
 )
 
 data class VideoButtonBox(
@@ -162,6 +189,9 @@ const val VIDEO_ROW_MARGIN = 8f
 private const val BOTTOM_ROW_MARGIN = 16f
 private const val CENTER_GAP = 20f
 
+private const val COMPACT_ROW_MARGIN = 4f
+private const val COMPACT_CENTER_GAP = 28f
+
 /** Left for the title, however large the buttons beside it are. */
 private const val LEAST_TITLE = 48f
 
@@ -169,7 +199,14 @@ private const val LEAST_TITLE = 48f
 const val VIDEO_GRID_COLUMNS = 32
 const val VIDEO_GRID_ROWS = 18
 
-private fun VideoButtonLayout.sizeOf(button: VideoButton) = button.baseSize * this[button].sizePercent / 100f
+private fun VideoButtonLayout.sizeOf(
+    button: VideoButton,
+    compact: Boolean,
+) = button.usualSize(compact) * this[button].sizePercent / 100f
+
+private val VideoButtonSpace.rowMargin get() = if (compact) COMPACT_ROW_MARGIN else VIDEO_ROW_MARGIN
+private val VideoButtonSpace.bottomMargin get() = if (compact) COMPACT_ROW_MARGIN else BOTTOM_ROW_MARGIN
+private val VideoButtonSpace.centerGap get() = if (compact) COMPACT_CENTER_GAP else CENTER_GAP
 
 private fun VideoButtonLayout.inRow(
     row: VideoButtonRow,
@@ -187,12 +224,12 @@ private fun VideoButtonLayout.rowFit(
     buttons: List<VideoButton>,
     space: VideoButtonSpace,
 ): Float {
-    val sizes = buttons.sumOf { sizeOf(it).toDouble() }.toFloat()
-    val gaps = CENTER_GAP * (buttons.size - 1).coerceAtLeast(0)
+    val sizes = buttons.sumOf { sizeOf(it, space.compact).toDouble() }.toFloat()
+    val gaps = space.centerGap * (buttons.size - 1).coerceAtLeast(0)
     return when (row) {
-        VideoButtonRow.TOP -> fit(space.width - space.bars.left - space.bars.right - VIDEO_ROW_MARGIN * 2 - LEAST_TITLE, sizes)
-        VideoButtonRow.CENTER -> fit(space.width - VIDEO_ROW_MARGIN * 2, sizes + gaps)
-        VideoButtonRow.BOTTOM -> fit(space.width - space.bars.left - space.bars.right - BOTTOM_ROW_MARGIN * 2, sizes)
+        VideoButtonRow.TOP -> fit(space.width - space.bars.left - space.bars.right - space.rowMargin * 2 - LEAST_TITLE, sizes)
+        VideoButtonRow.CENTER -> fit(space.width - space.rowMargin * 2, sizes + gaps)
+        VideoButtonRow.BOTTOM -> fit(space.width - space.bars.left - space.bars.right - space.bottomMargin * 2, sizes)
     }
 }
 
@@ -203,17 +240,42 @@ fun VideoButtonLayout.rowHeight(
     space: VideoButtonSpace,
 ): Float {
     val buttons = inRow(row, present)
-    return (buttons.maxOfOrNull { sizeOf(it) } ?: 0f) * rowFit(row, buttons, space)
+    return (buttons.maxOfOrNull { sizeOf(it, space.compact) } ?: 0f) * rowFit(row, buttons, space)
 }
 
 /** The height that a row asks for on a screen wide enough for it. */
-fun VideoButtonLayout.usualRowHeight(row: VideoButtonRow): Float = inRow(row, VideoButton.entries.toSet()).maxOfOrNull { sizeOf(it) } ?: 0f
+fun VideoButtonLayout.usualRowHeight(
+    row: VideoButtonRow,
+    compact: Boolean = false,
+): Float = inRow(row, if (compact) CompactVideoButtons else VideoButton.entries.toSet()).maxOfOrNull { sizeOf(it, compact) } ?: 0f
 
-/** Where the seek bar ends: right above the lower row. */
+/** Where the seek bar ends: right above the lower row, or at the edge of the small player. */
 fun VideoButtonLayout.seekBottom(
     present: Set<VideoButton>,
     space: VideoButtonSpace,
-) = space.height - space.bars.bottom - VIDEO_ROW_MARGIN - rowHeight(VideoButtonRow.BOTTOM, present, space)
+) = if (space.compact) {
+    space.height
+} else {
+    space.height - space.bars.bottom - VIDEO_ROW_MARGIN - rowHeight(VideoButtonRow.BOTTOM, present, space)
+}
+
+/** How far to the right the time and the chapter in the lower row of the small player may go. */
+fun compactTimeEnd(
+    layout: VideoButtonLayout,
+    boxes: Map<VideoButton, VideoButtonBox>,
+    space: VideoButtonSpace,
+): Float {
+    val inRow = boxes.filterKeys { it.row == VideoButtonRow.BOTTOM && layout[it].place == null }
+    return inRow.values.minOfOrNull { it.left } ?: (space.width - COMPACT_TIME_MARGIN)
+}
+
+const val COMPACT_TIME_MARGIN = 12f
+
+/** The height of the seek bar there, until it is measured. */
+const val COMPACT_SEEK_HEIGHT = 28f
+
+/** The least height of the lower row there, which the time keeps without buttons. */
+const val COMPACT_TIME_HEIGHT = 36f
 
 /** From where to where the title may go between the buttons of the upper row. */
 fun VideoButtonLayout.titleSpan(
@@ -239,8 +301,9 @@ fun VideoButtonLayout.arrange(
         val fit = rowFit(row, buttons, space)
         val middle =
             when (row) {
-                VideoButtonRow.TOP -> space.bars.top + VIDEO_ROW_MARGIN + rowHeight(row, present, space) / 2
+                VideoButtonRow.TOP -> space.bars.top + space.rowMargin + rowHeight(row, present, space) / 2
                 VideoButtonRow.CENTER -> space.height / 2
+                VideoButtonRow.BOTTOM if space.compact -> seekBottom - space.seekHeight - rowHeight(row, present, space) / 2
                 VideoButtonRow.BOTTOM -> seekBottom + rowHeight(row, present, space) / 2
             }
 
@@ -251,26 +314,26 @@ fun VideoButtonLayout.arrange(
         ) {
             var left = from
             group.forEach { button ->
-                val size = sizeOf(button) * fit
+                val size = sizeOf(button, space.compact) * fit
                 boxes[button] = VideoButtonBox(left, middle - size / 2, size)
                 left += size + gap * fit
             }
         }
         if (row == VideoButtonRow.CENTER) {
-            val width = (buttons.sumOf { sizeOf(it).toDouble() }.toFloat() + CENTER_GAP * (buttons.size - 1)) * fit
-            place((space.width - width) / 2, buttons, CENTER_GAP)
+            val width = (buttons.sumOf { sizeOf(it, space.compact).toDouble() }.toFloat() + space.centerGap * (buttons.size - 1)) * fit
+            place((space.width - width) / 2, buttons, space.centerGap)
         } else {
-            val margin = if (row == VideoButtonRow.TOP) VIDEO_ROW_MARGIN else BOTTOM_ROW_MARGIN
-            val (atEnd, atStart) = buttons.partition { it.atEnd }
+            val margin = if (row == VideoButtonRow.TOP) space.rowMargin else space.bottomMargin
+            val (atEnd, atStart) = buttons.partition { it.standsAtEnd(space.compact) }
             place(space.bars.left + margin, atStart)
-            val width = atEnd.sumOf { sizeOf(it).toDouble() }.toFloat() * fit
+            val width = atEnd.sumOf { sizeOf(it, space.compact).toDouble() }.toFloat() * fit
             place(space.width - space.bars.right - margin - width, atEnd)
         }
     }
     VideoButton.entries.forEach { button ->
         val place = this[button].place ?: return@forEach
         if (button in present && this[button].visible) {
-            boxes[button] = movedBox(place, sizeOf(button), space, seekBottom - space.seekHeight, seekBottom)
+            boxes[button] = movedBox(place, sizeOf(button, space.compact), space, seekBottom - space.seekHeight, seekBottom)
         }
     }
     return boxes
@@ -370,3 +433,6 @@ fun inVideoLevelZone(
 
 val VideoLevelZoneWidths = 10..50
 val VideoLevelZoneHeights = 30..100
+
+/** How far a double tap at the side of a short goes. */
+const val SHORTS_SEEK_SECONDS = 5

@@ -15,10 +15,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,7 +35,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -101,6 +98,7 @@ import com.megaplayer.android.youtube.within
 import com.megaplayer.android.youtube.youTubeVideo
 import com.megaplayer.shared.playback.PlaybackFailureCategory
 import com.megaplayer.shared.playback.PlaybackFailureClassifier
+import com.megaplayer.shared.settings.CompactVideoButtons
 import com.megaplayer.shared.settings.Settings
 import com.megaplayer.shared.settings.VideoButton
 import com.megaplayer.shared.settings.VideoButtonLayout
@@ -110,13 +108,14 @@ import com.megaplayer.shared.settings.VideoResizeMode
 import com.megaplayer.shared.settings.usualRowHeight
 import com.megaplayer.shared.ui.components.FilledIconButton
 import com.megaplayer.shared.ui.components.GroupSheetContent
-import com.megaplayer.shared.ui.components.IconButton
 import com.megaplayer.shared.ui.components.ModalBottomSheet
 import com.megaplayer.shared.ui.components.PlayerMenuAction
 import com.megaplayer.shared.ui.components.PlayerMenuActionGroup
 import com.megaplayer.shared.ui.components.PlayerMenuPrimaryActions
+import com.megaplayer.shared.ui.components.PopupContent
 import com.megaplayer.shared.ui.components.SheetChoice
 import com.megaplayer.shared.ui.components.SheetChoiceRow
+import com.megaplayer.shared.ui.components.SheetPages
 import com.megaplayer.shared.ui.components.TextButton
 import com.megaplayer.shared.ui.components.rememberWholeSheetState
 import com.megaplayer.shared.ui.icons.MegaPlayerIcons
@@ -213,8 +212,9 @@ internal fun PlayerScreen(
     val step = Settings.shared.videoSeekStepSeconds
 
     val shownChapters = remember(chapters, seek.duration) { chapters.within(seek.duration) }
-    val buttonLayout = remember(Settings.shared.videoButtons) { VideoButtonLayout.read(Settings.shared.videoButtons) }
-    val playButton by rememberUpdatedState(compact || buttonLayout[VideoButton.PLAY].visible)
+    val savedButtons = if (compact) Settings.shared.videoCompactButtons else Settings.shared.videoButtons
+    val buttonLayout = remember(savedButtons) { VideoButtonLayout.read(savedButtons) }
+    val playButton by rememberUpdatedState(buttonLayout[VideoButton.PLAY].visible)
     var stalled by remember(player) { mutableStateOf(false) }
     LaunchedEffect(player, buffering) {
         // A moment of loading is not worth a sign.
@@ -619,14 +619,14 @@ internal fun PlayerScreen(
             }
 
             // Buttons made larger push the seek bar up, and what stands above it with it.
-            val extraBottom = (buttonLayout.usualRowHeight(VideoButtonRow.BOTTOM) - 40).coerceAtLeast(0f).dp
+            val extraBottom = (buttonLayout.usualRowHeight(VideoButtonRow.BOTTOM, compact) - 40).coerceAtLeast(0f).dp
             if (videoId != null) {
                 VideoCaptions(
                     videoId,
                     player,
                     compact,
                     buttonsShown = controlsVisible && !locked,
-                    extraTop = (buttonLayout.usualRowHeight(VideoButtonRow.TOP) - 48).coerceAtLeast(0f).dp,
+                    extraTop = (buttonLayout.usualRowHeight(VideoButtonRow.TOP, compact) - if (compact) 40 else 48).coerceAtLeast(0f).dp,
                     extraBottom = extraBottom,
                 )
             }
@@ -681,74 +681,28 @@ internal fun PlayerScreen(
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.35f)),
                 ) {
-                    if (compact) {
-                        CompactControls(
-                            player = player,
-                            isPlaying = isPlaying,
-                            buffering = buffering,
-                            hasPrevious = hasPrev || pastStart,
-                            hasNext = hasNext,
-                            showButtons = error == null,
-                            seek = seek,
-                            chapters = shownChapters,
-                            besidePreview = besidePreview,
-                            seekBar = { modifier ->
-                                SeekSlider(
-                                    seek = seek,
-                                    chapters = shownChapters,
-                                    frames = seekFrames,
-                                    videoId = videoId,
-                                    compact = true,
-                                    onScrub = ::scrub,
-                                    onScrubbed = ::endScrub,
-                                    onSeek = ::seekTo,
-                                    modifier = modifier,
-                                )
-                            },
-                            onChapters = { sheet = Sheet.Chapters },
-                            onTouched = ::poke,
-                            onBack = host::onBack,
-                            onCaptions = { sheet = Sheet.Subtitles },
-                            onSettings = { sheet = Sheet.Settings },
-                            onFullscreen = host::onFullscreen,
-                        )
-                        return@Box
-                    }
                     val present =
                         buildSet {
-                            addAll(VideoButton.entries)
+                            addAll(if (compact) CompactVideoButtons else VideoButton.entries)
                             if (youTube != null) remove(VideoButton.AUDIO_TRACK)
                             if (player.mediaItemCount <= 1) remove(VideoButton.QUEUE)
                             if (host.onPip == null) remove(VideoButton.PIP)
                             // An error is shown in the middle, with buttons of its own.
                             if (error != null) removeAll { it.row == VideoButtonRow.CENTER }
                         }
-                    FullControls(
-                        layout = buttonLayout,
-                        present = present,
-                        title = title,
-                        sleepLabel = sleepLabel,
-                        besidePreview = besidePreview,
-                        seekBar = {
-                            TimeRow(
-                                seek = seek,
-                                chapters = shownChapters,
-                                speed = speed,
-                                onChapters = { sheet = Sheet.Chapters },
-                                modifier = Modifier.graphicsLayer { alpha = if (previewing && seek.scrub != null) 0f else 1f },
-                            )
-                            SeekSlider(
-                                seek = seek,
-                                chapters = shownChapters,
-                                frames = seekFrames,
-                                videoId = videoId,
-                                compact = false,
-                                onScrub = ::scrub,
-                                onScrubbed = ::endScrub,
-                                onSeek = ::seekTo,
-                            )
-                        },
-                    ) { button, size ->
+                    val seekBar: @Composable () -> Unit = {
+                        SeekSlider(
+                            seek = seek,
+                            chapters = shownChapters,
+                            frames = seekFrames,
+                            videoId = videoId,
+                            compact = compact,
+                            onScrub = ::scrub,
+                            onScrubbed = ::endScrub,
+                            onSeek = ::seekTo,
+                        )
+                    }
+                    val control: @Composable (VideoButton, Dp) -> Unit = { button, size ->
                         val look = buttonLayout[button]
 
                         @Composable
@@ -756,7 +710,7 @@ internal fun PlayerScreen(
                             description: String,
                             enabled: Boolean = true,
                             tint: Color = Color.White,
-                            icon: ImageVector = button.icon(look.icon),
+                            icon: ImageVector = button.icon(look.icon, compact),
                             onClick: () -> Unit,
                         ) = VideoControlButton(
                             button,
@@ -765,13 +719,14 @@ internal fun PlayerScreen(
                             description,
                             enabled = enabled,
                             tint = tint,
+                            compact = compact,
                             icon = icon,
                             onClick = onClick,
                         )
 
                         when (button) {
                             VideoButton.BACK -> {
-                                Control("Назад", onClick = host::onBack)
+                                Control(if (compact) "Свернуть" else "Назад", onClick = host::onBack)
                             }
 
                             VideoButton.SPEED -> {
@@ -791,7 +746,7 @@ internal fun PlayerScreen(
                             }
 
                             VideoButton.MORE -> {
-                                Control("Ещё") { sheet = Sheet.Settings }
+                                Control(if (compact) "Качество и скорость" else "Ещё") { sheet = Sheet.Settings }
                             }
 
                             VideoButton.PREVIOUS -> {
@@ -814,6 +769,7 @@ internal fun PlayerScreen(
                                     look,
                                     size,
                                     description = null,
+                                    compact = compact,
                                     content = {
                                         PlayIcon(
                                             isPlaying,
@@ -851,14 +807,14 @@ internal fun PlayerScreen(
                             }
 
                             // A file has no page to go back to: there the button changes the size of the picture.
-                            VideoButton.FULLSCREEN if youTube == null -> {
+                            VideoButton.FULLSCREEN if youTube == null && !compact -> {
                                 val whole = resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT
                                 val icon = if (look.icon == 0 && whole) MegaPlayerIcons.Filled.Fullscreen else button.icon(look.icon)
                                 Control("Масштаб", icon = icon, onClick = ::nextResizeMode)
                             }
 
                             VideoButton.FULLSCREEN -> {
-                                Control("Свернуть экран", onClick = host::onFullscreen)
+                                Control(if (compact) "На весь экран" else "Свернуть экран", onClick = host::onFullscreen)
                             }
 
                             VideoButton.ROTATE -> {
@@ -886,13 +842,46 @@ internal fun PlayerScreen(
                             }
                         }
                     }
+                    if (compact) {
+                        CompactControls(
+                            layout = buttonLayout,
+                            present = present,
+                            besidePreview = besidePreview,
+                            time = {
+                                CompactTime(seek)
+                                ChapterButton(shownChapters, seek, { sheet = Sheet.Chapters }, Modifier.weight(1f))
+                            },
+                            seekBar = seekBar,
+                            button = control,
+                        )
+                    } else {
+                        FullControls(
+                            layout = buttonLayout,
+                            present = present,
+                            title = title,
+                            sleepLabel = sleepLabel,
+                            besidePreview = besidePreview,
+                            seekBar = {
+                                TimeRow(
+                                    seek = seek,
+                                    chapters = shownChapters,
+                                    speed = speed,
+                                    onChapters = { sheet = Sheet.Chapters },
+                                    modifier = Modifier.graphicsLayer { alpha = if (previewing && seek.scrub != null) 0f else 1f },
+                                )
+                                seekBar()
+                            },
+                            button = control,
+                        )
+                    }
                 }
             }
 
             // Above the controls, whose dimming would spoil the frame.
             if (dragMode == DragMode.Seek) SwipeSeekHud(seek, seekFrames, shownChapters, compact, Modifier.align(Alignment.Center))
 
-            if (sheet != Sheet.None) {
+            // Keeps the last page while the sheet slides away.
+            PopupContent(sheet.takeIf { it != Sheet.None }) { opened ->
                 ModalBottomSheet(
                     onDismissRequest = {
                         sheet = Sheet.None
@@ -901,202 +890,204 @@ internal fun PlayerScreen(
                     sheetState = rememberWholeSheetState(),
                     sheetMaxWidth = 420.dp,
                 ) {
-                    val openedOn = remember { sheet }
-                    // A page opened by a button of the player has no menu before it.
-                    val back = { sheet = Sheet.Settings }.takeIf { openedOn == Sheet.Settings && sheet != Sheet.Settings }
-                    when (sheet) {
-                        Sheet.Speed -> {
-                            SpeedOptions(speed, back) {
-                                player.setPlaybackSpeed(it)
-                                speed = it
-                            }
-                        }
-
-                        Sheet.Quality -> {
-                            QualityOptions(videoId, back) {
-                                YouTubeStreams.audioOnly = false
-                                VideoPlayback.reloadStreams(context)
-                                sheet = Sheet.None
-                            }
-                        }
-
-                        Sheet.Voice -> {
-                            AudioTrackOptions(videoId.orEmpty(), back) {
-                                VideoPlayback.reloadStreams(context)
-                                sheet = Sheet.None
-                            }
-                        }
-
-                        Sheet.Audio -> {
-                            val groups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
-                            val options =
-                                groups.flatMapIndexed { gi, group ->
-                                    (0 until group.length).map { ti ->
-                                        SheetChoice(gi to ti, trackLabel(group.getTrackFormat(ti), "Дорожка ${gi + 1}"))
-                                    }
+                    val openedOn = remember { opened }
+                    SheetPages(opened, isFirst = { it == Sheet.Settings }) { page ->
+                        // A page opened by a button of the player has no menu before it.
+                        val back = { sheet = Sheet.Settings }.takeIf { openedOn == Sheet.Settings && page != Sheet.Settings }
+                        when (page) {
+                            Sheet.Speed -> {
+                                SpeedOptions(speed, back) {
+                                    player.setPlaybackSpeed(it)
+                                    speed = it
                                 }
-                            val selected =
-                                groups
-                                    .flatMapIndexed { gi, group ->
-                                        (0 until group.length).filter { group.isTrackSelected(it) }.map { gi to it }
-                                    }.firstOrNull()
-                            OptionPage(
-                                title = "Аудиодорожка",
-                                icon = MegaPlayerIcons.Outlined.GraphicEq,
-                                supportingText = if (options.isEmpty()) "В этом видео нет звука" else null,
-                                options = options,
-                                selected = selected,
-                                onBack = back,
-                            ) { (gi, ti) ->
-                                player.trackSelectionParameters =
-                                    player.trackSelectionParameters
-                                        .buildUpon()
-                                        .setOverrideForType(TrackSelectionOverride(groups[gi].mediaTrackGroup, ti))
-                                        .build()
-                                sheet = Sheet.None
                             }
-                        }
 
-                        Sheet.Subtitles if videoId != null -> {
-                            CaptionOptions(videoId, back) { sheet = Sheet.None }
-                        }
+                            Sheet.Quality -> {
+                                QualityOptions(videoId, back) {
+                                    YouTubeStreams.audioOnly = false
+                                    VideoPlayback.reloadStreams(context)
+                                    sheet = Sheet.None
+                                }
+                            }
 
-                        Sheet.Subtitles -> {
-                            val groups = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
-                            val disabled = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
-                            val options =
-                                listOf(SheetChoice(-1 to -1, "Выключены")) +
+                            Sheet.Voice -> {
+                                AudioTrackOptions(videoId.orEmpty(), back) {
+                                    VideoPlayback.reloadStreams(context)
+                                    sheet = Sheet.None
+                                }
+                            }
+
+                            Sheet.Audio -> {
+                                val groups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
+                                val options =
                                     groups.flatMapIndexed { gi, group ->
                                         (0 until group.length).map { ti ->
-                                            SheetChoice(gi to ti, trackLabel(group.getTrackFormat(ti), "Субтитры ${gi + 1}"))
+                                            SheetChoice(gi to ti, trackLabel(group.getTrackFormat(ti), "Дорожка ${gi + 1}"))
                                         }
                                     }
-                            val selected =
-                                if (disabled) {
-                                    -1 to -1
-                                } else {
+                                val selected =
                                     groups
                                         .flatMapIndexed { gi, group ->
                                             (0 until group.length).filter { group.isTrackSelected(it) }.map { gi to it }
-                                        }.firstOrNull() ?: (-1 to -1)
+                                        }.firstOrNull()
+                                OptionPage(
+                                    title = "Аудиодорожка",
+                                    icon = MegaPlayerIcons.Outlined.GraphicEq,
+                                    supportingText = if (options.isEmpty()) "В этом видео нет звука" else null,
+                                    options = options,
+                                    selected = selected,
+                                    onBack = back,
+                                ) { (gi, ti) ->
+                                    player.trackSelectionParameters =
+                                        player.trackSelectionParameters
+                                            .buildUpon()
+                                            .setOverrideForType(TrackSelectionOverride(groups[gi].mediaTrackGroup, ti))
+                                            .build()
+                                    sheet = Sheet.None
                                 }
-                            OptionPage(
-                                title = "Субтитры",
-                                icon = MegaPlayerIcons.Outlined.ClosedCaption,
-                                options = options,
-                                selected = selected,
-                                footer =
-                                    listOf(
-                                        PlayerMenuAction(MegaPlayerIcons.Outlined.UploadFile, "Загрузить файл субтитров") {
-                                            sheet = Sheet.None
-                                            host.onPickSubtitle()
-                                        },
-                                        captionSettingsAction { sheet = Sheet.None },
-                                    ),
-                                onBack = back,
-                            ) { (gi, ti) ->
-                                val builder = player.trackSelectionParameters.buildUpon()
-                                if (gi < 0) {
-                                    builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                                } else {
-                                    builder
-                                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-                                        .setOverrideForType(TrackSelectionOverride(groups[gi].mediaTrackGroup, ti))
-                                }
-                                player.trackSelectionParameters = builder.build()
-                                sheet = Sheet.None
                             }
-                        }
 
-                        Sheet.Sleep -> {
-                            SleepOptions(sleepLabel, VideoSleepTimer.untilEnd, back) {
-                                VideoSleepTimer.set(player, it)
-                                sheet = Sheet.None
+                            Sheet.Subtitles if videoId != null -> {
+                                CaptionOptions(videoId, back) { sheet = Sheet.None }
                             }
-                        }
 
-                        Sheet.Queue -> {
-                            QueuePage(player, back) { sheet = Sheet.None }
-                        }
-
-                        Sheet.Chapters -> {
-                            LaunchedEffect(Unit) { if (shownChapters.any { it.thumbnail == null }) framesWanted = true }
-                            ChapterList(shownChapters, seek, frames, back) {
-                                seekTo(it.startMs)
-                                sheet = Sheet.None
-                                poke()
-                            }
-                        }
-
-                        Sheet.Marks -> {
-                            if (videoId != null) SponsorBlockMarksPage(videoId, player, back) { sheet = Sheet.None }
-                        }
-
-                        Sheet.Settings -> {
-                            SettingsPage(
-                                youTube = youTube != null,
-                                videoId = videoId,
-                                captionsOn =
-                                    if (videoId != null) {
-                                        YouTubeCaptions.choice(context, videoId) != null
+                            Sheet.Subtitles -> {
+                                val groups = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
+                                val disabled = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
+                                val options =
+                                    listOf(SheetChoice(-1 to -1, "Выключены")) +
+                                        groups.flatMapIndexed { gi, group ->
+                                            (0 until group.length).map { ti ->
+                                                SheetChoice(gi to ti, trackLabel(group.getTrackFormat(ti), "Субтитры ${gi + 1}"))
+                                            }
+                                        }
+                                val selected =
+                                    if (disabled) {
+                                        -1 to -1
                                     } else {
-                                        tracks.isTypeSelected(C.TRACK_TYPE_TEXT)
-                                    },
-                                speed = speed,
-                                sleepLabel = sleepLabel,
-                                repeatMode = player.repeatMode,
-                                resizeMode = resizeMode.takeIf { !compact },
-                            ) { sheet = it }
-                        }
-
-                        Sheet.Repeat -> {
-                            OptionPage(
-                                title = "Повтор",
-                                icon = MegaPlayerIcons.Outlined.Repeat,
-                                options =
-                                    listOf(Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ONE, Player.REPEAT_MODE_ALL)
-                                        .map { SheetChoice(it, repeatName(it)) },
-                                selected = player.repeatMode,
-                                onBack = back,
-                            ) {
-                                player.repeatMode = it
-                                sheet = Sheet.Settings
+                                        groups
+                                            .flatMapIndexed { gi, group ->
+                                                (0 until group.length).filter { group.isTrackSelected(it) }.map { gi to it }
+                                            }.firstOrNull() ?: (-1 to -1)
+                                    }
+                                OptionPage(
+                                    title = "Субтитры",
+                                    icon = MegaPlayerIcons.Outlined.ClosedCaption,
+                                    options = options,
+                                    selected = selected,
+                                    footer =
+                                        listOf(
+                                            PlayerMenuAction(MegaPlayerIcons.Outlined.UploadFile, "Загрузить файл субтитров") {
+                                                sheet = Sheet.None
+                                                host.onPickSubtitle()
+                                            },
+                                            captionSettingsAction { sheet = Sheet.None },
+                                        ),
+                                    onBack = back,
+                                ) { (gi, ti) ->
+                                    val builder = player.trackSelectionParameters.buildUpon()
+                                    if (gi < 0) {
+                                        builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                                    } else {
+                                        builder
+                                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                                            .setOverrideForType(TrackSelectionOverride(groups[gi].mediaTrackGroup, ti))
+                                    }
+                                    player.trackSelectionParameters = builder.build()
+                                    sheet = Sheet.None
+                                }
                             }
-                        }
 
-                        Sheet.Scale -> {
-                            OptionPage(
-                                title = "Масштаб",
-                                icon = MegaPlayerIcons.Outlined.AspectRatio,
-                                options =
-                                    listOf(
-                                        AspectRatioFrameLayout.RESIZE_MODE_FIT to "Видно всё, по краям могут быть полосы",
-                                        AspectRatioFrameLayout.RESIZE_MODE_ZOOM to "Без полос, края обрезаны",
-                                        AspectRatioFrameLayout.RESIZE_MODE_FILL to "Без полос, картинка искажена",
-                                    ).map { (mode, text) -> SheetChoice(mode, resizeName(mode), text) },
-                                selected = resizeMode,
-                                onBack = back,
-                            ) {
-                                resizeMode = it
-                                sheet = Sheet.Settings
+                            Sheet.Sleep -> {
+                                SleepOptions(sleepLabel, VideoSleepTimer.untilEnd, back) {
+                                    VideoSleepTimer.set(player, it)
+                                    sheet = Sheet.None
+                                }
                             }
-                        }
 
-                        Sheet.SeekStep -> {
-                            OptionPage(
-                                title = "Шаг перемотки",
-                                icon = MegaPlayerIcons.Outlined.FastForward,
-                                options = listOf(5, 10, 15, 30).map { SheetChoice(it, "$it секунд") },
-                                selected = step,
-                                onBack = back,
-                            ) {
-                                Settings.shared.videoSeekStepSeconds = it
-                                sheet = Sheet.Settings
+                            Sheet.Queue -> {
+                                QueuePage(player, back) { sheet = Sheet.None }
                             }
-                        }
 
-                        Sheet.None -> {
-                            Unit
+                            Sheet.Chapters -> {
+                                LaunchedEffect(Unit) { if (shownChapters.any { it.thumbnail == null }) framesWanted = true }
+                                ChapterList(shownChapters, seek, frames, back) {
+                                    seekTo(it.startMs)
+                                    sheet = Sheet.None
+                                    poke()
+                                }
+                            }
+
+                            Sheet.Marks -> {
+                                if (videoId != null) SponsorBlockMarksPage(videoId, player, back) { sheet = Sheet.None }
+                            }
+
+                            Sheet.Settings -> {
+                                SettingsPage(
+                                    youTube = youTube != null,
+                                    videoId = videoId,
+                                    captionsOn =
+                                        if (videoId != null) {
+                                            YouTubeCaptions.choice(context, videoId) != null
+                                        } else {
+                                            tracks.isTypeSelected(C.TRACK_TYPE_TEXT)
+                                        },
+                                    speed = speed,
+                                    sleepLabel = sleepLabel,
+                                    repeatMode = player.repeatMode,
+                                    resizeMode = resizeMode.takeIf { !compact },
+                                ) { sheet = it }
+                            }
+
+                            Sheet.Repeat -> {
+                                OptionPage(
+                                    title = "Повтор",
+                                    icon = MegaPlayerIcons.Outlined.Repeat,
+                                    options =
+                                        listOf(Player.REPEAT_MODE_OFF, Player.REPEAT_MODE_ONE, Player.REPEAT_MODE_ALL)
+                                            .map { SheetChoice(it, repeatName(it)) },
+                                    selected = player.repeatMode,
+                                    onBack = back,
+                                ) {
+                                    player.repeatMode = it
+                                    sheet = Sheet.Settings
+                                }
+                            }
+
+                            Sheet.Scale -> {
+                                OptionPage(
+                                    title = "Масштаб",
+                                    icon = MegaPlayerIcons.Outlined.AspectRatio,
+                                    options =
+                                        listOf(
+                                            AspectRatioFrameLayout.RESIZE_MODE_FIT to "Видно всё, по краям могут быть полосы",
+                                            AspectRatioFrameLayout.RESIZE_MODE_ZOOM to "Без полос, края обрезаны",
+                                            AspectRatioFrameLayout.RESIZE_MODE_FILL to "Без полос, картинка искажена",
+                                        ).map { (mode, text) -> SheetChoice(mode, resizeName(mode), text) },
+                                    selected = resizeMode,
+                                    onBack = back,
+                                ) {
+                                    resizeMode = it
+                                    sheet = Sheet.Settings
+                                }
+                            }
+
+                            Sheet.SeekStep -> {
+                                OptionPage(
+                                    title = "Шаг перемотки",
+                                    icon = MegaPlayerIcons.Outlined.FastForward,
+                                    options = listOf(5, 10, 15, 30).map { SheetChoice(it, "$it секунд") },
+                                    selected = step,
+                                    onBack = back,
+                                ) {
+                                    Settings.shared.videoSeekStepSeconds = it
+                                    sheet = Sheet.Settings
+                                }
+                            }
+
+                            Sheet.None -> {
+                                Unit
+                            }
                         }
                     }
                 }
@@ -1281,40 +1272,6 @@ private fun trackLabel(
 }
 
 @Composable
-private fun BarButton(
-    icon: ImageVector,
-    description: String,
-    tint: Color = Color.White,
-    onClick: () -> Unit,
-) {
-    IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
-        Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(20.dp))
-    }
-}
-
-@Composable
-private fun CenterButton(
-    icon: ImageVector,
-    description: String,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) {
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.size(40.dp),
-        colors =
-            IconButtonDefaults.iconButtonColors(
-                containerColor = Color.Black.copy(alpha = 0.3f),
-                contentColor = Color.White,
-                disabledContentColor = Color.White.copy(alpha = 0.3f),
-            ),
-    ) {
-        Icon(icon, contentDescription = description, modifier = Modifier.size(22.dp))
-    }
-}
-
-@Composable
 private fun Hud(
     text: String,
     modifier: Modifier = Modifier,
@@ -1451,74 +1408,6 @@ private fun Notice(
         ) {
             Text(button, color = Color.White, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
         }
-    }
-}
-
-/** The controls that fit over a small picture above the video's page. */
-@Composable
-private fun BoxScope.CompactControls(
-    player: Player,
-    isPlaying: Boolean,
-    buffering: Boolean,
-    hasPrevious: Boolean,
-    hasNext: Boolean,
-    showButtons: Boolean,
-    seek: VideoSeekState,
-    chapters: List<YouTubeChapter>,
-    besidePreview: Modifier,
-    seekBar: @Composable (Modifier) -> Unit,
-    onChapters: () -> Unit,
-    onTouched: () -> Unit,
-    onBack: () -> Unit,
-    onCaptions: () -> Unit,
-    onSettings: () -> Unit,
-    onFullscreen: () -> Unit,
-) {
-    Row(
-        Modifier
-            .align(Alignment.TopCenter)
-            .fillMaxWidth()
-            .then(besidePreview)
-            .padding(4.dp),
-    ) {
-        BarButton(MegaPlayerIcons.Rounded.KeyboardArrowDown, "Свернуть", onClick = onBack)
-        Spacer(Modifier.weight(1f))
-        BarButton(MegaPlayerIcons.Filled.ClosedCaption, "Субтитры", onClick = onCaptions)
-        BarButton(MegaPlayerIcons.Outlined.Tune, "Качество и скорость", onClick = onSettings)
-    }
-    if (showButtons) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(28.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.align(Alignment.Center).then(besidePreview),
-        ) {
-            CenterButton(MegaPlayerIcons.Rounded.SkipPrevious, "Предыдущее", enabled = hasPrevious) {
-                onTouched()
-                player.seekToPrevious()
-            }
-            FilledIconButton(
-                onClick = {
-                    onTouched()
-                    player.togglePlayback()
-                },
-                modifier = Modifier.size(48.dp),
-            ) { PlayIcon(isPlaying, buffering, finished = VideoPlayerHolder.rules?.finished == true) }
-            CenterButton(MegaPlayerIcons.Rounded.SkipNext, "Следующее", enabled = hasNext) {
-                onTouched()
-                player.seekToNextMediaItem()
-            }
-        }
-    }
-    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.then(besidePreview).padding(start = 12.dp, end = 4.dp),
-        ) {
-            CompactTime(seek)
-            ChapterButton(chapters, seek, onChapters, Modifier.weight(1f))
-            BarButton(MegaPlayerIcons.Filled.Fullscreen, "На весь экран", onClick = onFullscreen)
-        }
-        seekBar(Modifier.padding(horizontal = 8.dp))
     }
 }
 

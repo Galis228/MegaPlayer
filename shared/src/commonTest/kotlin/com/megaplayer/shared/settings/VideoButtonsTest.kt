@@ -114,4 +114,27 @@ class VideoButtonsTest {
         assertEquals(VideoButton.LOCK, boxes.buttonAt(4f, 330f, 20f))
         assertNull(boxes.buttonAt(320f, 90f, 20f))
     }
+
+    private val small = VideoButtonSpace(400f, 225f, seekHeight = 28f, compact = true)
+
+    @Test
+    fun smallPlayer_keepsItsUsualPlaces() {
+        val boxes = VideoButtonLayout().arrange(CompactVideoButtons, small)
+        assertEquals(CompactVideoButtons, boxes.keys)
+        assertEquals(VideoButtonBox(4f, 4f, 40f), boxes[VideoButton.BACK])
+        assertEquals(VideoButtonBox(356f, 4f, 40f), boxes[VideoButton.MORE])
+        assertEquals(VideoButtonBox(176f, 88.5f, 48f), boxes[VideoButton.PLAY])
+        assertEquals(VideoButtonBox(108f, 92.5f, 40f), boxes[VideoButton.PREVIOUS])
+        assertEquals(VideoButtonBox(356f, 157f, 40f), boxes[VideoButton.FULLSCREEN])
+        assertEquals(356f, compactTimeEnd(VideoButtonLayout(), boxes, small))
+    }
+
+    @Test
+    fun smallPlayer_keepsMovedButtonsOffTheSeekBar() {
+        for (y in 0..1000 step 20) {
+            val layout = VideoButtonLayout().with(VideoButton.PLAY, VideoButtonLook(place = VideoButtonPlace(500, y)))
+            val box = assertNotNull(layout.arrange(CompactVideoButtons, small)[VideoButton.PLAY])
+            assertTrue(box.top >= 0f && box.bottom <= small.height - small.seekHeight, "$y: $box")
+        }
+    }
 }

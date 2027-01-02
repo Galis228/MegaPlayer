@@ -60,4 +60,31 @@ class YouTubeAudioTracksTest {
         assertEquals(answer, YouTubeAudioTracks.keepTrack(answer) { null })
         assertEquals("not json", YouTubeAudioTracks.keepTrack("not json") { "ru.10" })
     }
+
+    private val master =
+        """
+        #EXTM3U
+        #EXT-X-MEDIA:URI="https://host/234/en",TYPE=AUDIO,GROUP-ID="234",LANGUAGE="en-US",NAME="English (US) original",DEFAULT=YES,YT-EXT-AUDIO-CONTENT-ID="en-US.4"
+        #EXT-X-MEDIA:URI="https://host/234/ru",TYPE=AUDIO,GROUP-ID="234",LANGUAGE="ru",NAME="Русский - dubbed-auto",DEFAULT=NO,YT-EXT-AUDIO-CONTENT-ID="ru.10"
+        #EXT-X-MEDIA:URI="/233/ru",TYPE=AUDIO,GROUP-ID="233",LANGUAGE="ru",NAME="Русский - dubbed-auto",DEFAULT=NO,YT-EXT-AUDIO-CONTENT-ID="ru.10"
+        #EXT-X-MEDIA:URI="https://host/subs",TYPE=SUBTITLES,GROUP-ID="vtt",LANGUAGE="ru",NAME="Русский"
+        #EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO="234"
+        https://host/video
+        """.trimIndent()
+
+    @Test
+    fun `voices made by YouTube are found in the playlist`() {
+        val found = YouTubeAudioTracks.parsePlaylist("https://host/master", master)
+        assertEquals(listOf("https://host/233/ru", "https://host/234/en", "https://host/234/ru"), found.map { it.second })
+        assertEquals("https://host/234/ru", found.last { it.first.id == "ru.10" }.second)
+        val merged = YouTubeAudioTracks.merge(tracks(audio("en-US.4", "original")) + found.map { it.first })
+        assertEquals(listOf("en-US.4", "ru.10"), merged.map { it.id })
+        assertEquals(listOf("Английский", "Русский"), merged.map { it.title })
+        assertEquals(listOf(Kind.Original, Kind.AutoDubbed), merged.map { it.kind })
+    }
+
+    @Test
+    fun `a lone track is no choice`() {
+        assertEquals(emptyList<YouTubeAudioTrack>(), YouTubeAudioTracks.merge(tracks(audio("en-US.4", "original"))))
+    }
 }

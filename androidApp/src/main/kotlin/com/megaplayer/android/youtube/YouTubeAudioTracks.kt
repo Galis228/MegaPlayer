@@ -3,10 +3,12 @@ package com.megaplayer.android.youtube
 import android.content.Context
 import androidx.compose.runtime.mutableStateMapOf
 import com.megaplayer.shared.network.interceptedHttpClient
+import com.megaplayer.shared.network.sharedOkHttpClient
 import com.megaplayer.shared.state.GlobalInnerTube
 import com.megaplayer.shared.utils.Logger
 import com.megaplayer.shared.youtube.logging.MegaPlayerInnerTubeLogger
 import com.megaplayer.shared.youtube.playback.DefaultStreamResolver
+import com.megaplayer.shared.youtube.playback.PlaybackNetworkStateStore
 import com.megaplayer.shared.youtube.playback.StreamResolver
 import com.megaplayer.shared.youtube.playback.audioContentTag
 import com.megaplayer.shared.youtube.strategy.ClientHealthTracker
@@ -22,17 +24,24 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
+import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.koin.mp.KoinPlatform
+import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
@@ -53,12 +62,29 @@ data class YouTubeAudioTrack(
     }
 }
 
+/** What one client of YouTube tells about the voices of a video. */
+internal class YouTubeSoundTracks(
+    /** The tracks that come as files of their own. */
+    val separate: List<YouTubeAudioTrack>,
+    /** The address of the playlist, where the voices made by YouTube itself usually are. */
+    val playlistUrl: String?,
+)
+
+/** A track that comes only in the playlist of [client]. */
+internal class YouTubeVoicePlaylist(
+    val url: String,
+    val client: YouTubeClient,
+)
+
 /** The sound tracks of YouTube videos in several languages. The original one plays until another is chosen. */
 object YouTubeAudioTracks {
     private const val KEPT = 50
 
-    /** The first one that lists several tracks is enough. */
-    private val CLIENTS = listOf(YouTubeClient.IOS, YouTubeClient.WEB)
+    /** Each of them may know tracks that the others do not. */
+    private val CLIENTS = listOf(YouTubeClient.VISIONOS, YouTubeClient.IOS, YouTubeClient.WEB)
+
+    /** The ones with playlists that open without a token, the better one first. */
+    private val PLAYLIST_CLIENTS = listOf(YouTubeClient.VISIONOS, YouTubeClient.IOS)
     private val RUSSIAN = Locale.forLanguageTag("ru")
 
     /** Empty for a video that has only one. */
@@ -91,6 +117,7 @@ object YouTubeAudioTracks {
         trackId: String,
     ) {
         scope.launch {
+            broken -= videoId
             if (chosen[videoId] != trackId) return@launch
             chosen -= videoId
             YouTubeAccount.toast(context, "YouTube не отдал эту дорожку, играет оригинал")
@@ -115,19 +142,134 @@ object YouTubeAudioTracks {
         }
     }
 
-    private suspend fun find(videoId: String): List<YouTubeAudioTrack> {
-        var failure: Exception? = null
-        for (client in CLIENTS) {
+    private suspend fun find(videoId: String): List<YouTubeAudioTrack> =
+        coroutineScope {
+            val answers =
+                CLIENTS
+                    .map { client ->
+                        async {
+                            try {
+                                val answer = YouTubeApi.soundTracks(videoId, client)
+                                val voices = if (client in PLAYLIST_CLIENTS) playlistTracks(answer.playlistUrl, client) else emptyList()
+                                Result.success(answer.separate to voices.map { it.first })
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (error: Exception) {
+                                Logger.w("YouTubeAudioTracks", "${client.clientName} lists no tracks: ${error::class.simpleName}")
+                                Result.failure(error)
+                            }
+                        }
+                    }.awaitAll()
+            val known = answers.mapNotNull { it.getOrNull() }
+            if (known.isEmpty()) answers.firstNotNullOf { it.exceptionOrNull() }.let { throw it }
+            separate[videoId] = known.flatMap { it.first }.mapTo(HashSet()) { it.id }
+            merge(known.flatMap { it.first } + known.flatMap { it.second })
+        }
+
+    /** The tracks that come as files of their own; the others only play from a playlist. */
+    private val separate = ConcurrentHashMap<String, Set<String>>()
+
+    /** Every track once, the original one first. A lone track is no choice. */
+    internal fun merge(all: List<YouTubeAudioTrack>): List<YouTubeAudioTrack> {
+        val once =
+            all.groupBy { it.id }.values.map { same ->
+                same.firstOrNull { it.kind != YouTubeAudioTrack.Kind.Other } ?: same.first()
+            }
+        if (once.size < 2) return emptyList()
+        return once
+            .map { track -> if (once.count { it.title == track.title } > 1) track.copy(title = detailedTitle(track)) else track }
+            .sortedWith(compareBy({ it.kind != YouTubeAudioTrack.Kind.Original }, { it.title }))
+    }
+
+    private fun detailedTitle(track: YouTubeAudioTrack): String = language(track.id, detailed = true, name = track.title)
+
+    private suspend fun playlistTracks(
+        url: String?,
+        client: YouTubeClient,
+    ): List<Pair<YouTubeAudioTrack, String>> {
+        if (url == null) return emptyList()
+        return withContext(Dispatchers.IO) {
+            val request =
+                Request
+                    .Builder()
+                    .url(url)
+                    .header("User-Agent", client.userAgent)
+                    .build()
+            sharedOkHttpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) throw IOException("YouTube: HTTP ${response.code}")
+                parsePlaylist(url, response.body.string())
+            }
+        }
+    }
+
+    /** The playlists that broke off while playing, by the video. */
+    private val broken = ConcurrentHashMap<String, Set<String>>()
+
+    internal fun avoid(
+        videoId: String,
+        playlist: YouTubeVoicePlaylist,
+    ) {
+        broken.merge(videoId, setOf(playlist.client.clientName)) { old, new -> old + new }
+    }
+
+    /** Whether [trackId] can be looked up as a file of its own. */
+    internal fun isSeparate(
+        videoId: String,
+        trackId: String,
+    ): Boolean = separate[videoId]?.contains(trackId) != false
+
+    /** A fresh address of the chosen track from a playlist, or null when nobody gives it. */
+    internal suspend fun playlist(
+        videoId: String,
+        trackId: String,
+    ): YouTubeVoicePlaylist? {
+        var offline: IOException? = null
+        for (client in PLAYLIST_CLIENTS) {
+            if (client.clientName in broken[videoId].orEmpty()) continue
             try {
-                YouTubeApi.audioTracks(videoId, client).takeIf { it.size > 1 }?.let { return it }
+                val found = playlistTracks(YouTubeApi.soundTracks(videoId, client).playlistUrl, client)
+                found.lastOrNull { it.first.id == trackId }?.let { return YouTubeVoicePlaylist(it.second, client) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                failure = error
+                Logger.w("YouTubeAudioTracks", "No playlist from ${client.clientName}: ${error::class.simpleName}")
+                if (error is IOException) offline = error
             }
         }
-        return failure?.let { throw it } ?: emptyList()
+        if (!PlaybackNetworkStateStore.current.connected) offline?.let { throw it }
+        return null
     }
+
+    internal fun parseAnswer(root: JsonObject) =
+        YouTubeSoundTracks(parse(root), root["streamingData"]["hlsManifestUrl"].string()?.takeIf { it.isNotBlank() })
+
+    private val attribute = Regex("""([A-Z0-9-]+)=("[^"]*"|[^,]*)""")
+
+    /** The voices of a master playlist with their addresses; the better sounding ones come last. */
+    internal fun parsePlaylist(
+        url: String,
+        text: String,
+    ): List<Pair<YouTubeAudioTrack, String>> =
+        text
+            .lineSequence()
+            .filter { it.startsWith("#EXT-X-MEDIA:") }
+            .map { line -> attribute.findAll(line.substringAfter(':')).associate { it.groupValues[1] to it.groupValues[2].trim('"') } }
+            .filter { it["TYPE"] == "AUDIO" }
+            .sortedBy { it["GROUP-ID"]?.toIntOrNull() ?: 0 }
+            .mapNotNull { media ->
+                val address = media["URI"]?.let { url.toHttpUrlOrNull()?.resolve(it)?.toString() } ?: return@mapNotNull null
+                val id = media["YT-EXT-AUDIO-CONTENT-ID"] ?: media["LANGUAGE"] ?: return@mapNotNull null
+                val name = media["NAME"].orEmpty()
+                val kind =
+                    when {
+                        "dubbed-auto" in name || id.endsWith(".10") -> YouTubeAudioTrack.Kind.AutoDubbed
+                        "original" in name || id.endsWith(".4") -> YouTubeAudioTrack.Kind.Original
+                        "descriptive" in name || id.endsWith(".2") -> YouTubeAudioTrack.Kind.Descriptive
+                        "dubbed" in name || id.endsWith(".3") -> YouTubeAudioTrack.Kind.Dubbed
+                        else -> YouTubeAudioTrack.Kind.Other
+                    }
+                YouTubeAudioTrack(id, language(id, detailed = false, name = name.substringBefore(" - ")), kind) to address
+            }.toList()
 
     /** The tracks in an answer of the player, the original one first. */
     internal fun parse(root: JsonObject): List<YouTubeAudioTrack> {
@@ -157,16 +299,22 @@ object YouTubeAudioTracks {
             }.sortedWith(compareBy({ it.kind != YouTubeAudioTrack.Kind.Original }, { it.title }))
     }
 
-    /** "Английский" for "en-US.4", or with the country when [detailed]. */
     private fun language(
         format: JsonElement,
         detailed: Boolean,
+    ): String = language(format["audioTrack"]["id"].string().orEmpty(), detailed, format["audioTrack"]["displayName"].string())
+
+    /** "Английский" for "en-US.4", or with the country when [detailed]; [name] is for a language the phone does not know. */
+    private fun language(
+        id: String,
+        detailed: Boolean,
+        name: String?,
     ): String {
-        val tag = format["audioTrack"]["id"].string().orEmpty().substringBefore('.')
+        val tag = id.substringBefore('.')
         val locale = Locale.forLanguageTag(tag)
-        val name = if (detailed) locale.getDisplayName(RUSSIAN) else locale.getDisplayLanguage(RUSSIAN)
-        val known = name.isNotBlank() && !name.equals(locale.language, ignoreCase = true)
-        val shown = if (known) name else format["audioTrack"]["displayName"].string() ?: tag
+        val own = if (detailed) locale.getDisplayName(RUSSIAN) else locale.getDisplayLanguage(RUSSIAN)
+        val known = own.isNotBlank() && !own.equals(locale.language, ignoreCase = true)
+        val shown = if (known) own else name?.takeIf { it.isNotBlank() } ?: tag
         return shown.replaceFirstChar { it.titlecase(RUSSIAN) }
     }
 

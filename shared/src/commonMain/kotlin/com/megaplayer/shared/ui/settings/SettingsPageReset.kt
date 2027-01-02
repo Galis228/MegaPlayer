@@ -114,6 +114,7 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
                 ::swipeBetweenSections,
                 ::tabReselectScrollTop,
                 ::shortsTapPause,
+                ::shortsDoubleTapSeek,
                 ::shortsDoubleTapLike,
                 ::shortsLongPressSpeed,
             )
@@ -135,7 +136,7 @@ private fun Settings.resettablePreferences(page: SettingsPageId): List<KMutableP
         }
 
         SettingsPageId.VIDEO_BUTTONS -> {
-            listOf(::videoButtons)
+            listOf(::videoButtons, ::videoCompactButtons)
         }
 
         SettingsPageId.MINI_PLAYER -> {
